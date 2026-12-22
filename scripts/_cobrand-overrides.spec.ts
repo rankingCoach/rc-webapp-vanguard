@@ -62,12 +62,12 @@ test('a width knob leaves the reseller color slot of a border shorthand to the c
 });
 
 test('a compiled design-language role with a reseller variable outermost protects the rule', () => {
-  const css = `body[data-design-language] { --dl-line: var(--fn-divider-gl, #eee); }
+  const css = `body[data-design-language] { --vgk-role-line: var(--fn-divider-gl, #eee); }
     .card { border-color: var(--fn-divider-gl); }
-    body[data-design-language] .card { border-color: var(--dl-line); }`;
+    body[data-design-language] .card { border-color: var(--vgk-role-line); }`;
 
   expect(inspectCobrandOverrides([{ file: 'card.scss', css }])).toEqual([
-    expect.objectContaining({ knob: 'dl.line', theme: '--fn-divider-gl', disposition: 'theme-first role' }),
+    expect.objectContaining({ knob: 'role.line', theme: '--fn-divider-gl', disposition: 'theme-first role' }),
   ]);
 });
 
@@ -134,10 +134,10 @@ test('a same-rule alias can preserve the classic theme color alongside a separat
   const css = `.skeleton { --shimmer: color-mix(in srgb, var(--fn-bg-hov-n-gl), white 24%); }
     body[data-design-language] .skeleton {
       --base: var(--fn-bg-hov-n-gl);
-      --shimmer: color-mix(in srgb, var(--base), var(--dl-skeleton-highlight) 24%);
+      --shimmer: color-mix(in srgb, var(--base), var(--vgk-role-skeleton-highlight) 24%);
     }`;
   expect(inspectCobrandOverrides([{ file: 'Skeleton.scss', css }])).toEqual([
-    expect.objectContaining({ knob: 'dl.skeletonHighlight', theme: '--fn-bg-hov-n-gl', disposition: 'theme retained' }),
+    expect.objectContaining({ knob: 'role.skeletonHighlight', theme: '--fn-bg-hov-n-gl', disposition: 'theme retained' }),
   ]);
 });
 

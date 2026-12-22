@@ -63,7 +63,7 @@
   tbody td {
     padding: 11px $x1_5;
     border: 0;
-    border-top: 1px solid var(--dl-line);
+    border-top: 1px solid var(--vgk-role-line);
     vertical-align: middle;
 
     .rc-text {
@@ -114,16 +114,16 @@
 body[data-design-language]:where([data-design-language='default']) {
   .title,
   .card-title {
-    color: var(--fn-fg, var(--dl-fg)) !important;
+    color: var(--fn-fg, var(--vgk-role-fg)) !important;
   }
 
   .design-language-card :global {
     thead th.vanguard-table-cell .rc-text {
-      color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
     }
 
     tbody td .rc-text {
-      color: var(--fn-fg, var(--dl-fg)) !important;
+      color: var(--fn-fg, var(--vgk-role-fg)) !important;
     }
   }
 }

@@ -34,12 +34,12 @@
 
 body[data-design-language='default'] {
   .line {
-    --website-release-muted-ink: var(--dl-fg-muted);
-    --website-release-error-ink: var(--dl-err-fg);
+    --website-release-muted-ink: var(--vgk-role-fg-muted);
+    --website-release-error-ink: var(--vgk-role-err-fg);
   }
 
   .compact {
-    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
-    background: var(--fn-bg-surface, var(--dl-surface));
+    border-bottom: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 }

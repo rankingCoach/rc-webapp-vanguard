@@ -98,8 +98,8 @@ export const Empty: Story = {
 };
 
 /**
- * Design language: the own row is a flat tile on the selected tint (`--dl-selected`) instead of the accent mix. The
- * Storybook emits no `--dl-*` tokens, so the play compares the row with the body attribute on and off.
+ * Design language: the own row is a flat tile on the selected tint (`--vgk-role-selected`) instead of the accent mix. The
+ * Storybook emits no role tokens, so the play compares the row with the body attribute on and off.
  */
 export const DesignLanguageOn: Story = {
   ...Floating,

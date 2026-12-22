@@ -161,7 +161,7 @@ export const BarChart = (props: BarChartProps) => {
         show: true,
         style: {
           fontSize: '12px',
-          fontFamily: 'var(--theme-typeface, var(--dl-font-sans))',
+          fontFamily: 'var(--theme-typeface, var(--vgk-role-font-sans))',
           fontWeight: 400,
         },
         ...(yAxisDataFormatter
@@ -177,7 +177,7 @@ export const BarChart = (props: BarChartProps) => {
       show: showLegend,
       position: 'top',
       fontSize: '12px',
-      fontFamily: 'var(--theme-typeface, var(--dl-font-sans))',
+      fontFamily: 'var(--theme-typeface, var(--vgk-role-font-sans))',
       fontWeight: 400,
       horizontalAlign: 'right',
       markers: {

@@ -83,8 +83,8 @@ const checkColours = (
       return color;
     };
     const defaultLook = {
-      loadingTitle: role('var(--dl-fg)'),
-      loadingMessage: role('var(--dl-fg-muted)'),
+      loadingTitle: role('var(--vgk-role-fg)'),
+      loadingMessage: role('var(--vgk-role-fg-muted)'),
       confirmFill: role('var(--vgk-confirm-modal-danger-fill)'),
       confirmLabel: role('var(--vgk-confirm-modal-danger-label)'),
     };

@@ -108,7 +108,7 @@ export const NeutralRatingShape: StoryObj<typeof StarRating> = {
     for (const [token, value] of [
       ['--vgk-star-rating-readonly-gap', '0px'],
       ['--vgk-star-rating-readonly-border-width', '2px'],
-      ['--vgk-star-rating-empty-ink', 'var(--dl-fg-muted)'],
+      ['--vgk-star-rating-empty-ink', 'var(--vgk-role-fg-muted)'],
       ['--vgk-star-rating-glyph-stroke-width', '0'],
     ]) canvasElement.style.setProperty(token, value);
     const restored = readPresetStyles(() => measure(readonly));

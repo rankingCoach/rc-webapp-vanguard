@@ -162,7 +162,7 @@
 }
 
 #{$design-language-selector}:where([data-design-language='default']) .header {
-  background: var(--fn-bg-surface, var(--dl-surface));
+  background: var(--fn-bg-surface, var(--vgk-role-surface));
 }
 
 .from-row {

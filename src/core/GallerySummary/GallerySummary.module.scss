@@ -50,5 +50,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .gallery-summary-container .gallery-summary-more { background-color: var(--fn-bg-var, var(--dl-surface-variant)); }
+  .gallery-summary-container .gallery-summary-more { background-color: var(--fn-bg-var, var(--vgk-role-surface-variant)); }
 }

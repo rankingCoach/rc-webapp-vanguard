@@ -84,7 +84,7 @@
 body[data-design-language]:where([data-design-language='default']) {
   .topGlow {
     --landing-intro-host-glow: rgb(var(--fn-bg-surface-rgb));
-    --landing-intro-glow: var(--landing-intro-host-glow, var(--fn-bg-surface, var(--dl-surface)));
+    --landing-intro-glow: var(--landing-intro-host-glow, var(--fn-bg-surface, var(--vgk-role-surface)));
     background-image: radial-gradient(
       ellipse 50% ($x9 * 2) at 50% 0,
       color-mix(in srgb, var(--landing-intro-glow) 80%, transparent) 0%,
@@ -93,10 +93,10 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .introSection.cardVariant .item {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .introSection.surfaceCards .item {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 }

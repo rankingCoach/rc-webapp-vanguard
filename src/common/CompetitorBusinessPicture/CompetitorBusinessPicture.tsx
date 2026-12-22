@@ -72,7 +72,7 @@ export const CompetitorBusinessPicture = (props: CompetitorBusinessPictureProps)
           <Text
             type={TextTypes.heading3}
             fontWeight={FontWeights.bold}
-            color="var(--fn-fg-on-dark, light-dark(var(--dl-surface), var(--dl-fg)))"
+            color="var(--fn-fg-on-dark, light-dark(var(--vgk-role-surface), var(--vgk-role-fg)))"
             translate={false}
           >
             {initials.join("")}
@@ -101,7 +101,7 @@ export const CompetitorBusinessPicture = (props: CompetitorBusinessPictureProps)
         <Text
           type={TextTypes.textIntro}
           fontWeight={FontWeights.bold}
-          color="var(--fn-fg-on-dark, light-dark(var(--dl-surface), var(--dl-fg)))"
+          color="var(--fn-fg-on-dark, light-dark(var(--vgk-role-surface), var(--vgk-role-fg)))"
           textTight
           textWrap="no-wrap"
           ellipsis

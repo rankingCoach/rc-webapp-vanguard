@@ -87,7 +87,7 @@ export const ResellerRadius: Story = {
     const previous = body.getAttribute(attribute);
 
     trigger.style.setProperty('--buttons-border-radius', '60px');
-    trigger.style.setProperty('--dl-ctl-radius', '6px');
+    trigger.style.setProperty('--vgk-role-ctl-radius', '6px');
 
     try {
       body.removeAttribute(attribute);
@@ -102,7 +102,7 @@ export const ResellerRadius: Story = {
       if (previous === null) body.removeAttribute(attribute);
       else body.setAttribute(attribute, previous);
       trigger.style.removeProperty('--buttons-border-radius');
-      trigger.style.removeProperty('--dl-ctl-radius');
+      trigger.style.removeProperty('--vgk-role-ctl-radius');
     }
   },
 };

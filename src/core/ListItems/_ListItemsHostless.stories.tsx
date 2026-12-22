@@ -13,7 +13,7 @@ export const RowPaint: StoryObj = {
     <ul>
       <ListItem item={{ title: 'First listing', highlighted: true }} scrollIntoView />
       <ListItem item={{ title: 'Second listing' }} hoverable />
-      <li data-testid="warning-role" hidden style={{ color: 'var(--dl-warn-fg)' }} />
+      <li data-testid="warning-role" hidden style={{ color: 'var(--vgk-role-warn-fg)' }} />
     </ul>
   ),
   play: async ({ canvasElement }) => {

@@ -4,7 +4,7 @@ $PADDING_X: 24px;
 
 .container {
   position: relative;
-  font-family: var(--theme-typeface, var(--dl-font-sans));
+  font-family: var(--theme-typeface, var(--vgk-role-font-sans));
   color: var(--text-color);
   line-height: 1.7;
 }
@@ -86,37 +86,37 @@ $PADDING_X: 24px;
 
 body[data-design-language]:where([data-design-language='default']) {
   .container {
-    color: var(--text-color, var(--dl-fg));
+    color: var(--text-color, var(--vgk-role-fg));
   }
 
   .scroller {
-    border-color: var(--fn-brd-gl, var(--dl-line));
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    border-color: var(--fn-brd-gl, var(--vgk-role-line));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
 
     &:hover {
-      border-color: var(--fn-fg-cta, var(--dl-accent));
+      border-color: var(--fn-fg-cta, var(--vgk-role-accent));
 
       &.disabled {
-        border-color: var(--fn-brd-gl, var(--dl-line));
+        border-color: var(--fn-brd-gl, var(--vgk-role-line));
       }
     }
 
     &.focused {
-      border-color: var(--fn-bg-cta, var(--dl-accent));
+      border-color: var(--fn-bg-cta, var(--vgk-role-accent));
     }
 
     &.error {
-      border-color: var(--e500, var(--dl-err-fg));
+      border-color: var(--e500, var(--vgk-role-err-fg));
     }
 
     &.disabled {
-      border-color: var(--fn-brd-gl, var(--dl-line));
-      background: var(--fn-bg-disabled, var(--dl-tint));
-      background-color: var(--fn-bg-disabled, var(--dl-tint));
+      border-color: var(--fn-brd-gl, var(--vgk-role-line));
+      background: var(--fn-bg-disabled, var(--vgk-role-tint));
+      background-color: var(--fn-bg-disabled, var(--vgk-role-tint));
     }
   }
 
   .placeholder {
-    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+    color: var(--fn-fg-lightest, var(--vgk-role-fg-muted));
   }
 }

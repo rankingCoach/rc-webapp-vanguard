@@ -19,8 +19,8 @@
 }
 
 body[data-design-language='default'] .mask {
-  background-color: var(--fn-bg-var, var(--dl-surface-variant));
-  color: var(--fn-fg, var(--dl-fg));
+  background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
+  color: var(--fn-fg, var(--vgk-role-fg));
 }
 
 // Design language: the digits sit on the pill's own fill (no grey box of their own). After the default look's block

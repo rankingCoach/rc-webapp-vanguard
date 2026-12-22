@@ -112,18 +112,18 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --bundle-badge-headline-ink: var(--dl-accent);
+  --bundle-badge-headline-ink: var(--vgk-role-accent);
 
   .bundleRing {
-    border: $x5 solid var(--a1300, var(--dl-data-alt));
+    border: $x5 solid var(--a1300, var(--vgk-role-data-alt));
   }
 
   .bundleInner {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   .bundleBtn {
-    color: var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))) !important;
+    color: var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg))) !important;
 
     :global([data-slot='text']) {
       color: inherit !important;
@@ -133,7 +133,7 @@ body[data-design-language]:where([data-design-language='default']) {
     &,
     &:active,
     &:hover {
-      background: var(--e500, var(--dl-err-fg)) !important;
+      background: var(--e500, var(--vgk-role-err-fg)) !important;
     }
 
     @supports (isolation: isolate) {
@@ -147,7 +147,7 @@ body[data-design-language]:where([data-design-language='default']) {
         z-index: -1;
         border-radius: inherit;
         pointer-events: none;
-        background-color: var(--dl-pop-shadow-color);
+        background-color: var(--vgk-role-pop-shadow-color);
         opacity: 0.6;
       }
     }

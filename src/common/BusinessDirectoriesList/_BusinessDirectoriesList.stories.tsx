@@ -360,7 +360,7 @@ export const HostlessDirectoryFilterCount: Story = {
     const button = within(canvasElement).getByRole('button', { name: /^Published/ });
     const caption = Array.from(button.querySelectorAll('[data-slot="text"]')).find((text) => /^\d+$/.test(text.textContent ?? ''))!;
     const previousColor = button.style.color;
-    button.style.color = 'var(--dl-accent)';
+    button.style.color = 'var(--vgk-role-accent)';
     let ink;
     try {
       ink = readPresetStyles(() => getComputedStyle(caption).color);

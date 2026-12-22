@@ -46,5 +46,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .icon { font-family: var(--icon-font-family, var(--dl-font-sans, system-ui)); }
+  .icon { font-family: var(--icon-font-family, var(--vgk-role-font-sans, system-ui)); }
 }

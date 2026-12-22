@@ -35,15 +35,15 @@
 body[data-design-language]:where([data-design-language='default']) {
   .container {
     --admin-only-host-ink: var(--w900);
-    background: rc_transparent(--w500, 0.06, var(--dl-warn-soft-base));
-    outline: $x0_125 dashed rc_transparent(--w500, 0.5, var(--dl-warn-soft-base));
+    background: rc_transparent(--w500, 0.06, var(--vgk-role-warn-soft-base));
+    outline: $x0_125 dashed rc_transparent(--w500, 0.5, var(--vgk-role-warn-soft-base));
   }
 
   .notice {
-    --w900: var(--admin-only-host-ink, var(--dl-warn-fg));
+    --w900: var(--admin-only-host-ink, var(--vgk-role-warn-fg));
   }
 
   .badge {
-    background: var(--w100, var(--dl-warn-soft));
+    background: var(--w100, var(--vgk-role-warn-soft));
   }
 }

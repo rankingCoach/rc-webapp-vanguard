@@ -105,7 +105,7 @@ export const CheckedAccentAndLabelFocus: Story = {
       <div style={{ '--fn-bg-cta': '#123456' } as CSSProperties}>
         <RadioButton {...common} inputName="themed" labelText="Themed" value="themed" />
       </div>
-      <span data-testid="reference" style={{ color: 'var(--dl-accent)', boxShadow: 'var(--dl-ring)' }} />
+      <span data-testid="reference" style={{ color: 'var(--vgk-role-accent)', boxShadow: 'var(--vgk-role-ring)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

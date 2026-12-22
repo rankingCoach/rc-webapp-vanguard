@@ -49,7 +49,7 @@ export const SelectionCount: StoryObj = {
     await expect(status).toHaveTextContent('1 of 1 row selected');
 
     const roleProbe = document.createElement('span');
-    roleProbe.style.color = 'var(--dl-fg-muted)';
+    roleProbe.style.color = 'var(--vgk-role-fg-muted)';
     canvasElement.append(roleProbe);
     try {
       const { defaultLookLight, defaultLookDark } = readPresetStyles(() => ({

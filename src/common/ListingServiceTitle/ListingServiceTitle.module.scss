@@ -72,7 +72,7 @@
     .smallAvatar {
       margin-left: -$x1_75;
       border-radius: 50%;
-      box-shadow: 0 0 0 $x0_25 var(--fn-bg-surface, var(--dl-surface));
+      box-shadow: 0 0 0 $x0_25 var(--fn-bg-surface, var(--vgk-role-surface));
     }
 
     .info {
@@ -95,11 +95,11 @@
     .connectInfo em {
       font-style: normal;
       font-weight: 600;
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --listing-service-account-ink: var(--dl-accent);
+  --listing-service-account-ink: var(--vgk-role-accent);
 }

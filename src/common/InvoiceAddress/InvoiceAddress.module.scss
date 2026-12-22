@@ -12,5 +12,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .invoice-address .address { color: var(--fn-fg-light, var(--dl-fg-muted)); }
+  .invoice-address .address { color: var(--fn-fg-light, var(--vgk-role-fg-muted)); }
 }

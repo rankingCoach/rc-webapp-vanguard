@@ -135,20 +135,20 @@ body[data-design-language]:where([data-design-language='default']) {
   .glass {
     background-color: color-mix(
       in srgb,
-      var(--fn-bg-dark, light-dark(var(--dl-fg), var(--dl-background))) 72%,
+      var(--fn-bg-dark, light-dark(var(--vgk-role-fg), var(--vgk-role-background))) 72%,
       transparent
     );
-    --status-badge-glass-ink: light-dark(var(--dl-background), var(--dl-fg));
+    --status-badge-glass-ink: light-dark(var(--vgk-role-background), var(--vgk-role-fg));
   }
 
   .gradient,
   .campaign-status-mask,
   .mask {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   .mask2 {
-    background-color: var(--fn-bg, var(--dl-surface));
+    background-color: var(--fn-bg, var(--vgk-role-surface));
   }
 }
 
@@ -156,13 +156,13 @@ body[data-design-language]:where([data-design-language='default']) {
   margin-left: 8px;
 }
 
-// Tone fill and ink. Classic has no `--dl-*` tokens, so each falls back to that token's own value (_design-language.scss).
+// Tone fill and ink. Classic has no role tokens, so each falls back to that token's own value (_design-language.scss).
 $status-badge-tones: (
-  success: (var(--dl-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent)), var(--dl-ok-fg, light-dark(#137a2a, #36c34f))),
-  warning: (var(--dl-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent)), var(--dl-warn-fg, light-dark(#9a5806, #ef8700))),
-  danger: (var(--dl-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent)), var(--dl-err-fg, light-dark(#c0271c, #fe6b5e))),
-  neutral: (var(--dl-neutral-soft, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 10%, transparent)), var(--dl-fg-muted, light-dark(#506586, #b9c5d8))),
-  accent: (var(--dl-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent)), var(--dl-accent-strong, var(--p700, light-dark(#00495d, #6db3ff)))),
+  success: (var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent)), var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f))),
+  warning: (var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent)), var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700))),
+  danger: (var(--vgk-role-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent)), var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e))),
+  neutral: (var(--vgk-role-neutral-soft, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 10%, transparent)), var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8))),
+  accent: (var(--vgk-role-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent)), var(--vgk-role-accent-strong, var(--p700, light-dark(#00495d, #6db3ff)))),
 );
 
 .status-badge {
@@ -217,7 +217,7 @@ $status-badge-tones: (
     // compatibility sheet does. Package 10 painted standalone ARCHIVED/DRAFT with a host --n700 and `neutral` with
     // --n400 first; designLanguage now paints this tone ink, the default look still the host pair when supplied.
     &[data-tone="neutral"] {
-      --status-badge-fg: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
+      --status-badge-fg: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
     }
   }
 }
@@ -291,16 +291,16 @@ $status-badge-host-paint: (
 .status-badge[data-look='default'][data-size='default'][data-tone='danger'] {
   --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
   --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
-  --status-badge-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)));
-  --status-badge-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)));
+  --status-badge-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--vgk-role-err-soft)));
+  --status-badge-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--vgk-role-err-fg)));
   background-color: var(--status-badge-fill);
   color: var(--status-badge-fg);
 }
 
 body[data-design-language]:where([data-design-language='default']) .status-badge[data-size='default'][data-tone] {
-  border: 1px solid var(--fn-divider-gl, var(--dl-line));
+  border: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
 
-  @each $name, $fill in (success: var(--dl-ok-soft), warning: var(--dl-warn-soft)) {
+  @each $name, $fill in (success: var(--vgk-role-ok-soft), warning: var(--vgk-role-warn-soft)) {
     &[data-tone='#{$name}'] {
       --status-badge-fill: color-mix(
         in srgb,
@@ -311,7 +311,7 @@ body[data-design-language]:where([data-design-language='default']) .status-badge
   }
 
   &[data-tone='danger'] {
-    border-color: var(--fn-divider-gl, var(--vgk-status-badge-danger-border-color, var(--dl-line)));
+    border-color: var(--fn-divider-gl, var(--vgk-status-badge-danger-border-color, var(--vgk-role-line)));
   }
 
   [data-slot='text'] {

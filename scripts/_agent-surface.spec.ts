@@ -636,7 +636,7 @@ describe('skill sections from the build', () => {
 
   it('says the layered sheet leaves the host font, and that functions of use-client entries are client references (review R-F1)', () => {
     expect(skill()).toMatch(/inherits the host's font/);
-    expect(skill()).toMatch(/--dl-font-sans` to the same family/);
+    expect(skill()).toMatch(/--vgk-role-font-sans` to the same family/);
     expect(skill()).toMatch(/a server component receives a client reference, not the function/);
   });
 

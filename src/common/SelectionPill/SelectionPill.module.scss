@@ -30,7 +30,7 @@
   padding: $x1 $x1 $x1 $x2_5;
   border-radius: $border-radius-full;
   background: var(--fn-bg-surface, #ffffff);
-  box-shadow: var(--dl-sh-pop);
+  box-shadow: var(--vgk-role-sh-pop);
 
   @include media("<mobile") {
     flex-wrap: wrap;
@@ -50,10 +50,10 @@
 // a text button in the accent
 .clear {
   flex: none;
-  color: var(--p500, var(--dl-accent-fallback)) !important;
+  color: var(--p500, var(--vgk-role-accent-fallback)) !important;
 
   span:global(.rc-text) {
-    color: var(--p500, var(--dl-accent-fallback)) !important;
+    color: var(--p500, var(--vgk-role-accent-fallback)) !important;
     font-weight: 600 !important;
   }
 }

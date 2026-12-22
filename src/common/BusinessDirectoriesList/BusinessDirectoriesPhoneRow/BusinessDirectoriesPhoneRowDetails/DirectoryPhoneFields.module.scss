@@ -27,7 +27,7 @@
   place-items: center;
   height: 18px;
   @include design-language {
-    color: var(--dl-ok-fg);
+    color: var(--vgk-role-ok-fg);
   }
 }
 
@@ -44,14 +44,14 @@
 .phone-field-differs {
   .phone-mark {
     @include design-language {
-      color: var(--dl-warn-fg);
+      color: var(--vgk-role-warn-fg);
     }
   }
 
   .phone-value :global(.rc-text) {
     font-weight: 600 !important;
     @include design-language {
-      color: var(--dl-warn-fg) !important;
+      color: var(--vgk-role-warn-fg) !important;
     }
   }
 }

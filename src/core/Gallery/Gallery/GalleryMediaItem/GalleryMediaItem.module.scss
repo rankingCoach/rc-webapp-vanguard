@@ -123,28 +123,28 @@
 }
 body[data-design-language]:where([data-design-language='default']) {
   .media-item-container {
-    --gallery-tile-inverse-ink: light-dark(var(--dl-background), var(--dl-fg));
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    --gallery-tile-inverse-ink: light-dark(var(--vgk-role-background), var(--vgk-role-fg));
+    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
     .media-item .overlay-options {
-      background-color: color-mix(in srgb, var(--fn-shadow, var(--dl-overlay-color)) 60%, transparent);
+      background-color: color-mix(in srgb, var(--fn-shadow, var(--vgk-role-overlay-color)) 60%, transparent);
 
       .overlay-option-text:hover {
-        background-color: color-mix(in srgb, var(--fn-bg-hov-i-gl, var(--dl-surface)) 20%, transparent);
+        background-color: color-mix(in srgb, var(--fn-bg-hov-i-gl, var(--vgk-role-surface)) 20%, transparent);
       }
 
       &.is-selected {
-        background-color: color-mix(in srgb, var(--fn-bg-cta, var(--dl-accent)) 30%, transparent);
-        border: $x0_25 solid var(--fn-bg-cta, var(--dl-accent));
+        background-color: color-mix(in srgb, var(--fn-bg-cta, var(--vgk-role-accent)) 30%, transparent);
+        border: $x0_25 solid var(--fn-bg-cta, var(--vgk-role-accent));
       }
 
       .action-container .action-divider {
-        border-bottom: 1px solid color-mix(in srgb, var(--fn-bg, var(--dl-surface)) 30%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--fn-bg, var(--vgk-role-surface)) 30%, transparent);
       }
     }
 
     .media-item .video-metadata-container {
-      background: linear-gradient(180deg, color-mix(in srgb, var(--fn-fg, var(--dl-fg)) 0%, transparent) 0%, var(--fn-bg-dark, var(--dl-overlay-color)) 126.79%);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--fn-fg, var(--vgk-role-fg)) 0%, transparent) 0%, var(--fn-bg-dark, var(--vgk-role-overlay-color)) 126.79%);
     }
   }
 }

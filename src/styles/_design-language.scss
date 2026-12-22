@@ -7,7 +7,7 @@
 // AI.AGENT.DESIGNLANGUAGE and ado mode are both on (src/helpers/is-design-language.ts). Without the attribute every rule
 // below is inert and the app renders as before.
 //
-// Token names: GEN's roles with a `--dl-` prefix (GEN `--glass` = `--dl-glass`), so they never meet another
+// Token names: GEN's roles as `role.*` knobs (GEN `--glass` = `role.glass`), so they never meet another
 // stylesheet's `--ring` or `--accent`. Colours read the theme first (`--p*`, `--agent-*`, `--shell-*`, `--cloud-*`, from
 // app/design/client-area/partner-themes/theme-values.json) and fall back to the RC values.
 //
@@ -39,7 +39,7 @@ $field-radius-multiline: $x2_5;
 }
 
 // The accepted look's theme-bound values for the components that carry it in every look: the host theme's colour first,
-// then a light and dark pair. The knobs fall back to them where no look attribute sets the `--dl-*` tokens.
+// then a light and dark pair. The knobs fall back to them where no look attribute sets the role tokens.
 @mixin every-look-values($name) {
   --#{$name}-panel-shadow: 0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent);
   --#{$name}-focus-ring: 0 0 0 2px var(--fn-bg-surface, light-dark(#ffffff, #f6f9fc)), 0 0 0 4px var(--p500, light-dark(#006a85, #358cff)), 0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent);
@@ -71,74 +71,74 @@ $field-radius-multiline: $x2_5;
 // Unscoped callers keep their classic color declarations and override them
 // under the look switch.
 @mixin cloud-ground($switch-scoped: true) {
-  $foreground: var(--fn-fg, var(--dl-fg));
+  $foreground: var(--fn-fg, var(--vgk-role-fg));
   @if not $switch-scoped {
     $foreground: var(--fn-fg, #263349);
   }
 
-  --vgk-ground-control-fill: var(--dl-glass);
-  --vgk-ground-control-fill-hov: var(--dl-glass-hov);
-  --vgk-ground-control-shadow: var(--dl-sh-ctl);
-  --vgk-ground-control-shadow-hov: var(--dl-sh-ctl-hov);
-  --vgk-ground-field-shadow: var(--dl-sh-field);
+  --vgk-ground-control-fill: var(--vgk-role-glass);
+  --vgk-ground-control-fill-hov: var(--vgk-role-glass-hov);
+  --vgk-ground-control-shadow: var(--vgk-role-sh-ctl);
+  --vgk-ground-control-shadow-hov: var(--vgk-role-sh-ctl-hov);
+  --vgk-ground-field-shadow: var(--vgk-role-sh-field);
   --vgk-ground-control-blur: none;
   --vgk-ground-control-fg: #{$foreground};
-  --button-muted-background-color: var(--dl-glass);
-  --button-muted-hover-background-color: var(--dl-glass-hov);
+  --button-muted-background-color: var(--vgk-role-glass);
+  --button-muted-hover-background-color: var(--vgk-role-glass-hov);
   --button-muted-blend-mode: normal;
   --button-muted-text-color: #{$foreground};
   // skeletons (SWP-08): glass with the field shadow on the cloud
-  --vgk-ground-skeleton-fill: var(--dl-glass);
-  --vgk-ground-skeleton-shadow: var(--dl-sh-field);
+  --vgk-ground-skeleton-fill: var(--vgk-role-glass);
+  --vgk-ground-skeleton-shadow: var(--vgk-role-sh-field);
   // notices (SWP-08, GST-14B): the glass strip on the cloud; 24 px is the pill of a one-line strip (48 high) and
   // keeps a strip of several lines from turning into a lens
-  --vgk-ground-notice-fill: var(--dl-glass);
-  --vgk-ground-notice-radius: var(--dl-r-2xl);
-  --vgk-ground-notice-shadow: var(--dl-sh-field);
+  --vgk-ground-notice-fill: var(--vgk-role-glass);
+  --vgk-ground-notice-radius: var(--vgk-role-r2xl);
+  --vgk-ground-notice-shadow: var(--vgk-role-sh-field);
   --vgk-ground-notice-blur: none;
   @include agents-ground-aliases;
   @if not $switch-scoped {
     @include design-language {
-      --vgk-ground-control-fg: var(--fn-fg, var(--dl-fg));
-      --button-muted-text-color: var(--fn-fg, var(--dl-fg));
+      --vgk-ground-control-fg: var(--fn-fg, var(--vgk-role-fg));
+      --button-muted-text-color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }
 
 // Controls inside a white surface (card, dialog, menu, pane): flat tinted, no shadow (GEN rule 4).
 @mixin card-ground($switch-scoped: true) {
-  $foreground: var(--fn-fg, var(--dl-fg));
-  $notice: var(--fn-bg-var, var(--dl-surface-variant));
+  $foreground: var(--fn-fg, var(--vgk-role-fg));
+  $notice: var(--fn-bg-var, var(--vgk-role-surface-variant));
   @if not $switch-scoped {
     $foreground: var(--fn-fg, #263349);
     $notice: var(--fn-bg-var, #f2f5f9);
   }
 
-  --vgk-ground-control-fill: var(--dl-tint);
-  --vgk-ground-control-fill-hov: var(--dl-tint-hov);
+  --vgk-ground-control-fill: var(--vgk-role-tint);
+  --vgk-ground-control-fill-hov: var(--vgk-role-tint-hov);
   --vgk-ground-control-shadow: none;
   --vgk-ground-control-shadow-hov: none;
   --vgk-ground-field-shadow: none;
   --vgk-ground-control-blur: none;
   --vgk-ground-control-fg: #{$foreground};
-  --button-muted-background-color: var(--dl-tint);
-  --button-muted-hover-background-color: var(--dl-tint-hov);
+  --button-muted-background-color: var(--vgk-role-tint);
+  --button-muted-hover-background-color: var(--vgk-role-tint-hov);
   --button-muted-blend-mode: normal;
   --button-muted-text-color: #{$foreground};
   // skeletons: the hover tint, flat
-  --vgk-ground-skeleton-fill: var(--dl-tint-hov);
+  --vgk-ground-skeleton-fill: var(--vgk-role-tint-hov);
   --vgk-ground-skeleton-shadow: none;
   // notices: a flat tile on the variant ground
   --vgk-ground-notice-fill: #{$notice};
-  --vgk-ground-notice-radius: var(--dl-r-md);
+  --vgk-ground-notice-radius: var(--vgk-role-r-md);
   --vgk-ground-notice-shadow: none;
   --vgk-ground-notice-blur: none;
   @include agents-ground-aliases;
   @if not $switch-scoped {
     @include design-language {
-      --vgk-ground-control-fg: var(--fn-fg, var(--dl-fg));
-      --button-muted-text-color: var(--fn-fg, var(--dl-fg));
-      --vgk-ground-notice-fill: var(--fn-bg-var, var(--dl-surface-variant));
+      --vgk-ground-control-fg: var(--fn-fg, var(--vgk-role-fg));
+      --button-muted-text-color: var(--fn-fg, var(--vgk-role-fg));
+      --vgk-ground-notice-fill: var(--fn-bg-var, var(--vgk-role-surface-variant));
     }
   }
 }
@@ -173,7 +173,7 @@ $field-radius-multiline: $x2_5;
   }
 
   tbody tr > * {
-    border-top: 1px solid var(--dl-line);
+    border-top: 1px solid var(--vgk-role-line);
   }
 
   tbody tr > :first-child {
@@ -197,50 +197,50 @@ $field-radius-multiline: $x2_5;
 
 // Controls on the ADO dark surface: white 16 % with white text (GEN rule 5).
 @mixin dark-ground {
-  --vgk-ground-control-fill: var(--dl-on-dark-sec);
-  --vgk-ground-control-fill-hov: var(--dl-on-dark-sec-hov);
+  --vgk-ground-control-fill: var(--vgk-role-on-dark-sec);
+  --vgk-ground-control-fill-hov: var(--vgk-role-on-dark-sec-hov);
   --vgk-ground-control-shadow: none;
   --vgk-ground-control-shadow-hov: none;
   --vgk-ground-field-shadow: none;
   --vgk-ground-control-blur: none;
   --vgk-ground-control-fg: var(--agent-surface-text, #ffffff);
-  --button-muted-background-color: var(--dl-on-dark-sec);
-  --button-muted-hover-background-color: var(--dl-on-dark-sec-hov);
+  --button-muted-background-color: var(--vgk-role-on-dark-sec);
+  --button-muted-hover-background-color: var(--vgk-role-on-dark-sec-hov);
   --button-muted-blend-mode: normal;
   --button-muted-text-color: var(--agent-surface-text, #ffffff);
-  --vgk-ground-skeleton-fill: var(--dl-on-dark-sec);
+  --vgk-ground-skeleton-fill: var(--vgk-role-on-dark-sec);
   --vgk-ground-skeleton-shadow: none;
-  --vgk-ground-notice-fill: var(--dl-on-dark-sec);
-  --vgk-ground-notice-radius: var(--dl-r-md);
+  --vgk-ground-notice-fill: var(--vgk-role-on-dark-sec);
+  --vgk-ground-notice-radius: var(--vgk-role-r-md);
   --vgk-ground-notice-shadow: none;
   --vgk-ground-notice-blur: none;
   @include agents-ground-aliases;
-  --agents-control-tint: var(--dl-on-dark-sec);
-  --agents-control-tint-hover: var(--dl-on-dark-sec-hov);
-  --agents-focus-ring: var(--dl-ring-dark);
+  --agents-control-tint: var(--vgk-role-on-dark-sec);
+  --agents-control-tint-hover: var(--vgk-role-on-dark-sec-hov);
+  --agents-focus-ring: var(--vgk-role-ring-dark);
 }
 
 // A white card on the cloud: the one card shadow, no line, and the card ground for what it holds (GEN rules 2, 4).
 @mixin card-surface($radius: $card-radius-page) {
   @include design-language {
     border-radius: $radius;
-    box-shadow: var(--dl-sh-card);
+    box-shadow: var(--vgk-role-sh-card);
     @include card-ground;
   }
 }
 
 // A control's shape in the default look: the reseller's shape variables stay outermost, so a project override of
-// --dl-ctl-radius / --dl-ctl-corner applies only where the theme sets none (R1-12 F4). Next to the plain read, which
+// --vgk-role-ctl-radius / --vgk-role-ctl-corner applies only where the theme sets none (R1-12 F4). Next to the plain read, which
 // keeps the classic CSS as it is.
 @mixin control-radius($fallback: 999px) {
   @include design-language {
-    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, #{$fallback}));
+    border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$fallback}));
   }
 }
 
 @mixin control-corner($fallback: round) {
   @include design-language {
-    corner-shape: var(--button-corner-shape, var(--dl-ctl-corner, #{$fallback}));
+    corner-shape: var(--button-corner-shape, var(--vgk-role-ctl-corner, #{$fallback}));
   }
 }
 
@@ -248,8 +248,8 @@ $field-radius-multiline: $x2_5;
 @mixin control-chip {
   @include design-language {
     border: 0;
-    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
-    corner-shape: var(--button-corner-shape, var(--dl-ctl-corner));
+    border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius));
+    corner-shape: var(--button-corner-shape, var(--vgk-role-ctl-corner));
     background: var(--vgk-ground-control-fill);
     box-shadow: var(--vgk-ground-control-shadow);
     backdrop-filter: var(--vgk-ground-control-blur);
@@ -263,7 +263,7 @@ $field-radius-multiline: $x2_5;
 }
 
 // A round tinted icon button inside a white surface: the card pencils (EditableCard, HoverableCard) and the quiet row
-// actions (GST-23, GST-41, GST-65): 32 px, `--dl-tint`, hover `--dl-tint-hov`, the one focus ring. Apply it to the
+// actions (GST-23, GST-41, GST-65): 32 px, `--vgk-role-tint`, hover `--vgk-role-tint-hov`, the one focus ring. Apply it to the
 // button element; it works for every Vanguard button type: the fill is set directly, and the card ground re-points the
 // variables a muted button reads (its fill and the shared layer's shadow).
 @mixin tinted-icon-button($size: $x4) {
@@ -275,15 +275,15 @@ $field-radius-multiline: $x2_5;
     height: $size;
     padding: 0;
     border-radius: 50%;
-    background: var(--dl-tint);
+    background: var(--vgk-role-tint);
 
     &:hover:not(:disabled) {
-      background: var(--dl-tint-hov);
+      background: var(--vgk-role-tint-hov);
     }
 
     &:focus-visible {
       outline: none;
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }
@@ -331,17 +331,17 @@ $field-radius-multiline: $x2_5;
   border-radius: 50%;
 
   @if $tone == danger {
-    background: var(--dl-err-soft);
-    color: var(--dl-err-fg);
+    background: var(--vgk-role-err-soft);
+    color: var(--vgk-role-err-fg);
   } @else {
-    background: var(--dl-tint);
+    background: var(--vgk-role-tint);
     @if $switch-scoped {
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     } @else {
       color: var(--fn-fg-light, #506586);
 
       @include design-language {
-        color: var(--fn-fg-light, var(--dl-fg-muted));
+        color: var(--fn-fg-light, var(--vgk-role-fg-muted));
       }
     }
   }
@@ -353,12 +353,12 @@ $field-radius-multiline: $x2_5;
   line-height: 24px !important;
   font-weight: 700 !important;
   @if $switch-scoped {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   } @else {
     color: var(--fn-fg, #263349);
 
     @include design-language {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }
@@ -368,12 +368,12 @@ $field-radius-multiline: $x2_5;
   font-size: 14px !important;
   line-height: 21px !important;
   @if $switch-scoped {
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
   } @else {
     color: var(--fn-fg-light, #506586) !important;
 
     @include design-language {
-      color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
     }
   }
 }
@@ -381,8 +381,8 @@ $field-radius-multiline: $x2_5;
 // The selected state of chips, segments, tabs and menu items (GEN rule 8).
 @mixin control-selected {
   @include design-language {
-    background: var(--dl-selected);
-    color: var(--dl-selected-fg);
+    background: var(--vgk-role-selected);
+    color: var(--vgk-role-selected-fg);
     box-shadow: none;
   }
 }
@@ -392,7 +392,7 @@ $field-radius-multiline: $x2_5;
   @include design-language {
     &:focus-visible {
       outline: none;
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }
@@ -401,7 +401,7 @@ $field-radius-multiline: $x2_5;
 // Never next to review stars, never for errors, never the main action on white.
 @mixin highlight-fill {
   @include design-language {
-    background: var(--agent-accent, var(--dl-hi-fallback));
-    color: var(--agent-accent-text, var(--dl-hi-on-fallback));
+    background: var(--agent-accent, var(--vgk-role-hi-fallback));
+    color: var(--agent-accent-text, var(--vgk-role-hi-on-fallback));
   }
 }

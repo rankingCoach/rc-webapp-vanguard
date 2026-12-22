@@ -80,7 +80,7 @@ export const knobsDoc = (facts, { marker, pages = new Set() } = {}) => {
     '',
     '# Component knobs (`--vgk-*`)',
     '',
-    `${facts.count} custom properties in ${facts.components.length} groups. Each component reads its own knobs.${facts.undeclared ? ` The looks declare ${facts.onSwitch} of them on the switch element (\`body[data-design-language]\`); ${facts.undeclared.length} are declared nowhere and the component's own fallback applies until a host sets them.` : ''} A host sets a knob on the switch element (in \`@layer vanguard.config\` with the layered sheet) to change that component everywhere. Values below are the default look's; \`var(--dl-*)\` values follow the role tokens of the look (docs/theme/host-theme.template.css).`,
+    `${facts.count} custom properties in ${facts.components.length} groups. Each component reads its own knobs.${facts.undeclared ? ` The looks declare ${facts.onSwitch} of them on the switch element (\`body[data-design-language]\`); ${facts.undeclared.length} are declared nowhere and the component's own fallback applies until a host sets them.` : ''} A host sets a knob on the switch element (in \`@layer vanguard.config\` with the layered sheet) to change that component everywhere. Values below are the default look's; \`var(--vgk-role-*)\` values follow the role tokens of the look (docs/theme/host-theme.template.css).`,
     '',
     'A group is the component folder of the Sass file that declares the knob. Groups without a page are shared internals or families of components.',
     '',

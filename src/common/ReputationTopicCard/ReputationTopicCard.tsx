@@ -58,7 +58,7 @@ export const ReputationTopicCard = ({
             <Text
               type={isCardsPhone ? TextTypes.heading4 : TextTypes.heading3}
               fontWeight={FontWeights.bold}
-              color="var(--p500, var(--dl-accent, LinkText))"
+              color="var(--p500, var(--vgk-role-accent, LinkText))"
               className={styles.topicCardHeaderText}
               translate={false}
             >
@@ -110,7 +110,7 @@ export const ReputationTopicCard = ({
                 </span>
                 <Icon
                   className={classNames(styles.disclosureIcon, expanded && styles.disclosureIconExpanded)}
-                  color={designLanguage ? 'var(--dl-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
+                  color={designLanguage ? 'var(--vgk-role-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
                 >
                   {IconNames.caretDown}
                 </Icon>

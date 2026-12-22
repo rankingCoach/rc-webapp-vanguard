@@ -11,7 +11,7 @@ export const SpinnerPaint: StoryObj = {
   render: () => (
     <>
       <Loader loading testId="spinner" />
-      <div data-testid="spinner-ink" style={{ color: 'var(--dl-fg)' }} />
+      <div data-testid="spinner-ink" style={{ color: 'var(--vgk-role-fg)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

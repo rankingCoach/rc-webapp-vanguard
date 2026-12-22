@@ -65,7 +65,7 @@ const controlStates = (scheme: Scheme): StoryObj => ({
     style.setProperty('--p500', '#005577');
     try {
       await expect(getComputedStyle(swatch).boxShadow).toContain('rgb(0, 85, 119) 0px 0px 0px 4px');
-      await expect(computedPaint('color', 'rgb(var(--dl-accent-rgb))')).toBe('rgb(0, 98, 255)');
+      await expect(computedPaint('color', 'rgb(var(--vgk-role-accent-rgb))')).toBe('rgb(0, 98, 255)');
       style.setProperty('--p500-rgb', 'initial');
       const halo = (base: string) => computedPaint('boxShadow', `0 0 0 7px color-mix(in srgb, ${base} 18%, transparent)`);
       await expect(getComputedStyle(swatch).boxShadow).toContain(halo('#005577'));
@@ -91,7 +91,7 @@ const OverlayConsumers = () => {
       <ToggleChip pressed onToggle={() => undefined}>Selected chip</ToggleChip>
       <WaitRing />
       {/* The shared skeleton highlight has no internal consumers yet. */}
-      <div data-testid="skeleton-highlight" style={{ backgroundColor: 'var(--dl-skeleton-highlight)' }}>Skeleton highlight</div>
+      <div data-testid="skeleton-highlight" style={{ backgroundColor: 'var(--vgk-role-skeleton-highlight)' }}>Skeleton highlight</div>
       <button type="button" onClick={() => setOpen(true)}>Open drawer</button>
       <Drawer open={open} variant="temporary" onClose={() => setOpen(false)}>
         Drawer content
@@ -171,15 +171,15 @@ const surfaceStates = (scheme: Scheme): StoryObj => ({
   globals: { theme: scheme },
   beforeEach: activateDesignLanguage,
   render: () => (
-    <section data-testid="shared-surface" style={{ backgroundColor: 'var(--dl-surface)', color: 'var(--dl-fg)' }}>
+    <section data-testid="shared-surface" style={{ backgroundColor: 'var(--vgk-role-surface)', color: 'var(--vgk-role-fg)' }}>
       Surface
       <div
         data-testid="variant-surface"
-        style={{ backgroundColor: 'var(--dl-surface-variant)', color: 'var(--dl-fg-muted)' }}
+        style={{ backgroundColor: 'var(--vgk-role-surface-variant)', color: 'var(--vgk-role-fg-muted)' }}
       >
         Variant surface
       </div>
-      <span data-testid="danger-hover-base" style={{ backgroundColor: 'var(--dl-danger-action-hover-base)' }}>
+      <span data-testid="danger-hover-base" style={{ backgroundColor: 'var(--vgk-role-danger-action-hover-base)' }}>
         Danger hover mix base
       </span>
     </section>
@@ -277,36 +277,36 @@ export const StatusDark = statusStates('dark');
 const scoreColors = [
   {
     level: 'bad',
-    dotColor: 'var(--dl-score-bad)',
-    labelColor: 'var(--dl-score-bad-fg)',
+    dotColor: 'var(--vgk-role-score-bad)',
+    labelColor: 'var(--vgk-role-score-bad-fg)',
     light: { dot: '#f44034', ink: '#c0271c' },
     dark: { dot: '#ff5242', ink: '#fe6b5e' },
   },
   {
     level: 'unstable',
-    dotColor: 'var(--dl-score-unstable)',
-    labelColor: 'var(--dl-score-unstable-fg)',
+    dotColor: 'var(--vgk-role-score-unstable)',
+    labelColor: 'var(--vgk-role-score-unstable-fg)',
     light: { dot: '#e14d12', ink: '#a8380b' },
     dark: { dot: '#f76d21', ink: '#f76d21' },
   },
   {
     level: 'stable',
-    dotColor: 'var(--dl-score-stable)',
-    labelColor: 'var(--dl-score-stable-fg)',
+    dotColor: 'var(--vgk-role-score-stable)',
+    labelColor: 'var(--vgk-role-score-stable-fg)',
     light: { dot: '#db7d0a', ink: '#9a5806' },
     dark: { dot: '#ffcf5e', ink: '#ffcf5e' },
   },
   {
     level: 'good',
-    dotColor: 'var(--dl-score-good)',
-    labelColor: 'var(--dl-score-good-fg)',
+    dotColor: 'var(--vgk-role-score-good)',
+    labelColor: 'var(--vgk-role-score-good-fg)',
     light: { dot: '#259a87', ink: '#17695c' },
     dark: { dot: '#6accb8', ink: '#6accb8' },
   },
   {
     level: 'excellent',
-    dotColor: 'var(--dl-score-excellent)',
-    labelColor: 'var(--dl-score-excellent-fg)',
+    dotColor: 'var(--vgk-role-score-excellent)',
+    labelColor: 'var(--vgk-role-score-excellent-fg)',
     light: { dot: '#1ba138', ink: '#137a2a' },
     dark: { dot: '#36c34f', ink: '#36c34f' },
   },

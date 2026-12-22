@@ -7,6 +7,6 @@
 
 .accent > span {
   @include design-language {
-    color: light-dark(var(--dl-accent-strong), var(--fn-fg-cta, var(--dl-accent-strong-fallback)));
+    color: light-dark(var(--vgk-role-accent-strong), var(--fn-fg-cta, var(--vgk-role-accent-strong-fallback)));
   }
 }

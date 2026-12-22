@@ -185,7 +185,7 @@
  
    .button-text,
    .button-icon {
-     font-family: var(--buttons-typeface, var(--dl-font-sans));
+     font-family: var(--buttons-typeface, var(--vgk-role-font-sans));
      font-size: var(--label-height);
      // Taller than the label so accents (Î, Ä) and descenders (g, Ș) aren't clipped by overflow: hidden;
      // the button height comes from --label-height, so the extra 7px overflows into the padding, centred.
@@ -607,7 +607,7 @@
  // The look selector adds specificity. Keep these fallbacks below the inverted variants' state rules.
  #{$design-language-selector}:where([data-design-language='default']) :where(.button) {
    .button-text {
-     color: var(--text-color, var(--dl-fg));
+     color: var(--text-color, var(--vgk-role-fg));
    }
 
    .button-text,
@@ -617,14 +617,14 @@
 
    .button-icon,
    [class^="icon-"] {
-     font-family: var(--icon-font-family, var(--dl-font-sans)) !important;
+     font-family: var(--icon-font-family, var(--vgk-role-font-sans)) !important;
    }
 
    @each $type, $ripple-ink in (
-     default: var(--dl-fg),
-     secondary: var(--dl-fg),
-     primary: var(--dl-surface),
-     shimmer: var(--button-shimmer-text-color, var(--dl-surface))
+     default: var(--vgk-role-fg),
+     secondary: var(--vgk-role-fg),
+     primary: var(--vgk-role-surface),
+     shimmer: var(--button-shimmer-text-color, var(--vgk-role-surface))
    ) {
      &.button-#{$type} {
        .material-ink {
@@ -634,7 +634,7 @@
        &.disabled,
        &:disabled {
          .button-icon svg path {
-           fill: var(--button-#{$type}-disabled-text-color, var(--dl-fg-muted));
+           fill: var(--button-#{$type}-disabled-text-color, var(--vgk-role-fg-muted));
          }
        }
      }
@@ -646,17 +646,17 @@
      }
    }
 
-   @each $name, $ink in (ado: var(--agent-base, var(--dl-accent)), neutral: var(--fn-fg, var(--dl-fg))) {
+   @each $name, $ink in (ado: var(--agent-base, var(--vgk-role-accent)), neutral: var(--fn-fg, var(--vgk-role-fg))) {
      &.button-default.text-color-#{$name}:not(:disabled):not(.disabled) {
        --default-text-color: #{$ink};
-       --default-text-hover-color: color-mix(in oklch, var(--default-text-color), var(--dl-pop-shadow-color) 25%);
+       --default-text-hover-color: color-mix(in oklch, var(--default-text-color), var(--vgk-role-pop-shadow-color) 25%);
      }
    }
 
    &.button-shimmer {
-     background-color: var(--button-shimmer-background-color, var(--dl-accent));
+     background-color: var(--button-shimmer-background-color, var(--vgk-role-accent));
      border: $x0_125 solid var(--button-shimmer-border-color, transparent);
-     color: var(--button-shimmer-text-color, var(--dl-surface));
+     color: var(--button-shimmer-text-color, var(--vgk-role-surface));
 
      .button-text {
        color: inherit;
@@ -664,8 +664,8 @@
 
      &:hover,
      &:active:not(:disabled):not(.disabled) {
-       background-color: var(--button-shimmer-hover-background-color, color-mix(in oklab, var(--dl-accent) 90%, transparent));
-       color: var(--button-shimmer-hover-text-color, var(--dl-surface));
+       background-color: var(--button-shimmer-hover-background-color, color-mix(in oklab, var(--vgk-role-accent) 90%, transparent));
+       color: var(--button-shimmer-hover-text-color, var(--vgk-role-surface));
 
        .button-text {
          color: inherit;
@@ -682,9 +682,9 @@
 
      &.disabled,
      &:disabled {
-       background-color: rc_transparent(--button-shimmer-disabled-background-color, 0.5, var(--dl-tint));
-       border: $x0_125 solid var(--button-shimmer-disabled-border-color, var(--dl-line));
-       color: var(--button-shimmer-disabled-text-color, var(--dl-fg-muted));
+       background-color: rc_transparent(--button-shimmer-disabled-background-color, 0.5, var(--vgk-role-tint));
+       border: $x0_125 solid var(--button-shimmer-disabled-border-color, var(--vgk-role-line));
+       color: var(--button-shimmer-disabled-text-color, var(--vgk-role-fg-muted));
 
        .button-text {
          color: inherit;
@@ -720,7 +720,7 @@
 
        &.disabled,
        &:disabled {
-         --vanguard-button-disabled-ink: var(--button-#{$type}-disabled-text-color, var(--dl-fg-muted));
+         --vanguard-button-disabled-ink: var(--button-#{$type}-disabled-text-color, var(--vgk-role-fg-muted));
 
          @if $type == primary {
            color: var(--vanguard-button-disabled-ink);
@@ -738,8 +738,8 @@
            --vanguard-button-disabled-host-fill: #{rc_transparent(--button-#{$type}-disabled-background-color, 0.5)};
            --vanguard-button-disabled-rgb-fill: rgba(var(--button-#{$type}-disabled-background-color-rgb), 0.5);
            background-color: var(--vanguard-button-disabled-host-fill,
-             var(--vanguard-button-disabled-rgb-fill, color-mix(in srgb, var(--dl-tint) 50%, transparent)));
-           border: $x0_125 solid var(--button-#{$type}-disabled-border-color, var(--dl-line));
+             var(--vanguard-button-disabled-rgb-fill, color-mix(in srgb, var(--vgk-role-tint) 50%, transparent)));
+           border: $x0_125 solid var(--button-#{$type}-disabled-border-color, var(--vgk-role-line));
          }
        }
      }

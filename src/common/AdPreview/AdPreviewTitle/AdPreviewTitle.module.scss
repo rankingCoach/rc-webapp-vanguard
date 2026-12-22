@@ -23,6 +23,6 @@
   background: var(--fn-bg-var);
 
   @include design-language {
-    background: var(--fn-bg-var, var(--dl-tint));
+    background: var(--fn-bg-var, var(--vgk-role-tint));
   }
 }

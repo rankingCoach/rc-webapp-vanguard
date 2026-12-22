@@ -192,7 +192,7 @@ export const packageFacts = ({ root = ROOT, distDir } = {}) => {
 
 /**
  * The looks and the theme tokens, from the knobs registry and its generated TS (src/vanguard-config): the presets, the
- * DOM switch that selects a look, the host's colour-scheme switch, and the design-language role tokens (`--dl-*`) with
+ * DOM switch that selects a look, the host's colour-scheme switch, and the design-language role tokens (`--vgk-role-*`) with
  * their light and dark values of the default look. Null when the registry is not there.
  */
 const plainCss = (v) => (typeof v === 'string' && !/#\{|\$[a-z]/i.test(v) ? v : null);

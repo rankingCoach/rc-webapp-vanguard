@@ -61,13 +61,13 @@
       --vanguard-action-bar-title-weight: var(--vgk-action-bar-title-weight, 600);
       font-size: var(--vgk-action-bar-title-size, 14px);
       line-height: var(--vgk-action-bar-title-line-height, 21px);
-      color: var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)));
+      color: var(--fn-fg, var(--vgk-role-fg, light-dark(#263349, #f6f9fc)));
     }
 
     .description [data-slot="text"] {
       font-size: var(--vgk-action-bar-description-size, 13px);
       line-height: var(--vgk-action-bar-description-line-height, 19px);
-      color: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
     }
 
     @media (max-width: 767px) {
@@ -106,18 +106,18 @@
 
 body[data-design-language='default'] .infoBox > :first-child > [data-slot='icon'] {
   &[data-icon='info'] {
-    color: var(--p500, var(--dl-accent));
+    color: var(--p500, var(--vgk-role-accent));
   }
 
   &[data-icon='check'] {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   &[data-icon='warning'] {
-    color: var(--w500, var(--dl-warn-fg));
+    color: var(--w500, var(--vgk-role-warn-fg));
   }
 
   &[data-icon='exclamation'] {
-    color: var(--e500, var(--dl-err-fg));
+    color: var(--e500, var(--vgk-role-err-fg));
   }
 }

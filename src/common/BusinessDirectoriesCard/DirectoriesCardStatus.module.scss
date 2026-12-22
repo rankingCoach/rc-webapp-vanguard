@@ -46,8 +46,8 @@
   // the tint only on hover. It keeps Vanguard's muted button, so only its variables change.
   @include design-language {
     --button-muted-background-color: transparent;
-    --button-muted-hover-background-color: var(--dl-tint);
-    --button-muted-text-color: var(--p700, var(--dl-accent-strong-fallback));
+    --button-muted-hover-background-color: var(--vgk-role-tint);
+    --button-muted-text-color: var(--p700, var(--vgk-role-accent-strong-fallback));
     --vgk-ground-control-shadow: none;
     --vgk-ground-control-shadow-hov: none;
   }

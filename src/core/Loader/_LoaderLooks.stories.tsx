@@ -238,7 +238,7 @@ const defaultLook =
     const { page, veil, disc } = find(canvasElement);
     const veilOf = (color: string) =>
       computed(canvasElement, 'backgroundColor', `color-mix(in srgb, ${color} 45%, transparent)`);
-    await expect(getComputedStyle(disc).boxShadow).toBe(computed(canvasElement, 'boxShadow', 'var(--dl-sh-pop)'));
+    await expect(getComputedStyle(disc).boxShadow).toBe(computed(canvasElement, 'boxShadow', 'var(--vgk-role-sh-pop)'));
     await expect(getComputedStyle(veil).backgroundColor).toBe(veilOf(themed));
     page.style.setProperty('--fn-shadow', '#123456');
     await expect(getComputedStyle(veil).backgroundColor).toBe(veilOf('#123456'));

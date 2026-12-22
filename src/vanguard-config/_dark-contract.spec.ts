@@ -190,10 +190,10 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
     }
   });
 
-  test('unit 2 proof rows: the glass reads the theme surface, its hostless dark comes from the paired dl.surface', () => {
-    expect(paired.map((k) => k.id)).toEqual(expect.arrayContaining(['dl.surface']));
+  test('unit 2 proof rows: the glass reads the theme surface, its hostless dark comes from the paired role.surface', () => {
+    expect(paired.map((k) => k.id)).toEqual(expect.arrayContaining(['role.surface']));
     const byId = new Map(registry.knobs.map((k) => [k.id, k]));
-    for (const id of ['dl.glass', 'dl.glassHov']) expect(byId.get(id)?.designLanguage, id).toMatch(/var\(--fn-bg-surface, var\(--dl-surface\)\)/);
+    for (const id of ['role.glass', 'role.glassHov']) expect(byId.get(id)?.designLanguage, id).toMatch(/var\(--fn-bg-surface, var\(--vgk-role-surface\)\)/);
   });
 
   test('the generated sheets on disk are the rendered ones', () => {
@@ -281,8 +281,8 @@ const colourForm = (raw: string): 'fixed' | 'fallback' | null => {
 
 /** A knob name built at run time: the strict-namespace gate allows only registered --vgk-* names in source text. */
 const FAKE = `--${'vgk'}-x`;
-/** Same for --dl-* fixture names (the --dl-* read gate allows only registered or component-scoped names). */
-const DL = `--${'dl'}-`;
+/** Same for role fixture names (the role read gate allows only registered or component-scoped names). */
+const DL = `--${'vgk'}-role-`;
 
 describe('dark debt: fixed colours in the default look only shrink (dark-fixed-colour-debt.json)', () => {
   test('fixture: colour forms', () => {
@@ -484,8 +484,8 @@ describe('fixed by design: registry darkFixed / darkFixedSass, strict both ways'
     ]);
   });
 
-  test('proof row: dl.onDarkSecHov is fixed by design', () => {
-    expect(registry.knobs.find((k) => k.id === 'dl.onDarkSecHov')?.darkFixed).toMatch(REASON);
+  test('proof row: role.onDarkSecHov is fixed by design', () => {
+    expect(registry.knobs.find((k) => k.id === 'role.onDarkSecHov')?.darkFixed).toMatch(REASON);
   });
 
   test('generated docs list every pair and every fixed-by-design row with its reason', () => {
@@ -579,8 +579,8 @@ describe('channel roles: raw triplets paired by scheme-scoped rules (host html[d
     );
   });
 
-  test('proof row: dl.accentRgb is a channel pair (dark = the #358cff accent fallback, theme var first)', () => {
-    const k = registry.knobs.find((x) => x.id === 'dl.accentRgb');
+  test('proof row: role.accentRgb is a channel pair (dark = the #358cff accent fallback, theme var first)', () => {
+    const k = registry.knobs.find((x) => x.id === 'role.accentRgb');
     expect(k).toMatchObject({ channels: true, dark: 'var(--p500-rgb, 53, 140, 255)' });
   });
 });
@@ -754,15 +754,15 @@ describe('overlay preset: default column under [data-design-language=default]', 
 
 describe('one focus-ring source in the shadcn look (review 4.2)', () => {
   const RING_LITERAL = /oklch\(0\.708 0 0 \/ 50%\)|oklch\(0\.556 0 0 \/ 50%\)/;
-  test('the ring colour literal lives in the dl.ringColor role only; --dl-ring reads the role', () => {
+  test('the ring colour literal lives in the role.ringColor role only; --vgk-role-ring reads the role', () => {
     const holders = tokens.filter((k) => RING_LITERAL.test(`${k.default ?? ''} ${k.defaultDark ?? ''}`)).map((k) => k.id);
-    expect(holders).toEqual(['dl.ringColor']);
-    expect(tokens.find((k) => k.id === 'dl.ring')?.default).toContain('var(--dl-ring-color)');
+    expect(holders).toEqual(['role.ringColor']);
+    expect(tokens.find((k) => k.id === 'role.ring')?.default).toContain('var(--vgk-role-ring-color)');
   });
 
   test('the field focus ring defaults to the role; field.focusRingColor stays an override', () => {
     const scss = fs.readFileSync(path.join(repoRoot, 'src/core/_internal/InputBase/InputBase.scss'), 'utf8');
-    expect(scss).toContain('var(--vgk-field-focus-ring-color, var(--dl-ring-color))');
+    expect(scss).toContain('var(--vgk-field-focus-ring-color, var(--vgk-role-ring-color))');
     const knob = tokens.find((k) => k.id === 'field.focusRingColor');
     expect(knob?.default).toBeUndefined();
   });
@@ -783,8 +783,8 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
       .map((k) => k.id);
   };
 
-  test('changing --dl-accent in the shadcn look re-tints the primary family (button, switch, checkbox, radio, slider, calendar)', () => {
-    expect(retinted('--dl-accent')).toEqual(
+  test('changing --vgk-role-accent in the shadcn look re-tints the primary family (button, switch, checkbox, radio, slider, calendar)', () => {
+    expect(retinted('--vgk-role-accent')).toEqual(
       expect.arrayContaining([
         'button.primaryFill',
         'button.primaryHoverFill',
@@ -798,8 +798,8 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
     );
   });
 
-  test('changing --dl-line re-tints every card and overlay border', () => {
-    expect(retinted('--dl-line')).toEqual(
+  test('changing --vgk-role-line re-tints every card and overlay border', () => {
+    expect(retinted('--vgk-role-line')).toEqual(
       expect.arrayContaining([
         'dashboardCard.borderColor',
         'hoverableCard.borderColor',
@@ -810,8 +810,8 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
     );
   });
 
-  test('G19 roles: --dl-input, --dl-input-fill, --dl-accent-on, --dl-tint-on re-tint their rows', () => {
-    expect(retinted('--dl-input')).toEqual(
+  test('G19 roles: --vgk-role-input, --vgk-role-input-fill, --vgk-role-accent-on, --vgk-role-tint-on re-tint their rows', () => {
+    expect(retinted('--vgk-role-input')).toEqual(
       expect.arrayContaining([
         'field.borderColor',
         'checkBox.borderColor',
@@ -823,10 +823,10 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
         'modal.footerSecondaryHoverBorderColor',
       ]),
     );
-    expect(retinted('--dl-input-fill')).toEqual(
+    expect(retinted('--vgk-role-input-fill')).toEqual(
       expect.arrayContaining(['field.fill', 'field.hoverFill', 'button.outlineFill', 'modal.footerSecondaryFill']),
     );
-    expect(retinted('--dl-accent-on')).toEqual(
+    expect(retinted('--vgk-role-accent-on')).toEqual(
       expect.arrayContaining([
         'button.primaryInk',
         'button.primaryHoverInk',
@@ -834,7 +834,7 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
         'dateCalendar.selectedInk',
       ]),
     );
-    expect(retinted('--dl-tint-on')).toEqual(
+    expect(retinted('--vgk-role-tint-on')).toEqual(
       expect.arrayContaining([
         'button.outlineInk',
         'button.outlineHoverInk',
@@ -845,10 +845,10 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
     );
   });
 
-  test('changing --dl-tint / --dl-fg re-tints the muted and ink families', () => {
-    expect(retinted('--dl-tint')).toEqual(
+  test('changing --vgk-role-tint / --vgk-role-fg re-tints the muted and ink families', () => {
+    expect(retinted('--vgk-role-tint')).toEqual(
       expect.arrayContaining(['button.mutedFill', 'button.mutedHoverFill', 'button.ghostHoverFill']),
     );
-    expect(retinted('--dl-fg')).toEqual(expect.arrayContaining(['alert.textInk', 'tabs.selectedInk']));
+    expect(retinted('--vgk-role-fg')).toEqual(expect.arrayContaining(['alert.textInk', 'tabs.selectedInk']));
   });
 });

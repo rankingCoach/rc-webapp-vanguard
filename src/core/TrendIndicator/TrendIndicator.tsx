@@ -15,9 +15,9 @@ const COLOR_BY_OUTCOME = {
 } as const;
 
 const INK_ROLE_BY_OUTCOME = {
-  improved: '--dl-ok-fg',
-  worsened: '--dl-err-fg',
-  stable: '--dl-fg-muted',
+  improved: '--vgk-role-ok-fg',
+  worsened: '--vgk-role-err-fg',
+  stable: '--vgk-role-fg-muted',
 } as const;
 
 const resolveOutcome = (current: number, previous: number | undefined, higherIsBetter: boolean): TrendOutcome => {

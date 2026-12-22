@@ -29,7 +29,7 @@ export const useSparkleDiscButtonIcon = (): SparkleDiscButtonIconProps => {
     icon: IconNames.ai,
     iconSize: IconSize.small,
     iconHasCircle: true,
-    iconFillColor: 'var(--agent-accent, var(--dl-hi-fallback))',
-    iconColor: 'var(--agent-accent-text, var(--dl-hi-on-fallback))',
+    iconFillColor: 'var(--agent-accent, var(--vgk-role-hi-fallback))',
+    iconColor: 'var(--agent-accent-text, var(--vgk-role-hi-on-fallback))',
   };
 };

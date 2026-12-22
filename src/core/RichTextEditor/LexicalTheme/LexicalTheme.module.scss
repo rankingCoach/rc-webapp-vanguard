@@ -14,7 +14,7 @@
   position: relative;
 }
 .h1 {
-  font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
+  font-family: var(--heading-typeface, var(--vgk-role-font-sans, --theme-typeface));
   font-weight: var(--heading-weight-bold);
   color: var(--heading-color);
   font-size: 32px;
@@ -24,7 +24,7 @@
   margin-bottom: 8px;
 }
 .h2 {
-  font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
+  font-family: var(--heading-typeface, var(--vgk-role-font-sans, --theme-typeface));
   font-weight: var(--heading-weight-bold);
   color: var(--heading-color);
   font-size: 24px;
@@ -34,7 +34,7 @@
   margin-bottom: 6px;
 }
 .h3 {
-  font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
+  font-family: var(--heading-typeface, var(--vgk-role-font-sans, --theme-typeface));
   font-weight: var(--heading-weight-bold);
   color: var(--heading-color);
   font-size: 20px;
@@ -400,22 +400,22 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .highlightedKeyword {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   .h1,
   .h2,
   .h3 {
-    color: var(--heading-color, var(--dl-fg));
+    color: var(--heading-color, var(--vgk-role-fg));
   }
 
   .link {
-    color: var(--fn-fg-cta, var(--dl-accent));
+    color: var(--fn-fg-cta, var(--vgk-role-accent));
   }
 
   .quote {
-    color: var(--fn-fg, var(--dl-fg));
-    border-left-color: var(--fn-brd-gl, var(--dl-line));
+    color: var(--fn-fg, var(--vgk-role-fg));
+    border-left-color: var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .textCode,
@@ -423,49 +423,49 @@ body[data-design-language]:where([data-design-language='default']) {
   .code:before,
   .tableCellHeader:where(:not(.tableCellSelected)),
   .tableCellActionButton {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .code:before {
-    border-right: 1px solid var(--fn-brd-gl, var(--dl-line));
+    border-right: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .code:before,
   .tokenPunctuation {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 
   .tableCell,
   .listItemUnchecked:before {
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .tableCellActionButton {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
 
     &:hover {
-      background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+      background-color: var(--fn-bg-hov-n-gl, var(--vgk-role-tint-hov));
     }
   }
 
   .characterLimit {
-    background-color: var(--e500, var(--dl-err-soft)) !important;
+    background-color: var(--e500, var(--vgk-role-err-soft)) !important;
   }
 
   .layoutItem {
-    border: 1px dashed var(--fn-brd-gl, var(--dl-line));
+    border: 1px dashed var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .tableSelected,
   .embedBlockFocus {
-    outline-color: var(--dl-accent);
+    outline-color: var(--vgk-role-accent);
   }
 
   .tableCellPrimarySelected {
-    border-color: var(--dl-accent);
+    border-color: var(--vgk-role-accent);
   }
 
   .tableCellResizeRuler {
-    background-color: var(--dl-accent);
+    background-color: var(--vgk-role-accent);
   }
 }

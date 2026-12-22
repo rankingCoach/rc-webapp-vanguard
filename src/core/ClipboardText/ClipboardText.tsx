@@ -26,7 +26,7 @@ export const ClipboardText = (props: ClipboardTextProps) => {
         <Icon color={'--n700'}>{IconNames.duplicate}</Icon>
       </div>
       <div data-slot="clipboard-text-content">
-        <Text textTight={true} color={'var(--n400, var(--dl-fg-muted))'}>
+        <Text textTight={true} color={'var(--n400, var(--vgk-role-fg-muted))'}>
           {props.label}
         </Text>
         <Text textTight={true} fontWeight={FontWeights.medium} translate={false}>

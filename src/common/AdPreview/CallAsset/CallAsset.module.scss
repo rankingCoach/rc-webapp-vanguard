@@ -24,11 +24,11 @@ $ad-preview-highlight-color: var(--a2-500);
 
 body[data-design-language]:where([data-design-language='default']) {
   .highlight {
-    background-color: var(--a2-500, color-mix(in srgb, var(--agent-accent, var(--dl-hi-fallback)) 35%, transparent));
+    background-color: var(--a2-500, color-mix(in srgb, var(--agent-accent, var(--vgk-role-hi-fallback)) 35%, transparent));
   }
 
   .call-asset-container {
-    box-shadow: inset 0 1px 0 var(--fn-divider-gl, var(--dl-line));
+    box-shadow: inset 0 1px 0 var(--fn-divider-gl, var(--vgk-role-line));
   }
 }
 

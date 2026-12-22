@@ -20,14 +20,14 @@
 body[data-design-language]:where([data-design-language='default']) .vanguard-rich-text-editor-jump-reset {
   &,
   p {
-    color: var(--text-color, var(--dl-fg));
+    color: var(--text-color, var(--vgk-role-fg));
   }
 
   a {
-    color: var(--fn-fg-cta, var(--dl-accent));
+    color: var(--fn-fg-cta, var(--vgk-role-accent));
 
     &:hover {
-      color: var(--fn-fg-cta-hov, var(--dl-accent-strong));
+      color: var(--fn-fg-cta-hov, var(--vgk-role-accent-strong));
     }
   }
 }

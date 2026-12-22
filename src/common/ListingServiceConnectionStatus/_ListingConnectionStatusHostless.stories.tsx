@@ -14,7 +14,7 @@ export const AccountBorders: StoryObj = {
         fullName="Camille Valette"
         picture="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAIBRAA7"
       />
-      <div data-testid="line-role" style={{ color: 'var(--dl-line)' }} />
+      <div data-testid="line-role" style={{ color: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -398,8 +398,8 @@ export const HostlessDisabledLabelsAndPaint = {
       primaryOpacity: getComputedStyle(buttons[1]).opacity,
       primaryPointerEvents: getComputedStyle(buttons[1]).pointerEvents,
       primaryCursor: getComputedStyle(buttons[1]).cursor,
-      halfInk: paint(buttons[0], 'color-mix(in srgb, var(--dl-fg-muted) 50%, transparent)'),
-      halfFill: paint(buttons[0], 'color-mix(in srgb, var(--dl-tint) 50%, transparent)'),
+      halfInk: paint(buttons[0], 'color-mix(in srgb, var(--vgk-role-fg-muted) 50%, transparent)'),
+      halfFill: paint(buttons[0], 'color-mix(in srgb, var(--vgk-role-tint) 50%, transparent)'),
       hosted: [
         getComputedStyle(label(hosted)).color,
         getComputedStyle(hosted).backgroundColor,

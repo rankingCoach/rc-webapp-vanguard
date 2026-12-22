@@ -47,7 +47,7 @@
   .apexcharts-xaxis-tick,
   .apexcharts-yaxis-tick {
     @include default-look {
-      stroke: var(--vgk-charts-grid-stroke, var(--dl-line));
+      stroke: var(--vgk-charts-grid-stroke, var(--vgk-role-line));
     }
   }
 }

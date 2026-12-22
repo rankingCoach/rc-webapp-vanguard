@@ -11,7 +11,7 @@ export const LabelInk: StoryObj = {
   render: () => (
     <>
       <Label value="Business address" />
-      <span data-testid="role" style={{ color: 'var(--dl-fg)' }} />
+      <span data-testid="role" style={{ color: 'var(--vgk-role-fg)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -9,7 +9,7 @@ $info-on-cover-radius: $x2;
   border-top-left-radius: $x1;
   border-top-right-radius: $x1;
   overflow: hidden;
-  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  background: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
   padding-bottom: 32px;
 }
 
@@ -82,7 +82,7 @@ $info-on-cover-radius: $x2;
   overflow: hidden;
   width: $info-on-cover-logo-size;
   height: $info-on-cover-logo-size;
-  border: $x0_25 solid var(--fn-bg-surface, var(--dl-surface, Canvas));
+  border: $x0_25 solid var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
   border-radius: $x1;
 
   @include media('<mobile') {

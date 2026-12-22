@@ -110,22 +110,22 @@ $loader-timing: 850ms;
 
 body[data-design-language]:where([data-design-language='default']) {
   .action {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
 
     &:hover {
-      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-fg-muted));
+      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-fg-muted));
     }
   }
 
   .action-disabled:hover {
-    background-color: var(--fn-bg, var(--dl-surface));
+    background-color: var(--fn-bg, var(--vgk-role-surface));
   }
 
   .loader-spinner:before {
     background: conic-gradient(
       transparent 60deg,
-      var(--i100, var(--dl-surface-variant)) 180deg,
-      var(--i400, var(--dl-accent))
+      var(--i100, var(--vgk-role-surface-variant)) 180deg,
+      var(--i400, var(--vgk-role-accent))
     );
   }
 }

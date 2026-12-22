@@ -141,8 +141,8 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
 
 body[data-design-language='default'] .scroll-shadow {
   box-shadow:
-    calc(var(--shadow-x) * #{$x0_25}) 0 $x0_5 0 rc_transparent(--fn-shadow, 0.08, var(--dl-overlay-color)),
-    calc(var(--shadow-x) * #{$x1}) 0 $x2 $x0_5 rc_transparent(--fn-shadow, 0.05, var(--dl-overlay-color));
+    calc(var(--shadow-x) * #{$x0_25}) 0 $x0_5 0 rc_transparent(--fn-shadow, 0.08, var(--vgk-role-overlay-color)),
+    calc(var(--shadow-x) * #{$x1}) 0 $x2 $x0_5 rc_transparent(--fn-shadow, 0.05, var(--vgk-role-overlay-color));
 }
 
 // Clips the shadows to the bar, as the bar itself did before it let the focus rings out (floating theme)
@@ -220,7 +220,7 @@ body[data-design-language='default'] .scroll-shadow {
     .indicator,
     .tab-list:not(:has(> .indicator)) [data-slot="tab"][aria-selected="true"]::before {
       box-sizing: border-box;
-      border: 1px solid var(--fn-brd-gl, var(--vgk-button-outline-border-color, var(--dl-line)));
+      border: 1px solid var(--fn-brd-gl, var(--vgk-button-outline-border-color, var(--vgk-role-line)));
     }
   }
 }
@@ -239,7 +239,7 @@ body[data-design-language='default'] .scroll-shadow {
 
   .tabs-container.floating [data-slot="tab"][aria-selected="true"]:focus-visible {
     outline-color: var(--button-muted-inverted-on-dark-focus-outline-color,
-      var(--vanguard-tabs-focus-edge, oklch(from var(--dl-ring-color) l c h / 1)));
+      var(--vanguard-tabs-focus-edge, oklch(from var(--vgk-role-ring-color) l c h / 1)));
   }
 
   &:where(:root[data-color-scheme='dark'] *) {

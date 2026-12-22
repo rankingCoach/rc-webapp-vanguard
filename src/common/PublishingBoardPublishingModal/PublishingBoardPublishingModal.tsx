@@ -48,7 +48,7 @@ export const PublishingBoardPublishingModal = (props: PublishingBoardPublishingM
       close={() => {}}
       fullscreen={false}
       modalPosition="center"
-      backgroundColor="var(--n000, var(--dl-surface, Canvas))"
+      backgroundColor="var(--n000, var(--vgk-role-surface, Canvas))"
       maxWidth="650px"
       testId={testId}
     />

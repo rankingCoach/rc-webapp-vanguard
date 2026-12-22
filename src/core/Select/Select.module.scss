@@ -39,8 +39,8 @@ body[data-design-language]:where([data-design-language='default']) {
       }
 
       &:is(:hover, :focus-visible, .Mui-focusVisible):not(.Mui-disabled) {
-        background-color: var(--dl-tint);
-        color: var(--fn-fg, var(--dl-selected-fg));
+        background-color: var(--vgk-role-tint);
+        color: var(--fn-fg, var(--vgk-role-selected-fg));
 
         &:not(.Mui-selected) .rc-text.text {
           color: var(--text-color, currentColor);
@@ -48,7 +48,7 @@ body[data-design-language]:where([data-design-language='default']) {
       }
 
       &.Mui-selected {
-        color: var(--fn-fg-cta, var(--dl-selected-fg));
+        color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
 
         span.paragraph {
           color: inherit;
@@ -63,17 +63,17 @@ body[data-design-language]:where([data-design-language='default']) {
     // Keep the legacy menu reach when a consumer supplies its own MUI list.
     .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected,
     .MuiList-root[data-slot='menu-list'][role='listbox'] > .MuiMenuItem-root[data-slot='menu-option'].Mui-selected {
-      @include selected-option-background(var(--fn-bg, var(--dl-selected)));
+      @include selected-option-background(var(--fn-bg, var(--vgk-role-selected)));
     }
 
     .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected span.paragraph {
-      color: var(--fn-fg-cta, var(--dl-selected-fg));
+      color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
     }
   }
 
   .grey-theme {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
-    border-color: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
+    border-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 }
 

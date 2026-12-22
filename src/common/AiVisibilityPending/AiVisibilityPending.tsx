@@ -106,7 +106,7 @@ const PendingSection = ({
         aria-hidden={!expanded}
         className={classNames(styles.accordionContent, expanded && styles.accordionContentExpanded)}
       >
-        <Text type={TextTypes.textHelp} color="var(--fn-fg-light, var(--dl-fg-muted, CanvasText))">
+        <Text type={TextTypes.textHelp} color="var(--fn-fg-light, var(--vgk-role-fg-muted, CanvasText))">
           {section.description}
         </Text>
       </div>

@@ -11,7 +11,7 @@ export const TilePaint: StoryObj = {
   render: () => (
     <>
       <GoogleLogo tileSize={44} mark={<span>G</span>} />
-      <span data-testid="tile-roles" style={{ color: 'var(--dl-line)', backgroundColor: 'light-dark(var(--dl-background), var(--dl-fg))' }} />
+      <span data-testid="tile-roles" style={{ color: 'var(--vgk-role-line)', backgroundColor: 'light-dark(var(--vgk-role-background), var(--vgk-role-fg))' }} />
     </>
   ),
   play: ({ canvasElement }) => {

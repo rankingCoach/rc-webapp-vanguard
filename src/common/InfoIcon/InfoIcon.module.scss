@@ -20,7 +20,7 @@
     padding: 0 !important;
     border: 0 !important;
     border-radius: 50%;
-    background-color: var(--dl-tint) !important;
+    background-color: var(--vgk-role-tint) !important;
     align-items: center;
     justify-content: center;
     transition: background-color 0.15s ease;
@@ -31,13 +31,13 @@
     }
 
     svg path {
-      fill: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+      fill: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
     }
   }
 }
 
 .container:hover .icon {
   @include design-language {
-    background-color: var(--dl-tint-hov) !important;
+    background-color: var(--vgk-role-tint-hov) !important;
   }
 }

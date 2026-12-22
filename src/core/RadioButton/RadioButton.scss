@@ -210,7 +210,7 @@
 
 body[data-design-language]:where([data-design-language='default'])
   .RadioButton-input:not(:checked, :disabled, :focus-visible) ~ .RadioButton-label-text::before {
-  box-shadow: var(--dl-sh-field);
+  box-shadow: var(--vgk-role-sh-field);
 }
 
 body[data-design-language]:where([data-design-language='default']) {
@@ -225,8 +225,8 @@ body[data-design-language]:where([data-design-language='default']) {
 
   .RadioButton-label-text {
     &::before {
-      background-color: var(--fn-bg-surface, var(--dl-surface));
-      border: $x0_25 solid var(--fn-brd-gl, var(--dl-line));
+      background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+      border: $x0_25 solid var(--fn-brd-gl, var(--vgk-role-line));
     }
 
     &:not(.checked):not(.disabled)::before {
@@ -234,12 +234,12 @@ body[data-design-language]:where([data-design-language='default']) {
       border-color: color-mix(
         in oklab,
         var(--vanguard-radio-ring-base),
-        var(--fn-fg, var(--dl-fg)) 55%
+        var(--fn-fg, var(--vgk-role-fg)) 55%
       );
     }
 
     &.checked::before {
-      border: $x0_5 + $x0_125 solid var(--fn-bg-cta, var(--dl-accent));
+      border: $x0_5 + $x0_125 solid var(--fn-bg-cta, var(--vgk-role-accent));
     }
 
     &.checked:not(.disabled):hover::before {
@@ -247,7 +247,7 @@ body[data-design-language]:where([data-design-language='default']) {
     }
 
     &.disabled::before {
-      --vanguard-radio-unchecked-border: #{$x0_25} solid var(--fn-brd-gl, var(--dl-line));
+      --vanguard-radio-unchecked-border: #{$x0_25} solid var(--fn-brd-gl, var(--vgk-role-line));
       width: var(--vgk-radio-button-outline-size, #{$x2 + $x0_25});
       height: var(--vgk-radio-button-outline-size, #{$x2 + $x0_25});
       border: var(--vgk-radio-button-outline, var(--vanguard-radio-unchecked-border));
@@ -261,40 +261,40 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .RadioButton.bordered {
-    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .RadioButton.success {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
     &:hover {
-      border: $x0_125 solid var(--s400, var(--dl-ok-fg));
+      border: $x0_125 solid var(--s400, var(--vgk-role-ok-fg));
     }
 
     &.checked {
-      border: $x0_125 solid var(--s500, var(--dl-ok-fg));
-      background-color: var(--s100, var(--dl-ok-soft));
+      border: $x0_125 solid var(--s500, var(--vgk-role-ok-fg));
+      background-color: var(--s100, var(--vgk-role-ok-soft));
     }
   }
 
   .RadioButton-label-text-success {
     &::before {
-      background-color: var(--fn-bg-var, var(--dl-surface-variant));
-      border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+      background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
+      border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
     }
 
     &.checked::before {
-      background: rc_transparent(--s500, 0.15, var(--dl-ok-fg));
+      background: rc_transparent(--s500, 0.15, var(--vgk-role-ok-fg));
     }
 
     &.checked::after {
-      border-bottom: $x0_25 solid var(--s500, var(--dl-ok-fg));
-      border-right: $x0_25 solid var(--s500, var(--dl-ok-fg));
+      border-bottom: $x0_25 solid var(--s500, var(--vgk-role-ok-fg));
+      border-right: $x0_25 solid var(--s500, var(--vgk-role-ok-fg));
     }
 
     &.disabled::before {
-      border: $x0_125 solid var(--fn-bg-var, var(--dl-surface-variant));
-      background: var(--fn-bg-var, var(--dl-surface-variant));
+      border: $x0_125 solid var(--fn-bg-var, var(--vgk-role-surface-variant));
+      background: var(--fn-bg-var, var(--vgk-role-surface-variant));
     }
   }
 }

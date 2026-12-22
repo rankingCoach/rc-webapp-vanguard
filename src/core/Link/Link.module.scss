@@ -17,8 +17,8 @@
 
 
 body[data-design-language]:where([data-design-language='default']) {
-  --link-default-ink: var(--dl-accent);
-  --link-disabled-ink: var(--dl-fg-muted);
+  --link-default-ink: var(--vgk-role-accent);
+  --link-disabled-ink: var(--vgk-role-fg-muted);
 
   .link:not(.disabled):hover > [data-slot='text'] {
     text-decoration-line: underline;

@@ -10,20 +10,20 @@ import { lookTokenPrefixes, orderedRoleThemeReads } from './generate-vanguard-co
 const prefixes = lookTokenPrefixes(registry);
 
 test('the pre-F5 warning role loses its first reseller read and reversing its fallbacks changes the baseline', () => {
-  const alias = '--dl-warn-theme-color';
-  const warn = '--dl-warn-soft';
+  const alias = '--vgk-role-warn-theme-color';
+  const warn = '--vgk-role-warn-soft';
   const roles = new Map([
     [alias, 'rgb(var(--w500-rgb))'],
-    [warn, 'color-mix(in srgb, var(--dl-warn-theme-color, var(--w500, var(--dl-warn-soft-base))) 14%, transparent)'],
+    [warn, 'color-mix(in srgb, var(--vgk-role-warn-theme-color, var(--w500, var(--vgk-role-warn-soft-base))) 14%, transparent)'],
   ]);
   expect(orderedRoleThemeReads(roles, prefixes)[warn]).toEqual(['--w500-rgb', '--w500']);
 
-  const preFix = new Map(roles).set(warn, 'color-mix(in srgb, var(--w500, var(--dl-warn-soft-base)) 14%, transparent)');
+  const preFix = new Map(roles).set(warn, 'color-mix(in srgb, var(--w500, var(--vgk-role-warn-soft-base)) 14%, transparent)');
   expect(orderedRoleThemeReads(preFix, prefixes)[warn]).toEqual(['--w500']);
 
   const reordered = new Map(roles).set(
     warn,
-    'color-mix(in srgb, var(--w500, var(--dl-warn-theme-color)) 14%, transparent)',
+    'color-mix(in srgb, var(--w500, var(--vgk-role-warn-theme-color)) 14%, transparent)',
   );
   expect(orderedRoleThemeReads(reordered, prefixes)[warn]).toEqual(['--w500', '--w500-rgb']);
 });

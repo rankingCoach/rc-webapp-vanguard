@@ -791,8 +791,8 @@ body[data-design-language]:where([data-design-language='default']) .MuiPopover-p
 }
 
 body[data-design-language]:where([data-design-language='default']) .MuiPopover-paper[data-slot="menu-paper"]:where([data-vg-core]) {
-  background-color: var(--fn-bg-surface, var(--dl-surface));
-  color: var(--fn-fg, var(--dl-fg));
+  background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+  color: var(--fn-fg, var(--vgk-role-fg));
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
   border-radius: var(--vgk-menu-paper-radius, 4px);
 

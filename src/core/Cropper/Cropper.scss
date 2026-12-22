@@ -224,34 +224,34 @@ body[data-design-language]:where([data-design-language='default']) .Cropper-moda
     .cropper-crop-box {
       &:before,
       &:after {
-        background: rc_transparent(--fn-bg, 0.1, var(--dl-background));
+        background: rc_transparent(--fn-bg, 0.1, var(--vgk-role-background));
       }
 
       &:before {
-        border-left: var(--rc-cropper-border-width, 0) dashed var(--fn-fg-on-dark, var(--dl-line));
+        border-left: var(--rc-cropper-border-width, 0) dashed var(--fn-fg-on-dark, var(--vgk-role-line));
       }
 
       &:after {
-        border-right: var(--rc-cropper-border-width, 0) dashed var(--fn-fg-on-dark, var(--dl-line));
+        border-right: var(--rc-cropper-border-width, 0) dashed var(--fn-fg-on-dark, var(--vgk-role-line));
       }
     }
 
     .cropper-point {
-      border: var(--fn-fg-on-dark, var(--dl-surface)) 2px solid;
-      background-color: var(--fn-bg-cta, var(--dl-accent));
+      border: var(--fn-fg-on-dark, var(--vgk-role-surface)) 2px solid;
+      background-color: var(--fn-bg-cta, var(--vgk-role-accent));
     }
 
     .cropper-view-box {
-      box-shadow: 0 0 0 1px var(--fn-fg-on-dark, var(--dl-line));
-      background: var(--fn-bg-surface, var(--dl-surface));
+      box-shadow: 0 0 0 1px var(--fn-fg-on-dark, var(--vgk-role-line));
+      background: var(--fn-bg-surface, var(--vgk-role-surface));
     }
 
     .cropper-modal {
-      background-color: rc_transparent(--fn-shadow, 0.45, var(--dl-overlay-color));
+      background-color: rc_transparent(--fn-shadow, 0.45, var(--vgk-role-overlay-color));
     }
   }
 
   .Cropper-slider-container .Cropper-slider button {
-    background: var(--fn-bg-on-dark, var(--dl-overlay-color));
+    background: var(--fn-bg-on-dark, var(--vgk-role-overlay-color));
   }
 }

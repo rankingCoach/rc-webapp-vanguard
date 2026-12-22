@@ -21,7 +21,7 @@ const Example = () => {
         items={[{ key: 'settings', children: 'Settings' }]}
       />
       <Select label="Period" value="30" options={[{ key: '30', value: '30', title: 'Last 30 days' }]} />
-      <span data-testid="paper-reference" style={{ boxShadow: 'var(--dl-sh-pop)' }} />
+      <span data-testid="paper-reference" style={{ boxShadow: 'var(--vgk-role-sh-pop)' }} />
     </>
   );
 };

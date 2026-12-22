@@ -18,12 +18,12 @@
 }
 
 body[data-design-language='default'] .input {
-  background-color: var(--fn-bg-var, var(--dl-surface-variant));
-  border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
-  color: var(--fn-fg, var(--dl-fg));
+  background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
+  border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
+  color: var(--fn-fg, var(--vgk-role-fg));
 
   &.error {
-    border-color: var(--e500, var(--dl-err-fg));
+    border-color: var(--e500, var(--vgk-role-err-fg));
   }
 }
 

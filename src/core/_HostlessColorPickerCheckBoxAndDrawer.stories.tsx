@@ -25,8 +25,8 @@ export const HostlessLightAndDark: Story = {
       <span
         data-probe="roles"
         style={{
-          color: 'var(--dl-surface-variant)',
-          borderColor: 'var(--dl-line)',
+          color: 'var(--vgk-role-surface-variant)',
+          borderColor: 'var(--vgk-role-line)',
           backgroundColor: 'var(--vgk-check-box-checked-hover-fill)',
         }}
       />

@@ -14,7 +14,7 @@
 
 body[data-design-language]:where([data-design-language='default']) .info-box {
     --permission-notice-host-wash: #{rc_transparent(--w100, 0.5)};
-    background-color: var(--permission-notice-host-wash, var(--dl-warn-soft));
+    background-color: var(--permission-notice-host-wash, var(--vgk-role-warn-soft));
 }
 
 // Design language (P37): rendered only under the attribute (PermissionNotice.tsx); the notice tokens of the ground

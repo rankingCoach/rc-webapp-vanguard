@@ -5,5 +5,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .container { background-color: rc_transparent(--fn-bg, 0.3, var(--dl-surface)); }
+  .container { background-color: rc_transparent(--fn-bg, 0.3, var(--vgk-role-surface)); }
 }

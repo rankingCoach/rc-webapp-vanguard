@@ -103,8 +103,8 @@ export const Icon = (props: IconProps) => {
       // The alias can become invalid if it contains an absent host variable. Resolve the fallback at the paint read.
       extraStyles['--vanguard-icon-circle-paint'] = circleInk;
       if (fillColor) {
-        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(--dl-tint))';
-        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))';
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(--vgk-role-tint))';
+        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--vgk-role-tint))';
       } else {
         extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, currentColor)';
       }

@@ -124,7 +124,7 @@
       top: -30px;
       font-size: 12px;
       line-height: 16px;
-      font-family: var(--text-typeface, var(--dl-font-sans));
+      font-family: var(--text-typeface, var(--vgk-role-font-sans));
       font-weight: var(--theme-weight-medium);
       -webkit-transform: translateX(-50%);
       -moz-transform: translateX(-50%);
@@ -346,7 +346,7 @@
 
     &.vng-slider-primary {
       --vanguard-slider-primary-rail-theme-tint: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
-      --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--dl-line, transparent));
+      --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--vgk-role-line, transparent));
       --vanguard-slider-rail-fill: var(--vgk-slider-primary-rail-fill, var(--vanguard-slider-primary-rail-theme-fill));
     }
 
@@ -408,15 +408,15 @@ body[data-design-language]:where([data-design-language='default']) .vng-slider-c
 }
 
 body[data-design-language]:where([data-design-language='default']) .vng-slider-container.vng-slider-primary {
-  --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--dl-tint));
+  --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--vgk-role-tint));
 }
 
 // The slot-specific rule above still supplies the configurable shadow for Vanguard thumbs.
 body[data-design-language]:where([data-design-language='default']) .vng-slider-container .MuiSlider-root .MuiSlider-thumb {
   box-shadow:
-    0 8px 24px rc_transparent(--fn-shadow, 0.03, var(--dl-shadow-color)),
-    0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
-    0 2px 2px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color));
+    0 8px 24px rc_transparent(--fn-shadow, 0.03, var(--vgk-role-shadow-color)),
+    0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-shadow-color)),
+    0 2px 2px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-shadow-color));
 }
 
 body[data-design-language]:where([data-design-language='default']) .vng-slider-container .MuiSlider-root[data-slot='slider'] {
@@ -425,24 +425,24 @@ body[data-design-language]:where([data-design-language='default']) .vng-slider-c
   }
 
   .MuiSlider-mark {
-    background-color: var(--fn-fg-light, var(--dl-fg-muted));
+    background-color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &.MuiSlider-markActive {
-      background-color: var(--fn-fg-on-dark, var(--dl-surface));
+      background-color: var(--fn-fg-on-dark, var(--vgk-role-surface));
     }
   }
 
   .MuiSlider-markLabel {
     font-weight: var(--theme-weight-medium, 500);
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &::after {
-      background-color: var(--fn-divider-gl, var(--dl-line));
+      background-color: var(--fn-divider-gl, var(--vgk-role-line));
     }
   }
 
   .MuiSlider-valueLabel {
-    color: var(--fn-fg, var(--dl-fg));
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    color: var(--fn-fg, var(--vgk-role-fg));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 }

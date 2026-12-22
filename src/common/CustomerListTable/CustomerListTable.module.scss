@@ -14,11 +14,11 @@
   --customer-list-selected: color-mix(in srgb, rgb(var(--fn-bg-cta-rgb, from var(--customer-list-accent) r g b)) 5%, transparent);
 
   @include design-language {
-    --customer-list-ink: var(--fn-fg, var(--dl-fg));
-    --customer-list-muted: var(--fn-fg-light, var(--dl-fg-muted));
-    --customer-list-divider: var(--fn-divider-gl, var(--dl-line));
-    --customer-list-surface: var(--fn-bg, var(--dl-surface));
-    --customer-list-accent: var(--dl-accent);
+    --customer-list-ink: var(--fn-fg, var(--vgk-role-fg));
+    --customer-list-muted: var(--fn-fg-light, var(--vgk-role-fg-muted));
+    --customer-list-divider: var(--fn-divider-gl, var(--vgk-role-line));
+    --customer-list-surface: var(--fn-bg, var(--vgk-role-surface));
+    --customer-list-accent: var(--vgk-role-accent);
 
     border: 0;
     padding: 0;
@@ -164,12 +164,12 @@
     transition: background-color 0.15s ease;
 
     &:hover {
-      background: var(--dl-tint);
+      background: var(--vgk-role-tint);
     }
 
     &.customer-selected,
     &.customer-selected:hover {
-      background: var(--p100, var(--dl-selection-surface));
+      background: var(--p100, var(--vgk-role-selection-surface));
     }
 
     .status-item,

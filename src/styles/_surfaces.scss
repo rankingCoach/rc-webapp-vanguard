@@ -49,11 +49,11 @@ $card-radius-page: $border-radius-x3;
 
 // The one card shadow. Used as `box-shadow: $card-shadow` on top-level cards that sit on the page or chat background.
 // Nested tiles and cards inside a canvas stay flat (no shadow).
-// Classic keeps the Vanguard 4 / rc-webapp master card shadow; the design language's `--dl-sh-card`
+// Classic keeps the Vanguard 4 / rc-webapp master card shadow; the design language's `--vgk-role-sh-card`
 // (0 4px 12px at 5 %, rc-webapp's `$card-shadow`) replaces it under the switch. Whether the new shadow also applies
 // without the design language is an open owner decision (rc-webapp applies it in both modes).
 $card-shadow: var(
-  --dl-sh-card,
+  --vgk-role-sh-card,
   0 $x0_25 $x0_25 rgba(var(--fn-shadow-rgb), 0.08),
   0 $x0_5 $x1 rgba(var(--fn-shadow-rgb), 0.05),
   0 $x1 $x3 rgba(var(--fn-shadow-rgb), 0.03)

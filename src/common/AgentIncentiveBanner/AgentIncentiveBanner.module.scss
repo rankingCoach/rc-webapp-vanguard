@@ -134,8 +134,8 @@ $ado-face-rotation: 15deg;
   // Design language (SWP-17 note 6): the banner keeps its own dark card; its CTA is the white pill of dark surfaces
   // (GEN `.ui-btn.inv-sec`), the label white (AgentIncentiveBanner passes it), the dark focus ring.
   @include design-language {
-    --button-secondary-background-color: var(--dl-on-dark-sec);
-    --button-secondary-hover-background-color: var(--dl-on-dark-sec-hov);
+    --button-secondary-background-color: var(--vgk-role-on-dark-sec);
+    --button-secondary-hover-background-color: var(--vgk-role-on-dark-sec-hov);
     --button-secondary-border-color: transparent;
     --button-secondary-hover-border-color: transparent;
     --button-secondary-focus-outline-color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark));
@@ -232,6 +232,6 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .copy {
-    --agent-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--dl-background), var(--dl-fg)));
+    --agent-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--vgk-role-background), var(--vgk-role-fg)));
   }
 }

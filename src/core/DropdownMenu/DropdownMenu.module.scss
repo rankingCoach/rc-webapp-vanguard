@@ -58,11 +58,11 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .menu {
-  background-color: var(--fn-bg-surface, var(--dl-surface));
-  color: var(--fn-fg, var(--dl-fg));
+  background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+  color: var(--fn-fg, var(--vgk-role-fg));
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
-  border-radius: var(--dl-r-md);
-  box-shadow: var(--dl-sh-pop);
+  border-radius: var(--vgk-role-r-md);
+  box-shadow: var(--vgk-role-sh-pop);
   // The classic drop-shadow follows the arrow. The shadcn paper supplies its own shadow.
   filter: none;
   padding: 4px;
@@ -70,27 +70,27 @@ body[data-design-language]:where([data-design-language='default']) .menu {
 
 body[data-design-language]:where([data-design-language='default']) {
   .arrow {
-    --dropdown-menu-arrow-fill: var(--fn-bg-surface, var(--dl-surface));
+    --dropdown-menu-arrow-fill: var(--fn-bg-surface, var(--vgk-role-surface));
     border-color: var(--dropdown-menu-arrow-fill) transparent transparent transparent;
   }
 
   [data-popper-placement*="top"] .arrow {
-    filter: drop-shadow(0px 4px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
+    filter: drop-shadow(0px 4px 2px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)));
     border-color: var(--dropdown-menu-arrow-fill) transparent transparent transparent;
   }
 
   [data-popper-placement*="bottom"] .arrow {
-    filter: drop-shadow(0px -2px 4px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)));
+    filter: drop-shadow(0px -2px 4px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)));
     border-color: transparent transparent var(--dropdown-menu-arrow-fill) transparent;
   }
 
   [data-popper-placement*="left"] .arrow {
-    filter: drop-shadow(4px 0 2px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)));
+    filter: drop-shadow(4px 0 2px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)));
     border-color: transparent transparent transparent var(--dropdown-menu-arrow-fill);
   }
 
   [data-popper-placement*="right"] .arrow {
-    filter: drop-shadow(-4px 0px 2px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)));
+    filter: drop-shadow(-4px 0px 2px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)));
     border-color: transparent var(--dropdown-menu-arrow-fill) transparent transparent;
   }
 }

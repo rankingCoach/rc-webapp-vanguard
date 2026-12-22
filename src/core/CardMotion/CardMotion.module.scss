@@ -78,8 +78,8 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .glowShell {
-    --fn-bg: var(--card-motion-host-glow-fill, var(--dl-surface));
-    --fn-shadow: var(--card-motion-host-glow-shadow, var(--dl-pop-shadow-color));
+    --fn-bg: var(--card-motion-host-glow-fill, var(--vgk-role-surface));
+    --fn-shadow: var(--card-motion-host-glow-shadow, var(--vgk-role-pop-shadow-color));
   }
 
   .contentIn {

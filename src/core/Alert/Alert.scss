@@ -90,22 +90,22 @@ body[data-design-language]:where([data-design-language='default']) .Alert-contai
   }
 
   &.rc-alert-danger {
-    color: var(--e900, var(--dl-err-fg));
+    color: var(--e900, var(--vgk-role-err-fg));
 
     [data-slot='text'] {
-      --vanguard-alert-text-color: var(--e900, var(--dl-err-fg));
+      --vanguard-alert-text-color: var(--e900, var(--vgk-role-err-fg));
     }
   }
 
   &.rc-alert-info {
-    color: var(--p500, var(--dl-accent));
+    color: var(--p500, var(--vgk-role-accent));
   }
 
   &.rc-alert-success {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   &.rc-alert-warn {
-    color: var(--w900, var(--dl-warn-fg));
+    color: var(--w900, var(--vgk-role-warn-fg));
   }
 }

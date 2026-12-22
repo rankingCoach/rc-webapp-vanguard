@@ -140,15 +140,15 @@ body[data-design-language]:where([data-design-language='default']) {
   .card {
     --statistics-card-host-light: rgb(var(--n000-rgb));
     --statistics-card-fill: light-dark(
-      var(--statistics-card-host-light, var(--dl-surface)),
-      var(--fn-bg, var(--dl-surface))
+      var(--statistics-card-host-light, var(--vgk-role-surface)),
+      var(--fn-bg, var(--vgk-role-surface))
     );
 
     background-color: color-mix(in srgb, var(--statistics-card-fill) 0%, transparent);
 
     &:hover {
       background-color: var(--statistics-card-fill);
-      border: 1px solid light-dark(var(--n200, var(--dl-line)), var(--fn-brd-gl, var(--dl-line)));
+      border: 1px solid light-dark(var(--n200, var(--vgk-role-line)), var(--fn-brd-gl, var(--vgk-role-line)));
     }
 
     &.colorful,
@@ -162,7 +162,7 @@ body[data-design-language]:where([data-design-language='default']) {
     background-color: color-mix(in srgb, var(--statistics-card-fill) 50%, transparent);
 
     &:hover {
-      background-color: var(--i100, var(--dl-tint));
+      background-color: var(--i100, var(--vgk-role-tint));
       border: none;
     }
   }

@@ -12,11 +12,11 @@ import { expect, waitFor } from 'storybook/test';
 export default { title: 'Vanguard/Icon/Semantic paint' };
 
 const tones = {
-  ok: '--dl-ok-fg',
-  warn: '--dl-warn-fg',
-  error: '--dl-err-fg',
-  info: '--dl-accent',
-  muted: '--dl-fg-muted',
+  ok: '--vgk-role-ok-fg',
+  warn: '--vgk-role-warn-fg',
+  error: '--vgk-role-err-fg',
+  info: '--vgk-role-accent',
+  muted: '--vgk-role-fg-muted',
 };
 type Tone = keyof typeof tones;
 const actionTones = { success: 'ok', warning: 'warn', error: 'error', info: 'info' } as const;

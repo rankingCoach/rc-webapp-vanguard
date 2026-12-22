@@ -59,7 +59,7 @@ export const LoadingModal = (props: Props) => {
           className={styles.title}
           type={TextTypes.textIntro}
           style={{
-            color: 'var(--loading-modal-title-color, var(--fn-fg-cta, var(--dl-fg)))',
+            color: 'var(--loading-modal-title-color, var(--fn-fg-cta, var(--vgk-role-fg)))',
             fontWeight: 'var(--loading-modal-title-weight, normal)',
             display: 'var(--loading-modal-title-display, block)',
           }}

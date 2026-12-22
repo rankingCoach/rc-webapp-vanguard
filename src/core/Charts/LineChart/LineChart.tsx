@@ -218,7 +218,7 @@ const LineChart = (props: LineChartProps) => {
             maxWidth={'fit-content'}
             replacements={infoIconData.messageReplacements}
           />
-          <Text type={TextTypes.textHelp} color={'var(--n700, var(--dl-fg))'}>
+          <Text type={TextTypes.textHelp} color={'var(--n700, var(--vgk-role-fg))'}>
             {infoIconData.title}
           </Text>
         </div>

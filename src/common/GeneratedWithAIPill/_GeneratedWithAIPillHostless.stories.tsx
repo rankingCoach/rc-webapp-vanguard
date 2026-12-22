@@ -11,7 +11,10 @@ export const PillPaint: StoryObj = {
   render: () => (
     <>
       <GeneratedWithAIPill testId="pill" text="Found by AI" />
-      <span data-testid="roles" style={{ color: 'var(--dl-accent-strong)', backgroundColor: 'var(--dl-tint)' }} />
+      <span
+        data-testid="roles"
+        style={{ color: 'var(--vgk-role-accent-strong)', backgroundColor: 'var(--vgk-role-tint)' }}
+      />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -25,7 +25,7 @@ const defaultLookWithoutTheme = () => {
 export const InheritedInk: StoryObj = {
   beforeEach: defaultLookWithoutTheme,
   render: () => (
-    <div data-testid="ink" style={{ color: 'var(--dl-fg)' }}>
+    <div data-testid="ink" style={{ color: 'var(--vgk-role-fg)' }}>
       <Icon testId="default">{IconNames.calendar}</Icon>
       <Icon testId="legacy" color="--n500">{IconNames.calendar}</Icon>
       <Icon testId="hover" color="--n500" hoverColor="--fn-fg-cta">{IconNames.calendar}</Icon>

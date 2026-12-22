@@ -5,7 +5,7 @@
 // Rendered only under the design language on the phone (SWP-22), inside the group's white card.
 .row {
   @include design-language {
-    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line-fallback));
+    border-bottom: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
   }
 
   &:last-child {
@@ -31,7 +31,7 @@
     outline-offset: $x0_25;
     @include design-language {
       border-radius: $border-radius-x1_5;
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }

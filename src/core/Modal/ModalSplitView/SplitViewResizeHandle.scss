@@ -210,24 +210,24 @@
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback, state by state.
 #{$design-language-selector}[data-design-language='default'] {
   .SplitView-resize-handle {
-    --tab-color: var(--fn-bg-disabled, var(--dl-line));
+    --tab-color: var(--fn-bg-disabled, var(--vgk-role-line));
 
     &[data-tab='hover'],
     &:focus-visible,
     &[data-tab='drag'],
     &[data-tab='armed'] {
-      --tab-color: var(--fn-fg-light, var(--dl-fg-muted));
+      --tab-color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
 
     &:focus-visible:not([data-tab='drag'], [data-tab='armed']) {
-      --tab-color: var(--fn-bg-cta, var(--dl-accent));
+      --tab-color: var(--fn-bg-cta, var(--vgk-role-accent));
     }
   }
 
   .SplitView-resize-handle__circle {
-    background: var(--fn-bg, var(--dl-background));
+    background: var(--fn-bg, var(--vgk-role-background));
     box-shadow:
-      0 2px 10px rc_transparent(--fn-shadow, 0.14, var(--dl-overlay-color)),
-      0 0 0 1px rc_transparent(--fn-shadow, 0.04, var(--dl-overlay-color));
+      0 2px 10px rc_transparent(--fn-shadow, 0.14, var(--vgk-role-overlay-color)),
+      0 0 0 1px rc_transparent(--fn-shadow, 0.04, var(--vgk-role-overlay-color));
   }
 }

@@ -85,11 +85,11 @@ $ad-preview-highlight-color: var(--a2-500);
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  $ink: light-dark(var(--i900, var(--dl-accent)), var(--fn-fg-cta, var(--dl-accent)));
+  $ink: light-dark(var(--i900, var(--vgk-role-accent)), var(--fn-fg-cta, var(--vgk-role-accent)));
 
   .local-section {
     color: $ink;
-    box-shadow: inset 0 1px 0 var(--fn-divider-gl, var(--dl-line));
+    box-shadow: inset 0 1px 0 var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .sitelinks-section {
@@ -103,7 +103,7 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .highlight {
-    background-color: var(--a2-500, color-mix(in srgb, var(--agent-accent, var(--dl-hi-fallback)) 35%, transparent));
+    background-color: var(--a2-500, color-mix(in srgb, var(--agent-accent, var(--vgk-role-hi-fallback)) 35%, transparent));
   }
 }
 

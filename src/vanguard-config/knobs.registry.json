@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file, or `unset` for a token the classic look never declares (the design language's --dl-*, declared under the switch only); prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `designLanguage` = the value of the design-language look (TS preset `designLanguage`; the 5.0 `default` preset is the `default` overlay column, registry `overlays`); equal to `classic` until the look flip. A token may declare overridesTheme for an intentional default-look override at a file, selector, and property. The var field is the classic theme variable. The knob accepts var(<theme var>) to restore that paint unless restore specifies a full CSS value or null for a blocked project override.",
+  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file, or `unset` for a token the classic look never declares (the design-language role and ground tokens, declared under the switch only); prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `designLanguage` = the value of the design-language look (TS preset `designLanguage`; the 5.0 `default` preset is the `default` overlay column, registry `overlays`); equal to `classic` until the look flip. A token may declare overridesTheme for an intentional default-look override at a file, selector, and property. The var field is the classic theme variable. The knob accepts var(<theme var>) to restore that paint unless restore specifies a full CSS value or null for a blocked project override.",
   "switch": {
     "$comment": "How the looks are selected in the DOM; the one place to change it. D10 + 1.3 Option A (2026-12-12): the design language's body attribute (rc-webapp's flag sets it; equal to DESIGN_LANGUAGE_BODY_ATTRIBUTE in src/helpers/is-design-language.ts, gated). element: html | body. attribute: the attribute name. presence: a preset name = presence mode: the attribute present selects that preset (any value, the legacy empty value included) unless its value names an overlay preset (registry `overlays.<column>.value`); `absent`: the preset of the absent attribute. presence null = value mode (attribute value = preset name; absent = the bundle default). Sass keys design-language structure on presence (`body[data-design-language]`), so every non-absent look keeps it. Token declarations of every layer sit on this element.",
     "element": "body",
@@ -26,7 +26,7 @@
     }
   },
   "namespaces": {
-    "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. the design language's --dl-*) may be registered as knobs without renaming, other mentions are allowed. named: the var is the prefix's `--vgk-` + kebab(id). lookTokens: look tokens, unset in classic and declared only under the switch; their ids start with `<lookTokens>.` (role.*, ground.*); the only namespaces whose knobs may be unset in classic.",
+    "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. a host's own prefix) may be registered as knobs without renaming, other mentions are allowed. named: the var is the prefix's `--vgk-` + kebab(id). lookTokens: look tokens, unset in classic and declared only under the switch; their ids start with `<lookTokens>.` (role.*, ground.*); the only namespaces whose knobs may be unset in classic.",
     "--vgk-role-": {
       "strict": true,
       "named": true,
@@ -40,15 +40,10 @@
     "--vgk-": {
       "strict": true,
       "named": true
-    },
-    "--dl-": {
-      "strict": false,
-      "named": false,
-      "lookTokens": "dl"
     }
   },
   "componentScoped": {
-    "$comment": "Variables a component sets for its own subtree (not tokens of the look, not knobs). Each is set by its setBy file in src and read in src; a var(--dl-*) read in src must be a registered knob.",
+    "$comment": "Variables a component sets for its own subtree (not tokens of the look, not knobs). Each is set by its setBy file in src and read in src; a role or ground token read in src must be a registered knob.",
     "--vanguard-action-bar-width": {
       "setBy": "src/core/ActionBar/ActionBar.module.scss"
     },
@@ -526,13 +521,13 @@
       }
     },
     {
-      "id": "dl.accent",
+      "id": "role.accent",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent",
+      "var": "--vgk-role-accent",
       "classic": "unset",
-      "designLanguage": "var(--p500, var(--dl-accent-fallback))",
+      "designLanguage": "var(--p500, var(--vgk-role-accent-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -540,11 +535,11 @@
       "defaultDark": "oklch(0.922 0 0)"
     },
     {
-      "id": "dl.fontSans",
+      "id": "role.fontSans",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-font-sans",
+      "var": "--vgk-role-font-sans",
       "classic": "unset",
       "designLanguage": "initial",
       "source": {
@@ -553,11 +548,11 @@
       "default": "ui-sans-serif, system-ui, sans-serif"
     },
     {
-      "id": "dl.accentFallback",
+      "id": "role.accentFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-fallback",
+      "var": "--vgk-role-accent-fallback",
       "classic": "unset",
       "designLanguage": "#006a85",
       "dark": "#358cff",
@@ -566,11 +561,11 @@
       }
     },
     {
-      "id": "dl.fg",
+      "id": "role.fg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-fg",
+      "var": "--vgk-role-fg",
       "classic": "unset",
       "designLanguage": "#263349",
       "dark": "#f6f9fc",
@@ -581,11 +576,11 @@
       "defaultDark": "oklch(0.985 0 0)"
     },
     {
-      "id": "dl.fgMuted",
+      "id": "role.fgMuted",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-fg-muted",
+      "var": "--vgk-role-fg-muted",
       "classic": "unset",
       "designLanguage": "#506586",
       "dark": "#b9c5d8",
@@ -596,11 +591,11 @@
       "defaultDark": "oklch(0.708 0 0)"
     },
     {
-      "id": "dl.surfaceVariant",
+      "id": "role.surfaceVariant",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-surface-variant",
+      "var": "--vgk-role-surface-variant",
       "classic": "unset",
       "designLanguage": "#f2f5f9",
       "dark": "#01040b",
@@ -611,11 +606,11 @@
       "defaultDark": "oklch(0.269 0 0)"
     },
     {
-      "id": "dl.surface",
+      "id": "role.surface",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-surface",
+      "var": "--vgk-role-surface",
       "classic": "unset",
       "designLanguage": "#ffffff",
       "dark": "#18212f",
@@ -626,11 +621,11 @@
       "defaultDark": "oklch(0.205 0 0)"
     },
     {
-      "id": "dl.background",
+      "id": "role.background",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-background",
+      "var": "--vgk-role-background",
       "classic": "unset",
       "designLanguage": "#ffffff",
       "dark": "#090d17",
@@ -641,11 +636,11 @@
       "defaultDark": "oklch(0.145 0 0)"
     },
     {
-      "id": "dl.dangerActionHoverBase",
+      "id": "role.dangerActionHoverBase",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-danger-action-hover-base",
+      "var": "--vgk-role-danger-action-hover-base",
       "classic": "unset",
       "designLanguage": "#5c0a05",
       "dark": "#ffece6",
@@ -654,11 +649,11 @@
       }
     },
     {
-      "id": "dl.accentRgb",
+      "id": "role.accentRgb",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-rgb",
+      "var": "--vgk-role-accent-rgb",
       "classic": "unset",
       "designLanguage": "var(--p500-rgb, 0, 106, 133)",
       "dark": "var(--p500-rgb, 53, 140, 255)",
@@ -670,11 +665,11 @@
       "defaultDark": "229, 229, 229"
     },
     {
-      "id": "dl.accentStrongFallback",
+      "id": "role.accentStrongFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-strong-fallback",
+      "var": "--vgk-role-accent-strong-fallback",
       "classic": "unset",
       "designLanguage": "#00495d",
       "dark": "#6db3ff",
@@ -683,13 +678,13 @@
       }
     },
     {
-      "id": "dl.accentStrong",
+      "id": "role.accentStrong",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-strong",
+      "var": "--vgk-role-accent-strong",
       "classic": "unset",
-      "designLanguage": "var(--p700, var(--dl-accent-strong-fallback))",
+      "designLanguage": "var(--p700, var(--vgk-role-accent-strong-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -697,11 +692,11 @@
       "defaultDark": "oklch(0.985 0 0)"
     },
     {
-      "id": "dl.ctlRadius",
+      "id": "role.ctlRadius",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ctl-radius",
+      "var": "--vgk-role-ctl-radius",
       "classic": "unset",
       "designLanguage": "var(--buttons-border-radius, 999px)",
       "source": {
@@ -711,11 +706,11 @@
       "default": "var(--buttons-border-radius, 0.5rem)"
     },
     {
-      "id": "dl.ctlCorner",
+      "id": "role.ctlCorner",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ctl-corner",
+      "var": "--vgk-role-ctl-corner",
       "classic": "unset",
       "designLanguage": "var(--button-corner-shape, round)",
       "source": {
@@ -724,37 +719,37 @@
       "cobrandVar": "--button-corner-shape"
     },
     {
-      "id": "dl.glass",
+      "id": "role.glass",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-glass",
+      "var": "--vgk-role-glass",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 72%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--vgk-role-surface)) 72%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
-      "id": "dl.glassHov",
+      "id": "role.glassHov",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-glass-hov",
+      "var": "--vgk-role-glass-hov",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 94%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--vgk-role-surface)) 94%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
-      "id": "dl.tint",
+      "id": "role.tint",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-tint",
+      "var": "--vgk-role-tint",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 8%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-neutral-theme-color, var(--n500, var(--vgk-role-fg-muted))) 8%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -820,13 +815,13 @@
       "defaultDark": "oklch(0.269 0 0)"
     },
     {
-      "id": "dl.tintHov",
+      "id": "role.tintHov",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-tint-hov",
+      "var": "--vgk-role-tint-hov",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 14%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-neutral-theme-color, var(--n500, var(--vgk-role-fg-muted))) 14%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -861,11 +856,11 @@
       "defaultDark": "oklch(0.269 0 0 / 80%)"
     },
     {
-      "id": "dl.onDarkSec",
+      "id": "role.onDarkSec",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-on-dark-sec",
+      "var": "--vgk-role-on-dark-sec",
       "classic": "unset",
       "designLanguage": "var(--agent-surface-secondary, rgba(255, 255, 255, 0.16))",
       "source": {
@@ -874,11 +869,11 @@
       "darkFixed": "The ADO face stays locally dark in either page scheme; its secondary control keeps the translucent white fill for on-dark text."
     },
     {
-      "id": "dl.onDarkSecHov",
+      "id": "role.onDarkSecHov",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-on-dark-sec-hov",
+      "var": "--vgk-role-on-dark-sec-hov",
       "classic": "unset",
       "designLanguage": "rgba(255, 255, 255, 0.26)",
       "darkFixed": "white overlay on the local ADO dark face, which stays dark in both schemes",
@@ -887,11 +882,11 @@
       }
     },
     {
-      "id": "dl.selectionSurface",
+      "id": "role.selectionSurface",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-selection-surface",
+      "var": "--vgk-role-selection-surface",
       "classic": "unset",
       "designLanguage": "#ddf0f5",
       "dark": "#263349",
@@ -900,13 +895,13 @@
       }
     },
     {
-      "id": "dl.selected",
+      "id": "role.selected",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-selected",
+      "var": "--vgk-role-selected",
       "classic": "unset",
-      "designLanguage": "var(--p100, var(--dl-selection-surface))",
+      "designLanguage": "var(--p100, var(--vgk-role-selection-surface))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -914,11 +909,11 @@
       "defaultDark": "oklch(0.269 0 0)"
     },
     {
-      "id": "dl.selectionInk",
+      "id": "role.selectionInk",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-selection-ink",
+      "var": "--vgk-role-selection-ink",
       "classic": "unset",
       "designLanguage": "#00495d",
       "dark": "#6db3ff",
@@ -927,13 +922,13 @@
       }
     },
     {
-      "id": "dl.selectedFg",
+      "id": "role.selectedFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-selected-fg",
+      "var": "--vgk-role-selected-fg",
       "classic": "unset",
-      "designLanguage": "var(--p700, var(--dl-selection-ink))",
+      "designLanguage": "var(--p700, var(--vgk-role-selection-ink))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -941,11 +936,11 @@
       "defaultDark": "oklch(0.985 0 0)"
     },
     {
-      "id": "dl.selectionPressed",
+      "id": "role.selectionPressed",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-selection-pressed",
+      "var": "--vgk-role-selection-pressed",
       "classic": "unset",
       "designLanguage": "#c8e6ee",
       "dark": "#00369e",
@@ -954,13 +949,13 @@
       }
     },
     {
-      "id": "dl.selectedPress",
+      "id": "role.selectedPress",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-selected-press",
+      "var": "--vgk-role-selected-press",
       "classic": "unset",
-      "designLanguage": "var(--p200, var(--dl-selection-pressed))",
+      "designLanguage": "var(--p200, var(--vgk-role-selection-pressed))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -968,11 +963,11 @@
       "defaultDark": "oklch(0.371 0 0)"
     },
     {
-      "id": "dl.lineFallback",
+      "id": "role.lineFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-line-fallback",
+      "var": "--vgk-role-line-fallback",
       "classic": "unset",
       "designLanguage": "#e6eaf0",
       "dark": "#263349",
@@ -981,13 +976,13 @@
       }
     },
     {
-      "id": "dl.line",
+      "id": "role.line",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-line",
+      "var": "--vgk-role-line",
       "classic": "unset",
-      "designLanguage": "var(--fn-divider-gl, var(--dl-line-fallback))",
+      "designLanguage": "var(--fn-divider-gl, var(--vgk-role-line-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -995,11 +990,11 @@
       "defaultDark": "oklch(1 0 0 / 10%)"
     },
     {
-      "id": "dl.hiFallback",
+      "id": "role.hiFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-hi-fallback",
+      "var": "--vgk-role-hi-fallback",
       "classic": "unset",
       "designLanguage": "#ffb800",
       "dark": "#ffcf5e",
@@ -1008,11 +1003,11 @@
       }
     },
     {
-      "id": "dl.hiOnFallback",
+      "id": "role.hiOnFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-hi-on-fallback",
+      "var": "--vgk-role-hi-on-fallback",
       "classic": "unset",
       "designLanguage": "#2b1d00",
       "dark": "#090d17",
@@ -1021,11 +1016,11 @@
       }
     },
     {
-      "id": "dl.hiStrongFallback",
+      "id": "role.hiStrongFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-hi-strong-fallback",
+      "var": "--vgk-role-hi-strong-fallback",
       "classic": "unset",
       "designLanguage": "#8c6500",
       "dark": "#ffe7ab",
@@ -1034,11 +1029,11 @@
       }
     },
     {
-      "id": "dl.warnFg",
+      "id": "role.warnFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-warn-fg",
+      "var": "--vgk-role-warn-fg",
       "classic": "unset",
       "designLanguage": "#9a5806",
       "source": {
@@ -1047,11 +1042,11 @@
       "dark": "#ef8700"
     },
     {
-      "id": "dl.warnSoftBase",
+      "id": "role.warnSoftBase",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-warn-soft-base",
+      "var": "--vgk-role-warn-soft-base",
       "classic": "unset",
       "designLanguage": "#db7d0a",
       "dark": "#ef8700",
@@ -1060,11 +1055,11 @@
       }
     },
     {
-      "id": "dl.warnThemeColor",
+      "id": "role.warnThemeColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-warn-theme-color",
+      "var": "--vgk-role-warn-theme-color",
       "classic": "unset",
       "designLanguage": "rgb(var(--w500-rgb))",
       "source": {
@@ -1072,13 +1067,13 @@
       }
     },
     {
-      "id": "dl.warnSoft",
+      "id": "role.warnSoft",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-warn-soft",
+      "var": "--vgk-role-warn-soft",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-warn-theme-color, var(--w500, var(--dl-warn-soft-base))) 14%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-warn-theme-color, var(--w500, var(--vgk-role-warn-soft-base))) 14%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1092,11 +1087,11 @@
       ]
     },
     {
-      "id": "dl.okFg",
+      "id": "role.okFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ok-fg",
+      "var": "--vgk-role-ok-fg",
       "classic": "unset",
       "designLanguage": "#137a2a",
       "source": {
@@ -1105,11 +1100,11 @@
       "dark": "#36c34f"
     },
     {
-      "id": "dl.okSoftBase",
+      "id": "role.okSoftBase",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ok-soft-base",
+      "var": "--vgk-role-ok-soft-base",
       "classic": "unset",
       "designLanguage": "#1ba138",
       "dark": "#36c34f",
@@ -1118,11 +1113,11 @@
       }
     },
     {
-      "id": "dl.okThemeColor",
+      "id": "role.okThemeColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ok-theme-color",
+      "var": "--vgk-role-ok-theme-color",
       "classic": "unset",
       "designLanguage": "rgb(var(--s500-rgb))",
       "source": {
@@ -1130,13 +1125,13 @@
       }
     },
     {
-      "id": "dl.okSoft",
+      "id": "role.okSoft",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ok-soft",
+      "var": "--vgk-role-ok-soft",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-ok-theme-color, var(--s500, var(--dl-ok-soft-base))) 12%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-ok-theme-color, var(--s500, var(--vgk-role-ok-soft-base))) 12%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1150,11 +1145,11 @@
       ]
     },
     {
-      "id": "dl.neutralThemeColor",
+      "id": "role.neutralThemeColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-neutral-theme-color",
+      "var": "--vgk-role-neutral-theme-color",
       "classic": "unset",
       "designLanguage": "rgb(var(--n500-rgb))",
       "source": {
@@ -1162,23 +1157,23 @@
       }
     },
     {
-      "id": "dl.neutralSoft",
+      "id": "role.neutralSoft",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-neutral-soft",
+      "var": "--vgk-role-neutral-soft",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 10%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-neutral-theme-color, var(--n500, var(--vgk-role-fg-muted))) 10%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
-      "id": "dl.errFg",
+      "id": "role.errFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-err-fg",
+      "var": "--vgk-role-err-fg",
       "classic": "unset",
       "designLanguage": "#c0271c",
       "source": {
@@ -1189,11 +1184,11 @@
       "defaultDark": "oklch(0.704 0.191 22.216)"
     },
     {
-      "id": "dl.errSoftBase",
+      "id": "role.errSoftBase",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-err-soft-base",
+      "var": "--vgk-role-err-soft-base",
       "classic": "unset",
       "designLanguage": "#f44034",
       "dark": "#ff5242",
@@ -1204,11 +1199,11 @@
       "defaultDark": "oklch(0.704 0.191 22.216)"
     },
     {
-      "id": "dl.errThemeColor",
+      "id": "role.errThemeColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-err-theme-color",
+      "var": "--vgk-role-err-theme-color",
       "classic": "unset",
       "designLanguage": "rgb(var(--e500-rgb))",
       "source": {
@@ -1216,48 +1211,48 @@
       }
     },
     {
-      "id": "dl.errSoft",
+      "id": "role.errSoft",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-err-soft",
+      "var": "--vgk-role-err-soft",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-err-theme-color, var(--e500, var(--dl-err-soft-base))) 12%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-err-theme-color, var(--e500, var(--vgk-role-err-soft-base))) 12%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
-      "id": "dl.accentThemeColor",
+      "id": "role.accentThemeColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-theme-color",
+      "var": "--vgk-role-accent-theme-color",
       "classic": "unset",
       "designLanguage": "rgb(var(--p500-rgb))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
-      "id": "dl.accentSoft",
+      "id": "role.accentSoft",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-soft",
+      "var": "--vgk-role-accent-soft",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 10%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-accent-theme-color, var(--vgk-role-accent)) 10%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
-      "id": "dl.scoreBadFallback",
+      "id": "role.scoreBadFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-bad-fallback",
+      "var": "--vgk-role-score-bad-fallback",
       "classic": "unset",
       "designLanguage": "#f44034",
       "dark": "#ff5242",
@@ -1266,24 +1261,24 @@
       }
     },
     {
-      "id": "dl.scoreBad",
+      "id": "role.scoreBad",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-bad",
+      "var": "--vgk-role-score-bad",
       "classic": "unset",
-      "designLanguage": "var(--score-bad, var(--dl-score-bad-fallback))",
+      "designLanguage": "var(--score-bad, var(--vgk-role-score-bad-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreBadFgFallback",
+      "id": "role.scoreBadFgFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-bad-fg-fallback",
+      "var": "--vgk-role-score-bad-fg-fallback",
       "classic": "unset",
       "designLanguage": "#c0271c",
       "dark": "#fe6b5e",
@@ -1292,24 +1287,24 @@
       }
     },
     {
-      "id": "dl.scoreBadFg",
+      "id": "role.scoreBadFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-bad-fg",
+      "var": "--vgk-role-score-bad-fg",
       "classic": "unset",
-      "designLanguage": "var(--score-bad-fg, var(--dl-score-bad-fg-fallback))",
+      "designLanguage": "var(--score-bad-fg, var(--vgk-role-score-bad-fg-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreUnstableFallback",
+      "id": "role.scoreUnstableFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-unstable-fallback",
+      "var": "--vgk-role-score-unstable-fallback",
       "classic": "unset",
       "designLanguage": "#e14d12",
       "dark": "#f76d21",
@@ -1318,24 +1313,24 @@
       }
     },
     {
-      "id": "dl.scoreUnstable",
+      "id": "role.scoreUnstable",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-unstable",
+      "var": "--vgk-role-score-unstable",
       "classic": "unset",
-      "designLanguage": "var(--score-unstable, var(--dl-score-unstable-fallback))",
+      "designLanguage": "var(--score-unstable, var(--vgk-role-score-unstable-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreUnstableFgFallback",
+      "id": "role.scoreUnstableFgFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-unstable-fg-fallback",
+      "var": "--vgk-role-score-unstable-fg-fallback",
       "classic": "unset",
       "designLanguage": "#a8380b",
       "dark": "#f76d21",
@@ -1344,24 +1339,24 @@
       }
     },
     {
-      "id": "dl.scoreUnstableFg",
+      "id": "role.scoreUnstableFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-unstable-fg",
+      "var": "--vgk-role-score-unstable-fg",
       "classic": "unset",
-      "designLanguage": "var(--score-unstable-fg, var(--dl-score-unstable-fg-fallback))",
+      "designLanguage": "var(--score-unstable-fg, var(--vgk-role-score-unstable-fg-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreStableFallback",
+      "id": "role.scoreStableFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-stable-fallback",
+      "var": "--vgk-role-score-stable-fallback",
       "classic": "unset",
       "designLanguage": "#db7d0a",
       "dark": "#ffcf5e",
@@ -1370,24 +1365,24 @@
       }
     },
     {
-      "id": "dl.scoreStable",
+      "id": "role.scoreStable",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-stable",
+      "var": "--vgk-role-score-stable",
       "classic": "unset",
-      "designLanguage": "var(--score-stable, var(--dl-score-stable-fallback))",
+      "designLanguage": "var(--score-stable, var(--vgk-role-score-stable-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreStableFgFallback",
+      "id": "role.scoreStableFgFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-stable-fg-fallback",
+      "var": "--vgk-role-score-stable-fg-fallback",
       "classic": "unset",
       "designLanguage": "#9a5806",
       "dark": "#ffcf5e",
@@ -1396,24 +1391,24 @@
       }
     },
     {
-      "id": "dl.scoreStableFg",
+      "id": "role.scoreStableFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-stable-fg",
+      "var": "--vgk-role-score-stable-fg",
       "classic": "unset",
-      "designLanguage": "var(--score-stable-fg, var(--dl-score-stable-fg-fallback))",
+      "designLanguage": "var(--score-stable-fg, var(--vgk-role-score-stable-fg-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreGoodFallback",
+      "id": "role.scoreGoodFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-good-fallback",
+      "var": "--vgk-role-score-good-fallback",
       "classic": "unset",
       "designLanguage": "#259a87",
       "dark": "#6accb8",
@@ -1422,24 +1417,24 @@
       }
     },
     {
-      "id": "dl.scoreGood",
+      "id": "role.scoreGood",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-good",
+      "var": "--vgk-role-score-good",
       "classic": "unset",
-      "designLanguage": "var(--score-good, var(--dl-score-good-fallback))",
+      "designLanguage": "var(--score-good, var(--vgk-role-score-good-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreGoodFgFallback",
+      "id": "role.scoreGoodFgFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-good-fg-fallback",
+      "var": "--vgk-role-score-good-fg-fallback",
       "classic": "unset",
       "designLanguage": "#17695c",
       "dark": "#6accb8",
@@ -1448,24 +1443,24 @@
       }
     },
     {
-      "id": "dl.scoreGoodFg",
+      "id": "role.scoreGoodFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-good-fg",
+      "var": "--vgk-role-score-good-fg",
       "classic": "unset",
-      "designLanguage": "var(--score-good-fg, var(--dl-score-good-fg-fallback))",
+      "designLanguage": "var(--score-good-fg, var(--vgk-role-score-good-fg-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreExcellentFallback",
+      "id": "role.scoreExcellentFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-excellent-fallback",
+      "var": "--vgk-role-score-excellent-fallback",
       "classic": "unset",
       "designLanguage": "#1ba138",
       "dark": "#36c34f",
@@ -1474,24 +1469,24 @@
       }
     },
     {
-      "id": "dl.scoreExcellent",
+      "id": "role.scoreExcellent",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-excellent",
+      "var": "--vgk-role-score-excellent",
       "classic": "unset",
-      "designLanguage": "var(--score-excellent, var(--dl-score-excellent-fallback))",
+      "designLanguage": "var(--score-excellent, var(--vgk-role-score-excellent-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill."
     },
     {
-      "id": "dl.scoreExcellentFgFallback",
+      "id": "role.scoreExcellentFgFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-excellent-fg-fallback",
+      "var": "--vgk-role-score-excellent-fg-fallback",
       "classic": "unset",
       "designLanguage": "#137a2a",
       "dark": "#36c34f",
@@ -1500,24 +1495,24 @@
       }
     },
     {
-      "id": "dl.scoreExcellentFg",
+      "id": "role.scoreExcellentFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-score-excellent-fg",
+      "var": "--vgk-role-score-excellent-fg",
       "classic": "unset",
-      "designLanguage": "var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback))",
+      "designLanguage": "var(--score-excellent-fg, var(--vgk-role-score-excellent-fg-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill."
     },
     {
-      "id": "dl.dataAlt",
+      "id": "role.dataAlt",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-data-alt",
+      "var": "--vgk-role-data-alt",
       "classic": "unset",
       "designLanguage": "#7b4fd6",
       "source": {
@@ -1526,11 +1521,11 @@
       "dark": "#93a1ff"
     },
     {
-      "id": "dl.dataAltRgb",
+      "id": "role.dataAltRgb",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-data-alt-rgb",
+      "var": "--vgk-role-data-alt-rgb",
       "classic": "unset",
       "designLanguage": "123, 79, 214",
       "source": {
@@ -1540,11 +1535,11 @@
       "dark": "147, 161, 255"
     },
     {
-      "id": "dl.dataThirdFallback",
+      "id": "role.dataThirdFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-data-third-fallback",
+      "var": "--vgk-role-data-third-fallback",
       "classic": "unset",
       "designLanguage": "#00ace7",
       "dark": "#34dfdf",
@@ -1553,23 +1548,23 @@
       }
     },
     {
-      "id": "dl.dataThird",
+      "id": "role.dataThird",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-data-third",
+      "var": "--vgk-role-data-third",
       "classic": "unset",
-      "designLanguage": "var(--agent-glow-accent, var(--dl-data-third-fallback))",
+      "designLanguage": "var(--agent-glow-accent, var(--vgk-role-data-third-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
-      "id": "dl.dataThirdRgb",
+      "id": "role.dataThirdRgb",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-data-third-rgb",
+      "var": "--vgk-role-data-third-rgb",
       "classic": "unset",
       "designLanguage": "var(--agent-glow-accent-rgb, 0, 172, 231)",
       "source": {
@@ -1579,11 +1574,11 @@
       "dark": "var(--agent-glow-accent-rgb, 52, 223, 223)"
     },
     {
-      "id": "dl.shadowColor",
+      "id": "role.shadowColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-shadow-color",
+      "var": "--vgk-role-shadow-color",
       "classic": "unset",
       "designLanguage": "#01040b",
       "dark": "#ffffff",
@@ -1592,11 +1587,11 @@
       }
     },
     {
-      "id": "dl.shadowThemeColor",
+      "id": "role.shadowThemeColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-shadow-theme-color",
+      "var": "--vgk-role-shadow-theme-color",
       "classic": "unset",
       "designLanguage": "rgb(var(--fn-shadow-rgb))",
       "source": {
@@ -1604,13 +1599,13 @@
       }
     },
     {
-      "id": "dl.shCard",
+      "id": "role.shCard",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-card",
+      "var": "--vgk-role-sh-card",
       "classic": "unset",
-      "designLanguage": "0 4px 12px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent)",
+      "designLanguage": "0 4px 12px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 5%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1627,13 +1622,13 @@
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
-      "id": "dl.shCtl",
+      "id": "role.shCtl",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-ctl",
+      "var": "--vgk-role-sh-ctl",
       "classic": "unset",
-      "designLanguage": "0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent)",
+      "designLanguage": "0 1px 2px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 6%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1641,13 +1636,13 @@
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
-      "id": "dl.shCtlHov",
+      "id": "role.shCtlHov",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-ctl-hov",
+      "var": "--vgk-role-sh-ctl-hov",
       "classic": "unset",
-      "designLanguage": "0 2px 4px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 9%, transparent)",
+      "designLanguage": "0 2px 4px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 9%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1655,13 +1650,13 @@
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
-      "id": "dl.shField",
+      "id": "role.shField",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-field",
+      "var": "--vgk-role-sh-field",
       "classic": "unset",
-      "designLanguage": "0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4.5%, transparent)",
+      "designLanguage": "0 1px 2px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-shadow-color))) 4.5%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1669,11 +1664,11 @@
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
-      "id": "dl.popShadowColor",
+      "id": "role.popShadowColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-pop-shadow-color",
+      "var": "--vgk-role-pop-shadow-color",
       "classic": "unset",
       "designLanguage": "#01040b",
       "dark": "#ffffff",
@@ -1684,13 +1679,13 @@
       "defaultDarkFixed": "Tailwind uses black at low alpha in both schemes. DatePicker preserves its reseller --fn-shadow tint ahead of this role."
     },
     {
-      "id": "dl.shPop",
+      "id": "role.shPop",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-pop",
+      "var": "--vgk-role-sh-pop",
       "classic": "unset",
-      "designLanguage": "0 12px 40px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 7%, transparent)",
+      "designLanguage": "0 12px 40px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-pop-shadow-color))) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--vgk-role-shadow-theme-color, var(--fn-shadow, var(--vgk-role-pop-shadow-color))) 7%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1698,24 +1693,24 @@
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
-      "id": "dl.shCta",
+      "id": "role.shCta",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-cta",
+      "var": "--vgk-role-sh-cta",
       "classic": "unset",
-      "designLanguage": "0 1px 2px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent)",
+      "designLanguage": "0 1px 2px color-mix(in srgb, var(--vgk-role-accent-theme-color, var(--vgk-role-accent)) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--vgk-role-accent-theme-color, var(--vgk-role-accent)) 22%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "none"
     },
     {
-      "id": "dl.overlayColor",
+      "id": "role.overlayColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-overlay-color",
+      "var": "--vgk-role-overlay-color",
       "classic": "unset",
       "designLanguage": "#263349",
       "dark": "#090d17",
@@ -1726,24 +1721,24 @@
       "defaultDarkFixed": "shadcn overlay is black at 50% in both schemes"
     },
     {
-      "id": "dl.veil",
+      "id": "role.veil",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-veil",
+      "var": "--vgk-role-veil",
       "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-overlay-color) 38%, transparent)",
+      "designLanguage": "color-mix(in srgb, var(--vgk-role-overlay-color) 38%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "default": "color-mix(in srgb, var(--dl-overlay-color) 50%, transparent)"
+      "default": "color-mix(in srgb, var(--vgk-role-overlay-color) 50%, transparent)"
     },
     {
-      "id": "dl.loaderOverlayColor",
+      "id": "role.loaderOverlayColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-loader-overlay-color",
+      "var": "--vgk-role-loader-overlay-color",
       "classic": "unset",
       "designLanguage": "#ffffff",
       "dark": "#18212f",
@@ -1754,11 +1749,11 @@
       "defaultDark": "oklch(0.145 0 0)"
     },
     {
-      "id": "dl.skeletonHighlight",
+      "id": "role.skeletonHighlight",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-skeleton-highlight",
+      "var": "--vgk-role-skeleton-highlight",
       "classic": "unset",
       "designLanguage": "#ffffff",
       "dark": "#b9c5d8",
@@ -1767,11 +1762,11 @@
       }
     },
     {
-      "id": "dl.shDark",
+      "id": "role.shDark",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-sh-dark",
+      "var": "--vgk-role-sh-dark",
       "classic": "unset",
       "designLanguage": "0 16px 32px -16px\n    color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent)",
       "source": {
@@ -1780,11 +1775,11 @@
       "darkFixed": "The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes."
     },
     {
-      "id": "dl.ringGapFallback",
+      "id": "role.ringGapFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ring-gap-fallback",
+      "var": "--vgk-role-ring-gap-fallback",
       "classic": "unset",
       "designLanguage": "#ffffff",
       "dark": "#f6f9fc",
@@ -1793,13 +1788,13 @@
       }
     },
     {
-      "id": "dl.ringColor",
+      "id": "role.ringColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ring-color",
+      "var": "--vgk-role-ring-color",
       "classic": "unset",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
@@ -1807,11 +1802,11 @@
       "defaultDark": "oklch(0.556 0 0 / 50%)"
     },
     {
-      "id": "dl.accentOn",
+      "id": "role.accentOn",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-accent-on",
+      "var": "--vgk-role-accent-on",
       "classic": "unset",
       "designLanguage": "unset",
       "overlayOnly": "role of the overlay looks only: ink on the accent fill (shadcn --primary-foreground); the design language never sets it",
@@ -1822,11 +1817,11 @@
       "defaultDark": "oklch(0.205 0 0)"
     },
     {
-      "id": "dl.tintOn",
+      "id": "role.tintOn",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-tint-on",
+      "var": "--vgk-role-tint-on",
       "classic": "unset",
       "designLanguage": "unset",
       "overlayOnly": "role of the overlay looks only: ink on the tint fill (shadcn --secondary-foreground / --accent-foreground); the design language never sets it",
@@ -1837,11 +1832,11 @@
       "defaultDark": "oklch(0.985 0 0)"
     },
     {
-      "id": "dl.input",
+      "id": "role.input",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-input",
+      "var": "--vgk-role-input",
       "classic": "unset",
       "designLanguage": "unset",
       "overlayOnly": "role of the overlay looks only: control border (shadcn --input); the design language never sets it",
@@ -1852,11 +1847,11 @@
       "defaultDark": "oklch(1 0 0 / 15%)"
     },
     {
-      "id": "dl.inputFill",
+      "id": "role.inputFill",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-input-fill",
+      "var": "--vgk-role-input-fill",
       "classic": "unset",
       "designLanguage": "unset",
       "overlayOnly": "role of the overlay looks only: control fill (shadcn bg-transparent, dark:bg-input/30); the design language never sets it",
@@ -1867,24 +1862,24 @@
       "defaultDark": "oklch(1 0 0 / 4.5%)"
     },
     {
-      "id": "dl.ring",
+      "id": "role.ring",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ring",
+      "var": "--vgk-role-ring",
       "classic": "unset",
-      "designLanguage": "0 0 0 2px var(--fn-bg-surface, var(--dl-ring-gap-fallback)), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent)",
+      "designLanguage": "0 0 0 2px var(--fn-bg-surface, var(--vgk-role-ring-gap-fallback)), 0 0 0 4px var(--vgk-role-accent), 0 0 0 7px color-mix(in srgb, var(--vgk-role-accent-theme-color, var(--vgk-role-accent)) 18%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "default": "0 0 0 3px var(--dl-ring-color)"
+      "default": "0 0 0 3px var(--vgk-role-ring-color)"
     },
     {
-      "id": "dl.ringDark",
+      "id": "role.ringDark",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ring-dark",
+      "var": "--vgk-role-ring-dark",
       "classic": "unset",
       "designLanguage": "0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff)",
       "source": {
@@ -1893,11 +1888,11 @@
       "darkFixed": "The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark."
     },
     {
-      "id": "dl.rXs",
+      "id": "role.rXs",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-xs",
+      "var": "--vgk-role-r-xs",
       "classic": "unset",
       "designLanguage": "6px",
       "source": {
@@ -1906,11 +1901,11 @@
       "default": "4px"
     },
     {
-      "id": "dl.rSm",
+      "id": "role.rSm",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-sm",
+      "var": "--vgk-role-r-sm",
       "classic": "unset",
       "designLanguage": "0.5rem",
       "source": {
@@ -1919,11 +1914,11 @@
       "default": "0.375rem"
     },
     {
-      "id": "dl.rMd",
+      "id": "role.rMd",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-md",
+      "var": "--vgk-role-r-md",
       "classic": "unset",
       "designLanguage": "0.75rem",
       "source": {
@@ -1932,11 +1927,11 @@
       "default": "0.5rem"
     },
     {
-      "id": "dl.rLg",
+      "id": "role.rLg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-lg",
+      "var": "--vgk-role-r-lg",
       "classic": "unset",
       "designLanguage": "1rem",
       "source": {
@@ -1945,11 +1940,11 @@
       "default": "0.625rem"
     },
     {
-      "id": "dl.rXl",
+      "id": "role.rXl",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-xl",
+      "var": "--vgk-role-r-xl",
       "classic": "unset",
       "designLanguage": "1.25rem",
       "source": {
@@ -1958,11 +1953,11 @@
       "default": "0.875rem"
     },
     {
-      "id": "dl.r2xl",
+      "id": "role.r2xl",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-2xl",
+      "var": "--vgk-role-r2xl",
       "classic": "unset",
       "designLanguage": "1.5rem",
       "source": {
@@ -1971,11 +1966,11 @@
       "default": "1.125rem"
     },
     {
-      "id": "dl.rPill",
+      "id": "role.rPill",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-r-pill",
+      "var": "--vgk-role-r-pill",
       "classic": "unset",
       "designLanguage": "999px",
       "source": {
@@ -1983,11 +1978,11 @@
       }
     },
     {
-      "id": "dl.adoStrong",
+      "id": "role.adoStrong",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-ado-strong",
+      "var": "--vgk-role-ado-strong",
       "classic": "unset",
       "designLanguage": "var(--agent-face-gradient-start, #00495d)",
       "source": {
@@ -1996,11 +1991,11 @@
       "darkFixed": "Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes."
     },
     {
-      "id": "dl.cloudBaseFallback",
+      "id": "role.cloudBaseFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-cloud-base-fallback",
+      "var": "--vgk-role-cloud-base-fallback",
       "classic": "unset",
       "designLanguage": "#f5fcff",
       "dark": "#090d17",
@@ -2015,7 +2010,7 @@
       "kind": "token",
       "var": "--vgk-ground-control-fill",
       "classic": "unset",
-      "designLanguage": "var(--dl-glass)",
+      "designLanguage": "var(--vgk-role-glass)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-control-fill:"
@@ -2048,7 +2043,7 @@
       "kind": "token",
       "var": "--vgk-ground-control-fill-hov",
       "classic": "unset",
-      "designLanguage": "var(--dl-glass-hov)",
+      "designLanguage": "var(--vgk-role-glass-hov)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-control-fill-hov:"
@@ -2075,7 +2070,7 @@
       "kind": "token",
       "var": "--vgk-ground-control-shadow",
       "classic": "unset",
-      "designLanguage": "var(--dl-sh-ctl)",
+      "designLanguage": "var(--vgk-role-sh-ctl)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-control-shadow:"
@@ -2088,7 +2083,7 @@
       "kind": "token",
       "var": "--vgk-ground-control-shadow-hov",
       "classic": "unset",
-      "designLanguage": "var(--dl-sh-ctl-hov)",
+      "designLanguage": "var(--vgk-role-sh-ctl-hov)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-control-shadow-hov:"
@@ -2101,7 +2096,7 @@
       "kind": "token",
       "var": "--vgk-ground-field-shadow",
       "classic": "unset",
-      "designLanguage": "var(--dl-sh-field)",
+      "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-field-shadow:"
@@ -2127,7 +2122,7 @@
       "kind": "token",
       "var": "--vgk-ground-control-fg",
       "classic": "unset",
-      "designLanguage": "var(--fn-fg, var(--dl-fg))",
+      "designLanguage": "var(--fn-fg, var(--vgk-role-fg))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-control-fg:"
@@ -2140,12 +2135,12 @@
       "kind": "token",
       "var": "--vgk-ground-skeleton-fill",
       "classic": "unset",
-      "designLanguage": "var(--dl-glass)",
+      "designLanguage": "var(--vgk-role-glass)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-skeleton-fill:"
       },
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "ground.skeletonShadow",
@@ -2154,7 +2149,7 @@
       "kind": "token",
       "var": "--vgk-ground-skeleton-shadow",
       "classic": "unset",
-      "designLanguage": "var(--dl-sh-field)",
+      "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-skeleton-shadow:"
@@ -2168,12 +2163,12 @@
       "kind": "token",
       "var": "--vgk-ground-notice-fill",
       "classic": "unset",
-      "designLanguage": "var(--dl-glass)",
+      "designLanguage": "var(--vgk-role-glass)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-notice-fill:"
       },
-      "default": "var(--dl-surface)"
+      "default": "var(--vgk-role-surface)"
     },
     {
       "id": "ground.noticeRadius",
@@ -2182,12 +2177,12 @@
       "kind": "token",
       "var": "--vgk-ground-notice-radius",
       "classic": "unset",
-      "designLanguage": "var(--dl-r-2xl)",
+      "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-notice-radius:"
       },
-      "default": "var(--dl-r-lg)"
+      "default": "var(--vgk-role-r-lg)"
     },
     {
       "id": "ground.noticeShadow",
@@ -2196,7 +2191,7 @@
       "kind": "token",
       "var": "--vgk-ground-notice-shadow",
       "classic": "unset",
-      "designLanguage": "var(--dl-sh-field)",
+      "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-notice-shadow:"
@@ -2224,7 +2219,7 @@
       "var": "--vgk-drawer-paper-radius",
       "cobrand": "shape",
       "classic": "1.5rem",
-      "designLanguage": "var(--dl-r-2xl)",
+      "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       },
@@ -2254,7 +2249,7 @@
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       },
-      "default": "var(--dl-line)",
+      "default": "var(--vgk-role-line)",
       "cobrandVar": "--fn-divider-gl"
     },
     {
@@ -2373,7 +2368,7 @@
       "kind": "token",
       "var": "--vgk-drawer-paper-shadow",
       "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
-      "designLanguage": "var(--dl-sh-pop)",
+      "designLanguage": "var(--vgk-role-sh-pop)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss",
         "classicFallback": "var(--drawer-panel-shadow)"
@@ -2388,7 +2383,7 @@
       "kind": "token",
       "var": "--vgk-drawer-veil",
       "classic": "color-mix(in srgb, light-dark(#263349, #090d17) 38%, transparent)",
-      "designLanguage": "var(--dl-veil)",
+      "designLanguage": "var(--vgk-role-veil)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       }
@@ -2463,7 +2458,7 @@
       "kind": "token",
       "var": "--vgk-drawer-close-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss",
         "classicFallback": "var(--drawer-tint)"
@@ -2478,13 +2473,13 @@
       "kind": "token",
       "var": "--vgk-drawer-close-hover-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
-      "designLanguage": "var(--dl-tint-hov)",
+      "designLanguage": "var(--vgk-role-tint-hov)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss",
         "classicFallback": "var(--drawer-tint-hov)"
       },
       "cobrandVar": "--button-muted-hover-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "drawer.closeFocusRing",
@@ -2493,7 +2488,7 @@
       "kind": "token",
       "var": "--vgk-drawer-close-focus-ring",
       "classic": "0 0 0 2px light-dark(#ffffff, #f6f9fc), 0 0 0 4px light-dark(#006a85, #358cff), 0 0 0 7px color-mix(in srgb, light-dark(#006a85, #358cff) 18%, transparent)",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "var(--vgk-role-ring)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss",
         "classicFallback": "var(--drawer-focus-ring)"
@@ -2585,7 +2580,7 @@
       "source": {
         "file": "src/core/Accordion/Accordion.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "accordion.summaryFontSize",
@@ -2756,7 +2751,7 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "default": "1px solid var(--dl-line)"
+      "default": "1px solid var(--vgk-role-line)"
     },
     {
       "id": "modal.radius",
@@ -2764,11 +2759,11 @@
       "kind": "token",
       "var": "--vgk-modal-radius",
       "classic": "1.5rem",
-      "designLanguage": "var(--dl-r-2xl)",
+      "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "default": "var(--dl-r-lg)"
+      "default": "var(--vgk-role-r-lg)"
     },
     {
       "id": "modal.shadow",
@@ -2777,7 +2772,7 @@
       "kind": "token",
       "var": "--vgk-modal-shadow",
       "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
-      "designLanguage": "var(--dl-sh-pop)",
+      "designLanguage": "var(--vgk-role-sh-pop)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-panel-shadow)"
@@ -3048,7 +3043,7 @@
       "kind": "token",
       "var": "--vgk-modal-footer-button-radius",
       "classic": "999px",
-      "designLanguage": "var(--dl-ctl-radius)",
+      "designLanguage": "var(--vgk-role-ctl-radius)",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
@@ -3195,7 +3190,7 @@
       "kind": "token",
       "var": "--vgk-modal-fullscreen-footer-border-color",
       "classic": "light-dark(#e6eaf0, #263349)",
-      "designLanguage": "var(--dl-line)",
+      "designLanguage": "var(--vgk-role-line)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-line)"
@@ -3310,7 +3305,7 @@
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
       },
       "cobrandVar": "--heading-color",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "modal.headerDiscDisplay",
@@ -3410,7 +3405,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-danger-disc",
       "classic": "color-mix(in srgb, light-dark(#f44034, #ff5242) 12%, transparent)",
-      "designLanguage": "var(--dl-err-soft)",
+      "designLanguage": "var(--vgk-role-err-soft)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss",
         "classicFallback": "var(--modal-danger-disc)"
@@ -3423,7 +3418,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-danger-ink",
       "classic": "light-dark(#c0271c, #fe6b5e)",
-      "designLanguage": "var(--dl-err-fg)",
+      "designLanguage": "var(--vgk-role-err-fg)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
       },
@@ -3436,7 +3431,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-warn-disc",
       "classic": "color-mix(in srgb, light-dark(#db7d0a, #ef8700) 14%, transparent)",
-      "designLanguage": "var(--dl-warn-soft)",
+      "designLanguage": "var(--vgk-role-warn-soft)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss",
         "classicFallback": "var(--modal-warn-disc)"
@@ -3449,7 +3444,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-warn-ink",
       "classic": "light-dark(#9a5806, #ef8700)",
-      "designLanguage": "var(--dl-warn-fg)",
+      "designLanguage": "var(--vgk-role-warn-fg)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
       },
@@ -3462,7 +3457,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-success-disc",
       "classic": "color-mix(in srgb, light-dark(#1ba138, #36c34f) 12%, transparent)",
-      "designLanguage": "var(--dl-ok-soft)",
+      "designLanguage": "var(--vgk-role-ok-soft)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss",
         "classicFallback": "var(--modal-success-disc)"
@@ -3475,7 +3470,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-success-ink",
       "classic": "light-dark(#137a2a, #36c34f)",
-      "designLanguage": "var(--dl-ok-fg)",
+      "designLanguage": "var(--vgk-role-ok-fg)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
       },
@@ -3488,7 +3483,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-info-disc",
       "classic": "color-mix(in srgb, light-dark(#006a85, #358cff) 10%, transparent)",
-      "designLanguage": "var(--dl-accent-soft)",
+      "designLanguage": "var(--vgk-role-accent-soft)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss",
         "classicFallback": "var(--modal-info-disc)"
@@ -3501,7 +3496,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-info-ink",
       "classic": "light-dark(#00495d, #6db3ff)",
-      "designLanguage": "var(--dl-accent-strong)",
+      "designLanguage": "var(--vgk-role-accent-strong)",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss",
         "classicFallback": "var(--modal-info-ink)"
@@ -3590,7 +3585,7 @@
       "kind": "token",
       "var": "--vgk-modal-close-focus-ring",
       "classic": "0 0 0 2px light-dark(#ffffff, #f6f9fc), 0 0 0 4px light-dark(#006a85, #358cff), 0 0 0 7px color-mix(in srgb, light-dark(#006a85, #358cff) 18%, transparent)",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "var(--vgk-role-ring)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-focus-ring)"
@@ -3604,7 +3599,7 @@
           "restore": null
         }
       ],
-      "default": "0 0 0 2px var(--dl-background), 0 0 0 4px oklch(from var(--dl-ring-color) l c h / 1)"
+      "default": "0 0 0 2px var(--vgk-role-background), 0 0 0 4px oklch(from var(--vgk-role-ring-color) l c h / 1)"
     },
     {
       "id": "modal.headerCloseFill",
@@ -3613,7 +3608,7 @@
       "kind": "token",
       "var": "--vgk-modal-header-close-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-tint)"
@@ -3628,13 +3623,13 @@
       "kind": "token",
       "var": "--vgk-modal-header-close-hover-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
-      "designLanguage": "var(--dl-tint-hov)",
+      "designLanguage": "var(--vgk-role-tint-hov)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-tint-hov)"
       },
       "cobrandVar": "--button-default-hover-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "modal.closeFill",
@@ -3643,7 +3638,7 @@
       "kind": "token",
       "var": "--vgk-modal-close-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-tint)"
@@ -3658,13 +3653,13 @@
       "kind": "token",
       "var": "--vgk-modal-close-hover-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
-      "designLanguage": "var(--dl-tint-hov)",
+      "designLanguage": "var(--vgk-role-tint-hov)",
       "source": {
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-tint-hov)"
       },
       "cobrandVar": "--button-muted-hover-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "modal.footerSecondaryFill",
@@ -3673,13 +3668,13 @@
       "kind": "token",
       "var": "--vgk-modal-footer-secondary-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss",
         "classicFallback": "var(--modal-tint)"
       },
       "cobrandVar": "--button-default-background-color",
-      "default": "var(--dl-input-fill)"
+      "default": "var(--vgk-role-input-fill)"
     },
     {
       "id": "modal.footerSecondaryHoverFill",
@@ -3688,13 +3683,13 @@
       "kind": "token",
       "var": "--vgk-modal-footer-secondary-hover-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
-      "designLanguage": "var(--dl-tint-hov)",
+      "designLanguage": "var(--vgk-role-tint-hov)",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss",
         "classicFallback": "var(--modal-tint-hov)"
       },
       "cobrandVar": "--button-default-hover-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "modal.footerSecondaryBorderColor",
@@ -3707,7 +3702,7 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "default": "var(--dl-input)"
+      "default": "var(--vgk-role-input)"
     },
     {
       "id": "modal.footerSecondaryHoverBorderColor",
@@ -3720,7 +3715,7 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "default": "var(--dl-input)"
+      "default": "var(--vgk-role-input)"
     },
     {
       "id": "modal.footerSecondaryInk",
@@ -3735,7 +3730,7 @@
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
       "cobrandVar": "--button-default-text-color",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "modal.footerSecondaryHoverInk",
@@ -3750,7 +3745,7 @@
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
       "cobrandVar": "--button-default-hover-text-color",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "modal.headerIconCircle",
@@ -4017,7 +4012,7 @@
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-border",
       "classic": "1px solid light-dark(#e6eaf0, #263349)",
-      "designLanguage": "1px solid var(--dl-line)",
+      "designLanguage": "1px solid var(--vgk-role-line)",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
         "classicFallback": "1px solid var(--text-edit-drawer-line)"
@@ -4091,7 +4086,7 @@
       "kind": "token",
       "var": "--vgk-text-edit-drawer-cancel-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
         "classicFallback": "var(--text-edit-drawer-tint)"
@@ -4119,7 +4114,7 @@
       "kind": "token",
       "var": "--vgk-text-edit-drawer-cancel-hover-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
-      "designLanguage": "var(--dl-tint-hov)",
+      "designLanguage": "var(--vgk-role-tint-hov)",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
         "classicFallback": "var(--text-edit-drawer-tint-hov)"
@@ -4438,7 +4433,7 @@
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "infoBox.descriptionInk",
@@ -4453,7 +4448,7 @@
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "infoBox.descriptionFontSize",
@@ -4534,7 +4529,7 @@
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
       "cobrandVar": "--button-muted-hover-background-color",
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "darkFixed": "classic notice colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -4654,7 +4649,7 @@
           "restore": "1px solid var(--w500)"
         }
       ],
-      "default": "1px solid var(--dl-line)"
+      "default": "1px solid var(--vgk-role-line)"
     },
     {
       "id": "alert.radius",
@@ -4745,7 +4740,7 @@
         "file": "src/core/Alert/Alert.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "alert.fontSize",
@@ -4786,7 +4781,7 @@
         "file": "src/core/Alert/Alert.scss"
       },
       "cobrandVar": "--e500",
-      "default": "var(--dl-err-fg)"
+      "default": "var(--vgk-role-err-fg)"
     },
     {
       "id": "alert.warnIconInk",
@@ -4814,7 +4809,7 @@
         "file": "src/core/Alert/Alert.scss"
       },
       "cobrandVar": "--p500",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic alert colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -4918,7 +4913,7 @@
       "source": {
         "file": "src/core/LineAlert/LineAlert.module.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "snackbar.radius",
@@ -4960,7 +4955,7 @@
       "source": {
         "file": "src/core/LineAlert/LineAlert.module.scss"
       },
-      "default": "var(--dl-r-lg)"
+      "default": "var(--vgk-role-r-lg)"
     },
     {
       "id": "lineAlert.shadow",
@@ -4993,12 +4988,12 @@
       "kind": "token",
       "var": "--vgk-progress-bar-track-fill",
       "classic": "light-dark(#e6eaf0, #263349)",
-      "designLanguage": "var(--dl-line)",
+      "designLanguage": "var(--vgk-role-line)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
       },
       "cobrandVar": "--n200",
-      "default": "color-mix(in srgb, var(--dl-accent) 20%, transparent)"
+      "default": "color-mix(in srgb, var(--vgk-role-accent) 20%, transparent)"
     },
     {
       "id": "progressBar.indicatorFill",
@@ -5006,7 +5001,7 @@
       "kind": "token",
       "var": "--vgk-progress-bar-indicator-fill",
       "classic": "light-dark(#006a85, #358cff)",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
       },
@@ -5030,7 +5025,7 @@
       "kind": "token",
       "var": "--vgk-progress-bar-radius",
       "classic": "999px",
-      "designLanguage": "var(--dl-r-pill)",
+      "designLanguage": "var(--vgk-role-r-pill)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
       }
@@ -5041,7 +5036,7 @@
       "kind": "token",
       "var": "--vgk-progress-bar-indicator-radius",
       "classic": "999px",
-      "designLanguage": "var(--dl-r-pill)",
+      "designLanguage": "var(--vgk-role-r-pill)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
       }
@@ -5066,11 +5061,11 @@
       "kind": "token",
       "var": "--vgk-skeleton-radius",
       "classic": "8px",
-      "designLanguage": "var(--dl-r-sm)",
+      "designLanguage": "var(--vgk-role-r-sm)",
       "source": {
         "file": "src/core/Skeleton/Skeleton.module.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "skeleton.shadow",
@@ -5132,7 +5127,7 @@
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
-      "default": "var(--dl-r-pill)"
+      "default": "var(--vgk-role-r-pill)"
     },
     {
       "id": "tagList.fill",
@@ -5144,7 +5139,7 @@
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "tagList.labelWeight",
@@ -5192,7 +5187,7 @@
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "tagList.primaryInk",
@@ -5213,7 +5208,7 @@
           "property": "color"
         }
       ],
-      "default": "var(--dl-accent-on)"
+      "default": "var(--vgk-role-accent-on)"
     },
     {
       "id": "avatar.initialsBorderWidth",
@@ -5276,12 +5271,12 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-avatar-initials-ink",
-      "classic": "var(--dl-fg)",
-      "designLanguage": "var(--dl-fg)",
+      "classic": "var(--vgk-role-fg)",
+      "designLanguage": "var(--vgk-role-fg)",
       "source": {
         "file": "src/core/Avatar/Avatar.module.scss"
       },
-      "default": "color-mix(in oklab, var(--dl-fg-muted), var(--dl-fg) 12%)"
+      "default": "color-mix(in oklab, var(--vgk-role-fg-muted), var(--vgk-role-fg) 12%)"
     },
     {
       "id": "statusBadge.gap",
@@ -5301,7 +5296,7 @@
       "kind": "token",
       "var": "--vgk-status-badge-radius",
       "classic": "999px",
-      "designLanguage": "var(--dl-r-pill)",
+      "designLanguage": "var(--vgk-role-r-pill)",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
@@ -5397,10 +5392,10 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-status-badge-danger-fill",
-      "classic": "var(--dl-err-soft)",
-      "designLanguage": "var(--dl-err-soft)",
-      "default": "var(--dl-err-fg)",
-      "defaultDark": "color-mix(in oklch, var(--dl-err-fg) 60%, transparent)",
+      "classic": "var(--vgk-role-err-soft)",
+      "designLanguage": "var(--vgk-role-err-soft)",
+      "default": "var(--vgk-role-err-fg)",
+      "defaultDark": "color-mix(in oklch, var(--vgk-role-err-fg) 60%, transparent)",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
@@ -5411,10 +5406,10 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-status-badge-danger-ink",
-      "classic": "var(--dl-err-fg)",
-      "designLanguage": "var(--dl-err-fg)",
-      "default": "var(--dl-background)",
-      "defaultDark": "var(--dl-fg)",
+      "classic": "var(--vgk-role-err-fg)",
+      "designLanguage": "var(--vgk-role-err-fg)",
+      "default": "var(--vgk-role-background)",
+      "defaultDark": "var(--vgk-role-fg)",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
@@ -5425,8 +5420,8 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-status-badge-danger-border-color",
-      "classic": "var(--dl-line)",
-      "designLanguage": "var(--dl-line)",
+      "classic": "var(--vgk-role-line)",
+      "designLanguage": "var(--vgk-role-line)",
       "default": "transparent",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
@@ -5476,7 +5471,7 @@
       "var": "--vgk-trend-delta-radius",
       "classic": "0px",
       "designLanguage": "0px",
-      "default": "var(--dl-r-pill)",
+      "default": "var(--vgk-role-r-pill)",
       "source": {
         "file": "src/core/TrendIndicator/TrendIndicator.module.scss"
       }
@@ -5525,8 +5520,8 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-star-rating-empty-ink",
-      "classic": "var(--dl-fg-muted)",
-      "designLanguage": "var(--dl-fg-muted)",
+      "classic": "var(--vgk-role-fg-muted)",
+      "designLanguage": "var(--vgk-role-fg-muted)",
       "default": "none",
       "source": {
         "file": "src/core/StarRating/Star/Star.scss"
@@ -5558,7 +5553,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-default-focus-outline-color",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--vgk-role-ring-color)"
     },
     {
       "id": "button.primaryFocusRingColor",
@@ -5572,7 +5567,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-focus-outline-color",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--vgk-role-ring-color)"
     },
     {
       "id": "button.secondaryFocusRingColor",
@@ -5586,7 +5581,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-focus-outline-color",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--vgk-role-ring-color)"
     },
     {
       "id": "button.shimmerFocusRingColor",
@@ -5600,7 +5595,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-shimmer-focus-outline-color",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--vgk-role-ring-color)"
     },
     {
       "id": "button.mutedFocusRingColor",
@@ -5609,12 +5604,12 @@
       "kind": "token",
       "var": "--vgk-button-muted-focus-ring-color",
       "classic": "#0062ff",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-muted-focus-outline-color",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--vgk-role-ring-color)"
     },
     {
       "id": "button.mutedShadow",
@@ -5679,7 +5674,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-background-color",
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "button.primaryHoverFill",
@@ -5693,7 +5688,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-hover-background-color",
-      "default": "color-mix(in oklab, var(--dl-accent) 90%, transparent)"
+      "default": "color-mix(in oklab, var(--vgk-role-accent) 90%, transparent)"
     },
     {
       "id": "button.primaryInk",
@@ -5706,7 +5701,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-text-color",
-      "default": "var(--dl-accent-on)"
+      "default": "var(--vgk-role-accent-on)"
     },
     {
       "id": "button.invertedInk",
@@ -5716,8 +5711,8 @@
       "var": "--vgk-button-inverted-ink",
       "classic": "unset",
       "designLanguage": "unset",
-      "default": "var(--dl-accent)",
-      "defaultDark": "var(--dl-accent-on)",
+      "default": "var(--vgk-role-accent)",
+      "defaultDark": "var(--vgk-role-accent-on)",
       "overlayOnly": "Inverted Primary, Shimmer and Muted On Dark keep a light fill in both colour schemes.",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
@@ -5735,7 +5730,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-hover-text-color",
-      "default": "var(--dl-accent-on)"
+      "default": "var(--vgk-role-accent-on)"
     },
     {
       "id": "button.outlineFill",
@@ -5749,7 +5744,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-background-color",
-      "default": "var(--dl-input-fill)"
+      "default": "var(--vgk-role-input-fill)"
     },
     {
       "id": "button.outlineHoverFill",
@@ -5777,7 +5772,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-text-color",
-      "default": "var(--dl-tint-on)"
+      "default": "var(--vgk-role-tint-on)"
     },
     {
       "id": "button.outlineHoverInk",
@@ -5791,7 +5786,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-hover-text-color",
-      "default": "var(--dl-tint-on)"
+      "default": "var(--vgk-role-tint-on)"
     },
     {
       "id": "button.outlineBorderColor",
@@ -5805,7 +5800,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-border-color",
-      "default": "var(--dl-input)"
+      "default": "var(--vgk-role-input)"
     },
     {
       "id": "button.outlineHoverBorderColor",
@@ -5819,7 +5814,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-hover-border-color",
-      "default": "var(--dl-input)"
+      "default": "var(--vgk-role-input)"
     },
     {
       "id": "button.outlineFocusBorderColor",
@@ -5861,7 +5856,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-muted-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "button.mutedHoverFill",
@@ -5876,7 +5871,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-muted-hover-background-color",
-      "default": "color-mix(in oklab, var(--dl-tint) 80%, transparent)"
+      "default": "color-mix(in oklab, var(--vgk-role-tint) 80%, transparent)"
     },
     {
       "id": "button.mutedInk",
@@ -5890,7 +5885,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-muted-text-color",
-      "default": "var(--dl-tint-on)"
+      "default": "var(--vgk-role-tint-on)"
     },
     {
       "id": "button.linkInk",
@@ -5903,7 +5898,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-default-text-color",
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "button.linkHoverInk",
@@ -5917,7 +5912,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-default-hover-text-color",
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "button.ghostInk",
@@ -5931,7 +5926,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-tint-on)"
+      "default": "var(--vgk-role-tint-on)"
     },
     {
       "id": "button.ghostHoverFill",
@@ -5945,7 +5940,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-default-hover-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "button.mediumHeight",
@@ -6062,7 +6057,7 @@
       "source": {
         "file": "src/core/MenuItem/MenuItem.scss"
       },
-      "default": "var(--dl-r-sm)"
+      "default": "var(--vgk-role-r-sm)"
     },
     {
       "id": "menu.itemInlinePadding",
@@ -6127,7 +6122,7 @@
       "source": {
         "file": "src/core/MenuItem/MenuItem.scss"
       },
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "darkFixed": "The existing menu item uses the same legacy keyboard focus tint in both schemes."
     },
     {
@@ -6141,7 +6136,7 @@
       "source": {
         "file": "src/primitives/react/TextField/TextField.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "menu.paperShadow",
@@ -6150,12 +6145,12 @@
       "kind": "token",
       "var": "--vgk-menu-paper-shadow",
       "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
-      "designLanguage": "var(--dl-sh-pop)",
+      "designLanguage": "var(--vgk-role-sh-pop)",
       "source": {
         "file": "src/primitives/react/TextField/TextField.scss",
         "classicFallback": "var(--menu-panel-shadow)"
       },
-      "default": "var(--dl-sh-pop)"
+      "default": "var(--vgk-role-sh-pop)"
     },
     {
       "id": "cardSurfaces.titleSize",
@@ -6230,11 +6225,11 @@
       "kind": "token",
       "var": "--vgk-dashboard-card-radius",
       "classic": "16px",
-      "designLanguage": "var(--dl-r-lg)",
+      "designLanguage": "var(--vgk-role-r-lg)",
       "source": {
         "file": "src/common/DashboardCard/DashboardCard.module.scss"
       },
-      "default": "var(--dl-r-xl)"
+      "default": "var(--vgk-role-r-xl)"
     },
     {
       "id": "dashboardCard.borderColor",
@@ -6247,7 +6242,7 @@
       "source": {
         "file": "src/common/DashboardCard/DashboardCard.module.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "hoverableCard.padding",
@@ -6273,7 +6268,7 @@
       "source": {
         "file": "src/common/HoverableCard/HoverableCard.module.scss"
       },
-      "default": "var(--dl-r-xl)"
+      "default": "var(--vgk-role-r-xl)"
     },
     {
       "id": "hoverableCard.borderColor",
@@ -6286,7 +6281,7 @@
       "source": {
         "file": "src/common/HoverableCard/HoverableCard.module.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "reviewCard.radius",
@@ -6294,11 +6289,11 @@
       "kind": "token",
       "var": "--vgk-review-card-radius",
       "classic": "8px",
-      "designLanguage": "var(--dl-r-2xl)",
+      "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/common/ReviewCard/ReviewCard.module.scss"
       },
-      "default": "var(--dl-r-xl)"
+      "default": "var(--vgk-role-r-xl)"
     },
     {
       "id": "reviewCard.borderColor",
@@ -6311,7 +6306,7 @@
       "source": {
         "file": "src/common/ReviewCard/ReviewCard.module.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "actionBar.borderColor",
@@ -6324,7 +6319,7 @@
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "actionBar.bottomInset",
@@ -6378,11 +6373,11 @@
       "kind": "token",
       "var": "--vgk-action-bar-radius",
       "classic": "24px",
-      "designLanguage": "var(--dl-r-2xl)",
+      "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
       },
-      "default": "var(--dl-r-xl)"
+      "default": "var(--vgk-role-r-xl)"
     },
     {
       "id": "actionBar.fill",
@@ -6397,7 +6392,7 @@
         "file": "src/core/ActionBar/ActionBar.module.scss"
       },
       "cobrandVar": "--fn-bg-surface",
-      "default": "var(--dl-surface)"
+      "default": "var(--vgk-role-surface)"
     },
     {
       "id": "actionBar.shadow",
@@ -6405,7 +6400,7 @@
       "kind": "token",
       "var": "--vgk-action-bar-shadow",
       "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
-      "designLanguage": "var(--dl-sh-pop)",
+      "designLanguage": "var(--vgk-role-sh-pop)",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss",
         "classicFallback": "var(--vanguard-action-bar-panel-shadow)"
@@ -6423,7 +6418,7 @@
       "source": {
         "file": "src/core/ActionCard/ActionCard.module.scss"
       },
-      "default": "var(--dl-r-xl)"
+      "default": "var(--vgk-role-r-xl)"
     },
     {
       "id": "actionCard.borderWidth",
@@ -6448,7 +6443,7 @@
       "source": {
         "file": "src/core/ActionCard/ActionCard.module.scss"
       },
-      "default": "var(--dl-sh-card)"
+      "default": "var(--vgk-role-sh-card)"
     },
     {
       "id": "actionCard.bodyPadding",
@@ -6533,7 +6528,7 @@
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
       },
       "cobrandVar": "--buttons-border-radius",
-      "default": "var(--dl-ctl-radius)"
+      "default": "var(--vgk-role-ctl-radius)"
     },
     {
       "id": "actionBar.buttonHeight",
@@ -6757,7 +6752,7 @@
         "file": "src/core/Loader/Loader.scss"
       },
       "cobrandVar": "--fn-bg-surface",
-      "default": "var(--dl-surface)"
+      "default": "var(--vgk-role-surface)"
     },
     {
       "id": "loader.discShadow",
@@ -6766,12 +6761,12 @@
       "kind": "token",
       "var": "--vgk-loader-disc-shadow",
       "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
-      "designLanguage": "var(--dl-sh-pop)",
+      "designLanguage": "var(--vgk-role-sh-pop)",
       "source": {
         "file": "src/core/Loader/Loader.scss",
         "classicFallback": "var(--loader-panel-shadow)"
       },
-      "default": "var(--dl-sh-pop)"
+      "default": "var(--vgk-role-sh-pop)"
     },
     {
       "id": "loader.spinnerOffset",
@@ -6819,12 +6814,12 @@
       "kind": "token",
       "var": "--vgk-loader-spinner-track",
       "classic": "light-dark(#e6eaf0, #263349)",
-      "designLanguage": "var(--dl-line)",
+      "designLanguage": "var(--vgk-role-line)",
       "source": {
         "file": "src/core/Loader/Loader.scss",
         "classicFallback": "var(--loader-track)"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "loader.spinnerAccent",
@@ -6833,12 +6828,12 @@
       "kind": "token",
       "var": "--vgk-loader-spinner-accent",
       "classic": "light-dark(#006a85, #358cff)",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/core/Loader/Loader.scss",
         "classicFallback": "var(--loader-accent)"
       },
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "loader.spinnerRadius",
@@ -7001,7 +6996,7 @@
       "source": {
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "loadingModal.spinnerAccent",
@@ -7014,7 +7009,7 @@
       "source": {
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "loadingModal.spinnerRadius",
@@ -7080,7 +7075,7 @@
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "loadingModal.titleWeight",
@@ -7180,7 +7175,7 @@
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
       "cobrandVar": "--fn-fg-light",
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "standardModal.maxWidth",
@@ -7229,7 +7224,7 @@
         "file": "src/core/StandardModals/StandardModal.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "standardModal.messageAlign",
@@ -7382,7 +7377,7 @@
         "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "errorModal.messageAlign",
@@ -7477,7 +7472,7 @@
       "kind": "token",
       "var": "--vgk-charts-series-one-color",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
@@ -7492,7 +7487,7 @@
       "kind": "token",
       "var": "--vgk-charts-series-one-rgb",
       "classic": "0, 106, 133",
-      "designLanguage": "var(--dl-accent-rgb)",
+      "designLanguage": "var(--vgk-role-accent-rgb)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
@@ -7533,7 +7528,7 @@
       "kind": "token",
       "var": "--vgk-charts-series-two-color",
       "classic": "#7b4fd6",
-      "designLanguage": "var(--dl-data-alt)",
+      "designLanguage": "var(--vgk-role-data-alt)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
@@ -7548,7 +7543,7 @@
       "kind": "token",
       "var": "--vgk-charts-series-two-rgb",
       "classic": "123, 79, 214",
-      "designLanguage": "var(--dl-data-alt-rgb)",
+      "designLanguage": "var(--vgk-role-data-alt-rgb)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
@@ -7589,7 +7584,7 @@
       "kind": "token",
       "var": "--vgk-charts-series-three-color",
       "classic": "#00ace7",
-      "designLanguage": "var(--dl-data-third)",
+      "designLanguage": "var(--vgk-role-data-third)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
@@ -7604,7 +7599,7 @@
       "kind": "token",
       "var": "--vgk-charts-series-three-rgb",
       "classic": "0, 172, 231",
-      "designLanguage": "var(--dl-data-third-rgb)",
+      "designLanguage": "var(--vgk-role-data-third-rgb)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
@@ -7679,7 +7674,7 @@
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "charts.axisLabelInk",
@@ -7694,7 +7689,7 @@
         "file": "src/core/Charts/Charts.scss"
       },
       "cobrandVar": "--fn-fg-light",
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "charts.axisLabelSize",
@@ -7719,7 +7714,7 @@
         "file": "src/core/Switch/Switch.scss"
       },
       "cobrandVar": "--button-primary-background-color",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic switch colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -7734,7 +7729,7 @@
         "file": "src/core/Switch/Switch.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-ring-color)",
+      "default": "var(--vgk-role-ring-color)",
       "darkFixed": "classic switch colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -7748,7 +7743,7 @@
       "source": {
         "file": "src/core/Switch/Switch.scss"
       },
-      "default": "var(--dl-ring)"
+      "default": "var(--vgk-role-ring)"
     },
     {
       "id": "switch.smallHeight",
@@ -7861,7 +7856,7 @@
       },
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-background)",
+      "default": "var(--vgk-role-background)",
       "cobrandVar": "--fn-bg"
     },
     {
@@ -7914,7 +7909,7 @@
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -7929,7 +7924,7 @@
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-bg-cta-hov",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -7958,7 +7953,7 @@
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "default": "var(--dl-input)",
+      "default": "var(--vgk-role-input)",
       "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -7984,7 +7979,7 @@
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
-      "default": "var(--dl-ring)"
+      "default": "var(--vgk-role-ring)"
     },
     {
       "id": "checkBox.disabledBorderColor",
@@ -7998,7 +7993,7 @@
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "default": "var(--dl-input)",
+      "default": "var(--vgk-role-input)",
       "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8009,7 +8004,7 @@
       "var": "--vgk-check-box-unchecked-fill",
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-input-fill)",
+      "default": "var(--vgk-role-input-fill)",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       }
@@ -8022,7 +8017,7 @@
       "var": "--vgk-check-box-checked-ink",
       "classic": "currentColor",
       "designLanguage": "currentColor",
-      "default": "var(--dl-accent-on)",
+      "default": "var(--vgk-role-accent-on)",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       }
@@ -8038,7 +8033,7 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "cobrandVar": "--fn-bg-var",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "slider.trackFill",
@@ -8052,7 +8047,7 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8067,7 +8062,7 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "cobrandVar": "--fn-bg-cta-hov",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8082,7 +8077,7 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8097,7 +8092,7 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "cobrandVar": "--fn-bg-var",
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "slider.simpleThumbBorderColor",
@@ -8111,7 +8106,7 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8171,7 +8166,7 @@
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "default": "var(--dl-r-pill)"
+      "default": "var(--vgk-role-r-pill)"
     },
     {
       "id": "slider.trackBorderWidth",
@@ -8252,7 +8247,7 @@
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "default": "0 0 0 4px var(--dl-ring-color)"
+      "default": "0 0 0 4px var(--vgk-role-ring-color)"
     },
     {
       "id": "chip.mediumHeight",
@@ -8338,7 +8333,7 @@
       "kind": "token",
       "var": "--vgk-chip-radius",
       "classic": "999px",
-      "designLanguage": "var(--dl-r-pill)",
+      "designLanguage": "var(--vgk-role-r-pill)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       }
@@ -8355,7 +8350,7 @@
         "file": "src/core/Chip/Chip.module.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "chip.outlinedFill",
@@ -8364,7 +8359,7 @@
       "kind": "token",
       "var": "--vgk-chip-outlined-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss",
         "classicFallback": "var(--chip-tint)"
@@ -8377,13 +8372,13 @@
       "kind": "token",
       "var": "--vgk-chip-filled-fill",
       "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss",
         "classicFallback": "var(--chip-tint)"
       },
       "cobrandVar": "--fn-bg-var",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "chip.clickableFill",
@@ -8398,7 +8393,7 @@
         "classicFallback": "var(--chip-control-fill)"
       },
       "cobrandVar": "--button-muted-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "chip.clickableShadow",
@@ -8440,7 +8435,7 @@
         "classicFallback": "var(--chip-control-fill-hov)"
       },
       "cobrandVar": "--button-muted-hover-background-color",
-      "default": "var(--dl-tint-hov)"
+      "default": "var(--vgk-role-tint-hov)"
     },
     {
       "id": "chip.focusRing",
@@ -8448,7 +8443,7 @@
       "kind": "token",
       "var": "--vgk-chip-focus-ring",
       "classic": "0 0 0 2px light-dark(#ffffff, #f6f9fc), 0 0 0 4px light-dark(#006a85, #358cff), 0 0 0 7px color-mix(in srgb, light-dark(#006a85, #358cff) 18%, transparent)",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "var(--vgk-role-ring)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss",
         "classicFallback": "var(--chip-focus-ring)"
@@ -8584,7 +8579,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--fn-fg-light",
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "toggleButtonGroup.hoverFill",
@@ -8598,7 +8593,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--button-default-hover-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "toggleButtonGroup.hoverInk",
@@ -8613,7 +8608,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--fn-fg",
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "toggleButtonGroup.selectedFill",
@@ -8626,7 +8621,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-background-color",
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "toggleButtonGroup.selectedInk",
@@ -8641,7 +8636,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-text-color",
-      "default": "var(--dl-tint-on)"
+      "default": "var(--vgk-role-tint-on)"
     },
     {
       "id": "toggleButtonGroup.selectedWeight",
@@ -8666,7 +8661,7 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "default": "var(--dl-ring)"
+      "default": "var(--vgk-role-ring)"
     },
     {
       "id": "toggleButtonGroup.trackRadius",
@@ -8680,7 +8675,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--buttons-border-radius",
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "toggleButtonGroup.itemRadius",
@@ -8694,7 +8689,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--buttons-border-radius",
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "tabs.selectedFill",
@@ -8724,7 +8719,7 @@
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-text-color",
-      "default": "var(--dl-fg)",
+      "default": "var(--vgk-role-fg)",
       "darkFixed": "classic tabs colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8751,7 +8746,7 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "default": "var(--dl-tint)"
+      "default": "var(--vgk-role-tint)"
     },
     {
       "id": "tabs.trackShadow",
@@ -8804,7 +8799,7 @@
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color",
-      "default": "var(--dl-ring-color)",
+      "default": "var(--vgk-role-ring-color)",
       "darkFixed": "classic tabs colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -8831,7 +8826,7 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "default": "var(--dl-r-lg)"
+      "default": "var(--vgk-role-r-lg)"
     },
     {
       "id": "tabs.nonFloatingMinHeight",
@@ -8882,7 +8877,7 @@
       "source": {
         "file": "src/core/Tabs/Tab/Tab.module.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "tabs.labelSize",
@@ -8921,7 +8916,7 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "default": "var(--dl-sh-card)"
+      "default": "var(--vgk-role-sh-card)"
     },
     {
       "id": "colorPicker.swatchSize",
@@ -9022,7 +9017,7 @@
       "source": {
         "file": "src/core/ListItem/ListItem.module.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "listItem.rowMarginBottom",
@@ -9074,7 +9069,7 @@
       "source": {
         "file": "src/core/ListItem/ListItem.module.scss"
       },
-      "default": "var(--dl-r-sm)"
+      "default": "var(--vgk-role-r-sm)"
     },
     {
       "id": "listItem.mediaGap",
@@ -9100,7 +9095,7 @@
       "source": {
         "file": "src/core/ListItem/ListItem.module.scss"
       },
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "cobrandVar": "--fn-bg-var"
     },
     {
@@ -9154,7 +9149,7 @@
       "source": {
         "file": "src/core/DateRangePicker/DateRangePicker.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "dateRangePicker.panelBorderWidth",
@@ -9195,7 +9190,7 @@
       "source": {
         "file": "src/core/DateRangePicker/DateRangePicker.scss"
       },
-      "default": "var(--dl-sh-pop)"
+      "default": "var(--vgk-role-sh-pop)"
     },
     {
       "id": "dateRangePicker.calendarPadding",
@@ -9235,7 +9230,7 @@
       "source": {
         "file": "src/core/DateRangePicker/DateRangePicker.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "datePicker.calendarMinWidth",
@@ -9395,7 +9390,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "dateCalendar.dayInk",
@@ -9411,7 +9406,7 @@
         "file": "src/core/DatePicker/DateCalendar.scss",
         "classicFallback": "var(--vg-calendar-text)"
       },
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "dateCalendar.dayOutsideInk",
@@ -9427,7 +9422,7 @@
         "file": "src/core/DatePicker/DateCalendar.scss",
         "classicFallback": "var(--vg-calendar-secondary)"
       },
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "dateCalendar.dayDisabledInk",
@@ -9443,7 +9438,7 @@
         "file": "src/core/DatePicker/DateCalendar.scss",
         "classicFallback": "var(--vg-calendar-disabled)"
       },
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "dateCalendar.dayHoverFill",
@@ -9456,7 +9451,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "darkFixed": "The existing design-language calendar uses the same legacy blue hover tint in both schemes."
     },
     {
@@ -9483,7 +9478,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "darkFixed": "The existing design-language calendar uses the same legacy blue focus tint in both schemes."
     },
     {
@@ -9497,7 +9492,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-ring)"
+      "default": "var(--vgk-role-ring)"
     },
     {
       "id": "dateCalendar.selectedInk",
@@ -9509,7 +9504,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-accent-on)",
+      "default": "var(--vgk-role-accent-on)",
       "darkFixed": "The existing design-language calendar uses white against its fixed blue selected fill."
     },
     {
@@ -9523,7 +9518,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "dateCalendar.selectedHoverFill",
@@ -9536,7 +9531,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "default": "var(--dl-accent)"
+      "default": "var(--vgk-role-accent)"
     },
     {
       "id": "field.radius",
@@ -9549,7 +9544,7 @@
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
       "cobrandVar": "--buttons-border-radius",
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "field.fill",
@@ -9570,7 +9565,7 @@
           "property": "background"
         }
       ],
-      "default": "var(--dl-input-fill)"
+      "default": "var(--vgk-role-input-fill)"
     },
     {
       "id": "field.hoverFill",
@@ -9591,7 +9586,7 @@
           "property": "background"
         }
       ],
-      "default": "var(--dl-input-fill)"
+      "default": "var(--vgk-role-input-fill)"
     },
     {
       "id": "field.shadow",
@@ -9655,7 +9650,7 @@
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
       "cobrandVar": "--buttons-border-radius",
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "field.labelPatchOpacity",
@@ -9681,7 +9676,7 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
-      "default": "var(--dl-input)"
+      "default": "var(--vgk-role-input)"
     },
     {
       "id": "field.hoverBorderColor",
@@ -9721,7 +9716,7 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
-      "default": "var(--dl-err-fg)"
+      "default": "var(--vgk-role-err-fg)"
     },
     {
       "id": "field.disabledBorderColor",
@@ -9742,8 +9737,8 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-field-focus-ring-color",
-      "classic": "var(--dl-ring-color)",
-      "designLanguage": "var(--dl-ring-color)",
+      "classic": "var(--vgk-role-ring-color)",
+      "designLanguage": "var(--vgk-role-ring-color)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9900,12 +9895,12 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-field-placeholder-ink",
-      "classic": "var(--dl-fg-muted)",
-      "designLanguage": "var(--dl-fg-muted)",
+      "classic": "var(--vgk-role-fg-muted)",
+      "designLanguage": "var(--vgk-role-fg-muted)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
-      "default": "var(--dl-fg-muted)"
+      "default": "var(--vgk-role-fg-muted)"
     },
     {
       "id": "textarea.editorPaddingBlock",
@@ -10031,7 +10026,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "pagination.hoverFill",
@@ -10044,7 +10039,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "cobrandVar": "--fn-bg-hov-n-gl"
     },
     {
@@ -10058,8 +10053,8 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "default": "var(--dl-surface)",
-      "defaultDark": "var(--dl-input-fill)"
+      "default": "var(--vgk-role-surface)",
+      "defaultDark": "var(--vgk-role-input-fill)"
     },
     {
       "id": "pagination.selectedInk",
@@ -10072,7 +10067,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "default": "var(--dl-fg)"
+      "default": "var(--vgk-role-fg)"
     },
     {
       "id": "pagination.selectedBorder",
@@ -10085,7 +10080,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "default": "1px solid var(--button-secondary-border-color, var(--dl-input))"
+      "default": "1px solid var(--button-secondary-border-color, var(--vgk-role-input))"
     },
     {
       "id": "pagination.selectedShadow",
@@ -10097,7 +10092,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "default": "var(--dl-sh-ctl)"
+      "default": "var(--vgk-role-sh-ctl)"
     },
     {
       "id": "pagination.selectedHoverFill",
@@ -10149,7 +10144,7 @@
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
-      "default": "var(--dl-input)",
+      "default": "var(--vgk-role-input)",
       "cobrandVar": "--fn-brd-gl"
     },
     {
@@ -10189,7 +10184,7 @@
         "file": "src/core/RadioButton/RadioButton.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic radio colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -10204,7 +10199,7 @@
         "file": "src/core/RadioButton/RadioButton.scss"
       },
       "cobrandVar": "--fn-bg-cta-hov",
-      "default": "var(--dl-accent)",
+      "default": "var(--vgk-role-accent)",
       "darkFixed": "classic radio colour, one value in both schemes; only default-look rules read the knob"
     },
     {
@@ -10233,7 +10228,7 @@
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
-      "default": "var(--dl-ring)"
+      "default": "var(--vgk-role-ring)"
     },
     {
       "id": "overlaySurfaces.borderColor",
@@ -10246,7 +10241,7 @@
       "source": {
         "file": "src/core/Popover/PopoverPopper/PopoverPopper.scss"
       },
-      "default": "var(--dl-line)"
+      "default": "var(--vgk-role-line)"
     },
     {
       "id": "popover.radius",
@@ -10259,7 +10254,7 @@
       "source": {
         "file": "src/core/Popover/PopoverPopper/PopoverPopper.scss"
       },
-      "default": "var(--dl-r-md)"
+      "default": "var(--vgk-role-r-md)"
     },
     {
       "id": "tooltip.padding",
@@ -10344,7 +10339,7 @@
       "var": "--vgk-table-frame-radius",
       "classic": "0",
       "designLanguage": "0",
-      "default": "var(--dl-r-md)",
+      "default": "var(--vgk-role-r-md)",
       "source": {
         "file": "src/core/Table/Table.module.scss"
       }
@@ -10471,7 +10466,7 @@
       "var": "--vgk-table-row-hover-fill",
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Table/TableCell/TableCell.module.scss"
       }
@@ -10585,7 +10580,7 @@
       "var": "--vgk-data-table-header-ink",
       "classic": "currentColor",
       "designLanguage": "currentColor",
-      "default": "var(--dl-fg)",
+      "default": "var(--vgk-role-fg)",
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
@@ -10597,7 +10592,7 @@
       "var": "--vgk-data-table-header-fill",
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-surface)",
+      "default": "var(--vgk-role-surface)",
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
@@ -10661,8 +10656,8 @@
       "var": "--vgk-data-table-row-hover-fill",
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-tint)",
-      "defaultDark": "color-mix(in srgb, var(--dl-tint) 96.7%, var(--dl-fg))",
+      "default": "var(--vgk-role-tint)",
+      "defaultDark": "color-mix(in srgb, var(--vgk-role-tint) 96.7%, var(--vgk-role-fg))",
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
@@ -10673,10 +10668,10 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-data-table-selected-row-fill",
-      "classic": "var(--dl-tint)",
-      "designLanguage": "var(--dl-tint)",
-      "default": "var(--dl-tint)",
-      "defaultDark": "color-mix(in srgb, var(--dl-tint) 96%, var(--dl-fg))",
+      "classic": "var(--vgk-role-tint)",
+      "designLanguage": "var(--vgk-role-tint)",
+      "default": "var(--vgk-role-tint)",
+      "defaultDark": "color-mix(in srgb, var(--vgk-role-tint) 96%, var(--vgk-role-fg))",
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
@@ -10726,7 +10721,7 @@
       "var": "--vgk-table-sort-radius",
       "classic": "0",
       "designLanguage": "0",
-      "default": "var(--dl-r-md)",
+      "default": "var(--vgk-role-r-md)",
       "source": {
         "file": "src/core/Table/TableHeader/TableHeader.module.scss"
       }
@@ -10739,7 +10734,7 @@
       "var": "--vgk-table-sort-hover-fill",
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Table/TableHeader/TableHeader.module.scss"
       },
@@ -10779,7 +10774,7 @@
       "var": "--vgk-table-caption-ink",
       "classic": "currentColor",
       "designLanguage": "currentColor",
-      "default": "var(--dl-fg-muted)",
+      "default": "var(--vgk-role-fg-muted)",
       "source": {
         "file": "src/core/Table/Table.module.scss"
       }
@@ -10857,7 +10852,7 @@
       "var": "--vgk-table-selected-row-fill",
       "classic": "transparent",
       "designLanguage": "transparent",
-      "default": "var(--dl-tint)",
+      "default": "var(--vgk-role-tint)",
       "source": {
         "file": "src/core/Table/Table.module.scss"
       }

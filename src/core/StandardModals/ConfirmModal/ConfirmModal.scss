@@ -17,7 +17,7 @@
 }
 
 @mixin confirm-danger-action($classic-hover-base: null) {
-  $hover-fallback: var(--dl-danger-action-hover-base);
+  $hover-fallback: var(--vgk-role-danger-action-hover-base);
   @if $classic-hover-base {
     $hover-fallback: $classic-hover-base;
   }
@@ -49,7 +49,7 @@
       @if $classic-hover-base {
         @include design-language {
           background-color: color-mix(in srgb, var(--confirm-danger-fill)
-            var(--vgk-confirm-modal-danger-hover-weight, 88%), var(--e900, var(--dl-danger-action-hover-base)));
+            var(--vgk-confirm-modal-danger-hover-weight, 88%), var(--e900, var(--vgk-role-danger-action-hover-base)));
         }
       }
     }

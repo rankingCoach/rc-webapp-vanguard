@@ -9,49 +9,49 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
-| `dl.accentFallback` | `--dl-accent-fallback` | `#006a85` | `#358cff` | light-dark() |
-| `dl.fg` | `--dl-fg` | `#263349` | `#f6f9fc` | light-dark() |
-| `dl.fgMuted` | `--dl-fg-muted` | `#506586` | `#b9c5d8` | light-dark() |
-| `dl.surfaceVariant` | `--dl-surface-variant` | `#f2f5f9` | `#01040b` | light-dark() |
-| `dl.surface` | `--dl-surface` | `#ffffff` | `#18212f` | light-dark() |
-| `dl.background` | `--dl-background` | `#ffffff` | `#090d17` | light-dark() |
-| `dl.dangerActionHoverBase` | `--dl-danger-action-hover-base` | `#5c0a05` | `#ffece6` | light-dark() |
-| `dl.accentRgb` | `--dl-accent-rgb` | `var(--p500-rgb, 0, 106, 133)` | `var(--p500-rgb, 53, 140, 255)` | scheme-scoped channels |
-| `dl.accentStrongFallback` | `--dl-accent-strong-fallback` | `#00495d` | `#6db3ff` | light-dark() |
-| `dl.selectionSurface` | `--dl-selection-surface` | `#ddf0f5` | `#263349` | light-dark() |
-| `dl.selectionInk` | `--dl-selection-ink` | `#00495d` | `#6db3ff` | light-dark() |
-| `dl.selectionPressed` | `--dl-selection-pressed` | `#c8e6ee` | `#00369e` | light-dark() |
-| `dl.lineFallback` | `--dl-line-fallback` | `#e6eaf0` | `#263349` | light-dark() |
-| `dl.hiFallback` | `--dl-hi-fallback` | `#ffb800` | `#ffcf5e` | light-dark() |
-| `dl.hiOnFallback` | `--dl-hi-on-fallback` | `#2b1d00` | `#090d17` | light-dark() |
-| `dl.hiStrongFallback` | `--dl-hi-strong-fallback` | `#8c6500` | `#ffe7ab` | light-dark() |
-| `dl.warnFg` | `--dl-warn-fg` | `#9a5806` | `#ef8700` | light-dark() |
-| `dl.warnSoftBase` | `--dl-warn-soft-base` | `#db7d0a` | `#ef8700` | light-dark() |
-| `dl.okFg` | `--dl-ok-fg` | `#137a2a` | `#36c34f` | light-dark() |
-| `dl.okSoftBase` | `--dl-ok-soft-base` | `#1ba138` | `#36c34f` | light-dark() |
-| `dl.errFg` | `--dl-err-fg` | `#c0271c` | `#fe6b5e` | light-dark() |
-| `dl.errSoftBase` | `--dl-err-soft-base` | `#f44034` | `#ff5242` | light-dark() |
-| `dl.scoreBadFallback` | `--dl-score-bad-fallback` | `#f44034` | `#ff5242` | light-dark() |
-| `dl.scoreBadFgFallback` | `--dl-score-bad-fg-fallback` | `#c0271c` | `#fe6b5e` | light-dark() |
-| `dl.scoreUnstableFallback` | `--dl-score-unstable-fallback` | `#e14d12` | `#f76d21` | light-dark() |
-| `dl.scoreUnstableFgFallback` | `--dl-score-unstable-fg-fallback` | `#a8380b` | `#f76d21` | light-dark() |
-| `dl.scoreStableFallback` | `--dl-score-stable-fallback` | `#db7d0a` | `#ffcf5e` | light-dark() |
-| `dl.scoreStableFgFallback` | `--dl-score-stable-fg-fallback` | `#9a5806` | `#ffcf5e` | light-dark() |
-| `dl.scoreGoodFallback` | `--dl-score-good-fallback` | `#259a87` | `#6accb8` | light-dark() |
-| `dl.scoreGoodFgFallback` | `--dl-score-good-fg-fallback` | `#17695c` | `#6accb8` | light-dark() |
-| `dl.scoreExcellentFallback` | `--dl-score-excellent-fallback` | `#1ba138` | `#36c34f` | light-dark() |
-| `dl.scoreExcellentFgFallback` | `--dl-score-excellent-fg-fallback` | `#137a2a` | `#36c34f` | light-dark() |
-| `dl.dataAlt` | `--dl-data-alt` | `#7b4fd6` | `#93a1ff` | light-dark() |
-| `dl.dataAltRgb` | `--dl-data-alt-rgb` | `123, 79, 214` | `147, 161, 255` | scheme-scoped channels |
-| `dl.dataThirdFallback` | `--dl-data-third-fallback` | `#00ace7` | `#34dfdf` | light-dark() |
-| `dl.dataThirdRgb` | `--dl-data-third-rgb` | `var(--agent-glow-accent-rgb, 0, 172, 231)` | `var(--agent-glow-accent-rgb, 52, 223, 223)` | scheme-scoped channels |
-| `dl.shadowColor` | `--dl-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
-| `dl.popShadowColor` | `--dl-pop-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
-| `dl.overlayColor` | `--dl-overlay-color` | `#263349` | `#090d17` | light-dark() |
-| `dl.loaderOverlayColor` | `--dl-loader-overlay-color` | `#ffffff` | `#18212f` | light-dark() |
-| `dl.skeletonHighlight` | `--dl-skeleton-highlight` | `#ffffff` | `#b9c5d8` | light-dark() |
-| `dl.ringGapFallback` | `--dl-ring-gap-fallback` | `#ffffff` | `#f6f9fc` | light-dark() |
-| `dl.cloudBaseFallback` | `--dl-cloud-base-fallback` | `#f5fcff` | `#090d17` | light-dark() |
+| `role.accentFallback` | `--vgk-role-accent-fallback` | `#006a85` | `#358cff` | light-dark() |
+| `role.fg` | `--vgk-role-fg` | `#263349` | `#f6f9fc` | light-dark() |
+| `role.fgMuted` | `--vgk-role-fg-muted` | `#506586` | `#b9c5d8` | light-dark() |
+| `role.surfaceVariant` | `--vgk-role-surface-variant` | `#f2f5f9` | `#01040b` | light-dark() |
+| `role.surface` | `--vgk-role-surface` | `#ffffff` | `#18212f` | light-dark() |
+| `role.background` | `--vgk-role-background` | `#ffffff` | `#090d17` | light-dark() |
+| `role.dangerActionHoverBase` | `--vgk-role-danger-action-hover-base` | `#5c0a05` | `#ffece6` | light-dark() |
+| `role.accentRgb` | `--vgk-role-accent-rgb` | `var(--p500-rgb, 0, 106, 133)` | `var(--p500-rgb, 53, 140, 255)` | scheme-scoped channels |
+| `role.accentStrongFallback` | `--vgk-role-accent-strong-fallback` | `#00495d` | `#6db3ff` | light-dark() |
+| `role.selectionSurface` | `--vgk-role-selection-surface` | `#ddf0f5` | `#263349` | light-dark() |
+| `role.selectionInk` | `--vgk-role-selection-ink` | `#00495d` | `#6db3ff` | light-dark() |
+| `role.selectionPressed` | `--vgk-role-selection-pressed` | `#c8e6ee` | `#00369e` | light-dark() |
+| `role.lineFallback` | `--vgk-role-line-fallback` | `#e6eaf0` | `#263349` | light-dark() |
+| `role.hiFallback` | `--vgk-role-hi-fallback` | `#ffb800` | `#ffcf5e` | light-dark() |
+| `role.hiOnFallback` | `--vgk-role-hi-on-fallback` | `#2b1d00` | `#090d17` | light-dark() |
+| `role.hiStrongFallback` | `--vgk-role-hi-strong-fallback` | `#8c6500` | `#ffe7ab` | light-dark() |
+| `role.warnFg` | `--vgk-role-warn-fg` | `#9a5806` | `#ef8700` | light-dark() |
+| `role.warnSoftBase` | `--vgk-role-warn-soft-base` | `#db7d0a` | `#ef8700` | light-dark() |
+| `role.okFg` | `--vgk-role-ok-fg` | `#137a2a` | `#36c34f` | light-dark() |
+| `role.okSoftBase` | `--vgk-role-ok-soft-base` | `#1ba138` | `#36c34f` | light-dark() |
+| `role.errFg` | `--vgk-role-err-fg` | `#c0271c` | `#fe6b5e` | light-dark() |
+| `role.errSoftBase` | `--vgk-role-err-soft-base` | `#f44034` | `#ff5242` | light-dark() |
+| `role.scoreBadFallback` | `--vgk-role-score-bad-fallback` | `#f44034` | `#ff5242` | light-dark() |
+| `role.scoreBadFgFallback` | `--vgk-role-score-bad-fg-fallback` | `#c0271c` | `#fe6b5e` | light-dark() |
+| `role.scoreUnstableFallback` | `--vgk-role-score-unstable-fallback` | `#e14d12` | `#f76d21` | light-dark() |
+| `role.scoreUnstableFgFallback` | `--vgk-role-score-unstable-fg-fallback` | `#a8380b` | `#f76d21` | light-dark() |
+| `role.scoreStableFallback` | `--vgk-role-score-stable-fallback` | `#db7d0a` | `#ffcf5e` | light-dark() |
+| `role.scoreStableFgFallback` | `--vgk-role-score-stable-fg-fallback` | `#9a5806` | `#ffcf5e` | light-dark() |
+| `role.scoreGoodFallback` | `--vgk-role-score-good-fallback` | `#259a87` | `#6accb8` | light-dark() |
+| `role.scoreGoodFgFallback` | `--vgk-role-score-good-fg-fallback` | `#17695c` | `#6accb8` | light-dark() |
+| `role.scoreExcellentFallback` | `--vgk-role-score-excellent-fallback` | `#1ba138` | `#36c34f` | light-dark() |
+| `role.scoreExcellentFgFallback` | `--vgk-role-score-excellent-fg-fallback` | `#137a2a` | `#36c34f` | light-dark() |
+| `role.dataAlt` | `--vgk-role-data-alt` | `#7b4fd6` | `#93a1ff` | light-dark() |
+| `role.dataAltRgb` | `--vgk-role-data-alt-rgb` | `123, 79, 214` | `147, 161, 255` | scheme-scoped channels |
+| `role.dataThirdFallback` | `--vgk-role-data-third-fallback` | `#00ace7` | `#34dfdf` | light-dark() |
+| `role.dataThirdRgb` | `--vgk-role-data-third-rgb` | `var(--agent-glow-accent-rgb, 0, 172, 231)` | `var(--agent-glow-accent-rgb, 52, 223, 223)` | scheme-scoped channels |
+| `role.shadowColor` | `--vgk-role-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
+| `role.popShadowColor` | `--vgk-role-pop-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
+| `role.overlayColor` | `--vgk-role-overlay-color` | `#263349` | `#090d17` | light-dark() |
+| `role.loaderOverlayColor` | `--vgk-role-loader-overlay-color` | `#ffffff` | `#18212f` | light-dark() |
+| `role.skeletonHighlight` | `--vgk-role-skeleton-highlight` | `#ffffff` | `#b9c5d8` | light-dark() |
+| `role.ringGapFallback` | `--vgk-role-ring-gap-fallback` | `#ffffff` | `#f6f9fc` | light-dark() |
+| `role.cloudBaseFallback` | `--vgk-role-cloud-base-fallback` | `#f5fcff` | `#090d17` | light-dark() |
 | `modal.fullscreenFill` | `--vgk-modal-fullscreen-fill` | `#ffffff` | `#18212f` | light-dark() |
 | `modal.headerTitleInk` | `--vgk-modal-header-title-ink` | `#263349` | `#f6f9fc` | light-dark() |
 | `modal.footerSecondaryInk` | `--vgk-modal-footer-secondary-ink` | `#263349` | `#f6f9fc` | light-dark() |
@@ -91,11 +91,11 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 
 | Knob | Reason |
 | --- | --- |
-| `dl.onDarkSec` | The ADO face stays locally dark in either page scheme; its secondary control keeps the translucent white fill for on-dark text. |
-| `dl.onDarkSecHov` | white overlay on the local ADO dark face, which stays dark in both schemes |
-| `dl.shDark` | The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes. |
-| `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
-| `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
+| `role.onDarkSec` | The ADO face stays locally dark in either page scheme; its secondary control keeps the translucent white fill for on-dark text. |
+| `role.onDarkSecHov` | white overlay on the local ADO dark face, which stays dark in both schemes |
+| `role.shDark` | The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes. |
+| `role.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
+| `role.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
 | `infoBox.dismissFill` | classic notice colour, one value in both schemes; only default-look rules read the knob |
 | `infoBox.dismissHoverFill` | classic notice colour, one value in both schemes; only default-look rules read the knob |
 | `alert.infoIconInk` | classic alert colour, one value in both schemes; only default-look rules read the knob |
@@ -126,16 +126,16 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 
 | Knob | Read by |
 | --- | --- |
-| `dl.scoreBad` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill. |
-| `dl.scoreBadFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill. |
-| `dl.scoreUnstable` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill. |
-| `dl.scoreUnstableFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill. |
-| `dl.scoreStable` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill. |
-| `dl.scoreStableFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill. |
-| `dl.scoreGood` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill. |
-| `dl.scoreGoodFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill. |
-| `dl.scoreExcellent` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill. |
-| `dl.scoreExcellentFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill. |
+| `role.scoreBad` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill. |
+| `role.scoreBadFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill. |
+| `role.scoreUnstable` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill. |
+| `role.scoreUnstableFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill. |
+| `role.scoreStable` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill. |
+| `role.scoreStableFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill. |
+| `role.scoreGood` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill. |
+| `role.scoreGoodFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill. |
+| `role.scoreExcellent` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill. |
+| `role.scoreExcellentFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill. |
 
 ## Fixed by design: Sass rows (0)
 

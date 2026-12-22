@@ -6,7 +6,7 @@
   .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
     @at-root body[data-design-language='default'] & {
       // The floating label crosses the field's focus shadow, which the fieldset notch cannot cut.
-      background-color: var(--fn-bg, var(--dl-surface));
+      background-color: var(--fn-bg, var(--vgk-role-surface));
     }
   }
 
@@ -91,8 +91,8 @@
 
 .MuiAutocomplete-paper:where([data-vg-core]) {
   @at-root body[data-design-language='default'] & {
-    background-color: var(--fn-bg-surface, var(--dl-surface));
-    color: var(--fn-fg, var(--dl-fg));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+    color: var(--fn-fg, var(--vgk-role-fg));
 
     .MuiAutocomplete-groupLabel {
       background-color: inherit;
@@ -101,7 +101,7 @@
     .MuiAutocomplete-groupLabel,
     .MuiAutocomplete-loading,
     .MuiAutocomplete-noOptions {
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
   }
 }
@@ -118,8 +118,8 @@ body[data-design-language]:where([data-design-language='default']) .MuiAutocompl
   // compat block holds MUI's own rules only (D15), and this selector in both put a compat rule before the marker.
   background-image: var(--Paper-overlay, none);
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
-  border-radius: var(--dl-r-md);
-  box-shadow: var(--dl-sh-pop);
+  border-radius: var(--vgk-role-r-md);
+  box-shadow: var(--vgk-role-sh-pop);
 
   > [data-slot="autocomplete-listbox"] {
     padding: 4px;
@@ -133,8 +133,8 @@ body[data-design-language]:where([data-design-language='default']) .MuiAutocompl
     line-height: var(--vgk-menu-item-label-line-height, 1.5);
 
     &:is(:hover, .Mui-focused, .Mui-focusVisible, [aria-selected='true']):not([aria-disabled='true']) {
-      background-color: var(--dl-tint);
-      color: var(--fn-fg, var(--dl-selected-fg));
+      background-color: var(--vgk-role-tint);
+      color: var(--fn-fg, var(--vgk-role-selected-fg));
     }
 
     &[aria-disabled='true'] {

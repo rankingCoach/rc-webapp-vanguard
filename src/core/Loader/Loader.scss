@@ -19,7 +19,7 @@
     width: 100%;
     height: 100%;
     // White in light, the surface's slate in dark. Not --fn-shadow: a theme that sets it would darken the page.
-    background-color: color-mix(in srgb, var(--dl-loader-overlay-color, light-dark(#ffffff, #18212f)) var(--vgk-loader-veil-opacity, 45%), transparent);
+    background-color: color-mix(in srgb, var(--vgk-role-loader-overlay-color, light-dark(#ffffff, #18212f)) var(--vgk-loader-veil-opacity, 45%), transparent);
     backdrop-filter: var(--vgk-loader-veil-backdrop, blur(2px));
     -webkit-backdrop-filter: var(--vgk-loader-veil-backdrop, blur(2px));
     // Only the opacity waits, so the veil takes the clicks from the first moment.
@@ -202,13 +202,13 @@
 .Loader-container {
   div.loading {
     @include default-look {
-      background-color: color-mix(in srgb, var(--fn-shadow, var(--dl-loader-overlay-color)) var(--vgk-loader-veil-opacity, 45%), transparent);
+      background-color: color-mix(in srgb, var(--fn-shadow, var(--vgk-role-loader-overlay-color)) var(--vgk-loader-veil-opacity, 45%), transparent);
     }
   }
 
   .uil-ring-css > div {
     @include default-look {
-      box-shadow: 0 var(--vgk-loader-spinner-shadow-offset, 0) 0 0 var(--fn-fg-on-dark, var(--dl-fg));
+      box-shadow: 0 var(--vgk-loader-spinner-shadow-offset, 0) 0 0 var(--fn-fg-on-dark, var(--vgk-role-fg));
     }
   }
 }

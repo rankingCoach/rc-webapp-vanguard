@@ -19,7 +19,7 @@
 }
 
 // The accepted design-language chip (review point "Chips") in every look. The mixin has the tint and the focus ring; these
-// are the values of --dl-glass, --dl-glass-hov and --dl-sh-ctl, which classic does not have.
+// are the values of --vgk-role-glass, --vgk-role-glass-hov and --vgk-role-sh-ctl, which classic does not have.
 .chip {
   @include every-look-values(chip);
   --chip-control-fill: color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 72%, transparent);
@@ -81,12 +81,12 @@
 
   &:global(.MuiChip-filled) {
     background: var(--fn-bg-var, var(--vgk-chip-filled-fill, var(--chip-tint)));
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   &:global(.MuiChip-outlined) {
     border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border-color, transparent));
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   &:global(.MuiChip-deletable):not([data-disabled]) {
@@ -99,6 +99,6 @@
   }
 
   :global(.MuiChip-deleteIcon) {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 }

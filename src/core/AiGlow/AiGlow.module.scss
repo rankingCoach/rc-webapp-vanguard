@@ -76,10 +76,10 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .grad {
-  background: var(--fn-bg, var(--dl-background));
+  background: var(--fn-bg, var(--vgk-role-background));
 
   > :nth-child(1) {
     box-shadow: 0 0 0 var(--ai-border-size)
-      var(--ai-stroke-color, color-mix(in srgb, var(--fn-bg, var(--dl-background)) 60%, transparent));
+      var(--ai-stroke-color, color-mix(in srgb, var(--fn-bg, var(--vgk-role-background)) 60%, transparent));
   }
 }

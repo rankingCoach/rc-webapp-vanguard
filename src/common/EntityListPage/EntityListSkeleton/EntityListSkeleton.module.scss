@@ -76,11 +76,11 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .gridCard {
-    border: 1px solid var(--fn-divider-gl, var(--dl-line));
+    border: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .headerRow,
   .row {
-    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 }

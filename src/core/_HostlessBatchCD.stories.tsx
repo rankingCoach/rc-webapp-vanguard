@@ -14,14 +14,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const ROLES = [
-  '--dl-surface',
-  '--dl-fg',
-  '--dl-fg-muted',
-  '--dl-line',
-  '--dl-accent',
-  '--dl-ok-fg',
-  '--dl-warn-fg',
-  '--dl-err-fg',
+  '--vgk-role-surface',
+  '--vgk-role-fg',
+  '--vgk-role-fg-muted',
+  '--vgk-role-line',
+  '--vgk-role-accent',
+  '--vgk-role-ok-fg',
+  '--vgk-role-warn-fg',
+  '--vgk-role-err-fg',
 ] as const;
 
 export const HostlessLightAndDark: Story = {
@@ -64,15 +64,15 @@ export const HostlessLightAndDark: Story = {
         cropView: css('crop-view').backgroundColor,
       },
       want: {
-        chipSuccess: role('--dl-ok-fg'),
-        chipWarning: role('--dl-warn-fg'),
-        chipDanger: role('--dl-err-fg'),
-        chipNeutral: role('--dl-fg-muted'),
-        chatCard: role('--dl-surface'),
-        chatTitleInk: role('--dl-fg'),
-        chatTitleBorder: role('--dl-line'),
-        cropPoint: role('--dl-accent'),
-        cropView: role('--dl-surface'),
+        chipSuccess: role('--vgk-role-ok-fg'),
+        chipWarning: role('--vgk-role-warn-fg'),
+        chipDanger: role('--vgk-role-err-fg'),
+        chipNeutral: role('--vgk-role-fg-muted'),
+        chatCard: role('--vgk-role-surface'),
+        chatTitleInk: role('--vgk-role-fg'),
+        chatTitleBorder: role('--vgk-role-line'),
+        cropPoint: role('--vgk-role-accent'),
+        cropView: role('--vgk-role-surface'),
       },
     });
     const styles = readPresetStyles(read);

@@ -51,7 +51,7 @@
   gap: $x1;
   min-width: 0;
   max-width: 100%;
-  color: var(--p700, var(--dl-accent-strong-fallback));
+  color: var(--p700, var(--vgk-role-accent-strong-fallback));
   text-decoration: none;
   border-radius: $border-radius-x0_75;
 
@@ -61,7 +61,7 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--dl-ring);
+    box-shadow: var(--vgk-role-ring);
   }
 }
 
@@ -84,7 +84,7 @@
   gap: $x1;
   padding: $x1_5 $x2;
   border-radius: $border-radius-x1_5;
-  background: var(--dl-tint, var(--fn-bg-var));
+  background: var(--vgk-role-tint, var(--fn-bg-var));
 }
 
 .error-icon {

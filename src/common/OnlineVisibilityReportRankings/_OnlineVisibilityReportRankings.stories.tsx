@@ -73,7 +73,7 @@ const RankingsCardStory = ({
 }) => {
   const rankings = <OnlineVisibilityReportRankings {...fixture} {...props} />;
   return (
-    <div style={{ background: "var(--body-background, var(--fn-bg, var(--dl-background, Canvas)))", padding: 24, maxWidth, width: "100%", boxSizing: "border-box" }}>
+    <div style={{ background: "var(--body-background, var(--fn-bg, var(--vgk-role-background, Canvas)))", padding: 24, maxWidth, width: "100%", boxSizing: "border-box" }}>
       {withoutCard ? rankings : <SurfaceCard padded>{rankings}</SurfaceCard>}
     </div>
   );

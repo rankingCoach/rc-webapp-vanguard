@@ -111,19 +111,19 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .hoverable:hover {
-    background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+    background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-tint-hov));
   }
 
   .list-item-container {
     &.border-highlighted {
-      border-left: $x0_5 solid var(--w400, var(--dl-warn-fg));
+      border-left: $x0_5 solid var(--w400, var(--vgk-role-warn-fg));
     }
 
     &.clicked {
-      background-color: var(--fn-bg-var, var(--dl-surface-variant));
+      background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
       &:hover {
-        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-tint-hov));
       }
     }
   }

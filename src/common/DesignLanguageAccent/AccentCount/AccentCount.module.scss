@@ -11,8 +11,8 @@
   height: $x2_5;
   padding: 0 ($x1 - $x0_25);
   border-radius: $border-radius-full;
-  background: var(--agent-accent, var(--dl-hi-fallback));
-  color: var(--agent-accent-text, var(--dl-hi-on-fallback));
+  background: var(--agent-accent, var(--vgk-role-hi-fallback));
+  color: var(--agent-accent-text, var(--vgk-role-hi-on-fallback));
   flex: none;
   vertical-align: middle;
 }

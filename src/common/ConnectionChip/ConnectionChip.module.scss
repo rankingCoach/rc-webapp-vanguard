@@ -48,7 +48,7 @@
     box-sizing: border-box;
     height: 22px;
     padding: 0 9px;
-    border-radius: var(--dl-r-pill);
+    border-radius: var(--vgk-role-r-pill);
     font-weight: 600;
   }
 }
@@ -56,14 +56,14 @@
 .success {
   @include design-language {
     color: var(--s900);
-    background: var(--dl-ok-soft);
+    background: var(--vgk-role-ok-soft);
   }
 }
 
 .warning {
   @include design-language {
     color: var(--w900);
-    background: var(--dl-warn-soft);
+    background: var(--vgk-role-warn-soft);
   }
 }
 
@@ -77,33 +77,33 @@
 .neutral {
   @include design-language {
     color: var(--fn-fg-light);
-    background: var(--dl-tint);
+    background: var(--vgk-role-tint);
   }
 }
 
 .accent {
   @include design-language {
-    color: var(--dl-accent-strong);
-    background: rgba(var(--dl-accent-rgb), 0.1);
+    color: var(--vgk-role-accent-strong);
+    background: rgba(var(--vgk-role-accent-rgb), 0.1);
   }
 }
 
 #{$design-language-selector}:where([data-design-language='default']) {
   .success {
-    color: var(--s900, var(--dl-ok-fg));
+    color: var(--s900, var(--vgk-role-ok-fg));
   }
 
   .warning {
-    color: var(--w900, var(--dl-warn-fg));
+    color: var(--w900, var(--vgk-role-warn-fg));
   }
 
   .danger {
     --connection-chip-host-danger-fill: rgba(var(--e500-rgb), 0.12);
-    color: var(--e500, var(--dl-err-fg));
-    background: var(--connection-chip-host-danger-fill, var(--e100, var(--dl-err-soft)));
+    color: var(--e500, var(--vgk-role-err-fg));
+    background: var(--connection-chip-host-danger-fill, var(--e100, var(--vgk-role-err-soft)));
   }
 
   .neutral {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 }

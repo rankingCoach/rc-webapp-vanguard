@@ -20,9 +20,9 @@ export const FooterAction = ({ label, icon, position, disabled, onClick, classNa
   const rendering = useTableRendering();
   const isDefaultLook = useIsDefaultVanguardLook();
   const color = rendering === 'modern'
-    ? (disabled ? 'var(--n300, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)))' : 'var(--brand-color, var(--dl-accent, LinkText))')
+    ? (disabled ? 'var(--n300, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)))' : 'var(--brand-color, var(--vgk-role-accent, LinkText))')
     : isDefaultLook
-      ? (disabled ? 'var(--n300, var(--dl-fg-muted))' : 'var(--brand-color, var(--dl-accent))')
+      ? (disabled ? 'var(--n300, var(--vgk-role-fg-muted))' : 'var(--brand-color, var(--vgk-role-accent))')
       : (disabled ? 'var(--n300)' : 'var(--brand-color)');
 
   return (

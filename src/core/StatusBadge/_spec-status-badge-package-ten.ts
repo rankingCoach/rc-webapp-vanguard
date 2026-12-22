@@ -7,12 +7,12 @@
  */
 export const packageTenPairedDanger = (ink: string, body: string | null): Record<string, string> => {
   if (body === null) return { 'background-color': 'transparent', color: 'inherit' };
-  if (body !== 'shadcn') return { 'background-color': 'var(--dl-err-soft)', color: 'var(--dl-err-fg)' };
+  if (body !== 'shadcn') return { 'background-color': 'var(--vgk-role-err-soft)', color: 'var(--vgk-role-err-fg)' };
   return {
     '--p10-paired-fill': `color-mix(in srgb, var(${ink}) 0%, var(--e100))`,
     '--p10-paired-ink': `color-mix(in srgb, var(--e100) 0%, var(${ink}))`,
-    'background-color': 'var(--p10-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)))',
-    color: 'var(--p10-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)))',
+    'background-color': 'var(--p10-paired-fill, var(--vgk-status-badge-danger-fill, var(--vgk-role-err-soft)))',
+    color: 'var(--p10-paired-ink, var(--vgk-status-badge-danger-ink, var(--vgk-role-err-fg)))',
   };
 };
 

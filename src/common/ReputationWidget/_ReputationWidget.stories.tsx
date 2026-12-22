@@ -73,7 +73,7 @@ export const HostlessPanelPaint: Story = {
   render: (args) => (
     <div style={{ backgroundColor: 'rgb(135, 62, 92)' }}>
       <div data-testid="classic-preview-reference" style={{ background: 'var(--fn-bg)' }} />
-      <div data-testid="default-preview-role" style={{ background: 'var(--dl-surface)' }} />
+      <div data-testid="default-preview-role" style={{ background: 'var(--vgk-role-surface)' }} />
       <ReputationWidget {...args} />
     </div>
   ),

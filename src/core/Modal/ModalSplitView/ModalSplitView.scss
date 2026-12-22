@@ -86,37 +86,37 @@
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 #{$design-language-selector}[data-design-language='default'] {
-  --vanguard-split-panel-fill: var(--dl-surface);
+  --vanguard-split-panel-fill: var(--vgk-role-surface);
 
   .SplitView-left-component {
-    box-shadow: 8px 0 24px rc_transparent(--fn-shadow, 0.08, var(--dl-overlay-color)),
-      4px 0 8px rc_transparent(--fn-shadow, 0.05, var(--dl-overlay-color)),
-      2px 0 2px rc_transparent(--fn-shadow, 0.03, var(--dl-overlay-color));
+    box-shadow: 8px 0 24px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-overlay-color)),
+      4px 0 8px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-overlay-color)),
+      2px 0 2px rc_transparent(--fn-shadow, 0.03, var(--vgk-role-overlay-color));
 
     .modal-footer {
-      background-color: rc_transparent(--fn-bg, 0.8, var(--dl-background));
+      background-color: rc_transparent(--fn-bg, 0.8, var(--vgk-role-background));
     }
   }
 
   .SplitView-right-component {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
     &--overlay {
-      box-shadow: -8px 0 24px rc_transparent(--fn-shadow, 0.08, var(--dl-overlay-color)),
-        -4px 0 8px rc_transparent(--fn-shadow, 0.05, var(--dl-overlay-color)),
-        -2px 0 2px rc_transparent(--fn-shadow, 0.03, var(--dl-overlay-color));
+      box-shadow: -8px 0 24px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-overlay-color)),
+        -4px 0 8px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-overlay-color)),
+        -2px 0 2px rc_transparent(--fn-shadow, 0.03, var(--vgk-role-overlay-color));
     }
   }
 
   .SplitView-collapse-fab {
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
-    background: var(--fn-bg-var, var(--dl-surface-variant));
-    color: var(--fn-fg, var(--dl-fg));
-    box-shadow: 0 1px 2px rc_transparent(--fn-shadow, 0.08, var(--dl-overlay-color)),
-      0 2px 4px rc_transparent(--fn-shadow, 0.05, var(--dl-overlay-color));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
+    color: var(--fn-fg, var(--vgk-role-fg));
+    box-shadow: 0 1px 2px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-overlay-color)),
+      0 2px 4px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-overlay-color));
 
     &:hover {
-      background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+      background: var(--fn-bg-hov-n-gl, var(--vgk-role-tint-hov));
     }
   }
 }

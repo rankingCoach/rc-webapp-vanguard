@@ -8,12 +8,12 @@
   flex-direction: column;
   gap: $x1;
   padding: $x1_5 $x2;
-  border-radius: var(--dl-r-xl, 20px);
+  border-radius: var(--vgk-role-r-xl, 20px);
   background: var(--fn-bg-surface, #ffffff);
-  box-shadow: var(--dl-sh-field);
+  box-shadow: var(--vgk-role-sh-field);
 
   &:focus-within {
-    box-shadow: var(--dl-ring);
+    box-shadow: var(--vgk-role-ring);
   }
 }
 
@@ -51,7 +51,7 @@
 .counterOver {
   :global(.rc-text),
   span {
-    color: var(--dl-err-fg, #c0271c) !important;
+    color: var(--vgk-role-err-fg, #c0271c) !important;
   }
 }
 

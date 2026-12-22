@@ -73,8 +73,8 @@ const STATUS_TONE = new Map([
   ['error', styles.statusTagErr],
 ]);
 
-const selectionColor = 'var(--p300, var(--dl-accent, #006a85))';
-const selectionInk = 'var(--fn-fg-on-dark, var(--dl-background, white))';
+const selectionColor = 'var(--p300, var(--vgk-role-accent, #006a85))';
+const selectionInk = 'var(--fn-fg-on-dark, var(--vgk-role-background, white))';
 
 export const EngagementCard = ({
   item,
@@ -195,7 +195,7 @@ export const EngagementCard = ({
         </ActionCardHeader>
         {scheduleNotice && !scheduledLabel && (
           <div className={styles.schedule}>
-            <Icon color="var(--p500, var(--dl-accent, #006a85))" fillColor="var(--p100, var(--dl-accent-soft, transparent))" hasCircle>
+            <Icon color="var(--p500, var(--vgk-role-accent, #006a85))" fillColor="var(--p100, var(--vgk-role-accent-soft, transparent))" hasCircle>
               {IconNames.clock}
             </Icon>
             {scheduleNotice}

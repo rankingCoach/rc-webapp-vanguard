@@ -40,9 +40,9 @@ const resolveVars = (expr: string, env: Record<string, string>): string => {
   return resolveVars(expr.slice(0, at) + value + expr.slice(end + 1), env);
 };
 
-// --vgk-* knobs wrap a component's value; --dl-* tokens and the ground look tokens take theme values (brand colours) by design.
+// --vgk-* knobs wrap a component's value; the role and ground look tokens take theme values (brand colours) by design.
 const tokenKnobs = knobs.filter(
-  (k) => k.kind === 'token' && k.var?.startsWith('--vgk-') && !k.id.startsWith('ground.'),
+  (k) => k.kind === 'token' && k.var?.startsWith('--vgk-') && !k.id.startsWith('ground.') && !k.id.startsWith('role.'),
 );
 const shadowing = tokenKnobs.filter((k) => k.cobrandVar);
 
@@ -89,23 +89,23 @@ describe('co-brand theme variables win over knobs (R1-10 F2)', () => {
 });
 
 /**
- * R1-12 F4: a --dl-* token that aliases a reseller shape variable (registry `cobrandVar` on a dl.* knob) can be
+ * R1-12 F4: a role token that aliases a reseller shape variable (registry `cobrandVar` on a role.* knob) can be
  * replaced by a project override, so every default-look read puts the reseller variable outermost:
- * `var(--buttons-border-radius, var(--dl-ctl-radius, 999px))`. A read outside the switch (classic CSS, unchanged) must
+ * `var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px))`. A read outside the switch (classic CSS, unchanged) must
  * have a switch-scoped twin for the same selector that does.
  */
 const SWITCH = 'body[data-design-language]';
-const dlShadowing = (registry.knobs as Knob[]).filter((k) => k.var?.startsWith('--dl-') && k.cobrandVar);
+const dlShadowing = (registry.knobs as Knob[]).filter((k) => k.id.startsWith('role.') && k.cobrandVar);
 const scssEntries = fs
   .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
   .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
   .map((f) => path.join('src', f));
 
-describe('default-look reads of reseller-aliased --dl-* tokens (R1-12 F4)', () => {
-  test('the --dl-* tokens that alias a reseller shape variable', () => {
+describe('default-look reads of reseller-aliased role tokens (R1-12 F4)', () => {
+  test('the role tokens that alias a reseller shape variable', () => {
     expect(dlShadowing.map((k) => [k.id, k.cobrandVar])).toEqual([
-      ['dl.ctlRadius', '--buttons-border-radius'],
-      ['dl.ctlCorner', '--button-corner-shape'],
+      ['role.ctlRadius', '--buttons-border-radius'],
+      ['role.ctlCorner', '--button-corner-shape'],
     ]);
   });
 
@@ -139,9 +139,9 @@ describe('default-look reads of reseller-aliased --dl-* tokens (R1-12 F4)', () =
   });
 
   test('resolved: reseller 60px wins over a project 6px; without the reseller the project value applies', () => {
-    const value = 'var(--buttons-border-radius, var(--dl-ctl-radius, 999px))';
-    expect(resolveVars(value, { '--buttons-border-radius': '60px', '--dl-ctl-radius': '6px' })).toBe('60px');
-    expect(resolveVars(value, { '--dl-ctl-radius': '6px' })).toBe('6px');
+    const value = 'var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px))';
+    expect(resolveVars(value, { '--buttons-border-radius': '60px', '--vgk-role-ctl-radius': '6px' })).toBe('60px');
+    expect(resolveVars(value, { '--vgk-role-ctl-radius': '6px' })).toBe('6px');
     expect(resolveVars(value, {})).toBe('999px');
   });
 });
@@ -153,7 +153,8 @@ describe('default-look reads of reseller-aliased --dl-* tokens (R1-12 F4)', () =
 const knobReadsOverTheme = (css: string): string[] => {
   const found: string[] = [];
   const plain = stripCssComments(css);
-  for (const m of plain.matchAll(/var\(\s*--vgk-[\w-]+\s*,/gi)) {
+  // role look tokens take theme values by design (like the ground tokens), so only the other knobs are scanned
+  for (const m of plain.matchAll(/var\(\s*--vgk-(?!role-)[\w-]+\s*,/gi)) {
     let depth = 0;
     let end = m.index + 4;
     for (; end < plain.length; end += 1) {

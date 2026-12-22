@@ -70,6 +70,6 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .footer {
-    border-top: 1px solid var(--fn-divider-gl, var(--dl-line));
+    border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 }

@@ -329,17 +329,17 @@ const rcAppearanceCss = `
 body[data-design-language] .rc-appearance .MuiToggleButton-root {
   height: 2rem;
   border: 0;
-  border-radius: var(--dl-ctl-radius);
+  border-radius: var(--vgk-role-ctl-radius);
   background-color: transparent;
 }
 body[data-design-language] .rc-appearance .MuiToggleButton-root:hover:not(.Mui-selected) {
-  background-color: var(--dl-tint);
+  background-color: var(--vgk-role-tint);
   color: var(--fn-fg);
 }
 `;
 
 const Appearance = ({ label }: { label: string }) => (
-  <div className="rc-appearance" style={{ '--dl-tint': '#eee', '--button-default-hover-background-color': '#efef00' } as React.CSSProperties}>
+  <div className="rc-appearance" style={{ '--vgk-role-tint': '#eee', '--button-default-hover-background-color': '#efef00' } as React.CSSProperties}>
     <ToggleButtonGroup aria-label={label} exclusive value="dark">
       {schemes.map((scheme) => <ToggleButton key={scheme} value={scheme}>{scheme}</ToggleButton>)}
     </ToggleButtonGroup>
@@ -411,7 +411,7 @@ const selectedConsumerCss = `
 export const SelectedPaintUsesLegacySpecificity: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => (
-    <div style={{ '--dl-tint': '#eee', '--dl-selected-fg': '#222' } as React.CSSProperties}>
+    <div style={{ '--vgk-role-tint': '#eee', '--vgk-role-selected-fg': '#222' } as React.CSSProperties}>
       <ToggleButtonGroup aria-label="consumer" value="dark" exclusive className="selected-consumer">
         <ToggleButton value="dark">Selected</ToggleButton>
       </ToggleButtonGroup>

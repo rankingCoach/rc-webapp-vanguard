@@ -30,7 +30,7 @@ describe('ReputationReviewBoosterSendInvitationModal surfaces', () => {
   });
 
   test('the fallback paint exists only under the default look', () => {
-    const fallbacks = backgrounds().filter(({ value }) => /--dl-surface/.test(value));
+    const fallbacks = backgrounds().filter(({ value }) => /--vgk-role-surface/.test(value));
     expect(fallbacks.length).toBe(2);
     for (const { selector } of fallbacks) expect(selector).toMatch(DEFAULT_LOOK);
   });

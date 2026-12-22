@@ -38,12 +38,12 @@
   gap: $x0_5;
   font-size: 12px;
   line-height: 16px;
-  color: var(--fn-fg-light, var(--dl-fg-muted));
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
   :global(.rc-text) {
     font-size: 12px !important;
     line-height: 16px !important;
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
   }
 }
 
@@ -51,7 +51,7 @@
   font-size: 20px !important;
   line-height: 28px !important;
   font-weight: 700 !important;
-  color: var(--heading-color, var(--fn-fg, var(--dl-fg))) !important;
+  color: var(--heading-color, var(--fn-fg, var(--vgk-role-fg))) !important;
 }
 
 .examples {
@@ -66,16 +66,16 @@
   font-weight: 600 !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
 }
 
 .quote {
   padding-left: $x1_5;
-  border-left: 3px solid var(--dl-line, var(--fn-divider-gl));
+  border-left: 3px solid var(--vgk-role-line, var(--fn-divider-gl));
   font-size: 14px !important;
   line-height: 21px !important;
   font-style: italic;
-  color: var(--fn-fg, var(--dl-fg)) !important;
+  color: var(--fn-fg, var(--vgk-role-fg)) !important;
 }
 
 // The flat information tile with the bulb
@@ -84,13 +84,13 @@
   gap: $x1_5;
   padding: $x1_5 $x2;
   border-radius: $x1_5;
-  background: var(--fn-bg-var, var(--dl-surface-variant));
+  background: var(--fn-bg-var, var(--vgk-role-surface-variant));
 }
 
 .bulb {
   flex: none;
   margin-top: 1px;
-  color: var(--dl-accent, var(--p500));
+  color: var(--vgk-role-accent, var(--p500));
 }
 
 .recommendationText {
@@ -103,11 +103,11 @@
   font-size: 14px !important;
   line-height: 20px !important;
   font-weight: 600 !important;
-  color: var(--fn-fg, var(--dl-fg)) !important;
+  color: var(--fn-fg, var(--vgk-role-fg)) !important;
 }
 
 .recommendationBody {
   font-size: 14px !important;
   line-height: 21px !important;
-  color: var(--fn-fg, var(--dl-fg)) !important;
+  color: var(--fn-fg, var(--vgk-role-fg)) !important;
 }

@@ -240,14 +240,14 @@ export const DefaultLookFloating: Story = {
   render: (args) => (
     <>
       <Tabs {...args} />
-      <span data-testid="track" style={{ backgroundColor: 'var(--dl-tint)' }} />
+      <span data-testid="track" style={{ backgroundColor: 'var(--vgk-role-tint)' }} />
       <span
         data-testid="selected"
         style={{
           backgroundColor: 'light-dark(oklch(1 0 0), oklch(1 0 0 / 4.5%))',
-          color: 'var(--dl-fg)',
-          boxShadow: 'var(--dl-sh-card)',
-          outline: '1px solid oklch(from var(--dl-ring-color) l c h / 1)',
+          color: 'var(--vgk-role-fg)',
+          boxShadow: 'var(--vgk-role-sh-card)',
+          outline: '1px solid oklch(from var(--vgk-role-ring-color) l c h / 1)',
         }}
       />
     </>
@@ -349,7 +349,7 @@ export const HostlessTabPaint: Story = {
       <div data-testid="reseller-tabs" style={{ '--fn-fg-cta': '#123456', '--fn-bg-cta': '#654321' } as CSSProperties}>
         <Tabs tabs={tabs} value={value} theme="underline" />
       </div>
-      <span data-testid="highlight-reference" style={{ backgroundColor: 'color-mix(in srgb, var(--dl-accent) 10%, transparent)' }} />
+      <span data-testid="highlight-reference" style={{ backgroundColor: 'color-mix(in srgb, var(--vgk-role-accent) 10%, transparent)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -108,13 +108,15 @@ export const SizeAccentAndFocus: Story = {
         <CheckBox testId="small" label="Small" _size="small" />
         <span
           data-testid="unchecked-border"
-          style={{ color: 'color-mix(in oklab, var(--vgk-check-box-border-color), var(--fn-fg, var(--dl-fg)) 55%)' }}
+          style={{
+            color: 'color-mix(in oklab, var(--vgk-check-box-border-color), var(--fn-fg, var(--vgk-role-fg)) 55%)',
+          }}
         />
       </div>
       <div style={{ '--fn-bg-cta': '#123456' } as CSSProperties}>
         <CheckBox testId="themed" label="Themed" defaultChecked />
       </div>
-      <span data-testid="accent" style={{ color: 'var(--dl-accent)', boxShadow: 'var(--dl-ring)' }} />
+      <span data-testid="accent" style={{ color: 'var(--vgk-role-accent)', boxShadow: 'var(--vgk-role-ring)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

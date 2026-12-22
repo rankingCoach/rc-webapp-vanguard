@@ -11,7 +11,7 @@
 .infoBox.infoBox [data-testid="info-box-content"] {
   @include default-look {
     border-color: transparent;
-    border-radius: var(--dl-r-md);
+    border-radius: var(--vgk-role-r-md);
     background: var(--vgk-ground-control-fill);
     box-shadow: var(--vgk-ground-field-shadow);
     backdrop-filter: var(--vgk-ground-control-blur);

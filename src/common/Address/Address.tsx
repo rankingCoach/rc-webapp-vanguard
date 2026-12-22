@@ -23,7 +23,7 @@ export const Address = ({
   onEdit, map,
 }: AddressProps) => {
   const summary = type === 'businessSummary';
-  const iconColor = summary ? 'var(--p500, var(--dl-accent, #006a85))' : 'var(--n400, var(--dl-fg-muted, GrayText))';
+  const iconColor = summary ? 'var(--p500, var(--vgk-role-accent, #006a85))' : 'var(--n400, var(--vgk-role-fg-muted, GrayText))';
 
   return (
     <EditableCard

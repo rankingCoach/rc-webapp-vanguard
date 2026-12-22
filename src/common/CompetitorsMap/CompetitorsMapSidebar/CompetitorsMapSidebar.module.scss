@@ -212,9 +212,9 @@
 .container:not(.stacked) {
   @include design-language {
     @include media('>=tablet') {
-      background: var(--fn-bg-surface, var(--dl-surface));
+      background: var(--fn-bg-surface, var(--vgk-role-surface));
       border-radius: $card-radius;
-      box-shadow: var(--dl-sh-pop);
+      box-shadow: var(--vgk-role-sh-pop);
     }
   }
 }
@@ -228,7 +228,7 @@
     .own-stuck-top:hover,
     .own-stuck-bottom:hover {
       border-radius: $card-radius-compact;
-      background: var(--p100, var(--dl-selection-surface));
+      background: var(--p100, var(--vgk-role-selection-surface));
       -webkit-mask: none;
       mask: none;
     }
@@ -238,14 +238,14 @@
 #{$design-language-selector}[data-design-language='default'] {
   .container:where(:not(.stacked)) {
     @include media('>=tablet') {
-      --competitors-map-sidebar-fill: var(--fn-bg-surface, var(--fn-bg, var(--dl-surface)));
+      --competitors-map-sidebar-fill: var(--fn-bg-surface, var(--fn-bg, var(--vgk-role-surface)));
       --competitors-map-sidebar-shadow-rgb-color: rgb(var(--fn-shadow-rgb));
       $shadow-ink: var(--competitors-map-sidebar-shadow-rgb-color, var(--fn-shadow));
       --competitors-map-sidebar-host-shadow:
         0 #{$x2} #{$x8} color-mix(in srgb, #{$shadow-ink} 3%, transparent),
         0 #{$x1_5} #{$x2_5} color-mix(in srgb, #{$shadow-ink} 5%, transparent),
         0 #{$x1} #{$x1} color-mix(in srgb, #{$shadow-ink} 8%, transparent);
-      --competitors-map-sidebar-shadow: var(--competitors-map-sidebar-host-shadow, var(--dl-sh-pop));
+      --competitors-map-sidebar-shadow: var(--competitors-map-sidebar-host-shadow, var(--vgk-role-sh-pop));
     }
 
     background: var(--competitors-map-sidebar-fill, transparent);
@@ -257,11 +257,11 @@
   .own-stuck-bottom {
     --competitors-map-own-strength: 10%;
     --competitors-map-own-host-fill: color-mix(in srgb, var(--p500) var(--competitors-map-own-strength),
-      var(--fn-bg, var(--dl-surface)));
+      var(--fn-bg, var(--vgk-role-surface)));
 
     &,
     &:hover {
-      background: var(--competitors-map-own-host-fill, var(--fn-bg, var(--dl-selected)));
+      background: var(--competitors-map-own-host-fill, var(--fn-bg, var(--vgk-role-selected)));
     }
 
     &:hover {
@@ -271,7 +271,7 @@
 
   .left_content_circle {
     --competitors-map-rank-fill: rgba(var(--fn-bg-disabled-rgb), 0.05);
-    background-color: var(--competitors-map-rank-fill, rc_transparent(--fn-bg-disabled, 0.05, var(--dl-fg-muted)));
+    background-color: var(--competitors-map-rank-fill, rc_transparent(--fn-bg-disabled, 0.05, var(--vgk-role-fg-muted)));
   }
 }
 
@@ -279,16 +279,16 @@
   @include design-language {
     li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom) {
       border-radius: $card-radius-compact;
-      background-color: var(--fn-bg-var, var(--dl-surface-variant));
+      background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
       &:hover {
         border-radius: $card-radius-compact;
-        background-color: var(--dl-tint-hov);
+        background-color: var(--vgk-role-tint-hov);
       }
 
       &[class*="clicked_"],
       &[class*="clicked_"]:hover {
-        background-color: var(--p100, var(--dl-selection-surface));
+        background-color: var(--p100, var(--vgk-role-selection-surface));
       }
     }
   }
@@ -452,6 +452,6 @@
   padding: 0 $x1;
   border-radius: $border-radius-full;
   background: var(--fn-bg-surface, #ffffff);
-  color: var(--p700, var(--dl-selection-ink));
+  color: var(--p700, var(--vgk-role-selection-ink));
   white-space: nowrap;
 }

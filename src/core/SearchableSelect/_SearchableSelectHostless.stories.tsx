@@ -33,7 +33,7 @@ export const OpenTriggerAndMenuPaint: Story = {
     trigger.style.transition = 'none';
     await userEvent.click(canvas.getByRole('combobox'));
     const list = await within(document.body).findByRole('listbox');
-    const defaultBackground = 'var(--n000, var(--dl-surface))';
+    const defaultBackground = 'var(--n000, var(--vgk-role-surface))';
     await waitFor(() => expect(trigger.style.background).toBe(defaultBackground));
     const item = within(list).getByRole('option', { name: 'image.com' });
     const footer = within(list).getByTestId('search-selector-footer-menu').parentElement!;
@@ -152,9 +152,9 @@ export const DarkCaretPaint: Story = {
   beforeEach: OpenTriggerAndMenuPaint.beforeEach,
   globals: { theme: 'dark' },
   render: () => (
-    <div data-testid="caret-ground" style={{ backgroundColor: 'var(--dl-background)' }}>
+    <div data-testid="caret-ground" style={{ backgroundColor: 'var(--vgk-role-background)' }}>
       <Example />
-      <span data-testid="caret-role" style={{ color: 'var(--dl-fg-muted)' }} />
+      <span data-testid="caret-role" style={{ color: 'var(--vgk-role-fg-muted)' }} />
     </div>
   ),
   play: ({ canvasElement }) => {

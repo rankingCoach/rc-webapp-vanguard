@@ -5,7 +5,7 @@
 
 .container {
   box-sizing: border-box;
-  border: 1px solid var(--n200, var(--dl-line, GrayText));
+  border: 1px solid var(--n200, var(--vgk-role-line, GrayText));
   width: 100%;
   border-radius: $x1;
   display: flex;
@@ -29,12 +29,12 @@
 
   &.selected {
     border-radius: $x1;
-    background-color: var(--p300, var(--dl-accent, #006a85));
-    border: $x0_25 solid var(--p300, var(--dl-accent, #006a85));
+    background-color: var(--p300, var(--vgk-role-accent, #006a85));
+    border: $x0_25 solid var(--p300, var(--vgk-role-accent, #006a85));
     cursor: pointer;
 
     .selected-icon-overlay {
-      background-color: var(--p300, var(--dl-accent, #006a85));
+      background-color: var(--p300, var(--vgk-role-accent, #006a85));
       position: relative;
 
       @include media("<mobile") {
@@ -139,7 +139,7 @@
 }
 
 // Status: a flat tag, 22 high, text in the tone's dark step (GEN rule 11). Inline Vanguard styles (the published fill,
-// the Text's weight) win over classes, so the weight is forced. In every look, like StatusBadge; classic has no `--dl-*`
+// the Text's weight) win over classes, so the weight is forced. In every look, like StatusBadge; classic has no role
 // tokens, so each falls back to that token's own value.
 .status-tag {
   @include every-look {
@@ -159,36 +159,36 @@
 
 .status-tag-neutral {
   @include every-look {
-    background: var(--dl-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
-    color: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
+    background: var(--vgk-role-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
   }
 }
 
 .status-tag-info {
   @include every-look {
-    background: var(--dl-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
-    color: var(--p700, var(--dl-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
+    background: var(--vgk-role-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
+    color: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
   }
 }
 
 .status-tag-ok {
   @include every-look {
-    background: var(--dl-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
-    color: var(--s900, var(--dl-ok-fg, light-dark(#137a2a, #36c34f)));
+    background: var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
+    color: var(--s900, var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f)));
   }
 }
 
 .status-tag-warn {
   @include every-look {
-    background: var(--dl-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
-    color: var(--w900, var(--dl-warn-fg, light-dark(#9a5806, #ef8700)));
+    background: var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
+    color: var(--w900, var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700)));
   }
 }
 
 .status-tag-err {
   @include every-look {
-    background: var(--dl-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
-    color: var(--e900, var(--dl-err-fg, light-dark(#c0271c, #fe6b5e)));
+    background: var(--vgk-role-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
+    color: var(--e900, var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e)));
   }
 }
 
@@ -209,7 +209,7 @@
 
       &:focus-visible {
         outline: 2px solid transparent;
-        box-shadow: var(--dl-ring);
+        box-shadow: var(--vgk-role-ring);
       }
     }
 
@@ -225,9 +225,9 @@
       width: auto !important;
       height: $x4;
       padding: 0 $x1_5;
-      border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
+      border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius));
       background: transparent;
-      color: var(--p500, var(--dl-accent-fallback));
+      color: var(--p500, var(--vgk-role-accent-fallback));
 
       span {
         color: inherit;
@@ -235,7 +235,7 @@
       }
 
       &:hover {
-        background: var(--dl-tint);
+        background: var(--vgk-role-tint);
       }
     }
 
@@ -281,7 +281,7 @@
 
     .dates-icon {
       flex: none;
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
   }
 }
@@ -294,7 +294,7 @@
 
 
 .muted:global(.rc-text) {
-  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted, CanvasText));
 }
 
 .schedule {

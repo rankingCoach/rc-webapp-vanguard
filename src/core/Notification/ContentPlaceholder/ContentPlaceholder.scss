@@ -32,6 +32,6 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .notif-content-placeholder {
-  background: var(--a1100, var(--dl-tint));
-  border: 1px dashed var(--a1500, var(--dl-line));
+  background: var(--a1100, var(--vgk-role-tint));
+  border: 1px dashed var(--a1500, var(--vgk-role-line));
 }

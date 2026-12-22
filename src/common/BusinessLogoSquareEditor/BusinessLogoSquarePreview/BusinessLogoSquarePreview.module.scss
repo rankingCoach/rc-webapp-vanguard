@@ -59,8 +59,8 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .squareTransparent {
-    --logo-checker-ink: var(--fn-bg-disabled, var(--dl-line));
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    --logo-checker-ink: var(--fn-bg-disabled, var(--vgk-role-line));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
     background-image:
       linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%),
       linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%);

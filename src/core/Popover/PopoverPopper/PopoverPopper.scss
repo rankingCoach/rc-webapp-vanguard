@@ -181,18 +181,18 @@
 
 body[data-design-language]:where([data-design-language='default']) .vanguard-popover {
   &.MuiTooltip-popper {
-    --vg-popover-surface: var(--fn-bg-surface, var(--dl-surface));
-    --vg-popover-ink: var(--fn-fg, var(--dl-fg));
+    --vg-popover-surface: var(--fn-bg-surface, var(--vgk-role-surface));
+    --vg-popover-ink: var(--fn-fg, var(--vgk-role-fg));
 
     &:not(.MuiTooltip-popper-dark) .MuiTooltip-tooltip > [data-slot='text'][data-type='text-help'] {
-      --vanguard-text-ink: var(--fn-fg, var(--dl-fg-muted));
+      --vanguard-text-ink: var(--fn-fg, var(--vgk-role-fg-muted));
     }
   }
 
   // The explicitly dark tooltip keeps its inverse palette.
   &.MuiTooltip-popper-dark {
-    --vg-popover-surface: var(--fn-bg-dark, var(--dl-fg));
-    --vg-popover-ink: var(--fn-fg-on-dark, var(--dl-background));
+    --vg-popover-surface: var(--fn-bg-dark, var(--vgk-role-fg));
+    --vg-popover-ink: var(--fn-fg-on-dark, var(--vgk-role-background));
 
     .MuiTooltip-tooltip > span {
       color: var(--vg-popover-ink);
@@ -204,7 +204,7 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-pop
       background-color: var(--vg-popover-surface);
       color: var(--vg-popover-ink);
       border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
-      box-shadow: var(--dl-sh-pop);
+      box-shadow: var(--vgk-role-sh-pop);
 
       .MuiTooltip-arrow {
         border-color: var(--vg-popover-surface) transparent transparent transparent;
@@ -213,22 +213,22 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-pop
 
     &[data-popper-placement*="top"] .MuiTooltip-arrow {
       border-color: var(--vg-popover-surface) transparent transparent transparent;
-      filter: drop-shadow(0px 4px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
+      filter: drop-shadow(0px 4px 2px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)));
     }
 
     &[data-popper-placement*="right"] .MuiTooltip-arrow {
       border-color: transparent var(--vg-popover-surface) transparent transparent;
-      filter: drop-shadow(-4px 0px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
+      filter: drop-shadow(-4px 0px 2px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)));
     }
 
     &[data-popper-placement*="bottom"] .MuiTooltip-arrow {
       border-color: transparent transparent var(--vg-popover-surface) transparent;
-      filter: drop-shadow(0px -4px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
+      filter: drop-shadow(0px -4px 2px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)));
     }
 
     &[data-popper-placement*="left"] .MuiTooltip-arrow {
       border-color: transparent transparent transparent var(--vg-popover-surface);
-      filter: drop-shadow(4px 0 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
+      filter: drop-shadow(4px 0 2px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)));
     }
   }
 }

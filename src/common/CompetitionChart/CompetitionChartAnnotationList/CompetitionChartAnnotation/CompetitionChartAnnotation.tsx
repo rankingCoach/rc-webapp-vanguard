@@ -69,7 +69,7 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
           <Text
             type={TextTypes.textIntro}
             fontWeight={FontWeights.bold}
-            color={'var(--p900, var(--dl-fg))'}
+            color={'var(--p900, var(--vgk-role-fg))'}
             className={styles.title}
             textWrap={'no-wrap'}
             translate={!!svg}
@@ -81,7 +81,7 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
             <Text
               type={TextTypes.textIntro}
               fontWeight={FontWeights.medium}
-              color={'var(--p900, var(--dl-fg))'}
+              color={'var(--p900, var(--vgk-role-fg))'}
               translate={false}
             >
               {scoreRating}

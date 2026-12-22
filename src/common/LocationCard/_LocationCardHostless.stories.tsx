@@ -14,8 +14,8 @@ export const MapSurfaces: StoryObj = {
       <div className={styles.whiteBackground} data-testid="map-sheet">
         <div className={styles.componentContainer} data-testid="map-container">Map placeholder</div>
       </div>
-      <span data-testid="surface-role" style={{ backgroundColor: 'var(--dl-surface)' }} />
-      <span data-testid="variant-role" style={{ backgroundColor: 'var(--dl-surface-variant)' }} />
+      <span data-testid="surface-role" style={{ backgroundColor: 'var(--vgk-role-surface)' }} />
+      <span data-testid="variant-role" style={{ backgroundColor: 'var(--vgk-role-surface-variant)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

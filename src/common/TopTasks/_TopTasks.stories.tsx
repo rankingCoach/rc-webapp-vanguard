@@ -33,7 +33,7 @@ const Surface = (props: { children: ReactNode }) => (
   <div
     style={{
       width: "100%",
-      background: "var(--fn-bg-var, var(--dl-surface-variant, Canvas))",
+      background: "var(--fn-bg-var, var(--vgk-role-surface-variant, Canvas))",
       padding: "40px 20px",
       minHeight: "100vh",
       boxSizing: "border-box",

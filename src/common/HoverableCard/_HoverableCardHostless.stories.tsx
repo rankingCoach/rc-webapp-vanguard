@@ -18,7 +18,7 @@ export const CardPaint: StoryObj = {
       <div className="SplitView-left-component">
         <HoverableCard title="Business type" onClick={() => undefined} testId="split-card">Split summary</HoverableCard>
       </div>
-      <div data-testid="roles" style={{ backgroundColor: 'var(--dl-surface-variant)', color: 'var(--dl-fg-muted)', borderColor: 'var(--dl-line)' }} />
+      <div data-testid="roles" style={{ backgroundColor: 'var(--vgk-role-surface-variant)', color: 'var(--vgk-role-fg-muted)', borderColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

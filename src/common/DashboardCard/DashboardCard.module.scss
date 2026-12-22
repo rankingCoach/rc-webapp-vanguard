@@ -36,7 +36,7 @@
     --dashboard-card-title-color: var(--fn-fg);
     border-radius: var(--surface-card-radius, var(--vgk-dashboard-card-radius, 16px));
     border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-dashboard-card-border-color, currentColor);
-    box-shadow: var(--dl-sh-card);
+    box-shadow: var(--vgk-role-sh-card);
     @include card-ground;
 
     &.flat {
@@ -45,9 +45,9 @@
   }
 
   body[data-design-language]:where([data-design-language='default']) & {
-    --dashboard-card-title-color: var(--fn-fg, var(--dl-fg));
-    background-color: var(--fn-bg-surface, var(--dl-surface));
-    color: var(--fn-fg, var(--dl-fg));
+    --dashboard-card-title-color: var(--fn-fg, var(--vgk-role-fg));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+    color: var(--fn-fg, var(--vgk-role-fg));
 
     &:not(.noPadding) {
       padding: var(--vgk-dashboard-card-padding, 16px 24px 24px 24px);

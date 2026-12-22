@@ -32,11 +32,11 @@
 
 body[data-design-language]:where([data-design-language='default']) .summary-figure {
   .label :global(.rc-text) {
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
   }
 
   .value {
-    color: var(--fn-fg, var(--dl-fg)) !important;
+    color: var(--fn-fg, var(--vgk-role-fg)) !important;
   }
 }
 

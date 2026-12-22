@@ -19,7 +19,7 @@
     var(--fn-fg-on-dark)
   );
   --button-muted-inverted-blend-mode: normal;
-  --button-muted-inverted-text-color: var(--agent-surface-action-fg, var(--dl-ado-strong));
+  --button-muted-inverted-text-color: var(--agent-surface-action-fg, var(--vgk-role-ado-strong));
   flex: none;
   border-radius: 999px !important;
   corner-shape: round;
@@ -41,6 +41,6 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .notes {
-    color: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))) 85%, transparent);
+    color: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg)))) 85%, transparent);
   }
 }

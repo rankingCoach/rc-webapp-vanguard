@@ -11,7 +11,7 @@
   gap: $x1 $x2;
   margin-top: $x2;
   padding-top: $x2;
-  border-top: 1px solid var(--fn-divider-gl, var(--dl-line-fallback, #e6eaf0));
+  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback, #e6eaf0));
 }
 
 .source-link {
@@ -23,16 +23,16 @@
   border: 0;
   border-radius: $border-radius-x1;
   background: transparent;
-  color: var(--p700, var(--dl-accent-strong-fallback));
+  color: var(--p700, var(--vgk-role-accent-strong-fallback));
   cursor: pointer;
 
   &:hover {
-    background: var(--dl-tint);
+    background: var(--vgk-role-tint);
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--dl-ring);
+    box-shadow: var(--vgk-role-ring);
   }
 
   @include media("<=mobile") {

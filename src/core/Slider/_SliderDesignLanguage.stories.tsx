@@ -98,7 +98,7 @@ export const TrackThumbAndFocus: Story = {
       <div data-testid="small-range" style={{ width: 250 }}>
         <Slider {...args} type="simple" size="small" />
       </div>
-      <span data-testid="accent" style={{ color: 'var(--dl-accent)', boxShadow: '0 0 0 4px var(--dl-ring-color)' }} />
+      <span data-testid="accent" style={{ color: 'var(--vgk-role-accent)', boxShadow: '0 0 0 4px var(--vgk-role-ring-color)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -132,7 +132,7 @@ export const PrimaryRailProjectFill: Story = {
       </div>
       <div data-testid="primary-rail-without-tint" style={{ '--fn-bg-hov-n-gl': 'initial' } as CSSProperties}>
         <Slider {...args} type="primary" />
-        <span data-testid="primary-tint-fill" style={{ backgroundColor: 'var(--dl-tint)' }} />
+        <span data-testid="primary-tint-fill" style={{ backgroundColor: 'var(--vgk-role-tint)' }} />
       </div>
       <span data-testid="original-primary-fill" style={{ backgroundColor: 'color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)' }} />
     </div>

@@ -10,7 +10,7 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .breadcrumbs {
-  color: var(--fn-fg-light, var(--dl-fg-muted));
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   font-size: 0.875rem;
   line-height: 1.25rem;
 
@@ -40,12 +40,12 @@ body[data-design-language]:where([data-design-language='default']) .breadcrumbs 
       text-decoration: none;
 
       &:hover {
-        color: var(--fn-fg, var(--dl-fg));
+        color: var(--fn-fg, var(--vgk-role-fg));
       }
     }
 
     > [aria-current='page'] {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }

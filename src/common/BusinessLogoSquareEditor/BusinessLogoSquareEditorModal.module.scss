@@ -43,6 +43,6 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .modalTitle {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 }

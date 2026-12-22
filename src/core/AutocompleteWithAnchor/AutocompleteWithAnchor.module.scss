@@ -13,9 +13,9 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .autocomplete-content {
-  background-color: var(--fn-bg-surface, var(--dl-surface));
+  background-color: var(--fn-bg-surface, var(--vgk-role-surface));
   box-shadow:
-    0 12px 40px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
-    0 8px 14px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
-    0 4px 4px rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color));
+    0 12px 40px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-pop-shadow-color)),
+    0 8px 14px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)),
+    0 4px 4px rc_transparent(--fn-shadow, 0.03, var(--vgk-role-pop-shadow-color));
 }

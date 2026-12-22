@@ -32,7 +32,7 @@
 .owner-task-icon {
   margin-top: 2px;
   @include design-language {
-    color: var(--w500, var(--dl-warn-soft-base));
+    color: var(--w500, var(--vgk-role-warn-soft-base));
   }
 }
 
@@ -67,7 +67,7 @@
 
   :global(.rc-text) {
     @include design-language {
-      color: var(--p500, var(--dl-accent-fallback)) !important;
+      color: var(--p500, var(--vgk-role-accent-fallback)) !important;
     }
     font-weight: 600 !important;
   }

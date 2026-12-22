@@ -6,7 +6,7 @@
   flex-direction: column;
   gap: $x1;
   padding: $x1_5 0;
-  border-top: 1px solid var(--dl-line);
+  border-top: 1px solid var(--vgk-role-line);
   min-width: 0;
 
   &:first-child {
@@ -61,10 +61,10 @@
 body[data-design-language]:where([data-design-language='default']) {
   .name,
   .value {
-    color: var(--fn-fg, var(--dl-fg)) !important;
+    color: var(--fn-fg, var(--vgk-role-fg)) !important;
   }
 
   .label {
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
   }
 }

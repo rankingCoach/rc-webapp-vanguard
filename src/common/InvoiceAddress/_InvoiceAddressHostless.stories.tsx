@@ -11,7 +11,7 @@ export const AddressInk: StoryObj = {
   render: () => (
     <>
       <InvoiceAddress invoiceCompanyName="Linden Cafe" formattedAddress="112 Oak Street" />
-      <span data-testid="role" style={{ color: 'var(--dl-fg-muted)' }} />
+      <span data-testid="role" style={{ color: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -244,7 +244,7 @@ export const Classic: Story = {
   render,
   play: ({ canvasElement }) => {
     compare(canvasElement, toneFirstFormula);
-    // Classic has no `--dl-*` tokens: its fallbacks must paint what the tokens paint, in both schemes.
+    // Classic has no role tokens: its fallbacks must paint what the tokens paint, in both schemes.
     const wrapper = canvasElement.querySelector<HTMLElement>('[data-testid=badges]')!;
     const badges = Array.from(wrapper.querySelectorAll<HTMLElement>(':scope > [data-tone]'));
     const brand = { '--s500': '#227722', '--w500': '#aa6600', '--e500': '#aa2222', '--n500': '#556677' };

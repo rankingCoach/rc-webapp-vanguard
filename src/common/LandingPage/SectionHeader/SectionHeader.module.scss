@@ -32,13 +32,13 @@ body[data-design-language]:where([data-design-language='default']) {
   .sectionHeader {
     .primaryBadge {
       --landing-badge-host-tint: rgba(var(--p500-rgb), 0.2);
-      background: var(--landing-badge-host-tint, color-mix(in srgb, var(--dl-accent) 20%, transparent));
-      color: var(--n000, light-dark(var(--dl-background), var(--dl-fg)));
+      background: var(--landing-badge-host-tint, color-mix(in srgb, var(--vgk-role-accent) 20%, transparent));
+      color: var(--n000, light-dark(var(--vgk-role-background), var(--vgk-role-fg)));
     }
 
     .infoBadge {
-      background: var(--i100, var(--dl-accent-soft));
-      color: var(--i900, var(--dl-accent-strong));
+      background: var(--i100, var(--vgk-role-accent-soft));
+      color: var(--i900, var(--vgk-role-accent-strong));
     }
   }
 }

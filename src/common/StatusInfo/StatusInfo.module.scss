@@ -134,15 +134,15 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .dlTitle {
-    @include status-ink(var(--fn-fg, var(--dl-fg)));
+    @include status-ink(var(--fn-fg, var(--vgk-role-fg)));
   }
 
   .dlSentence {
-    @include status-ink(var(--fn-fg-light, var(--dl-fg-muted)));
+    @include status-ink(var(--fn-fg-light, var(--vgk-role-fg-muted)));
   }
 
   .disapprovalLink {
-    --disapproval-link-ink: var(--dl-accent);
+    --disapproval-link-ink: var(--vgk-role-accent);
   }
 }
 
@@ -151,7 +151,7 @@ body[data-design-language]:where([data-design-language='default']) {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--dl-warn-fg);
+  color: var(--vgk-role-warn-fg);
 
   :global(.rc-text) {
     font-size: 13px !important;
@@ -181,7 +181,7 @@ body[data-design-language]:where([data-design-language='default']) {
 }
 
 body[data-design-language='default'] .requestedStatusWarning > [data-slot='icon'] {
-  color: var(--w500, var(--dl-warn-fg));
+  color: var(--w500, var(--vgk-role-warn-fg));
 }
 
 .reason-text {

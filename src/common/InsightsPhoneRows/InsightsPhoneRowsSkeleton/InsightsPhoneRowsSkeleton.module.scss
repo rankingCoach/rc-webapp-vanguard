@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: $x1;
   padding: $x1_5 0;
-  border-top: 1px solid var(--dl-line);
+  border-top: 1px solid var(--vgk-role-line);
 
   &:first-child {
     border-top: 0;
@@ -22,8 +22,8 @@
 .figure {
   display: block;
   height: $x2;
-  border-radius: var(--dl-r-xs);
-  background: var(--vgk-ground-skeleton-fill, var(--dl-tint-hov));
+  border-radius: var(--vgk-role-r-xs);
+  background: var(--vgk-ground-skeleton-fill, var(--vgk-role-tint-hov));
 }
 
 .name {

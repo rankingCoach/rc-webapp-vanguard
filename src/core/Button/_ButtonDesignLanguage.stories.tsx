@@ -74,7 +74,7 @@ export const FocusAccent: Story = {
   render: () => (
     <div style={noThemeOutline}>
       {focusTypes.map((type) => <Button key={type} type={type} translate={false}>{type}</Button>)}
-      <span data-testid="ring" style={{ color: 'var(--dl-ring-color)' }} />
+      <span data-testid="ring" style={{ color: 'var(--vgk-role-ring-color)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {

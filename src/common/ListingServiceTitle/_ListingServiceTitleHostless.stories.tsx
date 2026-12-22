@@ -11,7 +11,7 @@ export const PublishedAccountInk: StoryObj = {
   render: () => (
     <>
       <ListingServiceTitle avatarIcon="gmb" title="Google" publishedAs="Camille Valette" />
-      <span data-testid="role" style={{ color: 'var(--dl-accent)' }} />
+      <span data-testid="role" style={{ color: 'var(--vgk-role-accent)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

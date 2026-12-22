@@ -13,7 +13,7 @@ export const DiscShadowRole: Story = {
   render: (args) => (
     <>
       <Loader {...args} />
-      <span data-popup-shadow style={{ boxShadow: 'var(--dl-sh-pop)' }} />
+      <span data-popup-shadow style={{ boxShadow: 'var(--vgk-role-sh-pop)' }} />
     </>
   ),
   play: ({ canvasElement }) => {
@@ -28,9 +28,9 @@ export const DiscShadowRole: Story = {
       expect(actual).toBe(role);
     }
 
-    const previous = document.body.style.getPropertyValue('--dl-sh-pop');
-    const priority = document.body.style.getPropertyPriority('--dl-sh-pop');
-    document.body.style.setProperty('--dl-sh-pop', 'none');
+    const previous = document.body.style.getPropertyValue('--vgk-role-sh-pop');
+    const priority = document.body.style.getPropertyPriority('--vgk-role-sh-pop');
+    document.body.style.setProperty('--vgk-role-sh-pop', 'none');
     try {
       const updated = readPresetStyles(read);
       for (const { actual, role } of Object.values(updated)) {
@@ -38,8 +38,8 @@ export const DiscShadowRole: Story = {
         expect(actual).toBe('none');
       }
     } finally {
-      if (previous) document.body.style.setProperty('--dl-sh-pop', previous, priority);
-      else document.body.style.removeProperty('--dl-sh-pop');
+      if (previous) document.body.style.setProperty('--vgk-role-sh-pop', previous, priority);
+      else document.body.style.removeProperty('--vgk-role-sh-pop');
     }
   },
 };

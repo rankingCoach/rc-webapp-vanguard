@@ -16,7 +16,7 @@
   gap: $x1;
   width: 100%;
   padding: $x2_5 $x5;
-  border-top: 1px solid var(--fn-divider-gl, var(--dl-line-fallback));
+  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
   background: var(--fn-bg-surface, #ffffff);
 
   :global(button.material-ripple) {

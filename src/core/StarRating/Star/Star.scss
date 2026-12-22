@@ -42,15 +42,15 @@
 
 body[data-design-language='default'] .rating {
   [data-slot='star-result'] path {
-    fill: var(--vg-svg-fill, var(--dl-fg));
-    stroke: var(--vg-svg-fill, var(--dl-fg));
+    fill: var(--vg-svg-fill, var(--vgk-role-fg));
+    stroke: var(--vg-svg-fill, var(--vgk-role-fg));
     stroke-width: var(--vgk-star-rating-glyph-stroke-width, 0);
     stroke-linejoin: round;
   }
 
   [data-slot='star-background'] path {
-    fill: var(--vg-svg-fill, var(--vgk-star-rating-empty-ink, var(--dl-fg-muted)));
-    stroke: var(--vg-svg-fill, var(--dl-fg-muted));
+    fill: var(--vg-svg-fill, var(--vgk-star-rating-empty-ink, var(--vgk-role-fg-muted)));
+    stroke: var(--vg-svg-fill, var(--vgk-role-fg-muted));
     stroke-width: var(--vgk-star-rating-glyph-stroke-width, 0);
     stroke-linejoin: round;
   }

@@ -7,6 +7,6 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .BusinessProfileSectionMissing-container {
-  --section-missing-heading-ink: var(--dl-warn-fg);
-  background: var(--a2100, var(--dl-warn-soft));
+  --section-missing-heading-ink: var(--vgk-role-warn-fg);
+  background: var(--a2100, var(--vgk-role-warn-soft));
 }

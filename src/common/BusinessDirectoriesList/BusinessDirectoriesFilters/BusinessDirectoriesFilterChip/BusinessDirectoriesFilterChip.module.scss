@@ -32,8 +32,8 @@
 
   // Design language (GST-42 note 3, GST-11): a glass chip on the cloud (tinted inside a card), 32 high, the one ring.
   @include design-language {
-    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
-    corner-shape: var(--button-corner-shape, var(--dl-ctl-corner));
+    border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius));
+    corner-shape: var(--button-corner-shape, var(--vgk-role-ctl-corner));
     background: var(--button-muted-background-color, var(--vgk-ground-control-fill));
     box-shadow: var(--vgk-ground-control-shadow);
     backdrop-filter: var(--vgk-ground-control-blur);
@@ -49,7 +49,7 @@
 
     &:focus-visible {
       outline-color: transparent;
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }
@@ -66,7 +66,7 @@
   @include control-selected;
   @include design-language {
     &:hover {
-      background: var(--p200, var(--dl-selection-pressed));
+      background: var(--p200, var(--vgk-role-selection-pressed));
       box-shadow: none;
     }
   }
@@ -86,7 +86,7 @@
     height: $x2_5;
     padding: 0 $x0_5 + $x0_25;
     border-radius: $border-radius-full;
-    background: var(--dl-tint-hov);
+    background: var(--vgk-role-tint-hov);
   }
 }
 
@@ -94,8 +94,8 @@
 // its colour from `--directories-filter-count-color` (see BusinessDirectoriesFilterChip.tsx).
 .count-warning {
   @include design-language {
-    --directories-filter-count-color: var(--w500, var(--dl-warn-soft-base));
-    background: var(--dl-warn-soft);
+    --directories-filter-count-color: var(--w500, var(--vgk-role-warn-soft-base));
+    background: var(--vgk-role-warn-soft);
   }
 }
 
@@ -105,6 +105,6 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .count {
-    --fn-fg: var(--directory-filter-host-count-ink, var(--dl-fg));
+    --fn-fg: var(--directory-filter-host-count-ink, var(--vgk-role-fg));
   }
 }

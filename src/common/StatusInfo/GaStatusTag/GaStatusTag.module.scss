@@ -10,7 +10,7 @@
   min-height: 22px;
   max-width: 100%;
   padding: 0 9px;
-  border-radius: var(--dl-r-pill);
+  border-radius: var(--vgk-role-r-pill);
   background: var(--status-badge-fill);
   color: var(--status-badge-fg);
   white-space: nowrap;
@@ -27,18 +27,18 @@
 }
 
 .ok {
-  --status-badge-fill: var(--dl-ok-soft);
-  --status-badge-fg: var(--dl-ok-fg);
+  --status-badge-fill: var(--vgk-role-ok-soft);
+  --status-badge-fg: var(--vgk-role-ok-fg);
 }
 
 .neutral {
-  --status-badge-fill: var(--dl-neutral-soft);
+  --status-badge-fill: var(--vgk-role-neutral-soft);
   --status-badge-fg: var(--fn-fg-light);
 }
 
 .err {
-  --status-badge-fill: var(--dl-err-soft);
-  --status-badge-fg: var(--dl-err-fg);
+  --status-badge-fill: var(--vgk-role-err-soft);
+  --status-badge-fg: var(--vgk-role-err-fg);
 }
 
 .dot {

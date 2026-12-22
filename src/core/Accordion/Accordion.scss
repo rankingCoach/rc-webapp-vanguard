@@ -38,11 +38,11 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .MuiAccordion-root.Accordion-container {
-  background-color: var(--fn-bg, var(--dl-background));
-  color: var(--fn-fg, var(--dl-fg));
+  background-color: var(--fn-bg, var(--vgk-role-background));
+  color: var(--fn-fg, var(--vgk-role-fg));
 
   &::before {
-    background-color: var(--fn-bg, var(--dl-background));
+    background-color: var(--fn-bg, var(--vgk-role-background));
   }
 
   > [data-slot='accordion-heading'] > [data-slot='accordion-summary'] {
@@ -77,7 +77,7 @@ body[data-design-language]:where([data-design-language='default']) .MuiAccordion
 
     &:is(:focus-visible, .Mui-focusVisible) {
       background-color: transparent;
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
       outline: 2px solid transparent;
       outline-offset: 2px;
     }

@@ -136,7 +136,7 @@ export const ExcludedReviewSurfaces: Story = {
       <ReviewCard item={mockReview} canReply={false} theme="no-border" />
       <ReviewCard item={mockReview} canReply={false} theme="minimal" />
       <ReviewCard item={mockReview} canReply={false} insideSurfaceCard />
-      <span data-role="surface" style={{ backgroundColor: 'var(--dl-surface)', borderColor: 'var(--dl-line)', boxShadow: 'var(--dl-sh-card)' }} />
+      <span data-role="surface" style={{ backgroundColor: 'var(--vgk-role-surface)', borderColor: 'var(--vgk-role-line)', boxShadow: 'var(--vgk-role-sh-card)' }} />
     </div>
   ),
   play: ({ canvasElement }) => {

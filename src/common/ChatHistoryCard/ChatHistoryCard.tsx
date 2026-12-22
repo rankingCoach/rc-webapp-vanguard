@@ -53,7 +53,7 @@ export const ChatHistoryCard = ({
             <div className={styles.productName}>
               <Text
                 type={TextTypes.textCaption}
-                color={"var(--product-color600, var(--dl-accent))"}
+                color={"var(--product-color600, var(--vgk-role-accent))"}
               >
                 {productName}
               </Text>

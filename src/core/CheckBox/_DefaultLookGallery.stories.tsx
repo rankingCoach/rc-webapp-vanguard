@@ -63,7 +63,7 @@ const galleryViews = <T,>(read: () => T) => {
   return { defaultLookLight, defaultLookDark, rc };
 };
 
-const controlSurface = { backgroundColor: 'var(--fn-bg-surface, var(--dl-surface))' };
+const controlSurface = { backgroundColor: 'var(--fn-bg-surface, var(--vgk-role-surface))' };
 
 const contrast = (border: string, surface: string, opacity: number) => {
   const canvas = document.createElement('canvas');

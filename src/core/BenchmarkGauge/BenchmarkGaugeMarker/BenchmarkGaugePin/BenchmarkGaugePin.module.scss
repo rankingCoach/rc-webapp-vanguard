@@ -66,10 +66,10 @@
 }
 body[data-design-language]:where([data-design-language='default']) {
   .defaultPin {
-    border: $x0_5 solid var(--fn-bg, var(--dl-background));
+    border: $x0_5 solid var(--fn-bg, var(--vgk-role-background));
   }
 
   .defaultPinGrown {
-    border: $x0_25 + $x0_125 solid var(--fn-bg, var(--dl-background));
+    border: $x0_25 + $x0_125 solid var(--fn-bg, var(--vgk-role-background));
   }
 }

@@ -163,12 +163,12 @@ describe('host theme template', () => {
 
   it('names the tokens to set first (no role token in their value, many variables derive from them) and the two notes', () => {
     const head = template.slice(0, template.indexOf('*/'));
-    const first = [...head.matchAll(/^ \* {3}(--dl-[\w-]+) \((\d+)\)$/gm)];
+    const first = [...head.matchAll(/^ \* {3}(--vgk-role-[\w-]+) \((\d+)\)$/gm)];
     expect(first.length).toBeGreaterThan(0);
     for (const [, v, n] of first) {
       expect(theme.roles.map((r) => r.var), v).toContain(v);
       expect(Number(n)).toBeGreaterThanOrEqual(FIRST_THRESHOLD);
-      expect(template.match(new RegExp(`\\n    ${v}: ([^;]*);`))?.[1], v).not.toMatch(/var\(--dl-/);
+      expect(template.match(new RegExp(`\\n    ${v}: ([^;]*);`))?.[1], v).not.toMatch(/var\(--vgk-role-/);
     }
     expect(head).toMatch(/light-dark\(\)/);
     expect(head).toMatch(/Lightning CSS/);
@@ -207,6 +207,6 @@ describe('theme tokens: dark values (review R-F4 finding 10)', () => {
       if (Boolean(r.dark) !== switches) wrong.push(`${r.var}: facts dark ${r.dark ?? 'none'}, sheet light ${l}, dark ${dark.get(r.var)?.value}`);
     }
     expect(wrong).toEqual([]);
-    expect(theme.roles.find((r) => r.var === '--dl-pop-shadow-color')?.dark ?? null).toBeNull();
+    expect(theme.roles.find((r) => r.var === '--vgk-role-pop-shadow-color')?.dark ?? null).toBeNull();
   });
 });

@@ -104,7 +104,7 @@
     :global(.rc-text) {
       font-size: 14px !important;
       line-height: 21px !important;
-      color: var(--fn-fg, var(--dl-fg)) !important;
+      color: var(--fn-fg, var(--vgk-role-fg)) !important;
     }
   }
 }
@@ -112,23 +112,23 @@
 body[data-design-language]:where([data-design-language='default']) {
   .outcomeGlyph.outcomeGlyph,
   .swatch {
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .swatchCustom {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
     border-style: dashed;
   }
 
   .swatchSelected {
-    --logo-swatch-selection: var(--fn-bg-cta, var(--dl-accent));
+    --logo-swatch-selection: var(--fn-bg-cta, var(--vgk-role-accent));
     border-color: var(--logo-swatch-selection);
     box-shadow: 0 0 0 $x0_25 var(--logo-swatch-selection);
   }
 
   .swatchTransparent {
-    --logo-checker-ink: var(--fn-bg-disabled, var(--dl-line));
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    --logo-checker-ink: var(--fn-bg-disabled, var(--vgk-role-line));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
     background-image:
       linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%),
       linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%);

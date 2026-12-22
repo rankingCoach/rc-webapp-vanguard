@@ -8,8 +8,8 @@ import { channelTokens } from './agent-host-facts.mjs';
 /**
  * The skill's dark-mode statements (A1e §3; "Theming from the host" in scripts/agent-skill.mjs), measured in Chromium
  * on the built flat sheet: a page with `body[data-design-language=default]` and an element outside and inside a dark
- * wrapper. Each element reads a token (`--dl-accent`), a knob that reads it (`--vgk-button-primary-fill`, declared on
- * the switch element as `var(--dl-accent)`) and the channel tokens. Values are read as computed custom properties and
+ * wrapper. Each element reads a token (`--vgk-role-accent`), a knob that reads it (`--vgk-button-primary-fill`, declared on
+ * the switch element as `var(--vgk-role-accent)`) and the channel tokens. Values are read as computed custom properties and
  * as painted colours of probe elements (`background: var(--vgk-button-primary-fill)`).
  *
  * Pinned: a host mapping on the switch element is resolved there (a wrapper inherits the light value, even when it
@@ -24,7 +24,7 @@ const hasBrowser = fs.existsSync(chromium.executablePath());
 
 const LIGHT = 'rgb(10, 20, 30)';
 const DARK = 'rgb(200, 210, 220)';
-const HOST = `:root { --primary: ${LIGHT}; } .dark { --primary: ${DARK}; color-scheme: dark; } body[data-design-language] { --dl-accent: var(--primary); }`;
+const HOST = `:root { --primary: ${LIGHT}; } .dark { --primary: ${DARK}; color-scheme: dark; } body[data-design-language] { --vgk-role-accent: var(--primary); }`;
 
 type Probe = { accent: string; knob: string; knobPaint: string; channels: Record<string, string> };
 let browser: Browser;
@@ -44,7 +44,7 @@ const measure = async (hostCss: string, { htmlClass = '', scheme = '' } = {}): P
         const el = document.getElementById(id) as HTMLElement;
         const s = getComputedStyle(el);
         return {
-          accent: s.getPropertyValue('--dl-accent').trim(),
+          accent: s.getPropertyValue('--vgk-role-accent').trim(),
           knob: s.getPropertyValue('--vgk-button-primary-fill').trim(),
           knobPaint: getComputedStyle(el.querySelector('.paint') as Element).backgroundColor,
           channels: Object.fromEntries(names.map((n) => [n, s.getPropertyValue(n).trim()])),
@@ -68,7 +68,7 @@ describe.skipIf(!built || !hasBrowser)('dark mode on a wrapper (skill, "Theming 
 
   test('the knob reads the token on the switch element (the premise of the statements below)', () => {
     const css = fs.readFileSync(sheet, 'utf8');
-    expect(css).toMatch(/body\[data-design-language=default\]\{[^}]*--vgk-button-primary-fill: var\(--dl-accent\)/);
+    expect(css).toMatch(/body\[data-design-language=default\]\{[^}]*--vgk-button-primary-fill: var\(--vgk-role-accent\)/);
   });
 
   test('a mapping on the switch element is resolved there: a .dark wrapper inside body inherits the light value', async () => {
@@ -84,13 +84,13 @@ describe.skipIf(!built || !hasBrowser)('dark mode on a wrapper (skill, "Theming 
   });
 
   test('declaring the mapping again under the wrapper changes the token there, not the knob the components read', async () => {
-    const r = await measure(`${HOST} body[data-design-language] .dark { --dl-accent: var(--primary); }`);
+    const r = await measure(`${HOST} body[data-design-language] .dark { --vgk-role-accent: var(--primary); }`);
     expect(r.inside.accent).toBe(DARK);
     expect(r.inside.knobPaint).toBe(LIGHT);
   });
 
   test('a light-dark() mapping and Vanguard\'s own values follow a color-scheme: dark wrapper', async () => {
-    const mapped = await measure(`:root { --primary-light: ${LIGHT}; --primary-dark: ${DARK}; } .dark { color-scheme: dark; } body[data-design-language] { --dl-accent: light-dark(var(--primary-light), var(--primary-dark)); }`);
+    const mapped = await measure(`:root { --primary-light: ${LIGHT}; --primary-dark: ${DARK}; } .dark { color-scheme: dark; } body[data-design-language] { --vgk-role-accent: light-dark(var(--primary-light), var(--primary-dark)); }`);
     expect(mapped.outside.knobPaint).toBe(LIGHT);
     expect(mapped.inside.knobPaint).toBe(DARK);
     const own = await measure('.dark { color-scheme: dark; }');
@@ -136,7 +136,7 @@ describe.skipIf(!built || !hasBrowser)('the button radius (template "Corner radi
 
   test('the radius role tokens do not move the button; its knob does, and the co-brand variable read before it does too', async () => {
     expect(await radius('')).toBe('8px');
-    expect(await radius('body[data-design-language] { --dl-ctl-radius: 3px; --dl-r-md: 3px; --dl-radius: 3px; }')).toBe('8px');
+    expect(await radius('body[data-design-language] { --vgk-role-ctl-radius: 3px; --vgk-role-r-md: 3px; --vgk-role-radius: 3px; }')).toBe('8px');
     expect(await radius('body[data-design-language] { --vgk-button-radius: 10px; }')).toBe('10px');
     expect(await radius('body[data-design-language] { --buttons-border-radius: 12px; }')).toBe('12px');
     expect(await radius('body[data-design-language] { --vgk-button-radius: 10px; --buttons-border-radius: 12px; }')).toBe('12px');

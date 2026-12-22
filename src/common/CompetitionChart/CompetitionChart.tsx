@@ -48,7 +48,7 @@ export const CompetitionChart = (props: CompetitionChartProps) => {
   const { competitors, bestInClassScore, industryStandardScore, businessScore, renderBubbles } = props;
   // Design language (SWP-17 note 9): the area in the ground tint, the curve's middle stop the warning orange.
   const hasDesignLanguage = useHasDesignLanguageAttribute();
-  const areaFill = hasDesignLanguage ? 'var(--fn-bg-var, var(--dl-surface-variant))' : 'var(--n100, Canvas)';
+  const areaFill = hasDesignLanguage ? 'var(--fn-bg-var, var(--vgk-role-surface-variant))' : 'var(--n100, Canvas)';
 
   /**
    * Function | X Axis Virtualization
@@ -154,7 +154,7 @@ export const CompetitionChart = (props: CompetitionChartProps) => {
           getVirtualX(businessScore) - 1,
           100 / (getVirtualX(5) - 1),
           false,
-          hasDesignLanguage ? 'var(--w500, var(--dl-warn-fg))' : undefined,
+          hasDesignLanguage ? 'var(--w500, var(--vgk-role-warn-fg))' : undefined,
         ),
       },
       grid: {

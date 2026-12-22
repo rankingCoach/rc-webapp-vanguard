@@ -162,7 +162,7 @@ function dangerPalette(fill?: string, ink?: string): Story {
     beforeEach: PillBorders.beforeEach,
     render: () => (
       <div data-testid="danger-surface" style={{
-        backgroundColor: 'var(--dl-background)',
+        backgroundColor: 'var(--vgk-role-background)',
         ...(fill ? { '--e100': fill } : {}),
         ...(ink ? { '--e500': ink } : {}),
       }}>
@@ -206,7 +206,7 @@ function dangerPalette(fill?: string, ink?: string): Story {
 
 export const DangerWithoutHostPalette = dangerPalette();
 export const DangerWithOnlyHostFill = dangerPalette('#f4d0d0');
-export const DangerWithOnlyHostInk = dangerPalette(undefined, 'var(--dl-err-fg)');
+export const DangerWithOnlyHostInk = dangerPalette(undefined, 'var(--vgk-role-err-fg)');
 export const DangerWithPairedHostColors = dangerPalette('#f4d0d0', '#8e2424');
 
 export const BadgeFitsItsContent: Story = {
@@ -257,12 +257,12 @@ export const DefaultBadgeShapes: Story = {
       <StatusBadge status="danger" text="Danger" translate={false} />
       <span data-testid="transparent-fill" style={{ backgroundColor: 'color-mix(in srgb, transparent, transparent)' }} />
       <span data-testid="destructive-paint" style={{
-        backgroundColor: 'light-dark(var(--dl-err-fg), color-mix(in oklch, var(--dl-err-fg) 60%, transparent))',
-        color: 'light-dark(var(--dl-background), var(--dl-fg))',
+        backgroundColor: 'light-dark(var(--vgk-role-err-fg), color-mix(in oklch, var(--vgk-role-err-fg) 60%, transparent))',
+        color: 'light-dark(var(--vgk-role-background), var(--vgk-role-fg))',
       }} />
-      <span data-testid="old-connected-fill" style={{ backgroundColor: 'var(--dl-ok-soft)' }} />
+      <span data-testid="old-connected-fill" style={{ backgroundColor: 'var(--vgk-role-ok-soft)' }} />
       <span data-testid="old-danger-paint" style={{
-        backgroundColor: 'var(--dl-err-soft)', color: 'var(--dl-err-fg)', borderColor: 'var(--dl-line)',
+        backgroundColor: 'var(--vgk-role-err-soft)', color: 'var(--vgk-role-err-fg)', borderColor: 'var(--vgk-role-line)',
       }} />
     </>
   ),
@@ -326,9 +326,9 @@ export const DefaultBadgeShapes: Story = {
     for (const token of ['--s100', '--s900', '--e100', '--e500', '--fn-divider-gl']) canvasElement.style.removeProperty(token);
     canvasElement.style.setProperty('--vgk-status-badge-gap', '6px');
     canvasElement.style.setProperty('--vgk-status-badge-outline-fill-opacity', '100%');
-    canvasElement.style.setProperty('--vgk-status-badge-danger-fill', 'var(--dl-err-soft)');
-    canvasElement.style.setProperty('--vgk-status-badge-danger-ink', 'var(--dl-err-fg)');
-    canvasElement.style.setProperty('--vgk-status-badge-danger-border-color', 'var(--dl-line)');
+    canvasElement.style.setProperty('--vgk-status-badge-danger-fill', 'var(--vgk-role-err-soft)');
+    canvasElement.style.setProperty('--vgk-status-badge-danger-ink', 'var(--vgk-role-err-fg)');
+    canvasElement.style.setProperty('--vgk-status-badge-danger-border-color', 'var(--vgk-role-line)');
     const restored = readPresetStyles(measure);
     const prior = readPresetStyles(() => {
       const connected = getComputedStyle(canvasElement.querySelector('[data-testid=old-connected-fill]')!);
@@ -422,8 +422,8 @@ export const LargeReverseBadgesKeepHostDiscPaint: Story = {
     ado.style.removeProperty('--status-badge-ado-background-color');
     canvasElement.style.removeProperty('--agent-base');
     canvasElement.style.removeProperty('--s100');
-    adoReference.style.backgroundColor = 'var(--dl-tint)';
-    liveReference.style.backgroundColor = 'var(--dl-ok-soft)';
+    adoReference.style.backgroundColor = 'var(--vgk-role-tint)';
+    liveReference.style.backgroundColor = 'var(--vgk-role-ok-soft)';
     expectDiscs();
   },
 };

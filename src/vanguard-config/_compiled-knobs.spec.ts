@@ -23,8 +23,8 @@ describe('Button focus-ring knobs reach every focus outline', () => {
 });
 
 /**
- * R1-13 F4: a behaviour knob can turn a default-look control on in classic, where the --dl-* tokens are unset. Every
- * focus rule of such a component that suppresses the outline must leave a visible ring with no --dl-* set: its
+ * R1-13 F4: a behaviour knob can turn a default-look control on in classic, where the role tokens are unset. Every
+ * focus rule of such a component that suppresses the outline must leave a visible ring with no role token set: its
  * box-shadow / outline resolves to a value through fallbacks alone, and stays visible under forced colors (a transparent
  * outline instead of `outline: none`, or a forced-colors outline) (R1-15 F2).
  */

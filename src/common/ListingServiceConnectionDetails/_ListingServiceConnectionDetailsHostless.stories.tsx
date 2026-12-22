@@ -15,7 +15,7 @@ export const ListingBorder: StoryObj = {
         onConnectClick={() => undefined}
         listingServiceTitleConfig={{ title: 'Google Business Profile', avatarIcon: 'gmb', hasListingService: true, getDisconnectAction: () => undefined }}
       />
-      <span data-testid="role" style={{ borderTopColor: 'var(--dl-line)' }} />
+      <span data-testid="role" style={{ borderTopColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

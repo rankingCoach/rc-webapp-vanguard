@@ -39,8 +39,8 @@ export const DefaultsAndHostOverrides: Story = {
           <ProgressBar variant="indeterminate" isBlurred />
         </div>
       ))}
-      <span data-role="panel" style={{ backgroundColor: 'var(--dl-surface)' }} />
-      <span data-role="bar" style={{ backgroundColor: 'var(--dl-fg-muted)' }} />
+      <span data-role="panel" style={{ backgroundColor: 'var(--vgk-role-surface)' }} />
+      <span data-role="bar" style={{ backgroundColor: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

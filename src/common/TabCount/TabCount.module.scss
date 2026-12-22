@@ -25,12 +25,12 @@
 }
 
 .warn {
-  background: var(--w100, var(--dl-warn-soft));
-  color: var(--w500, var(--dl-warn-soft-base));
+  background: var(--w100, var(--vgk-role-warn-soft));
+  color: var(--w500, var(--vgk-role-warn-soft-base));
 }
 
 .neutral {
-  background: var(--dl-tint);
+  background: var(--vgk-role-tint);
   color: var(--fn-fg-light, #506586);
 }
 

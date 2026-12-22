@@ -115,8 +115,8 @@ export const DesignLanguage: Story = {
     <>
       <div data-testid="default-palette" style={{ '--n200': 'initial', '--p500': 'initial' } as React.CSSProperties}>
         <ProgressBar progressValue={40} height="12px" />
-        <span data-testid="track-reference" style={{ backgroundColor: 'var(--dl-line)' }} />
-        <span data-testid="indicator-reference" style={{ backgroundColor: 'var(--dl-accent)' }} />
+        <span data-testid="track-reference" style={{ backgroundColor: 'var(--vgk-role-line)' }} />
+        <span data-testid="indicator-reference" style={{ backgroundColor: 'var(--vgk-role-accent)' }} />
       </div>
       <div data-testid="themed-palette" style={{ '--n200': '#112233', '--p500': '#445566' } as React.CSSProperties}>
         <ProgressBar progressValue={40} />

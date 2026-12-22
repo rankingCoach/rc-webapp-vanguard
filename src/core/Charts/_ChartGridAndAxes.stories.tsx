@@ -12,7 +12,7 @@ const points: [number, number][] = [12, 30, 18, 44, 27].map((value, index) => [S
 const inks = {
   hairline: 'var(--fn-divider-gl, #e6eaf0)',
   'dark-line': 'color-mix(in srgb, var(--fn-fg) 10%, transparent)',
-  'default-line': 'var(--dl-line)',
+  'default-line': 'var(--vgk-role-line)',
   'dashed-line': 'color-mix(in srgb, var(--fn-shadow) 20%, transparent)',
   label: 'var(--fn-fg-light)',
 };

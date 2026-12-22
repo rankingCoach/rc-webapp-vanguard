@@ -183,7 +183,7 @@ export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotation
               color={
                 hasDesignLanguage
                   ? marker.key === 'business'
-                    ? 'var(--p500, var(--dl-accent-fallback))'
+                    ? 'var(--p500, var(--vgk-role-accent-fallback))'
                     : 'var(--fn-fg-lightest)'
                   : getColor(marker.scoreRating)
               }

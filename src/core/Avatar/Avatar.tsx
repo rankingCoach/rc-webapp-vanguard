@@ -164,7 +164,7 @@ export const Avatar = (props: AvatarProps) => {
         greyScale ? style.greyScale : undefined,
       )}
       style={{
-        backgroundColor: isDefaultLook ? `var(${bgColorToDisplay}, var(--dl-tint))` : `var(${bgColorToDisplay})`,
+        backgroundColor: isDefaultLook ? `var(${bgColorToDisplay}, var(--vgk-role-tint))` : `var(${bgColorToDisplay})`,
         width: sizePixels,
         height: sizePixels,
         borderRadius: '50%',

@@ -27,11 +27,11 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .header-middle-line-horizontal {
-    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .header-middle-button {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 }
 

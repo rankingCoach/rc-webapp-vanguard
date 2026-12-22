@@ -19,7 +19,7 @@ const renderSvgChart = () => (
     <svg viewBox="0 0 300 96" style={{ position: 'absolute', inset: 0, width: 300, height: 96 }} aria-hidden="true">
       <polyline
         fill="none"
-        style={{ stroke: 'var(--p500, var(--dl-accent-fallback))' }}
+        style={{ stroke: 'var(--p500, var(--vgk-role-accent-fallback))' }}
         strokeWidth={2.5}
         strokeLinejoin="round"
         points="0,84 50,76 100,80 150,50 200,70 250,64 300,68"

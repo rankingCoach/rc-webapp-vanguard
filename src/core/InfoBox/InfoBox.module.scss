@@ -172,18 +172,18 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 }
 
 body[data-design-language]:where([data-design-language='default']) .InfoBoxContainer {
-  --info-box-glyph-ink: var(--p500, var(--dl-accent));
+  --info-box-glyph-ink: var(--p500, var(--vgk-role-accent));
 
   &[data-type='warn'] {
-    --info-box-glyph-ink: var(--w500, var(--dl-warn-fg));
+    --info-box-glyph-ink: var(--w500, var(--vgk-role-warn-fg));
   }
 
   &[data-type='danger'] {
-    --info-box-glyph-ink: var(--e500, var(--dl-err-fg));
+    --info-box-glyph-ink: var(--e500, var(--vgk-role-err-fg));
   }
 
   &[data-type='success'] {
-    --info-box-glyph-ink: var(--s500, var(--dl-ok-fg));
+    --info-box-glyph-ink: var(--s500, var(--vgk-role-ok-fg));
   }
 
   .first-line > :global([data-slot='icon']) :global([data-slot='styled-svg']) path {
@@ -197,13 +197,13 @@ body[data-design-language]:where([data-design-language='default']) .InfoBoxConta
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --info-box-body-ink: var(--dl-fg-muted);
+  --info-box-body-ink: var(--vgk-role-fg-muted);
 
   .InfoBoxComponent {
-    border: var(--vgk-info-box-border-width, #{$x0_125}) solid var(--fn-divider-gl, var(--dl-line));
+    border: var(--vgk-info-box-border-width, #{$x0_125}) solid var(--fn-divider-gl, var(--vgk-role-line));
 
     .warn-triangle::before {
-      background: var(--w100, var(--dl-warn-soft));
+      background: var(--w100, var(--vgk-role-warn-soft));
     }
   }
 }

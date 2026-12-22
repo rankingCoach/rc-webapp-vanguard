@@ -12,12 +12,12 @@
   --edit-opening-times-surface: var(--fn-bg-var, transparent);
 
   @include design-language {
-    --edit-opening-times-divider: var(--fn-divider-gl, var(--dl-line));
-    --edit-opening-times-border: var(--fn-brd-gl, var(--dl-line));
-    --edit-opening-times-accent: var(--fn-fg-cta, var(--dl-accent));
-    --edit-opening-times-accent-on: var(--fn-bg-surface, var(--dl-background));
-    --edit-opening-times-muted: var(--fn-fg-light, var(--dl-fg-muted));
-    --edit-opening-times-surface: var(--fn-bg-var, var(--dl-surface-variant));
+    --edit-opening-times-divider: var(--fn-divider-gl, var(--vgk-role-line));
+    --edit-opening-times-border: var(--fn-brd-gl, var(--vgk-role-line));
+    --edit-opening-times-accent: var(--fn-fg-cta, var(--vgk-role-accent));
+    --edit-opening-times-accent-on: var(--fn-bg-surface, var(--vgk-role-background));
+    --edit-opening-times-muted: var(--fn-fg-light, var(--vgk-role-fg-muted));
+    --edit-opening-times-surface: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   container: opening-times / inline-size;
@@ -241,5 +241,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --opening-times-default-accent-on: var(--fn-bg-surface, var(--dl-background));
+  --opening-times-default-accent-on: var(--fn-bg-surface, var(--vgk-role-background));
 }

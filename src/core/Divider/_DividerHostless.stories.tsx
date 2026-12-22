@@ -12,7 +12,7 @@ export const HostlessLightAndDark: Story = {
   render: () => (
     <>
       <div className="rc-divider" />
-      <span style={{ borderColor: 'var(--dl-line)' }} />
+      <span style={{ borderColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

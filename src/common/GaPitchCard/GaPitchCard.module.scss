@@ -26,9 +26,9 @@
   place-items: center;
   width: $x5;
   height: $x5;
-  border-radius: var(--dl-r-md);
-  background: var(--dl-selected);
-  color: var(--dl-selected-fg);
+  border-radius: var(--vgk-role-r-md);
+  background: var(--vgk-role-selected);
+  color: var(--vgk-role-selected-fg);
 }
 
 // Vanguard's Text sets its type inline; the two emphasised phrases read plain
@@ -69,10 +69,10 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .headline {
-    color: var(--fn-fg, var(--dl-fg)) !important;
+    color: var(--fn-fg, var(--vgk-role-fg)) !important;
   }
 
   .sentence :global(.rc-text) {
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
   }
 }

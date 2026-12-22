@@ -25,8 +25,8 @@ export const ServiceAreas = ({
   const designLanguage = useHasDesignLanguageAttribute();
   const summary = type === 'businessSummary';
   const iconColor = designLanguage
-    ? 'var(--fn-fg-lightest, var(--dl-fg-muted))'
-    : summary ? 'var(--p500, var(--dl-accent, #006a85))' : 'var(--n400, var(--dl-fg-muted, GrayText))';
+    ? 'var(--fn-fg-lightest, var(--vgk-role-fg-muted))'
+    : summary ? 'var(--p500, var(--vgk-role-accent, #006a85))' : 'var(--n400, var(--vgk-role-fg-muted, GrayText))';
 
   return (
     <EditableCard

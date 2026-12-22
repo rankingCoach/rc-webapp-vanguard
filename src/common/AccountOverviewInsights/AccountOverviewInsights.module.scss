@@ -3,7 +3,7 @@
 @import "@styles/design-language";
 
 .container {
-  background-color: var(--fn-bg, var(--dl-background, Canvas));
+  background-color: var(--fn-bg, var(--vgk-role-background, Canvas));
   gap: $x8;
 }
 

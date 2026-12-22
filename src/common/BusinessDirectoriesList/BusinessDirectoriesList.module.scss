@@ -21,7 +21,7 @@
 // in the secondary text colour, so the lower-case key never shows as a lower-case heading.
 .group-title {
   @include design-language {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;

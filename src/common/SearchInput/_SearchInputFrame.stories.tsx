@@ -72,7 +72,7 @@ function frameStory(colors?: Record<string, string>) {
     render: () => (
       <div data-testid="toolbar" style={{
         display: 'flex', alignItems: 'center', gap: 8, maxWidth: 420,
-        background: 'var(--fn-bg-surface, var(--dl-surface))',
+        background: 'var(--fn-bg-surface, var(--vgk-role-surface))',
       }}>
         <button type="button" style={{ height: 36 }}>Filter</button>
         <SearchInput

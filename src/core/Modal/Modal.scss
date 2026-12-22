@@ -194,8 +194,8 @@
 // Managed panels use the same host-first surface when they skip the standard dialog styling.
 #{$design-language-selector}:where([data-design-language='default']) {
   .rc-modal .modal-content {
-    background: var(--fn-bg-surface, var(--dl-background));
-    box-shadow: var(--modal-content-shadow, var(--shadow-large, var(--dl-sh-pop)));
+    background: var(--fn-bg-surface, var(--vgk-role-background));
+    box-shadow: var(--modal-content-shadow, var(--shadow-large, var(--vgk-role-sh-pop)));
   }
 
   .rc-modal.modal-backdrop-immersive .modal-content {
@@ -210,8 +210,8 @@
     > .modal-content,
     > .modal-content-wrapper > .modal-content {
       &:not(:has(.SplitView-left-component)) {
-        background-color: var(--fn-bg-surface, var(--dl-background));
-        color: var(--fn-fg, var(--dl-fg));
+        background-color: var(--fn-bg-surface, var(--vgk-role-background));
+        color: var(--fn-fg, var(--vgk-role-fg));
         max-width: min(100vw, var(--vgk-modal-panel-max-width, 100vw));
       }
     }
@@ -397,11 +397,11 @@
   }
 
   .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
-    color: var(--button-muted-text-color, var(--dl-fg-muted));
+    color: var(--button-muted-text-color, var(--vgk-role-fg-muted));
 
     &:focus-visible {
       --modal-close-reseller-ring:
-        0 0 0 2px var(--fn-bg-surface, var(--dl-background)),
+        0 0 0 2px var(--fn-bg-surface, var(--vgk-role-background)),
         0 0 0 4px var(--button-muted-focus-outline-color);
       box-shadow: var(--modal-close-reseller-ring, var(--vgk-modal-close-focus-ring, var(--modal-focus-ring)));
 

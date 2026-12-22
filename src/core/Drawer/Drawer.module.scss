@@ -18,7 +18,7 @@
   position: sticky;
   top: 0;
   z-index: 2; // keep above scrolling content
-  background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background, transparent)));
+  background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--vgk-role-background, transparent)));
 }
 
 .headerContainer {
@@ -194,9 +194,9 @@ h3 {
 }
 
 #{$design-language-selector}[data-design-language='default'] :global(.MuiDrawer-paper):has(> .drawer) {
-  background-color: var(--fn-bg-surface, var(--dl-background));
-  color: var(--fn-fg, var(--dl-fg));
-  font-family: var(--text-typeface, var(--dl-font-sans));
+  background-color: var(--fn-bg-surface, var(--vgk-role-background));
+  color: var(--fn-fg, var(--vgk-role-fg));
+  font-family: var(--text-typeface, var(--vgk-role-font-sans));
 
   &:is([data-anchor='left'], [data-anchor='right']) {
     box-sizing: border-box;
@@ -212,7 +212,7 @@ h3 {
   }
 
   > .drawer {
-    background-color: var(--fn-bg-surface, var(--dl-background));
+    background-color: var(--fn-bg-surface, var(--vgk-role-background));
 
     // Managed layouts already own their header and content spacing.
     &:has(> .headerContainer > .header):not(:has([data-slot='drawer-layout'], [data-slot='text-edit-drawer'])) {
@@ -220,7 +220,7 @@ h3 {
     }
 
     > .headerSticky {
-      background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background)));
+      background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--vgk-role-background)));
     }
 
     > .headerContainer:has(> .header) {
@@ -234,23 +234,23 @@ h3 {
         gap: var(--vgk-drawer-header-gap, 6px);
 
         > :global([data-slot='text']):first-child {
-          font-family: var(--heading-typeface, var(--text-typeface, var(--dl-font-sans, system-ui)));
+          font-family: var(--heading-typeface, var(--text-typeface, var(--vgk-role-font-sans, system-ui)));
           font-size: var(--vgk-drawer-title-size, 16px);
           line-height: var(--vgk-drawer-title-line-height, 24px);
           // Header sets its Text weight inline.
           font-weight: var(--vgk-drawer-title-weight, 600) !important;
-          color: var(--heading-color, var(--fn-fg, var(--dl-fg)));
+          color: var(--heading-color, var(--fn-fg, var(--vgk-role-fg)));
 
           &[data-type='text-intro'] {
-            font-family: var(--text-typeface, var(--dl-font-sans, system-ui));
-            color: var(--text-color, var(--fn-fg, var(--dl-fg)));
+            font-family: var(--text-typeface, var(--vgk-role-font-sans, system-ui));
+            color: var(--text-color, var(--fn-fg, var(--vgk-role-fg)));
           }
         }
 
         > :global([data-slot='text']):nth-child(2) {
-          font-family: var(--text-typeface, var(--dl-font-sans, system-ui));
+          font-family: var(--text-typeface, var(--vgk-role-font-sans, system-ui));
           line-height: var(--vgk-drawer-description-line-height, 20px);
-          color: var(--text-color, var(--fn-fg-light, var(--dl-fg-muted)));
+          color: var(--text-color, var(--fn-fg-light, var(--vgk-role-fg-muted)));
         }
       }
     }

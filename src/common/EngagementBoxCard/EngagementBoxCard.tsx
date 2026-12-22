@@ -57,7 +57,7 @@ export const EngagementBoxCard = (props: EngagementBoxCardProps) => {
           {hasDesignLanguage ? (
             // Design language (GST-55): the count's icon in a tinted 40 px tile with the accent glyph.
             <span className={styles.iconTile} data-testid={testId ? `${testId}_IconTile` : undefined}>
-              <Icon type={IconSize.small} color={'--dl-accent'}>
+              <Icon type={IconSize.small} color={'--vgk-role-accent'}>
                 {iconName}
               </Icon>
             </span>

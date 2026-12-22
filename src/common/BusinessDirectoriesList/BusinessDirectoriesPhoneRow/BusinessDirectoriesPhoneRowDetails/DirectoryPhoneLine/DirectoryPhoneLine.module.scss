@@ -19,28 +19,28 @@
 
 .ok {
   @include design-language {
-    background: var(--s100, var(--dl-ok-soft));
-    color: var(--s500, var(--dl-ok-soft-base));
+    background: var(--s100, var(--vgk-role-ok-soft));
+    color: var(--s500, var(--vgk-role-ok-soft-base));
   }
 }
 
 .warn {
   @include design-language {
-    background: var(--w100, var(--dl-warn-soft));
-    color: var(--w500, var(--dl-warn-soft-base));
+    background: var(--w100, var(--vgk-role-warn-soft));
+    color: var(--w500, var(--vgk-role-warn-soft-base));
   }
 }
 
 .err {
   @include design-language {
-    background: var(--e100, var(--dl-err-soft));
-    color: var(--e500, var(--dl-err-soft-base));
+    background: var(--e100, var(--vgk-role-err-soft));
+    color: var(--e500, var(--vgk-role-err-soft-base));
   }
 }
 
 .neutral {
   @include design-language {
-    background: var(--dl-tint);
+    background: var(--vgk-role-tint);
   }
   color: var(--fn-fg-light, GrayText);
 }
@@ -66,6 +66,6 @@
 
 .warnText .text :global(.rc-text) {
   @include design-language {
-    color: var(--fn-fg-light, var(--dl-warn-fg)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-warn-fg)) !important;
   }
 }

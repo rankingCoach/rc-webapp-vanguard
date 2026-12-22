@@ -141,7 +141,7 @@
       --vanguard-tag-label-weight: var(--vgk-tag-list-label-weight, 400);
       font-size: var(--vgk-tag-list-label-size, 16px);
       line-height: var(--vgk-tag-list-label-line-height, 28px);
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
 
     &.tag-primary {
@@ -157,7 +157,7 @@
 
 body[data-design-language]:where([data-design-language='default'])
   .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot='tag-delete'])) {
-  border: 1px solid var(--fn-divider-gl, var(--dl-line));
+  border: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
 
   > [data-slot='text'] {
     font-family: var(--text-typeface, system-ui);
@@ -166,44 +166,44 @@ body[data-design-language]:where([data-design-language='default'])
 
 body[data-design-language]:where([data-design-language='default'])
   .Tag-container .chip-filled span.rc-text {
-  color: var(--button-muted-text-color, var(--dl-fg));
+  color: var(--button-muted-text-color, var(--vgk-role-fg));
 }
 
 body[data-design-language='default'] .Tag-container {
   .tag.tag-default {
-    background-color: rc_transparent(--fn-bg-hov-n-gl, 16%, var(--dl-fg-muted));
+    background-color: rc_transparent(--fn-bg-hov-n-gl, 16%, var(--vgk-role-fg-muted));
   }
 
   .tag.tag-primary {
-    background-color: rc_transparent(--s400, 8%, var(--dl-accent));
+    background-color: rc_transparent(--s400, 8%, var(--vgk-role-accent));
   }
 
   .chip {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
 
     &.tag-primary {
-      background: var(--a1-100, var(--dl-tint));
+      background: var(--a1-100, var(--vgk-role-tint));
     }
   }
 
   .chip-filled {
-    background-color: var(--button-muted-background-color, var(--dl-tint));
+    background-color: var(--button-muted-background-color, var(--vgk-role-tint));
   }
 
   .tag-btn-delete {
-    background-color: var(--fn-bg, var(--dl-surface));
+    background-color: var(--fn-bg, var(--vgk-role-surface));
 
     svg {
-      color: var(--fn-fg-light, var(--dl-fg-muted));
-      fill: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
+      fill: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
 
     &:hover {
-      background-color: var(--fn-bg-hov-n-gl, var(--dl-accent));
+      background-color: var(--fn-bg-hov-n-gl, var(--vgk-role-accent));
 
       svg {
-        color: var(--fn-fg-on-dark, var(--dl-surface));
-        fill: var(--fn-fg-on-dark, var(--dl-surface));
+        color: var(--fn-fg-on-dark, var(--vgk-role-surface));
+        fill: var(--fn-fg-on-dark, var(--vgk-role-surface));
       }
     }
   }

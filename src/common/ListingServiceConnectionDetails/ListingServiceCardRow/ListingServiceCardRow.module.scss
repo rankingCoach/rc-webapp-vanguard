@@ -99,14 +99,14 @@
   // colour and weight inline)
   a {
     @include design-language {
-      color: var(--p700, var(--dl-accent-strong-fallback)) !important;
+      color: var(--p700, var(--vgk-role-accent-strong-fallback)) !important;
       text-decoration: none;
 
       span:global(.rc-text) {
         font-size: 13px !important;
         line-height: 24px !important;
         font-weight: 600 !important;
-        color: var(--p700, var(--dl-accent-strong-fallback)) !important;
+        color: var(--p700, var(--vgk-role-accent-strong-fallback)) !important;
       }
 
       &:hover span:global(.rc-text) {
@@ -182,7 +182,7 @@
     // the links are an <a> around an <em> that Vanguard colours itself
     [data-testid="info-box-description"] a,
     [data-testid="info-box-description"] a em {
-      color: var(--p700, var(--dl-accent-strong-fallback)) !important;
+      color: var(--p700, var(--vgk-role-accent-strong-fallback)) !important;
       font-weight: 600 !important;
       font-style: normal;
     }

@@ -26,7 +26,7 @@
     width: $x3;
     height: 1px;
     margin-right: $x0_5;
-    background: var(--fn-divider-gl, var(--dl-line-fallback));
+    background: var(--fn-divider-gl, var(--vgk-role-line-fallback));
   }
 }
 
@@ -37,7 +37,7 @@
   width: $x3;
   height: $x3;
   border-radius: 50%;
-  background: var(--dl-tint, rgba(80, 101, 134, 0.08));
+  background: var(--vgk-role-tint, rgba(80, 101, 134, 0.08));
   color: var(--fn-fg-light, #506586);
   font-size: 12px;
   line-height: 1;
@@ -57,7 +57,7 @@
   color: var(--fn-fg, #263349);
 
   .disc {
-    background: var(--p500, var(--dl-accent-fallback, #006a85));
+    background: var(--p500, var(--vgk-role-accent-fallback, #006a85));
     color: var(--fn-bg-cta-fg, #ffffff);
   }
 
@@ -67,7 +67,7 @@
 }
 
 .done .disc {
-  color: var(--p700, var(--dl-accent-strong-fallback, #00495d));
+  color: var(--p700, var(--vgk-role-accent-strong-fallback, #00495d));
 }
 
 .phoneLine {

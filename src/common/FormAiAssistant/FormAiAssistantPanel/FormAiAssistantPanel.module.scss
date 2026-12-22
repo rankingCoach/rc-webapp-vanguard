@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 10px;
   padding: $x1_5;
-  border-radius: var(--dl-r-md, 12px);
+  border-radius: var(--vgk-role-r-md, 12px);
   background: var(--fn-bg-var, #f2f5f9);
   color: var(--fn-fg, #263349);
 
@@ -60,18 +60,18 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--dl-glass, rgba(255, 255, 255, 0.72));
-  box-shadow: var(--dl-sh-ctl);
+  background: var(--vgk-role-glass, rgba(255, 255, 255, 0.72));
+  box-shadow: var(--vgk-role-sh-ctl);
   color: var(--fn-fg, #263349);
   cursor: pointer;
 
   &:hover {
-    background: var(--dl-glass-hov, rgba(255, 255, 255, 0.94));
+    background: var(--vgk-role-glass-hov, rgba(255, 255, 255, 0.94));
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--dl-ring);
+    box-shadow: var(--vgk-role-ring);
   }
 }
 
@@ -84,7 +84,7 @@
 
 .spinner {
   flex: none;
-  color: var(--dl-accent, #006a85);
+  color: var(--vgk-role-accent, #006a85);
   animation: form-ai-assistant-spin 0.9s linear infinite;
 
   @media (prefers-reduced-motion: reduce) {
@@ -116,7 +116,7 @@
   height: $x4;
   padding: 0 $x1_5;
   border: 0;
-  border-radius: var(--dl-ctl-radius, 999px);
+  border-radius: var(--vgk-role-ctl-radius, 999px);
   @include control-radius;
   background: none;
   cursor: pointer;
@@ -126,15 +126,15 @@
     font-size: 13px !important;
     line-height: 20px !important;
     font-weight: 600 !important;
-    color: var(--dl-accent-strong, #00495d) !important;
+    color: var(--vgk-role-accent-strong, #00495d) !important;
   }
 
   &:hover {
-    background: var(--dl-selected);
+    background: var(--vgk-role-selected);
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--dl-ring);
+    box-shadow: var(--vgk-role-ring);
   }
 }

@@ -321,9 +321,9 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   // The face and its bubble keep their dark Ado base in either page scheme.
-  $feature: var(--agent-face-feature, light-dark(var(--dl-surface), var(--dl-fg)));
-  $base: var(--agent-face-gradient-start, var(--dl-ado-strong));
-  $glow: var(--agent-face-gradient-end, var(--dl-data-third));
+  $feature: var(--agent-face-feature, light-dark(var(--vgk-role-surface), var(--vgk-role-fg)));
+  $base: var(--agent-face-gradient-start, var(--vgk-role-ado-strong));
+  $glow: var(--agent-face-gradient-end, var(--vgk-role-data-third));
   $far-glow: var(--agent-face-far-glow, color-mix(in srgb, $glow 40%, transparent));
 
   .mouth,

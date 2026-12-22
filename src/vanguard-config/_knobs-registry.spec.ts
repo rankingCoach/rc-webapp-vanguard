@@ -62,7 +62,7 @@ const namespaces = Object.entries(registry.namespaces).filter(
 );
 const namespaceOf = (name: string) => namespaces.find(([prefix]) => name.startsWith(prefix));
 const knobs = registry.knobs;
-/** `classic: "unset"`: a token the classic look never declares (the design language's --dl-*). */
+/** `classic: "unset"`: a token the classic look never declares (the design language's role and ground tokens). */
 const UNSET = 'unset';
 const scoped = Object.entries(registry.componentScoped).filter(
   (e): e is [string, { setBy: string }] => !e[0].startsWith('$'),
@@ -79,9 +79,11 @@ const sourceFiles = (dir: string): string[] =>
     .map((f) => path.join(dir, f))
     .filter((f) => !GENERATED.test(f));
 
-/** A read of a --dl-* token: CSS function names are case-insensitive (`VAR(`), custom property names are not. */
-const DL_READ = /[vV][aA][rR]\(\s*(--dl-[\w-]+)/g;
-/** The --dl-* names a stylesheet text reads; CSS comments are removed first, also inside var() (R1-15 F3). */
+/** The role token prefix, joined at run time so the fixtures below mention no registered-looking name. */
+const ROLE = `--vgk-role${'-'}`;
+/** A read of a role token: CSS function names are case-insensitive (`VAR(`), custom property names are not. */
+const DL_READ = new RegExp(`[vV][aA][rR]\\(\\s*(${ROLE}[\\w-]+)`, 'g');
+/** The role token names a stylesheet text reads; CSS comments are removed first, also inside var() (R1-15 F3). */
 const dlReads = (text: string): string[] => [...stripCssComments(text).matchAll(DL_READ)].map((m) => m[1]);
 
 describe('knob registry', () => {
@@ -122,7 +124,7 @@ describe('knob registry', () => {
     (_id, k) => {
       const ns = namespaceOf(k.var!);
       expect(ns, `${k.var} must start with one of ${namespaces.map(([p]) => p)}`).toBeDefined();
-      // named namespaces (--vgk-) derive the name from the id; others (--dl-) keep the existing name; a look-token
+      // named namespaces (--vgk-) derive the name from the id; others keep their name; a look-token
       // namespace also fixes the id's prefix (`role.*`, `ground.*`)
       if (ns![1].named) expect(k.var).toBe(`--vgk-${kebab(k.id)}`);
       if (ns![1].named && ns![1].lookTokens) expect(k.id.startsWith(`${ns![1].lookTokens}.`), k.id).toBe(true);
@@ -180,7 +182,7 @@ describe('knob registry', () => {
     expect(unregistered).toEqual([]);
   });
 
-  // Unset-classic tokens (--dl-*) are the look's vocabulary: read by component DL branches as they are ported, and by
+  // Unset-classic tokens (role and ground) are the look's vocabulary: read by component DL branches as they are ported, and by
   // consumers through the same body attribute. Every other token must be read with its classic fallback.
   test('every token knob with a classic value is read somewhere (no dead knob)', () => {
     const all = sourceFiles('src').map(read).join('\n');
@@ -190,7 +192,7 @@ describe('knob registry', () => {
     expect(dead).toEqual([]);
   });
 
-  test('every var(--dl-*) read in src is a registered knob with a default value, or component-scoped and set in src', () => {
+  test('every var(--vgk-role-*) read in src is a registered knob with a default value, or component-scoped and set in src', () => {
     const registered = new Map(knobs.filter((k) => k.kind === 'token').map((k) => [k.var!, k]));
     const allowed = new Map(scoped);
     const problems: string[] = [];
@@ -250,21 +252,21 @@ describe('knob registry', () => {
   });
 
   test('a quoted /* or */ in plain CSS opens no comment: the read between them is seen (R1-17 F5)', () => {
-    expect(dlReads('.a { content: \'/*\'; } .b { color: var(--dl-r1-a); } .c { content: "*/"; }')).toEqual([
-      '--dl-r1-a',
+    expect(dlReads(`.a { content: '/*'; } .b { color: var(${ROLE}r1-a); } .c { content: "*/"; }`)).toEqual([
+      `${ROLE}r1-a`,
     ]);
   });
 
   test('a comment inside var() hides no read (R1-15 F3)', () => {
-    expect(dlReads('.a { color: VAR(/* note */ --dl-r1-a, red); top: var( /**/--dl-r1-b); }')).toEqual([
-      '--dl-r1-a',
-      '--dl-r1-b',
+    expect(dlReads(`.a { color: VAR(/* note */ ${ROLE}r1-a, red); top: var( /**/${ROLE}r1-b); }`)).toEqual([
+      `${ROLE}r1-a`,
+      `${ROLE}r1-b`,
     ]);
   });
 
-  test('the --dl-* read pattern sees every spelling of var() (R1-12 F7)', () => {
-    const sample = '.a { color: VAR(--dl-r1-a); top: Var( --dl-r1-b); left: var(--dl-r1-c, 1px); }';
-    expect([...sample.matchAll(DL_READ)].map((m) => m[1])).toEqual(['--dl-r1-a', '--dl-r1-b', '--dl-r1-c']);
+  test('the role read pattern sees every spelling of var() (R1-12 F7)', () => {
+    const sample = `.a { color: VAR(${ROLE}r1-a); top: Var( ${ROLE}r1-b); left: var(${ROLE}r1-c, 1px); }`;
+    expect([...sample.matchAll(DL_READ)].map((m) => m[1])).toEqual([`${ROLE}r1-a`, `${ROLE}r1-b`, `${ROLE}r1-c`]);
   });
 
   test('component-scoped variables are not also knobs', () => {
@@ -287,21 +289,31 @@ describe('knob registry', () => {
     expect(knobbed.length).toBe(13);
   });
 
-  test('the colour aliases of the --dl-* role knobs read the host theme first (registry values)', () => {
+  test('the colour aliases of the role knobs read the host theme first (registry values)', () => {
     // The computed colour alias is invalid when the RGB token is absent, so the subsequent fallback can pair by scheme.
     const declarations = new Map(
-      knobs.filter((k) => k.var?.startsWith('--dl-') && k.overlayOnly === undefined).map((k) => [k.var, knobValue(k)]),
+      knobs.filter((k) => k.id.startsWith('role.') && k.overlayOnly === undefined).map((k) => [k.var, knobValue(k)]),
     );
     const resellerReads = [
-      ['accent', '--p500-rgb', ['--dl-accent-soft', '--dl-sh-cta', '--dl-ring']],
-      ['warn', '--w500-rgb', ['--dl-warn-soft']],
-      ['ok', '--s500-rgb', ['--dl-ok-soft']],
-      ['neutral', '--n500-rgb', ['--dl-neutral-soft']],
-      ['err', '--e500-rgb', ['--dl-err-soft']],
-      ['shadow', '--fn-shadow-rgb', ['--dl-sh-card', '--dl-sh-ctl', '--dl-sh-ctl-hov', '--dl-sh-field', '--dl-sh-pop']],
+      ['accent', '--p500-rgb', ['--vgk-role-accent-soft', '--vgk-role-sh-cta', '--vgk-role-ring']],
+      ['warn', '--w500-rgb', ['--vgk-role-warn-soft']],
+      ['ok', '--s500-rgb', ['--vgk-role-ok-soft']],
+      ['neutral', '--n500-rgb', ['--vgk-role-neutral-soft']],
+      ['err', '--e500-rgb', ['--vgk-role-err-soft']],
+      [
+        'shadow',
+        '--fn-shadow-rgb',
+        [
+          '--vgk-role-sh-card',
+          '--vgk-role-sh-ctl',
+          '--vgk-role-sh-ctl-hov',
+          '--vgk-role-sh-field',
+          '--vgk-role-sh-pop',
+        ],
+      ],
     ] as const;
     for (const [prefix, theme, paintRoles] of resellerReads) {
-      const alias = `--dl-${prefix}-theme-color`;
+      const alias = `${ROLE}${prefix}-theme-color`;
       expect(declarations.get(alias)).toBe(`rgb(var(${theme}))`);
       for (const name of paintRoles) {
         expect(declarations.get(name), name).toContain(`color-mix(in srgb, var(${alias}, var(`);
@@ -414,15 +426,16 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 99 --dl-* tokens (+ 4 overlay-only roles) and 13 --vgk-ground-* knobs only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 99 role tokens (+ 4 overlay-only roles) and 13 ground knobs only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
     ]) {
       const css = read(rel);
-      expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
+      expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --vgk-role-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
-      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(103);
+      expect(new Set(css.match(/^ {4}--vgk-role-[\w-]+/gm)).size).toBe(103);
+      expect(css).not.toMatch(/^ {4}--dl-/m);
       expect(new Set(css.match(/^ {4}--vgk-ground-[\w-]+/gm)).size).toBe(13);
       expect(css).not.toContain('vanguard.preset {');
     }

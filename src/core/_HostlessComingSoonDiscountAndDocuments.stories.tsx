@@ -27,10 +27,10 @@ export const HostlessLightAndDark: Story = {
       <span
         data-probe="roles"
         style={{
-          color: 'var(--dl-surface)',
-          backgroundColor: 'var(--dl-surface-variant)',
-          borderColor: 'var(--agent-accent, var(--dl-hi-fallback))',
-          outlineColor: 'color-mix(in srgb, var(--dl-overlay-color) 70%, transparent)',
+          color: 'var(--vgk-role-surface)',
+          backgroundColor: 'var(--vgk-role-surface-variant)',
+          borderColor: 'var(--agent-accent, var(--vgk-role-hi-fallback))',
+          outlineColor: 'color-mix(in srgb, var(--vgk-role-overlay-color) 70%, transparent)',
         }}
       />
     </>

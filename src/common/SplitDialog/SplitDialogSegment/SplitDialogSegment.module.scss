@@ -9,28 +9,28 @@
   max-width: 100%;
   gap: $x0_25;
   padding: $x0_5;
-  border-radius: var(--dl-ctl-radius, 999px);
+  border-radius: var(--vgk-role-ctl-radius, 999px);
   @include control-radius;
-  corner-shape: var(--dl-ctl-corner, round);
+  corner-shape: var(--vgk-role-ctl-corner, round);
   @include control-corner;
 }
 
 .glass {
-  background: var(--dl-glass, rgba(255, 255, 255, 0.72));
-  box-shadow: var(--dl-sh-ctl);
+  background: var(--vgk-role-glass, rgba(255, 255, 255, 0.72));
+  box-shadow: var(--vgk-role-sh-ctl);
 }
 
 .tinted {
-  background: var(--dl-tint, rgba(80, 101, 134, 0.08));
+  background: var(--vgk-role-tint, rgba(80, 101, 134, 0.08));
 }
 
 .option {
   min-height: $x4;
   padding: 0 $x2;
   border: 0;
-  border-radius: var(--dl-ctl-radius, 999px);
+  border-radius: var(--vgk-role-ctl-radius, 999px);
   @include control-radius;
-  corner-shape: var(--dl-ctl-corner, round);
+  corner-shape: var(--vgk-role-ctl-corner, round);
   @include control-corner;
   background: transparent;
   color: var(--fn-fg-light, #506586);
@@ -45,18 +45,18 @@
   }
 
   &:hover:not(.selected) {
-    background: var(--dl-tint-hov, rgba(80, 101, 134, 0.14));
+    background: var(--vgk-role-tint-hov, rgba(80, 101, 134, 0.14));
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--dl-ring);
+    box-shadow: var(--vgk-role-ring);
   }
 }
 
 .selected {
-  background: var(--p100, var(--dl-selection-surface, #ddf0f5));
-  color: var(--p700, var(--dl-selection-ink, #00495d));
+  background: var(--p100, var(--vgk-role-selection-surface, #ddf0f5));
+  color: var(--p700, var(--vgk-role-selection-ink, #00495d));
 
   :global(.rc-text) {
     font-weight: 600 !important;

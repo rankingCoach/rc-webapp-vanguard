@@ -25,8 +25,8 @@
     padding: $x0_5 14px;
     border: 0;
     border-radius: $border-radius-full;
-    background: var(--dl-tint);
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    background: var(--vgk-role-tint);
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     font-size: 13px;
     line-height: 18px;
     font-weight: 600;
@@ -34,12 +34,12 @@
     transition: background-color 0.15s ease;
 
     &:hover {
-      background: var(--dl-tint-hov);
+      background: var(--vgk-role-tint-hov);
     }
 
     &:focus-visible {
       outline: none;
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
 
     // Vanguard's Text sets its size, weight and colour inline
@@ -54,11 +54,11 @@
 
 .chip.pressed {
   @include design-language {
-    background: var(--p100, var(--dl-selection-surface));
-    color: var(--p700, var(--dl-selection-ink));
+    background: var(--p100, var(--vgk-role-selection-surface));
+    color: var(--p700, var(--vgk-role-selection-ink));
 
     &:hover {
-      background: var(--p200, var(--dl-selection-pressed));
+      background: var(--p200, var(--vgk-role-selection-pressed));
     }
   }
 }

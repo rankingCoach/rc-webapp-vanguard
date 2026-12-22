@@ -38,11 +38,11 @@
 // has no host theme, so it supplies the surfaces.
 body[data-design-language]:where([data-design-language='default']) {
   .message-container {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .message {
-    background-color: var(--fn-bg-surface, var(--dl-surface, Canvas));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
   }
 }
 
@@ -81,7 +81,7 @@ body[data-design-language]:where([data-design-language='default']) {
   font-size: 14px !important;
   line-height: 20px !important;
   font-weight: 600 !important;
-  color: var(--fn-fg, var(--dl-fg, CanvasText)) !important;
+  color: var(--fn-fg, var(--vgk-role-fg, CanvasText)) !important;
 }
 
 .tone-select {
@@ -119,9 +119,9 @@ body[data-design-language]:where([data-design-language='default']) {
     padding: $x0_5;
     border-radius: 999px;
     @include dl.design-language {
-      border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, 999px));
+      border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px));
     }
-    background: var(--dl-tint, rgba(80, 101, 134, 0.08));
+    background: var(--vgk-role-tint, rgba(80, 101, 134, 0.08));
   }
 }
 
@@ -131,10 +131,10 @@ body[data-design-language]:where([data-design-language='default']) {
   border: 0;
   border-radius: 999px;
   @include dl.design-language {
-    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, 999px));
+    border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px));
   }
   background: transparent;
-  color: var(--fn-fg-light, var(--dl-fg-muted, GrayText));
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText));
   cursor: pointer;
 
   :global(.rc-text) {
@@ -145,7 +145,7 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--dl-ring-color, Highlight);
+    outline: 2px solid var(--vgk-role-ring-color, Highlight);
     outline-offset: 2px;
 
     @media (forced-colors: active) {
@@ -155,8 +155,8 @@ body[data-design-language]:where([data-design-language='default']) {
 }
 
 .selected {
-  background: var(--p100, var(--dl-selection-surface, #ddf0f5));
-  color: var(--p700, var(--dl-selection-ink, #00495d));
+  background: var(--p100, var(--vgk-role-selection-surface, #ddf0f5));
+  color: var(--p700, var(--vgk-role-selection-ink, #00495d));
 }
 
 .tile {
@@ -165,7 +165,7 @@ body[data-design-language]:where([data-design-language='default']) {
   gap: $x1_5;
   padding: 20px;
   border-radius: $x2;
-  background: var(--fn-bg-var, var(--dl-surface-variant));
+  background: var(--fn-bg-var, var(--vgk-role-surface-variant));
 }
 
 .overline {
@@ -174,7 +174,7 @@ body[data-design-language]:where([data-design-language='default']) {
   font-weight: 600 !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--fn-fg-light, var(--dl-fg-muted, GrayText)) !important;
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText)) !important;
 }
 
 // The e-mail in its own look; the template's logo rule as in the classic preview
@@ -184,7 +184,7 @@ body[data-design-language]:where([data-design-language='default']) {
   gap: $x0_25;
   padding: $x2;
   border-radius: $x1_5;
-  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  background: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
   box-shadow: surfaces.$card-shadow;
   overflow: hidden;
 

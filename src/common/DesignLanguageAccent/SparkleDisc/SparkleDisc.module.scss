@@ -7,8 +7,8 @@
   width: $x2;
   height: $x2;
   border-radius: 50%;
-  background: var(--agent-accent, var(--dl-hi-fallback));
-  color: var(--agent-accent-text, var(--dl-hi-on-fallback));
+  background: var(--agent-accent, var(--vgk-role-hi-fallback));
+  color: var(--agent-accent-text, var(--vgk-role-hi-on-fallback));
   flex: none;
   vertical-align: middle;
 }

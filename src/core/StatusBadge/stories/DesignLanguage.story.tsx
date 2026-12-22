@@ -19,8 +19,8 @@ export const DesignLanguage: Story = {
       </div>
       <StatusBadge status="info" text="No icon" hideIcon />
       <StatusBadge status="success" text="Compact" size="compact" />
-      <span data-testid="success-tone" style={{ backgroundColor: 'var(--dl-ok-soft)', color: 'var(--dl-ok-fg)' }} />
-      <span data-testid="queue-tone" style={{ backgroundColor: 'var(--dl-accent-soft)' }} />
+      <span data-testid="success-tone" style={{ backgroundColor: 'var(--vgk-role-ok-soft)', color: 'var(--vgk-role-ok-fg)' }} />
+      <span data-testid="queue-tone" style={{ backgroundColor: 'var(--vgk-role-accent-soft)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

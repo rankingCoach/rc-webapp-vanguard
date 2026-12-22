@@ -200,8 +200,8 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --vanguard-checkbox-label-muted: var(--dl-fg-muted);
-  --vanguard-checkbox-label-ink: var(--dl-fg);
+  --vanguard-checkbox-label-muted: var(--vgk-role-fg-muted);
+  --vanguard-checkbox-label-ink: var(--vgk-role-fg);
 }
 
 body[data-design-language]:where([data-design-language='default']) .vanguard-checkbox-container {
@@ -214,7 +214,7 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-che
 
   .vanguard-checkbox {
     border-style: solid;
-    box-shadow: var(--dl-sh-field);
+    box-shadow: var(--vgk-role-sh-field);
   }
 
   &:not([data-checked]) .vanguard-checkbox {
@@ -223,7 +223,7 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-che
     border-color: color-mix(
       in oklab,
       var(--vanguard-checkbox-unchecked-border),
-      var(--fn-fg, var(--dl-fg)) 55%
+      var(--fn-fg, var(--vgk-role-fg)) 55%
     );
   }
 

@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 body[data-design-language]:where([data-design-language='default']) {
-  --listing-connection-line: var(--dl-line);
+  --listing-connection-line: var(--vgk-role-line);
 
   .avatar {
     border: 1px solid var(--fn-brd-gl, var(--listing-connection-line));

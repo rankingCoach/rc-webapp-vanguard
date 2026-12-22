@@ -6,7 +6,7 @@
   background-color: var(--fn-bg);
   padding: $x3;
   box-shadow: 0 4px 12px rgba(var(--fn-shadow-rgb), 0.05);
-  // design language: --dl-sh-card, radius 24, and its controls on the card ground (tinted)
+  // design language: --vgk-role-sh-card, radius 24, and its controls on the card ground (tinted)
   @include card-surface;
   display: flex;
   flex-direction: column;
@@ -74,11 +74,11 @@
   @include control-chip;
   @include focus-ring;
   @include design-language {
-    --ai-visibility-recommendation-icon-color: var(--dl-accent);
+    --ai-visibility-recommendation-icon-color: var(--vgk-role-accent);
     padding: $x0_5 $x1_5;
   }
 }
 
 body[data-design-language]:where([data-design-language='default']) .card {
-  background-color: var(--fn-bg, var(--dl-surface));
+  background-color: var(--fn-bg, var(--vgk-role-surface));
 }

@@ -19,26 +19,26 @@
   margin-left: -$x1_5;
   padding: 0 $x1_5;
   border: 0;
-  border-radius: var(--dl-ctl-radius, 999px);
+  border-radius: var(--vgk-role-ctl-radius, 999px);
   @include control-radius;
   background: transparent;
-  color: var(--dl-accent, #006a85);
+  color: var(--vgk-role-accent, #006a85);
   cursor: pointer;
 
   &:hover {
-    background: var(--dl-selected);
-    color: var(--dl-selected-fg);
+    background: var(--vgk-role-selected);
+    color: var(--vgk-role-selected-fg);
   }
 
   &:active {
-    background: var(--dl-selected-press);
+    background: var(--vgk-role-selected-press);
   }
 
-  // a classic project can show the link (knob flatPage.backLink), where --dl-ring is unset: a ring of its own (R1-13 F4)
+  // a classic project can show the link (knob flatPage.backLink), where --vgk-role-ring is unset: a ring of its own (R1-13 F4)
   // a transparent outline, not none: forced colors drop the box-shadow and paint this outline instead (R1-15 F2)
   &:focus-visible {
     outline: 2px solid transparent;
-    box-shadow: var(--dl-ring, 0 0 0 2px var(--p500, #006a85));
+    box-shadow: var(--vgk-role-ring, 0 0 0 2px var(--p500, #006a85));
   }
 }
 

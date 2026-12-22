@@ -168,33 +168,33 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .modalTitle {
-    --heading-color: var(--fn-fg, var(--fn-fg-light, var(--dl-fg-muted)));
+    --heading-color: var(--fn-fg, var(--fn-fg-light, var(--vgk-role-fg-muted)));
     color: var(--heading-color);
   }
 
   .intro {
-    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .gridScroll {
-    scrollbar-color: var(--fn-divider-gl, var(--dl-line)) transparent;
+    scrollbar-color: var(--fn-divider-gl, var(--vgk-role-line)) transparent;
   }
 
   .footer {
-    border-top: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+    border-top: $x0_125 solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .tile {
-    background: var(--fn-bg-surface, var(--dl-surface));
-    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
+    border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &:hover {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 
   .stateIcon {
-    background: rc_transparent(--p500, 0.1, var(--dl-accent));
+    background: rc_transparent(--p500, 0.1, var(--vgk-role-accent));
   }
 }

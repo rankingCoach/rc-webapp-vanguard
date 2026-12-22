@@ -11,7 +11,7 @@ const meta = { title: 'Vanguard/Hostless/C–D DatePicker paper' } satisfies Met
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const ROLES = ['--dl-fg'] as const;
+const ROLES = ['--vgk-role-fg'] as const;
 
 export const HostlessLightAndDark: Story = {
   beforeEach: withoutStorybookTheme,
@@ -32,7 +32,7 @@ export const HostlessLightAndDark: Story = {
         pickerPaperInk: css('picker-paper').color,
       },
       want: {
-        pickerPaperInk: role('--dl-fg'),
+        pickerPaperInk: role('--vgk-role-fg'),
       },
     });
     const styles = readPresetStyles(read);

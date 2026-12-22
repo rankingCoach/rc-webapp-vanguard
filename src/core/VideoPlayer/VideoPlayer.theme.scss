@@ -43,27 +43,27 @@
 
 body[data-design-language='default'] .video-js {
   // The player canvas is black in either scheme, while the control surfaces follow the preset.
-  color: var(--fn-fg-on-dark, light-dark(var(--dl-surface), var(--dl-fg)));
+  color: var(--fn-fg-on-dark, light-dark(var(--vgk-role-surface), var(--vgk-role-fg)));
 
   .vjs-control-bar,
   .vjs-big-play-button,
   .vjs-menu-button .vjs-menu-content {
-    background-color: var(--fn-bg, var(--dl-surface));
-    color: var(--fn-fg, var(--dl-fg));
+    background-color: var(--fn-bg, var(--vgk-role-surface));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .vjs-slider,
   .vjs-load-progress {
-    background-color: color-mix(in srgb, var(--p200, var(--dl-line)) 50%, transparent);
+    background-color: color-mix(in srgb, var(--p200, var(--vgk-role-line)) 50%, transparent);
   }
 
   .vjs-load-progress div {
-    background-color: color-mix(in srgb, var(--i400, var(--dl-fg-muted)) 75%, transparent);
+    background-color: color-mix(in srgb, var(--i400, var(--vgk-role-fg-muted)) 75%, transparent);
   }
 
   .vjs-volume-level,
   .vjs-play-progress,
   .vjs-slider-bar {
-    background: var(--fn-fg-on-dark, var(--dl-accent));
+    background: var(--fn-fg-on-dark, var(--vgk-role-accent));
   }
 }

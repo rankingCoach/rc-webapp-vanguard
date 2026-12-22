@@ -8,8 +8,8 @@
   flex: none;
   width: $x5;
   height: $x5;
-  border-radius: var(--dl-r-md);
-  background: rgba(var(--dl-accent-rgb), 0.1);
+  border-radius: var(--vgk-role-r-md);
+  background: rgba(var(--vgk-role-accent-rgb), 0.1);
 }
 
 // Design language (GST-55): the whole card opens its list. The list link's hit area stretches over the card (the
@@ -21,11 +21,11 @@
     transition: box-shadow 0.15s ease;
 
     &:hover {
-      box-shadow: var(--dl-sh-ctl-hov);
+      box-shadow: var(--vgk-role-sh-ctl-hov);
     }
 
     &:has(.link :focus-visible) {
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
 
     .link :is(a, [role="link"]) {

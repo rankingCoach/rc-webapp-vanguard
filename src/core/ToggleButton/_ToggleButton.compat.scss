@@ -102,11 +102,11 @@ body[data-design-language='default'] .MuiToggleButton-root:not([data-roving-item
   height: var(--vanguard-standalone-toggle-height);
   min-width: var(--vanguard-standalone-toggle-height);
   padding: 0 var(--vgk-toggle-button-group-item-inline-padding, 8px);
-  border-color: var(--fn-brd-gl, var(--vgk-field-border-color, var(--dl-line)));
-  border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-item-radius, var(--dl-r-md)));
+  border-color: var(--fn-brd-gl, var(--vgk-field-border-color, var(--vgk-role-line)));
+  border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-item-radius, var(--vgk-role-r-md)));
   background-color: transparent;
-  color: var(--fn-fg, var(--dl-fg));
-  font-family: var(--text-typeface, var(--dl-font-sans));
+  color: var(--fn-fg, var(--vgk-role-fg));
+  font-family: var(--text-typeface, var(--vgk-role-font-sans));
   font-size: 0.875rem;
   line-height: var(--vgk-toggle-button-group-item-line-height, 20px);
   letter-spacing: normal;
@@ -121,20 +121,20 @@ body[data-design-language='default'] .MuiToggleButton-root:not([data-roving-item
   }
 
   &:hover:not([data-disabled]) {
-    background-color: var(--button-default-hover-background-color, var(--dl-tint));
+    background-color: var(--button-default-hover-background-color, var(--vgk-role-tint));
   }
 
   &[aria-pressed='true'] {
-    background-color: var(--button-muted-inverted-on-dark-background-color, var(--dl-tint));
-    color: var(--fn-fg-cta, var(--dl-selected-fg));
+    background-color: var(--button-muted-inverted-on-dark-background-color, var(--vgk-role-tint));
+    color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
   }
 
   &[aria-invalid='true'] {
-    border-color: var(--e500, var(--dl-err-fg));
+    border-color: var(--e500, var(--vgk-role-err-fg));
   }
 
   &[data-disabled] {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     opacity: 0.5;
     pointer-events: auto;
   }

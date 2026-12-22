@@ -6,8 +6,8 @@
   width: $x1;
   height: $x1;
   border-radius: 50%;
-  background: var(--agent-accent, var(--dl-hi-fallback));
-  box-shadow: inset 0 0 0 1px var(--agent-accent-dark, var(--dl-hi-strong-fallback));
+  background: var(--agent-accent, var(--vgk-role-hi-fallback));
+  box-shadow: inset 0 0 0 1px var(--agent-accent-dark, var(--vgk-role-hi-strong-fallback));
   flex: none;
   vertical-align: middle;
 }

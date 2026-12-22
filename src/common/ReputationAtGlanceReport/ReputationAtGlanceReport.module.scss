@@ -16,11 +16,11 @@
 
   // The accent of the title is text on the gradient: Vanguard colours <em> with --em-color, so the darker link colour
   // goes there to keep it above 4.5:1.
-  --em-color: var(--fn-fg-cta-hov, var(--dl-accent-strong, LinkText));
+  --em-color: var(--fn-fg-cta-hov, var(--vgk-role-accent-strong, LinkText));
 
   // Design language (GST-50 note 3): a plain section title, the accent stays for actions and selection only.
   @include dl.design-language {
-    --em-color: var(--heading-color, var(--fn-fg, var(--dl-fg, CanvasText)));
+    --em-color: var(--heading-color, var(--fn-fg, var(--vgk-role-fg, CanvasText)));
   }
 }
 
@@ -38,7 +38,7 @@
 // glance" (the component switches it to heading 4, left aligned); no grey gradient text.
 .analysis-title-plain {
   @include dl.design-language {
-    color: var(--heading-color, var(--fn-fg, var(--dl-fg, CanvasText)));
+    color: var(--heading-color, var(--fn-fg, var(--vgk-role-fg, CanvasText)));
   }
 }
 
@@ -69,7 +69,7 @@
 
 // The heading as on master (ReputationAtGlanceReport.module.scss .title).
 .analysis-title {
-  background: linear-gradient(272deg, var(--fn-fg, var(--dl-fg, CanvasText)) 2.85%, var(--fn-fg-lightest, var(--dl-fg-muted, GrayText)) 98.54%);
+  background: linear-gradient(272deg, var(--fn-fg, var(--vgk-role-fg, CanvasText)) 2.85%, var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText)) 98.54%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;

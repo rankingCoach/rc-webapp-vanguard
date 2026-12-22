@@ -27,7 +27,7 @@ export const ReportInk: StoryObj = {
         </table>
       </InsightsReportCard>
       <InsightsReportCard title="Search volume" card={false}><div>Chart placeholder</div></InsightsReportCard>
-      <div data-testid="roles" style={{ color: 'var(--dl-fg)', borderColor: 'var(--dl-fg-muted)' }} />
+      <div data-testid="roles" style={{ color: 'var(--vgk-role-fg)', borderColor: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -23,10 +23,10 @@ export const DisplayAndClickable: Story = {
     } as CSSProperties}>
       <Chip testId="display" label="Display" variant="outlined" />
       <Chip testId="action" label="Action" onClick={() => undefined} />
-      <span data-testid="display-fill" style={{ backgroundColor: 'var(--dl-tint)' }} />
+      <span data-testid="display-fill" style={{ backgroundColor: 'var(--vgk-role-tint)' }} />
       <span data-testid="control-fill" style={{ backgroundColor: 'var(--vgk-ground-control-fill)' }} />
       <span data-testid="hover-fill" style={{ backgroundColor: 'var(--vgk-ground-control-fill-hov)' }} />
-      <span data-testid="ring" style={{ boxShadow: 'var(--dl-ring)' }} />
+      <span data-testid="ring" style={{ boxShadow: 'var(--vgk-role-ring)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -199,7 +199,7 @@ const readBothLooks = (chip: Element) => {
 };
 
 /**
- * Review point "Chips": classic has no `--dl-*` tokens, so its fallbacks must paint what those tokens paint, at rest,
+ * Review point "Chips": classic has no role tokens, so its fallbacks must paint what those tokens paint, at rest,
  * hovered, pressed and keyboard-focused, in both schemes, without a theme, with the stock one and with brand colours.
  */
 export const ClassicPaintsTheDesignLanguage: Story = {

@@ -19,8 +19,8 @@
 }
 
 body[data-design-language='default'] .container {
-  --listing-upsell-surface: var(--fn-bg, var(--dl-surface));
-  --listing-upsell-tint: #{rc_transparent(--sc-charts-03, 0.1, var(--dl-data-third))};
+  --listing-upsell-surface: var(--fn-bg, var(--vgk-role-surface));
+  --listing-upsell-tint: #{rc_transparent(--sc-charts-03, 0.1, var(--vgk-role-data-third))};
 
   background: linear-gradient(
     147deg,

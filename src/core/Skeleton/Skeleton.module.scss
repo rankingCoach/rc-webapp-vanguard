@@ -23,7 +23,7 @@
 
 .container {
   @include default-look {
-    --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), var(--dl-skeleton-highlight) 24%);
+    --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), var(--vgk-role-skeleton-highlight) 24%);
     box-shadow: var(--vgk-skeleton-shadow, none);
   }
 }

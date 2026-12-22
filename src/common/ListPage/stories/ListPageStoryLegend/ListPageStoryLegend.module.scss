@@ -70,7 +70,7 @@
 .draftDot {
   @include design-language {
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px rgba(var(--dl-accent-rgb), 0.5);
+    box-shadow: inset 0 0 0 1.5px rgba(var(--vgk-role-accent-rgb), 0.5);
   }
 }
 

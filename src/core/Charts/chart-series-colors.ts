@@ -7,9 +7,9 @@ const seriesColorVar = /^var\(\s*(--sc-charts-(?:0[123](?:-rgb|-op10|-op50)?|0[4
 const seriesToken = (color: string) => (seriesColor.exec(color) ?? seriesColorVar.exec(color))?.[1];
 const paletteToken = (token: string) => token.replace(/^--sc-charts-/, '--vanguard-chart-');
 const statusRoles: Partial<Record<string, string>> = {
-  '--s400': '--dl-ok-fg',
-  '--a2900': '--dl-warn-fg',
-  '--e500': '--dl-err-fg',
+  '--s400': '--vgk-role-ok-fg',
+  '--a2900': '--vgk-role-warn-fg',
+  '--e500': '--vgk-role-err-fg',
 };
 const customProperty = /^(--[\w-]+)$|^var\(\s*(--[\w-]+)\s*\)$/;
 

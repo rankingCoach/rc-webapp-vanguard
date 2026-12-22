@@ -15,7 +15,7 @@ export const AllDayLabelInk: StoryObj = {
         days={[{ dayOfWeek: 'mon', open: true, openAllDay: true, intervals: [] }]}
         showAmPm={false}
       />
-      <span data-testid="ink-role" style={{ color: 'var(--dl-background)' }} />
+      <span data-testid="ink-role" style={{ color: 'var(--vgk-role-background)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

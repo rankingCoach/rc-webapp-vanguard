@@ -23,9 +23,9 @@ export const OverlayPaint: StoryObj = {
       <FileDropOverlayAdoNote testId="ado-note" />
     </FileDropOverlay>
       <span data-testid="drop-ink-roles" style={{
-        color: 'light-dark(var(--dl-background), var(--dl-fg))',
-        borderColor: 'color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 85%, var(--dl-overlay-color))',
-        backgroundColor: 'color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 60%, transparent)',
+        color: 'light-dark(var(--vgk-role-background), var(--vgk-role-fg))',
+        borderColor: 'color-mix(in srgb, light-dark(var(--vgk-role-background), var(--vgk-role-fg)) 85%, var(--vgk-role-overlay-color))',
+        backgroundColor: 'color-mix(in srgb, light-dark(var(--vgk-role-background), var(--vgk-role-fg)) 60%, transparent)',
       }} />
     </>
   ),

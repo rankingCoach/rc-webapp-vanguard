@@ -41,7 +41,7 @@
 
   &:hover {
     @include design-language {
-      background: var(--dl-tint);
+      background: var(--vgk-role-tint);
     }
   }
 
@@ -49,7 +49,7 @@
     outline: $x0_25 solid transparent;
     outline-offset: $x0_25;
     @include design-language {
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }
@@ -57,8 +57,8 @@
 .selected,
 .selected:hover {
   @include design-language {
-    background: var(--p100, var(--dl-selection-surface));
-    color: var(--p700, var(--dl-selection-ink));
+    background: var(--p100, var(--vgk-role-selection-surface));
+    color: var(--p700, var(--vgk-role-selection-ink));
   }
 }
 

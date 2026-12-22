@@ -23,13 +23,13 @@ $marginVal : 0 0 0 10px;
 
 body[data-design-language]:where([data-design-language='default']) .notif-source {
   &.own {
-    border-color: var(--s500, var(--dl-ok-fg));
-    color: var(--s500, var(--dl-ok-fg));
+    border-color: var(--s500, var(--vgk-role-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   &.competitor {
-    border-color: var(--w500, var(--dl-warn-fg));
-    color: var(--w500, var(--dl-warn-fg));
+    border-color: var(--w500, var(--vgk-role-warn-fg));
+    color: var(--w500, var(--vgk-role-warn-fg));
   }
 
   [data-slot="text"] {

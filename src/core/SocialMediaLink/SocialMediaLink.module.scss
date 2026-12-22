@@ -64,5 +64,5 @@
 
 body[data-design-language]:where([data-design-language='default']) .socialMediaLink::before {
   --social-link-host-hover: #{rc_transparent(--fn-bg-hov-n-gl, 32%)};
-  background-color: var(--social-link-host-hover, var(--dl-tint));
+  background-color: var(--social-link-host-hover, var(--vgk-role-tint));
 }

@@ -15,8 +15,8 @@ export const InkAndDeleteIcon: Story = {
     <>
       <Chip {...args} testId="filled" onDelete={() => undefined} />
       <Chip {...args} testId="outlined" variant="outlined" />
-      <span data-testid="foreground-role" style={{ color: 'var(--dl-fg)' }} />
-      <span data-testid="muted-role" style={{ color: 'var(--dl-fg-muted)' }} />
+      <span data-testid="foreground-role" style={{ color: 'var(--vgk-role-fg)' }} />
+      <span data-testid="muted-role" style={{ color: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

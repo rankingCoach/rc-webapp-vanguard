@@ -49,7 +49,7 @@ export const EngagementPostsList = ({ renderList, filter, refresh }: EngagementP
   const aboveListSection = refresh && (refresh.succeeded || !hasDesignLanguage) ? (
     <div className={styles.refreshPostsButtonContainer}>
       {refresh.succeeded ? (
-        <Text textAlign="center" color="var(--fn-fg-light, var(--dl-fg-muted, GrayText))" translate={false}>
+        <Text textAlign="center" color="var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText))" translate={false}>
           {refresh.successMessage}
         </Text>
       ) : (

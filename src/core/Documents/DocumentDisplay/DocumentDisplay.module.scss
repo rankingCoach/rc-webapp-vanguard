@@ -30,10 +30,10 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --vanguard-document-name-ink: var(--dl-fg-muted);
+  --vanguard-document-name-ink: var(--vgk-role-fg-muted);
 
   .image {
-    background-color: rc_transparent(--fn-bg-dark, 0.7, var(--dl-overlay-color));
+    background-color: rc_transparent(--fn-bg-dark, 0.7, var(--vgk-role-overlay-color));
   }
 }
 

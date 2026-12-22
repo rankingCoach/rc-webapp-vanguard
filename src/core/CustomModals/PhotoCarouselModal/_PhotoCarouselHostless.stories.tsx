@@ -24,7 +24,7 @@ export const Hostless: Story = {
           { uuid: 'one', publicUrl: PIXEL, type: 'image', fileType: ContentType.IMAGE_JPEG, objectType: 'image' },
         ]}
       />
-      <span data-probe style={{ color: 'var(--dl-surface-variant)' }} />
+      <span data-probe style={{ color: 'var(--vgk-role-surface-variant)' }} />
     </div>
   ),
   play: ({ canvasElement }) => {

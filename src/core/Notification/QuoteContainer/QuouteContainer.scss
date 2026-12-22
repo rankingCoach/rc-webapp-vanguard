@@ -26,9 +26,9 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .quote-container {
-  background: var(--fn-bg-var, var(--dl-surface-variant));
+  background: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
   .quote-marks svg path {
-    fill: var(--a2-500, var(--dl-accent));
+    fill: var(--a2-500, var(--vgk-role-accent));
   }
 }

@@ -19,7 +19,7 @@
             justify-content: center;
 
             .topic-card-header-text {
-                background: -webkit-linear-gradient(45deg, var(--p600, var(--dl-accent-strong, LinkText)), var(--p300, var(--dl-accent, LinkText)));
+                background: -webkit-linear-gradient(45deg, var(--p600, var(--vgk-role-accent-strong, LinkText)), var(--p300, var(--vgk-role-accent, LinkText)));
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
             }
@@ -38,7 +38,7 @@
             }
 
             .styled-summary {
-                background: linear-gradient(272deg, var(--fn-fg, var(--dl-fg, CanvasText)) 2.85%, var(--fn-fg-lightest, var(--dl-fg-muted, GrayText)) 98.54%);
+                background: linear-gradient(272deg, var(--fn-fg, var(--vgk-role-fg, CanvasText)) 2.85%, var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText)) 98.54%);
                 background-clip: text;
                 font-weight: bold;
                 -webkit-background-clip: text;
@@ -96,7 +96,7 @@
                     user-select: none;
 
                     &:focus-visible {
-                        outline: 2px solid var(--p500, var(--dl-ring-color, Highlight));
+                        outline: 2px solid var(--p500, var(--vgk-role-ring-color, Highlight));
                         outline-offset: 2px;
 
                         @media (forced-colors: active) {
@@ -206,13 +206,13 @@
                     min-width: $x5 !important;
                     height: $x5;
                     border-radius: surfaces.$border-radius-x1_5;
-                    background: var(--dl-accent-soft);
+                    background: var(--vgk-role-accent-soft);
                 }
 
                 .topic-card-header-text {
                     background: none;
                     -webkit-text-fill-color: currentColor;
-                    color: var(--fn-fg, var(--dl-fg, CanvasText)) !important;
+                    color: var(--fn-fg, var(--vgk-role-fg, CanvasText)) !important;
                     font-size: 18px !important;
                     line-height: 24px !important;
                     flex: 0 1 auto;
@@ -272,18 +272,18 @@
                         height: $x4;
                         padding: 0 $x1_5;
                         border-radius: surfaces.$border-radius-full;
-                        color: var(--p700, var(--dl-accent-strong-fallback));
+                        color: var(--p700, var(--vgk-role-accent-strong-fallback));
 
                         &::before {
                             display: none;
                         }
 
                         &:hover {
-                            background: var(--dl-tint);
+                            background: var(--vgk-role-tint);
                         }
 
                         span:global(.rc-text) {
-                            color: var(--p700, var(--dl-accent-strong-fallback)) !important;
+                            color: var(--p700, var(--vgk-role-accent-strong-fallback)) !important;
                             font-weight: 600 !important;
                         }
                     }

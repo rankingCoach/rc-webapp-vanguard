@@ -9,13 +9,13 @@
     border-radius: 50%;
 
     &:hover {
-      background: var(--dl-tint);
+      background: var(--vgk-role-tint);
     }
 
     &:focus-visible {
       outline: none;
-      background: var(--dl-tint);
-      box-shadow: var(--dl-ring);
+      background: var(--vgk-role-tint);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }

@@ -74,5 +74,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .noImage { background-color: var(--fn-divider-gl, var(--dl-line)); }
+  .noImage { background-color: var(--fn-divider-gl, var(--vgk-role-line)); }
 }

@@ -66,13 +66,13 @@
 }
 body[data-design-language='default'] {
   // The legacy keyframe can also be named by a host animation outside ListLoader.
-  --vanguard-list-loader-pulse-end: var(--dl-surface-variant);
+  --vanguard-list-loader-pulse-end: var(--vgk-role-surface-variant);
 }
 
 body[data-design-language]:where([data-design-language='default']) .list-loader {
   .animationLoading {
-    background: var(--fn-bg-surface, var(--dl-surface));
-    border-color: var(--fn-divider-gl, var(--dl-line));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
+    border-color: var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .avatar,
@@ -85,7 +85,7 @@ body[data-design-language]:where([data-design-language='default']) .list-loader 
 @layer vanguard.defaults {
   @keyframes list-loader-default-look-pulse {
     to {
-      background-color: var(--fn-bg-var, var(--dl-surface-variant));
+      background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
     }
   }
 }

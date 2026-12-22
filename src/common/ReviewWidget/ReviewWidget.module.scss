@@ -137,7 +137,7 @@
     font-size: 14px;
     line-height: 20px;
     font-weight: 700;
-    color: var(--fn-fg, var(--dl-fg, CanvasText));
+    color: var(--fn-fg, var(--vgk-role-fg, CanvasText));
   }
 }
 
@@ -167,7 +167,7 @@
 }
 
 .slider-value {
-  color: var(--fn-fg-light, var(--dl-fg-muted, GrayText)) !important;
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText)) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
 }

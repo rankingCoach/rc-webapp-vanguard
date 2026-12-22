@@ -114,7 +114,7 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .toolbar {
-    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
 
     &.toolbarWithoutDivider {
       border-bottom: 0;
@@ -122,6 +122,6 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .toolbarSticky {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 }

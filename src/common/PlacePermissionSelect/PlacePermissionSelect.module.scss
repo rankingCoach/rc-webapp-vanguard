@@ -13,21 +13,21 @@
   block-size: $x4;
   padding: 0 $x1_5;
   border: 0;
-  border-radius: var(--dl-ctl-radius, #{$x2});
-  color: var(--fn-fg, var(--dl-fg, CanvasText));
+  border-radius: var(--vgk-role-ctl-radius, #{$x2});
+  color: var(--fn-fg, var(--vgk-role-fg, CanvasText));
   text-align: left;
-  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  background: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--fn-bg-surface, var(--dl-surface, Canvas));
-    box-shadow: 0 0 0 1px var(--fn-divider-gl, var(--dl-line, GrayText));
+    background: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
+    box-shadow: 0 0 0 1px var(--fn-divider-gl, var(--vgk-role-line, GrayText));
   }
 
   &:focus-visible,
   &[aria-expanded="true"] {
     outline: none;
-    box-shadow: var(--dl-ring, 0 0 0 2px var(--fn-fg-cta, LinkText));
+    box-shadow: var(--vgk-role-ring, 0 0 0 2px var(--fn-fg-cta, LinkText));
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
     }
@@ -45,13 +45,13 @@
   display: inline-flex;
   flex: none;
   margin-inline-start: auto;
-  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted, CanvasText));
 }
 
 .saved {
   display: inline-flex;
   flex: none;
-  color: var(--dl-ok-fg, var(--s500, CanvasText));
+  color: var(--vgk-role-ok-fg, var(--s500, CanvasText));
 }
 
 .spinner {
@@ -59,8 +59,8 @@
   box-sizing: border-box;
   width: $x1_75;
   height: $x1_75;
-  border: 2px solid var(--fn-divider-gl, var(--dl-line, GrayText));
-  border-top-color: var(--dl-accent, var(--p500, LinkText));
+  border: 2px solid var(--fn-divider-gl, var(--vgk-role-line, GrayText));
+  border-top-color: var(--vgk-role-accent, var(--p500, LinkText));
   border-radius: 50%;
   animation: place-permission-spin 0.8s linear infinite;
 

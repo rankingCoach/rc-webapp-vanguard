@@ -23,9 +23,9 @@
 
 .selectedCategory {
   @include design-language {
-    --button-muted-background-color: var(--dl-selected);
-    --button-muted-hover-background-color: var(--dl-selected-press);
-    --button-muted-text-color: var(--dl-selected-fg);
+    --button-muted-background-color: var(--vgk-role-selected);
+    --button-muted-hover-background-color: var(--vgk-role-selected-press);
+    --button-muted-text-color: var(--vgk-role-selected-fg);
     --vgk-ground-control-shadow: none;
     --vgk-ground-control-shadow-hov: none;
     font-weight: 600;

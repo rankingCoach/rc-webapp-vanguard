@@ -17,5 +17,5 @@
 .caption:global(.rc-text) {
   flex: 0 0 auto;
   text-align: right;
-  color: var(--fn-fg-lightest, var(--dl-fg-muted, GrayText));
+  color: var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText));
 }

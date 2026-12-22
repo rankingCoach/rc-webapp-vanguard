@@ -69,11 +69,11 @@ export const DefaultLook: Story = {
       {render()}
       <span
         data-testid="reference"
-        style={{ backgroundColor: 'var(--vgk-ground-skeleton-fill)', borderRadius: 'var(--dl-r-md)' }}
+        style={{ backgroundColor: 'var(--vgk-ground-skeleton-fill)', borderRadius: 'var(--vgk-role-r-md)' }}
       />
       <span
         data-testid="highlight"
-        style={{ backgroundColor: 'color-mix(in srgb, #123456, var(--dl-skeleton-highlight) 24%)' }}
+        style={{ backgroundColor: 'color-mix(in srgb, #123456, var(--vgk-role-skeleton-highlight) 24%)' }}
       />
     </>
   ),

@@ -104,7 +104,7 @@ export const AccentAndFocus: Story = {
       </div>
       <span
         data-testid="accent"
-        style={{ color: 'var(--dl-accent)', borderColor: 'var(--dl-ring-color)', boxShadow: 'var(--dl-ring)' }}
+        style={{ color: 'var(--vgk-role-accent)', borderColor: 'var(--vgk-role-ring-color)', boxShadow: 'var(--vgk-role-ring)' }}
       />
     </>
   ),

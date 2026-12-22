@@ -3,7 +3,7 @@
 
 .amount:global(.rc-text) {
   margin-bottom: $x5;
-  color: var(--p500, var(--dl-accent, #006a85));
+  color: var(--p500, var(--vgk-role-accent, #006a85));
 
   @include design-language {
     margin-bottom: $x2;
@@ -11,12 +11,12 @@
     line-height: 38px;
     font-weight: 700;
     text-align: left;
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 }
 
 .message:global(.rc-text) {
-  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+  color: var(--fn-fg-light, var(--vgk-role-fg-muted, CanvasText));
 }
 
 .track {
@@ -30,7 +30,7 @@
       top: 28px;
       font-size: 12px;
       line-height: 16px;
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
 
     :global(.MuiSlider-root) {
@@ -40,8 +40,8 @@
 }
 
 .range {
-  --budget-range-fill: var(--n100, var(--dl-neutral-soft, #e6ecf4));
-  --budget-range-line: var(--n400, var(--dl-fg-muted, #506586));
+  --budget-range-fill: var(--n100, var(--vgk-role-neutral-soft, #e6ecf4));
+  --budget-range-line: var(--n400, var(--vgk-role-fg-muted, #506586));
 
   position: absolute;
   top: 50%;
@@ -51,18 +51,18 @@
   background-color: var(--budget-range-fill);
 
   &[data-budget-range='tooLow'] {
-    --budget-range-fill: var(--w100, var(--dl-warn-soft, #fff1cc));
-    --budget-range-line: var(--w400, var(--dl-warn-fg, #9a5806));
+    --budget-range-fill: var(--w100, var(--vgk-role-warn-soft, #fff1cc));
+    --budget-range-line: var(--w400, var(--vgk-role-warn-fg, #9a5806));
   }
 
   &[data-budget-range='popular'] {
-    --budget-range-fill: var(--s100, var(--dl-ok-soft, #d6f5dc));
-    --budget-range-line: var(--s400, var(--dl-ok-fg, #137a2a));
+    --budget-range-fill: var(--s100, var(--vgk-role-ok-soft, #d6f5dc));
+    --budget-range-line: var(--s400, var(--vgk-role-ok-fg, #137a2a));
   }
 
   &[data-budget-range='upgrade_limit'] {
-    --budget-range-fill: var(--e100, var(--dl-err-soft, #ffece6));
-    --budget-range-line: var(--e400, var(--dl-err-fg, #c0271c));
+    --budget-range-fill: var(--e100, var(--vgk-role-err-soft, #ffece6));
+    --budget-range-line: var(--e400, var(--vgk-role-err-fg, #c0271c));
   }
 }
 

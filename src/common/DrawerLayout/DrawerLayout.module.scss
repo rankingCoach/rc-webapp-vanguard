@@ -127,7 +127,7 @@
   align-items: center;
   gap: $x1;
   padding: $x2 $x3;
-  border-top: 1px solid var(--fn-divider-gl, var(--dl-line-fallback));
+  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
   background: var(--fn-bg-surface, #ffffff);
 
   :global(button.material-ripple) {

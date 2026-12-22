@@ -34,16 +34,16 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .groupLabel {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .tile {
-    background: var(--fn-bg-surface, var(--dl-surface));
-    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
+    border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &:hover {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }

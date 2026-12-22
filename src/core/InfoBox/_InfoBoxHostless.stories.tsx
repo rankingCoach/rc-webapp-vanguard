@@ -15,7 +15,7 @@ export const WarningPaint: StoryObj = {
     // The configuration knob also allows the legacy triangle in the default look.
     <VanguardConfigContext.Provider value={resolveVanguardConfig({ preset: 'classic' })}>
       <InfoBox type="warn" description="Verify your billing details" />
-      <div data-testid="roles" style={{ color: 'var(--dl-line)', backgroundColor: 'var(--dl-warn-soft)' }} />
+      <div data-testid="roles" style={{ color: 'var(--vgk-role-line)', backgroundColor: 'var(--vgk-role-warn-soft)' }} />
     </VanguardConfigContext.Provider>
   ),
   play: async ({ canvasElement }) => {
@@ -39,7 +39,7 @@ export const StandaloneDescriptionInk: StoryObj = {
     <>
       <InfoBoxBody description="One reminder" />
       <InfoBoxBody description={['First reminder', 'Second reminder']} />
-      <span data-testid="description-ink" style={{ color: 'var(--dl-fg-muted)' }} />
+      <span data-testid="description-ink" style={{ color: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

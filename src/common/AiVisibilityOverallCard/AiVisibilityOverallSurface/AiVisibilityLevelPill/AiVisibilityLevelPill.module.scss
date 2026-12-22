@@ -33,38 +33,38 @@
   color: inherit !important;
 }
 
-// The score scale (src/styles/_design-language.scss `--dl-score-*`), the same steps as the category cards.
+// The score scale (src/styles/_design-language.scss the score role tokens), the same steps as the category cards.
 .bad {
-  --level: var(--dl-score-bad);
-  --level-fg: var(--dl-score-bad-fg);
+  --level: var(--vgk-role-score-bad);
+  --level-fg: var(--vgk-role-score-bad-fg);
 }
 
 .unstable {
-  --level: var(--dl-score-unstable);
-  --level-fg: var(--dl-score-unstable-fg);
+  --level: var(--vgk-role-score-unstable);
+  --level-fg: var(--vgk-role-score-unstable-fg);
 }
 
 .stable {
-  --level: var(--dl-score-stable);
-  --level-fg: var(--dl-score-stable-fg);
+  --level: var(--vgk-role-score-stable);
+  --level-fg: var(--vgk-role-score-stable-fg);
 }
 
 .good {
-  --level: var(--dl-score-good);
-  --level-fg: var(--dl-score-good-fg);
+  --level: var(--vgk-role-score-good);
+  --level-fg: var(--vgk-role-score-good-fg);
 }
 
 .excellent {
-  --level: var(--dl-score-excellent);
-  --level-fg: var(--dl-score-excellent-fg);
+  --level: var(--vgk-role-score-excellent);
+  --level-fg: var(--vgk-role-score-excellent-fg);
 }
 
 body[data-design-language]:where([data-design-language='default']) {
   .pill {
-    background: light-dark(var(--fn-fg-on-dark, var(--dl-background)), var(--fn-bg-surface, var(--dl-surface)));
+    background: light-dark(var(--fn-fg-on-dark, var(--vgk-role-background)), var(--fn-bg-surface, var(--vgk-role-surface)));
     --ai-pill-host-shadow:
       0 0 0 1px rgba(var(--fn-shadow-rgb), 0.08),
       0 1px 3px rgba(var(--fn-shadow-rgb), 0.16);
-    box-shadow: var(--ai-pill-host-shadow, var(--dl-sh-card));
+    box-shadow: var(--ai-pill-host-shadow, var(--vgk-role-sh-card));
   }
 }

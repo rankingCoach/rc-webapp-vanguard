@@ -48,9 +48,9 @@ const render = () => (
       color: `var(${color})`,
       translateLabel: false,
     }))} />
-    <span data-testid="series-1" style={{ color: 'var(--dl-accent)' }} />
-    <span data-testid="series-2" style={{ color: 'var(--dl-data-alt)' }} />
-    <span data-testid="series-3" style={{ color: 'var(--dl-data-third)' }} />
+    <span data-testid="series-1" style={{ color: 'var(--vgk-role-accent)' }} />
+    <span data-testid="series-2" style={{ color: 'var(--vgk-role-data-alt)' }} />
+    <span data-testid="series-3" style={{ color: 'var(--vgk-role-data-third)' }} />
     <span data-testid="alternate-channels" style={{ color: 'rgb(var(--vanguard-chart-02-rgb))' }} />
     <span data-testid="third-channels" style={{ color: 'rgb(var(--vanguard-chart-03-rgb))' }} />
     <span data-testid="grid" style={{ color: 'var(--fn-divider-gl, #e6eaf0)' }} />

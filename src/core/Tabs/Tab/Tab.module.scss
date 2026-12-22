@@ -229,16 +229,16 @@
 }
 
 #{$design-language-selector}:where([data-design-language='default']) .tab {
-  --vanguard-tabs-accent-ink: var(--dl-accent);
-  --vanguard-tabs-muted-ink: var(--dl-fg-muted);
+  --vanguard-tabs-accent-ink: var(--vgk-role-accent);
+  --vanguard-tabs-muted-ink: var(--vgk-role-fg-muted);
 
   [data-slot='icon'][data-icon='exclamation'] {
-    color: var(--e500, var(--dl-err-fg));
+    color: var(--e500, var(--vgk-role-err-fg));
   }
 
   &.has-error {
-    border: 1px solid var(--e500, var(--dl-err-fg));
-    color: var(--e500, var(--dl-err-fg));
+    border: 1px solid var(--e500, var(--vgk-role-err-fg));
+    color: var(--e500, var(--vgk-role-err-fg));
   }
 
   &:is(.highlight, .underline) {
@@ -251,23 +251,23 @@
 
   &.highlight {
     &:hover {
-      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-fg-muted));
+      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-fg-muted));
     }
 
     &.selected {
-      background-color: rc_transparent(--fn-bg-cta, 0.1, var(--dl-accent));
+      background-color: rc_transparent(--fn-bg-cta, 0.1, var(--vgk-role-accent));
     }
   }
 
   &.underline {
-    border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: 2px solid var(--fn-divider-gl, var(--vgk-role-line));
 
     &:hover .tab-label {
-      background-color: var(--fn-bg-var, var(--dl-tint));
+      background-color: var(--fn-bg-var, var(--vgk-role-tint));
     }
 
     &.selected {
-      border-color: var(--fn-bg-cta, var(--dl-accent));
+      border-color: var(--fn-bg-cta, var(--vgk-role-accent));
     }
   }
 
@@ -282,7 +282,7 @@
 
   &:focus-visible {
     --vanguard-tabs-host-focus-color: var(--fn-fg-cta);
-    --vanguard-tabs-focus-color: var(--vanguard-tabs-host-focus-color, var(--dl-ring-color));
+    --vanguard-tabs-focus-color: var(--vanguard-tabs-host-focus-color, var(--vgk-role-ring-color));
     --vanguard-tabs-focus-edge: var(--vanguard-tabs-host-focus-color,
       oklch(from var(--vanguard-tabs-focus-color) l c h / 1));
     outline: 1px solid var(--vanguard-tabs-focus-edge);
@@ -301,7 +301,7 @@
   &.floating.selected:focus-visible {
     --vanguard-tabs-host-focus-color: var(--button-muted-inverted-on-dark-focus-outline-color);
     --vanguard-tabs-focus-color: var(--button-muted-inverted-on-dark-focus-outline-color,
-      var(--vgk-tabs-selected-focus-ring-color, var(--dl-ring-color)));
+      var(--vgk-tabs-selected-focus-ring-color, var(--vgk-role-ring-color)));
   }
 
   &:disabled {

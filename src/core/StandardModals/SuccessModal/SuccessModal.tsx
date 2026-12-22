@@ -45,7 +45,7 @@ export const SuccessModal = (props: Props) => {
                 type={defaultLook ? TextTypes.text : TextTypes.textIntro}
                 textAlign={defaultLook ? undefined : 'center'}
                 fontWeight={defaultLook ? FontWeights.regular : FontWeights.medium}
-                {...(defaultLook ? { color: 'var(--fn-fg-light, var(--dl-fg-muted))' } : {})}
+                {...(defaultLook ? { color: 'var(--fn-fg-light, var(--vgk-role-fg-muted))' } : {})}
               >
                 {message}
               </Text>

@@ -1231,7 +1231,7 @@ const debtOf = (
 };
 
 /** Fake Vanguard names for fixtures, built by interpolation so the registry's source scanners never see them as reads. */
-const DL = `--${'dl'}-`;
+const DL = `--${'vgk'}-role-`;
 const VGK = `--${'vgk'}-`;
 
 /**
@@ -2414,14 +2414,14 @@ export const Icon = (props) => {
       const renderer = fs.readFileSync(path.join(repoRoot, ICON_FILE), 'utf8');
       expect(circleGuardOf(renderer)).toEqual({
         outlinedBorder: '2px solid currentColor',
-        filledBorder: '2px solid var(--dl-tint)',
-        filledBackground: 'var(--dl-tint)',
+        filledBorder: '2px solid var(--vgk-role-tint)',
+        filledBackground: 'var(--vgk-role-tint)',
       });
       for (const [from, to] of [
         ['useIsDefaultVanguardLook() && hasCircle', 'hasCircle'],
         ['const defaultLookCircle', 'let defaultLookCircle'],
         [
-          "extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))'",
+          "extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--vgk-role-tint))'",
           'extraStyles.backgroundColor = circleInk',
         ],
       ])

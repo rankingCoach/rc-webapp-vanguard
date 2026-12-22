@@ -74,8 +74,8 @@ export const DisabledCheckedAndLabelPaint: Story = {
       <CheckBox testId="unchecked" label="Unchecked" />
       <CheckBox testId="checked" label="Checked" defaultChecked />
       <CheckBox testId="disabled-checked" label="Checked and disabled" defaultChecked disabled />
-      <span data-testid="muted-role" style={{ color: 'var(--dl-fg-muted)' }} />
-      <span data-testid="ink-role" style={{ color: 'var(--dl-fg)' }} />
+      <span data-testid="muted-role" style={{ color: 'var(--vgk-role-fg-muted)' }} />
+      <span data-testid="ink-role" style={{ color: 'var(--vgk-role-fg)' }} />
       <span data-testid="checked-role" style={{ backgroundColor: 'var(--vgk-check-box-accent)' }} />
     </div>
   ),

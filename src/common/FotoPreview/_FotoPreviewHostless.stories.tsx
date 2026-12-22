@@ -12,7 +12,7 @@ export const EmptyPreview: StoryObj = {
   render: () => (
     <>
       <FotoPreview mediaItems={[]} />
-      <span data-testid="surface-role" style={{ backgroundColor: 'var(--dl-line)' }} />
+      <span data-testid="surface-role" style={{ backgroundColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

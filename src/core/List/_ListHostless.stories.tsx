@@ -12,7 +12,7 @@ export const ListNoteInk: StoryObj = {
   render: () => (
     <>
       <List type="none" listElements={[{ content: 'First account' }]} headerNote="Available accounts" />
-      <span data-testid="role" style={{ color: 'var(--dl-fg-muted)' }} />
+      <span data-testid="role" style={{ color: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

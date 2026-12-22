@@ -81,11 +81,11 @@
 body[data-design-language]:where([data-design-language='default']) {
   .carouselCard {
     --landing-slide-host-tint: rgba(var(--fn-bg-var-rgb), 0.5);
-    --landing-slide-tint: var(--landing-slide-host-tint, color-mix(in srgb, var(--fn-bg-var, var(--dl-surface-variant)) 50%, transparent));
-    background: linear-gradient(105deg, var(--fn-bg-var, var(--dl-surface-variant)) 7.44%, var(--landing-slide-tint) 67.34%);
+    --landing-slide-tint: var(--landing-slide-host-tint, color-mix(in srgb, var(--fn-bg-var, var(--vgk-role-surface-variant)) 50%, transparent));
+    background: linear-gradient(105deg, var(--fn-bg-var, var(--vgk-role-surface-variant)) 7.44%, var(--landing-slide-tint) 67.34%);
 
     &.surfaceCard {
-      background: var(--fn-bg-surface, var(--dl-surface));
+      background: var(--fn-bg-surface, var(--vgk-role-surface));
     }
   }
 }

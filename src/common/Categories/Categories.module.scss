@@ -8,7 +8,7 @@
 }
 
 .primaryLabel:global(.rc-text) {
-  color: var(--fn-fg-lightest, var(--dl-fg-muted, GrayText));
+  color: var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText));
 }
 
 .secondary {

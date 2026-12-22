@@ -15,7 +15,7 @@ export const LoaderPaint: Story = {
   render: ({ loadersCount }) => (
     <>
       <ListLoader loadersCount={loadersCount} />
-      <div data-testid="roles" style={{ backgroundColor: 'var(--dl-surface)', borderColor: 'var(--dl-line)', color: 'var(--vgk-ground-skeleton-fill)' }} />
+      <div data-testid="roles" style={{ backgroundColor: 'var(--vgk-role-surface)', borderColor: 'var(--vgk-role-line)', color: 'var(--vgk-ground-skeleton-fill)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

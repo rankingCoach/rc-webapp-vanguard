@@ -38,10 +38,10 @@
             height: $x4;
             padding: 0 $x1_5;
             border-radius: $border-radius-full;
-            background: var(--dl-tint);
+            background: var(--vgk-role-tint);
 
             &:hover:not(:disabled) {
-                background: var(--dl-tint-hov);
+                background: var(--vgk-role-tint-hov);
             }
         }
     }
@@ -56,7 +56,7 @@
             background-color: var(--fn-bg-var);
 
             &.hover-enabled:hover {
-                background-color: var(--dl-tint-hov);
+                background-color: var(--vgk-role-tint-hov);
             }
 
             .title {
@@ -64,14 +64,14 @@
                 font-size: 12px !important;
                 line-height: 16px !important;
                 font-weight: 400 !important;
-                color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+                color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
             }
 
             [data-testid='subtitle'] {
                 font-size: 14px !important;
                 line-height: 20px !important;
                 font-weight: 600 !important;
-                color: var(--fn-fg, var(--dl-fg)) !important;
+                color: var(--fn-fg, var(--vgk-role-fg)) !important;
             }
 
             .content {
@@ -80,17 +80,17 @@
                 :global(.rc-text) {
                     font-size: 12px !important;
                     line-height: 16px !important;
-                    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+                    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
                 }
             }
 
             .edit-button {
-                background: var(--fn-bg-surface, var(--dl-surface));
-                box-shadow: var(--dl-sh-ctl);
+                background: var(--fn-bg-surface, var(--vgk-role-surface));
+                box-shadow: var(--vgk-role-sh-ctl);
 
                 &:hover:not(:disabled) {
-                    background: var(--fn-bg-surface, var(--dl-surface));
-                    box-shadow: var(--dl-sh-ctl-hov);
+                    background: var(--fn-bg-surface, var(--vgk-role-surface));
+                    box-shadow: var(--vgk-role-sh-ctl-hov);
                 }
             }
         }
@@ -144,9 +144,9 @@
     }
 
     body[data-design-language]:where([data-design-language='default']) & {
-        background-color: var(--fn-bg, var(--dl-surface));
-        color: var(--fn-fg, var(--dl-fg));
-        box-shadow: var(--dl-sh-card);
+        background-color: var(--fn-bg, var(--vgk-role-surface));
+        color: var(--fn-fg, var(--vgk-role-fg));
+        box-shadow: var(--vgk-role-sh-card);
 
         .title {
             font-size: var(--vgk-card-surfaces-title-size, 16px);
@@ -160,19 +160,19 @@
 }
 body[data-design-language]:where([data-design-language='default']) {
     .hoverable-card .content {
-        color: var(--fn-fg-light, var(--dl-fg-muted));
+        color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
 
     .hoverable-card .header .subtitles-container .separator {
-        box-shadow: inset -1px 0 0 var(--fn-divider-gl, var(--dl-line));
+        box-shadow: inset -1px 0 0 var(--fn-divider-gl, var(--vgk-role-line));
     }
 
     .hoverable-card.hover-enabled:hover {
-        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-tint-hov));
     }
 
     :global(.SplitView-left-component) .hoverable-card.hoverable-card {
-        background-color: var(--fn-bg-var, var(--dl-surface-variant));
+        background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
     }
 }
 

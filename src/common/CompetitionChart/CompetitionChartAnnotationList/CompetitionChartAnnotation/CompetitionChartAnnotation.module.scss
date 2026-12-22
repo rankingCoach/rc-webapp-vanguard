@@ -103,14 +103,14 @@
       gap: $x0_25;
       padding: 10px 14px;
       border-radius: $border-radius-x1_5;
-      background: var(--fn-bg-var, var(--dl-surface-variant));
+      background: var(--fn-bg-var, var(--vgk-role-surface-variant));
       box-shadow: none;
 
       &.own {
-        background: var(--p100, var(--dl-selection-surface));
+        background: var(--p100, var(--vgk-role-selection-surface));
 
         span:global(.rc-text) {
-          color: var(--p700, var(--dl-selection-ink)) !important;
+          color: var(--p700, var(--vgk-role-selection-ink)) !important;
         }
       }
 
@@ -121,7 +121,7 @@
       span:global(.rc-text) {
         font-size: 13px !important;
         line-height: 18px !important;
-        color: var(--fn-fg, var(--dl-fg)) !important;
+        color: var(--fn-fg, var(--vgk-role-fg)) !important;
       }
 
       .score span:global(.rc-text) {

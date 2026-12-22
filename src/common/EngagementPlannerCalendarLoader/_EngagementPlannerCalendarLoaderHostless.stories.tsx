@@ -12,7 +12,7 @@ export const CalendarOutline: StoryObj = {
   render: () => (
     <>
       <EngagementPlannerCalendarLoader loading />
-      <span data-testid="role" style={{ borderTopColor: 'var(--dl-line)' }} />
+      <span data-testid="role" style={{ borderTopColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -72,17 +72,17 @@ export const DefaultLookVariants: StoryObj = {
   render: () => (
     <>
       <Fields />
-      <span data-testid="foreground" style={{ color: 'var(--dl-fg)', borderColor: 'var(--dl-fg-muted)' }} />
+      <span data-testid="foreground" style={{ color: 'var(--vgk-role-fg)', borderColor: 'var(--vgk-role-fg-muted)' }} />
       <span data-testid="outlines" style={{
         color: 'var(--vgk-field-disabled-border-color, var(--vgk-field-border-color, transparent))',
         borderColor: 'var(--vgk-field-error-border-color, transparent)',
       }} />
       <span data-testid="field-shadow" style={{ boxShadow: 'var(--vgk-field-shadow, var(--vgk-ground-field-shadow))' }} />
-      <span data-testid="grey-ground" style={{ color: 'var(--dl-surface)', backgroundColor: 'var(--dl-surface-variant)' }} />
+      <span data-testid="grey-ground" style={{ color: 'var(--vgk-role-surface)', backgroundColor: 'var(--vgk-role-surface-variant)' }} />
       <span data-testid="highlight-backgrounds" style={{
-        color: 'var(--dl-err-soft)',
-        backgroundColor: 'var(--dl-ok-soft)',
-        borderColor: 'var(--dl-selected)',
+        color: 'var(--vgk-role-err-soft)',
+        backgroundColor: 'var(--vgk-role-ok-soft)',
+        borderColor: 'var(--vgk-role-selected)',
       }} />
     </>
   ),
@@ -188,8 +188,8 @@ export const LegacyOutlinedShapes: StoryObj = {
           </div>
         </div>
       ))}
-      <span data-testid="legacy-surface" style={{ backgroundColor: 'var(--dl-surface)', borderColor: 'var(--dl-surface-variant)' }} />
-      <span data-testid="legacy-states" style={{ color: 'var(--dl-err-fg)', borderColor: 'var(--dl-ring-color)' }} />
+      <span data-testid="legacy-surface" style={{ backgroundColor: 'var(--vgk-role-surface)', borderColor: 'var(--vgk-role-surface-variant)' }} />
+      <span data-testid="legacy-states" style={{ color: 'var(--vgk-role-err-fg)', borderColor: 'var(--vgk-role-ring-color)' }} />
     </>
   ),
   play: async ({ canvasElement: canvas }) => {

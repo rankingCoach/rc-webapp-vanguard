@@ -107,7 +107,7 @@
    */
 
   .MuiOutlinedInput-root {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
     font-weight: var(--theme-weight-regular);
     padding: unset;
     font-size: 16px;
@@ -191,7 +191,7 @@
 
     .vanguard-input-highlights {
       color: transparent;
-      font-family: var(--text-typeface, var(--dl-font-sans));
+      font-family: var(--text-typeface, var(--vgk-role-font-sans));
       font-weight: var(--theme-weight-regular);
       font-size: 16px;
       line-height: 24px;
@@ -565,8 +565,8 @@
       }
 
       &.Mui-focused {
-        background: var(--fn-bg-surface, var(--dl-surface));
-        box-shadow: var(--dl-ring);
+        background: var(--fn-bg-surface, var(--vgk-role-surface));
+        box-shadow: var(--vgk-role-ring);
         outline: 2px solid transparent;
 
         @media (forced-colors: active) {
@@ -575,10 +575,10 @@
       }
 
       &.Mui-error {
-        background: var(--fn-bg-surface, var(--dl-surface));
+        background: var(--fn-bg-surface, var(--vgk-role-surface));
         box-shadow:
-          0 0 0 var(--vgk-field-error-gap, 2px) var(--fn-bg-surface, var(--dl-surface)),
-          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, var(--dl-err-soft-base));
+          0 0 0 var(--vgk-field-error-gap, 2px) var(--fn-bg-surface, var(--vgk-role-surface)),
+          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, var(--vgk-role-err-soft-base));
       }
 
       &.Mui-disabled {
@@ -604,7 +604,7 @@
 // defaults below the specialized field rules, including their disabled, loading, and error states.
 body[data-design-language='default'] :where(.vanguard-input) {
   .MuiInputLabel-root.MuiInputLabel-shrink {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   &.vanguard-label-outer,
@@ -615,23 +615,23 @@ body[data-design-language='default'] :where(.vanguard-input) {
   }
 
   .MuiOutlinedInput-root {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
     font-weight: var(--theme-weight-regular, 400);
 
     .MuiOutlinedInput-input {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
 
       &::placeholder {
-        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--dl-fg-muted))) !important;
+        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--vgk-role-fg-muted))) !important;
       }
     }
 
     &.Mui-disabled fieldset {
-      background: var(--fn-bg-disabled, var(--dl-surface-variant));
+      background: var(--fn-bg-disabled, var(--vgk-role-surface-variant));
     }
 
     &:hover.Mui-disabled fieldset {
-      border-color: var(--fn-brd-gl, var(--dl-line));
+      border-color: var(--fn-brd-gl, var(--vgk-role-line));
     }
   }
 
@@ -639,20 +639,20 @@ body[data-design-language='default'] :where(.vanguard-input) {
     font-weight: var(--theme-weight-regular, 400);
 
     .vanguard-input-mark-blue {
-      background-color: var(--i100, var(--dl-selected));
+      background-color: var(--i100, var(--vgk-role-selected));
     }
 
     .vanguard-input-mark-green {
-      background-color: var(--s100, var(--dl-ok-soft));
+      background-color: var(--s100, var(--vgk-role-ok-soft));
     }
 
     .vanguard-input-mark-red {
-      background-color: var(--e100, var(--dl-err-soft));
+      background-color: var(--e100, var(--vgk-role-err-soft));
     }
   }
 
   &.vanguard-input-grey {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   &.vanguard-input-small {
@@ -661,7 +661,7 @@ body[data-design-language='default'] :where(.vanguard-input) {
       background: var(--button-muted-background-color, var(--vgk-ground-control-fill));
 
       .MuiOutlinedInput-input {
-        color: var(--fn-fg, var(--dl-fg));
+        color: var(--fn-fg, var(--vgk-role-fg));
       }
 
       &:hover:not(.Mui-disabled):not(.Mui-focused) {
@@ -671,33 +671,33 @@ body[data-design-language='default'] :where(.vanguard-input) {
       }
 
       &.Mui-focused {
-        box-shadow: inset 0 0 0 $x0_25 var(--agent-base, var(--dl-ring-color));
+        box-shadow: inset 0 0 0 $x0_25 var(--agent-base, var(--vgk-role-ring-color));
       }
 
       &.Mui-error {
-        box-shadow: inset 0 0 0 $x0_25 var(--e500, var(--dl-err-fg));
+        box-shadow: inset 0 0 0 $x0_25 var(--e500, var(--vgk-role-err-fg));
       }
     }
 
     .MuiSelect-select.MuiOutlinedInput-input {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }
 
 body[data-design-language='default'] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
-  background-color: color-mix(in srgb, var(--fn-bg, var(--dl-surface)) var(--vgk-field-label-patch-opacity, 100%), transparent);
+  background-color: color-mix(in srgb, var(--fn-bg, var(--vgk-role-surface)) var(--vgk-field-label-patch-opacity, 100%), transparent);
 }
 
 body[data-design-language='default'] .vanguard-input {
-  --vanguard-field-secondary-ink: var(--fn-fg-light, var(--dl-fg-muted));
-  --vanguard-field-error-ink: var(--e500, var(--dl-err-fg));
+  --vanguard-field-secondary-ink: var(--fn-fg-light, var(--vgk-role-fg-muted));
+  --vanguard-field-error-ink: var(--e500, var(--vgk-role-err-fg));
 
   .MuiInputLabel-root {
     color: var(--vanguard-field-secondary-ink);
 
     &.Mui-focused {
-      color: var(--fn-fg-cta, var(--dl-fg));
+      color: var(--fn-fg-cta, var(--vgk-role-fg));
 
       &.Mui-error {
         color: var(--vanguard-field-error-ink);
@@ -708,12 +708,12 @@ body[data-design-language='default'] .vanguard-input {
   &.vanguard-label-outer,
   &.vanguard-label-hidden {
     .MuiInputLabel-root {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 
   .vanguard-input-label-optional {
-    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+    color: var(--fn-fg-lightest, var(--vgk-role-fg-muted));
   }
 
   .vanguard-input-bottom-container {
@@ -725,11 +725,11 @@ body[data-design-language='default'] .vanguard-input {
   }
 
   .MuiSelect-select {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .MuiSelect-icon:not(.vanguard-input-select-chevron) {
-    color: var(--dl-fg-muted);
+    color: var(--vgk-role-fg-muted);
   }
 
   .vanguard-input-select-chevron .vg-styled-svg path {
@@ -737,7 +737,7 @@ body[data-design-language='default'] .vanguard-input {
   }
 
   :is(.MuiAutocomplete-clearIndicator, .MuiAutocomplete-popupIndicator) .vg-styled-svg path {
-    fill: var(--n400, var(--dl-fg-muted));
+    fill: var(--n400, var(--vgk-role-fg-muted));
   }
 }
 
@@ -748,7 +748,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
 
   &:not(.vanguard-input-loading) {
     :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
 
     .MuiOutlinedInput-input.Mui-disabled {
@@ -786,7 +786,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
 
     .MuiOutlinedInput-input::placeholder {
       // InputBase's classic placeholder rule also marks its color important.
-      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--dl-fg-muted))) !important;
+      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--vgk-role-fg-muted))) !important;
       opacity: 1;
     }
 
@@ -818,7 +818,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     &.Mui-focused {
       background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
       box-shadow:
-        0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--dl-ring-color)),
+        0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--vgk-role-ring-color)),
         var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       outline: 2px solid transparent;
 
@@ -883,7 +883,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
   }
 
   .MuiPickersTextField-root[data-empty]:not([data-label]):not(:focus-within) .MuiPickersInputBase-sectionsContainer {
-    color: var(--vgk-field-placeholder-ink, var(--dl-fg-muted));
+    color: var(--vgk-field-placeholder-ink, var(--vgk-role-fg-muted));
     opacity: 1;
   }
 
@@ -949,7 +949,7 @@ body[data-design-language='default'] [data-slot='textarea'] .vanguard-input:not(
           pointer-events: none;
           font-size: var(--vgk-textarea-counter-font-size, 12px);
           line-height: var(--vgk-textarea-counter-line-height, 14px);
-          color: var(--fn-fg-light, var(--dl-fg-muted));
+          color: var(--fn-fg-light, var(--vgk-role-fg-muted));
         }
 
         &:not(:has(.vanguard-input-info-text, .vanguard-input-helper-link-button)) .vanguard-input-bottom-container {

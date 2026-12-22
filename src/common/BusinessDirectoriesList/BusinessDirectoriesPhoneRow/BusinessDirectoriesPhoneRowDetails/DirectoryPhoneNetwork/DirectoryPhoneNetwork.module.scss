@@ -15,7 +15,7 @@
   }
   background: none;
   @include design-language {
-    color: var(--p700, var(--dl-accent-strong-fallback));
+    color: var(--p700, var(--vgk-role-accent-strong-fallback));
   }
   cursor: pointer;
 
@@ -23,7 +23,7 @@
     outline: $x0_25 solid transparent;
     outline-offset: $x0_25;
     @include design-language {
-      box-shadow: var(--dl-ring);
+      box-shadow: var(--vgk-role-ring);
     }
   }
 }
@@ -50,6 +50,6 @@
   line-height: 18px !important;
   font-weight: 600 !important;
   @include design-language {
-    color: var(--p700, var(--dl-accent-strong-fallback)) !important;
+    color: var(--p700, var(--vgk-role-accent-strong-fallback)) !important;
   }
 }

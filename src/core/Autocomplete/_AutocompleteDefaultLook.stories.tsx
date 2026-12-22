@@ -31,8 +31,8 @@ export const DarkPopup: Story = {
     <>
       <Autocomplete {...props} />
       <span data-testid="popup-theme" style={{
-        backgroundColor: 'var(--fn-bg-surface, var(--dl-surface))',
-        color: 'var(--fn-fg, var(--dl-fg))',
+        backgroundColor: 'var(--fn-bg-surface, var(--vgk-role-surface))',
+        color: 'var(--fn-fg, var(--vgk-role-fg))',
       }} />
     </>
   ),
@@ -56,7 +56,7 @@ const floatingLabelNotch = (theme: 'light' | 'dark'): Story => ({
   render: (props) => (
     <>
       <Autocomplete {...props} />
-      <span data-testid="field-ground" style={{ backgroundColor: 'var(--fn-bg, var(--dl-surface))' }} />
+      <span data-testid="field-ground" style={{ backgroundColor: 'var(--fn-bg, var(--vgk-role-surface))' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

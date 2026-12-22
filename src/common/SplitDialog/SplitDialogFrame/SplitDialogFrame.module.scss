@@ -79,7 +79,7 @@
     position: relative !important;
     flex: none;
     padding: $x2_5 $x5 !important;
-    border-top: 1px solid var(--fn-divider-gl, var(--dl-line-fallback));
+    border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
     background: var(--fn-bg-surface, #ffffff);
     box-shadow: none;
     backdrop-filter: none;
@@ -107,9 +107,9 @@
     // the way back (Vanguard's negative button) is tinted
     :global(.right-btn button.material-ripple),
     :global(button.material-ripple.right-btn) {
-      --button-default-background-color: var(--dl-tint);
-      --button-default-hover-background-color: var(--dl-tint-hov);
-      background: var(--dl-tint);
+      --button-default-background-color: var(--vgk-role-tint);
+      --button-default-hover-background-color: var(--vgk-role-tint-hov);
+      background: var(--vgk-role-tint);
       color: var(--fn-fg, #263349);
       box-shadow: none;
     }

@@ -167,7 +167,7 @@ export const LegacyInkDuringPresetSwitch: Story = {
     const sources = within(canvasElement).getByText('Total sources');
     const group = sources.parentElement!;
     const originalColor = group.style.color;
-    group.style.color = 'var(--dl-accent)';
+    group.style.color = 'var(--vgk-role-accent)';
     try {
       // Read the mounted classic branch as CSS switches, before React swaps in the agent surface.
       const ink = readPresetStyles(() => getComputedStyle(sources).color);

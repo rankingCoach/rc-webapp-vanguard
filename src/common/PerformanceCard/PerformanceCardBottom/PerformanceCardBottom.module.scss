@@ -27,9 +27,9 @@
 body[data-design-language]:where([data-design-language='default']) .bottom {
   --performance-strip-host-fill: rgba(var(--fn-bg-rgb), 0.6);
   background: var(--performance-strip-host-fill,
-    color-mix(in srgb, var(--fn-bg, var(--dl-background)) 60%, transparent));
+    color-mix(in srgb, var(--fn-bg, var(--vgk-role-background)) 60%, transparent));
 
   &.inside-surface-card {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 }

@@ -41,12 +41,12 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .container {
-    background-color: var(--s400, var(--dl-ok-soft-base));
-    color: var(--fn-fg-on-dark, light-dark(var(--dl-fg), var(--dl-background)));
+    background-color: var(--s400, var(--vgk-role-ok-soft-base));
+    color: var(--fn-fg-on-dark, light-dark(var(--vgk-role-fg), var(--vgk-role-background)));
   }
 
   .corner {
-    border-color: transparent var(--s500, var(--dl-ok-fg)) transparent transparent;
+    border-color: transparent var(--s500, var(--vgk-role-ok-fg)) transparent transparent;
   }
 }
 
@@ -60,15 +60,15 @@ body[data-design-language]:where([data-design-language='default']) {
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
-  background: var(--w100, var(--dl-warn-soft));
-  color: var(--w500, var(--dl-warn-soft-base));
+  background: var(--w100, var(--vgk-role-warn-soft));
+  color: var(--w500, var(--vgk-role-warn-soft-base));
 }
 
 .tag-text.tag-text {
   font-size: 12px;
   line-height: 16px;
   font-weight: 600 !important;
-  color: var(--w500, var(--dl-warn-soft-base)) !important;
+  color: var(--w500, var(--vgk-role-warn-soft-base)) !important;
 }
 
 .container {

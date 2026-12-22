@@ -44,6 +44,6 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .container .title {
-  background-image: linear-gradient(272deg, var(--fn-fg, var(--dl-fg)) 2.85%,
-    var(--fn-fg-lightest, var(--dl-fg-muted)) 98.54%);
+  background-image: linear-gradient(272deg, var(--fn-fg, var(--vgk-role-fg)) 2.85%,
+    var(--fn-fg-lightest, var(--vgk-role-fg-muted)) 98.54%);
 }

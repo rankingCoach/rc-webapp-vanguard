@@ -68,7 +68,7 @@
 
 body[data-design-language]:where([data-design-language='default']) .fadeRoot::after {
   --agent-shader-host-fade-color: rgb(var(--ado-chat-background-rgb));
-  --agent-shader-fade-color: var(--agent-shader-host-fade-color, var(--dl-background));
+  --agent-shader-fade-color: var(--agent-shader-host-fade-color, var(--vgk-role-background));
   background: linear-gradient(
     to top,
     var(--agent-shader-fade-color) 0%,
