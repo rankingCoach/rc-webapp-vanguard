@@ -89,15 +89,16 @@ const colours = (
   },
 });
 
+// The empty attribute keeps the classic checkbox, which has no border colour of its own: without a theme it is the text's.
 export const Light = colours('light', {
-  border: 'rgb(185, 197, 216)',
+  border: 'rgb(38, 51, 73)',
   thumb: 'oklch(1 0 0)',
   label: 'rgb(80, 101, 134)',
   hover: 'rgb(38, 51, 73)',
 });
 
 export const Dark = colours('dark', {
-  border: 'rgb(134, 156, 192)',
+  border: 'rgb(246, 249, 252)',
   thumb: 'oklch(1 0 0)',
   label: 'rgb(185, 197, 216)',
   hover: 'rgb(246, 249, 252)',
