@@ -147,8 +147,10 @@
   }
 }
 
+// The design-language radio (its outline size, accent and focus ring) is the default look's only: the empty attribute keeps
+// the classic radio (review point 24 "Switch and radio", rejected).
 .RadioButton-label-text:not(.disabled) {
-  @include design-language {
+  @include default-look {
     &::before {
       width: var(--vgk-radio-button-outline-size, #{$x2 + $x0_25});
       height: var(--vgk-radio-button-outline-size, #{$x2 + $x0_25});
@@ -198,7 +200,7 @@
     outline-offset: 2px;
   }
 
-  @include design-language {
+  @include default-look {
     &::before {
       box-shadow: var(--vgk-radio-button-focus-ring, none);
       outline-color: transparent;

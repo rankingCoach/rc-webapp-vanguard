@@ -34,6 +34,11 @@ All notable changes to this project will be documented in this file. See [standa
 * **Slider:** `data-design-language=""` no longer restyles the slider. It is the classic one: an 8px track (4px when small)
   and a 32px thumb (24px when small) with the classic shadow and no focus ring. The `slider.*` knobs now act in the default
   look only. Classic and the default look are unchanged.
+* **Switch, RadioButton, RadioButtonGroup:** `data-design-language=""` no longer restyles them. They are the classic ones: the
+  on state takes the host theme's colours only, not the accent `--p500`, and the design-language focus ring is gone. A
+  focused switch changes only its border and the halo around its thumb; a focused radio has the classic 2px outline. The
+  `switch.*` and `radioButton.*` knobs now act in the default look only, except `switch.smallHeight` and
+  `switch.smallWidth`, which still size the small switch in every look. Classic and the default look are unchanged.
 * **StatusBadge:** the classic look now has the design-language badge: a flat 22px pill in the tone's tint, 12px / 600 text in
   the tone's dark step, and a 6px dot instead of the round icon, also where you pass an `icon`. Badges without an icon get no
   dot. AI, Ado, scheduled and other statuses without a tone keep their colours and icon and take only the shape.

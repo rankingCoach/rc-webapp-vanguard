@@ -86,7 +86,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `toggleButtonGroup.labelInk` | `--vgk-toggle-button-group-label-ink` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverInk` | `--vgk-toggle-button-group-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
 
-## Fixed by design: knobs (20)
+## Fixed by design: knobs (24)
 
 | Knob | Reason |
 | --- | --- |
@@ -96,6 +96,8 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
 | `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
 | `menu.itemFocusFill` | The existing menu item uses the same legacy keyboard focus tint in both schemes. |
+| `switch.checkedFill` | classic switch colour, one value in both schemes; only default-look rules read the knob |
+| `switch.focusRingColor` | classic switch colour, one value in both schemes; only default-look rules read the knob |
 | `checkBox.accent` | classic checkbox colour, one value in both schemes; only default-look rules read the knob |
 | `checkBox.checkedHoverFill` | classic checkbox colour, one value in both schemes; only default-look rules read the knob |
 | `checkBox.borderColor` | classic checkbox colour, one value in both schemes; only default-look rules read the knob |
@@ -110,6 +112,8 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dateCalendar.dayHoverFill` | The existing design-language calendar uses the same legacy blue hover tint in both schemes. |
 | `dateCalendar.dayFocusFill` | The existing design-language calendar uses the same legacy blue focus tint in both schemes. |
 | `dateCalendar.selectedInk` | The existing design-language calendar uses white against its fixed blue selected fill. |
+| `radioButton.checkedInk` | classic radio colour, one value in both schemes; only default-look rules read the knob |
+| `radioButton.checkedHoverInk` | classic radio colour, one value in both schemes; only default-look rules read the knob |
 
 ## Host readers (11)
 

@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import {
+  expectClassicPaint,
+  readPresetStyles,
+  useLook,
+  withoutStorybookTheme,
+} from '@test-utils/storybook-preset-styles';
 import { RadioButton } from './RadioButton';
 
 const meta = { title: 'Vanguard/RadioButton/Design Language', component: RadioButton } satisfies Meta<typeof RadioButton>;
@@ -16,11 +21,82 @@ const common = {
   translate: false,
 };
 
-export const CheckedAccentAndLabelFocus: Story = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
+const variants = (['standard', 'bordered', 'success'] as const).flatMap((theme) =>
+  [false, true].flatMap((checked) =>
+    [false, true].map((disabled) => ({
+      name: `${theme} ${checked ? 'on' : 'off'}${disabled ? ' disabled' : ''}`,
+      props: { theme, checked, disabled },
+    })),
+  ),
+);
+
+/** The empty attribute keeps the classic radio: dial, tile and label, at rest, hovered and focused. */
+export const ClassicRadioButton: Story = {
+  beforeEach: useLook(''),
+  render: () => (
+    <div className="classic-radio-story">
+      <style>
+        {`.classic-radio-story *, .classic-radio-story *::before, .classic-radio-story *::after {
+          transition: none !important;
+        }`}
+      </style>
+      {variants.map(({ name, props }) => (
+        <div key={name} data-testid={name} style={{ margin: 12 }}>
+          <RadioButton {...common} {...props} inputName={name} labelText={name} value={name} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const { name, props } of variants) {
+      const scope = canvas.getByTestId(name);
+      const label = scope.querySelector<HTMLElement>('.RadioButton-label')!;
+      const dial = getComputedStyle(label.querySelector('[class^="RadioButton-label-text"]')!, '::before');
+      const size = props.theme === 'success' && props.checked ? '24px' : '18px';
+      await expect([dial.width, dial.height], name).toEqual([size, size]);
+      await expectClassicPaint(scope, `${name} at rest`);
+      // A disabled success tile takes no pointer events.
+      if (!(props.theme === 'success' && props.disabled)) {
+        await userEvent.hover(label);
+        await expect(label.matches(':hover'), name).toBe(true);
+        await expectClassicPaint(scope, `${name} hovered`);
+        await userEvent.unhover(label);
+      }
+      if (props.disabled) continue;
+      await userEvent.tab();
+      const input = within(scope).getByRole('radio');
+      await expect(input, name).toHaveFocus();
+      await expect(input.matches(':focus-visible'), name).toBe(true);
+      await expect([dial.outlineStyle, dial.outlineWidth, dial.boxShadow], name).toEqual(['solid', '2px', 'none']);
+      await expect(dial.outlineColor, name).not.toBe('rgba(0, 0, 0, 0)');
+      await expectClassicPaint(scope, `${name} focused`);
+      // Tab skips the other nameless radios while one of them has the focus.
+      input.blur();
+    }
   },
+};
+
+export const ClassicRadioButtonDark: Story = { ...ClassicRadioButton, globals: { theme: 'dark' } };
+
+/** Without a host theme the design-language accent showed most: Classic has no dial colour of its own. */
+export const ClassicRadioButtonHostless: Story = {
+  ...ClassicRadioButton,
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const restoreLook = useLook('')();
+    return () => {
+      restoreLook();
+      restoreTheme();
+    };
+  },
+};
+
+export const ClassicRadioButtonHostlessDark: Story = { ...ClassicRadioButtonHostless, globals: { theme: 'dark' } };
+
+/** The default look has the accent when selected and a focus ring instead of the outline. */
+export const CheckedAccentAndLabelFocus: Story = {
+  beforeEach: useLook('default'),
   render: () => (
     <>
       <div style={{ '--fn-bg-cta': 'initial', '--fn-bg-cta-hov': 'initial' } as CSSProperties}>
