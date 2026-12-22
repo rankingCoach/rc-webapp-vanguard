@@ -11,7 +11,7 @@ import { StatusBadge } from './StatusBadge';
  * the body switch is whatever the shell emitted until the client effect writes it. The badge must paint from its own
  * marker, never from the body state, with fill and ink from one source. The default look:
  * 1. host pair, when both host tokens of the tone resolve;
- * 2. else the look's tone (`--dl-tag-*`), when the document defines it (any body switch value);
+ * 2. else the look's tone (`--status-badge-fill/-fg`), when the document defines it (any body switch value);
  * 3. else nothing (transparent fill, inherited ink).
  * Classic and designLanguage always paint the tone, also without a body switch (the accepted badge, 5.0).
  *
@@ -93,7 +93,7 @@ const cells: Cell[] = markers.flatMap((marker) =>
 
 const hostPair = (cell: Cell) => cell.tone.fill in hosts[cell.host] && cell.tone.ink in hosts[cell.host];
 const NOTHING: Formula = { 'background-color': 'transparent', color: 'inherit' };
-const TONE: Formula = { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' };
+const TONE: Formula = { 'background-color': 'var(--status-badge-fill)', color: 'var(--status-badge-fg)' };
 
 /** The contract above. */
 const expected = (cell: Cell): Formula => {

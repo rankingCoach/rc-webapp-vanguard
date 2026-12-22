@@ -209,6 +209,15 @@ describe('knob registry', () => {
     expect(used.size).toBeGreaterThan(0);
   });
 
+  test('every component-scoped variable is set by its setBy file and read in src', () => {
+    const all = sourceFiles('src').map(read).join('\n');
+    const problems = scoped
+      .filter(([name, { setBy }]) => !setBy.startsWith('src/') || !read(setBy).includes(`${name}:`) || !all.includes(`var(${name}`))
+      .map(([name, { setBy }]) => `${name} (${setBy})`);
+    expect(problems).toEqual([]);
+    expect(scoped.length).toBe(7);
+  });
+
   test('the same holds on the compiled CSS of every stylesheet in src (Sass interpolation, comments) (R1-10 F6)', () => {
     const registered = new Map(knobs.filter((k) => k.kind === 'token').map((k) => [k.var!, k]));
     const allowed = new Set(scoped.map(([name]) => name));
@@ -251,7 +260,7 @@ describe('knob registry', () => {
     expect([...sample.matchAll(DL_READ)].map((m) => m[1])).toEqual(['--dl-r1-a', '--dl-r1-b', '--dl-r1-c']);
   });
 
-  test('component-scoped --dl-* variables are not also knobs', () => {
+  test('component-scoped variables are not also knobs', () => {
     const vars = new Set(knobs.map((k) => k.var));
     expect(scoped.map(([name]) => name).filter((name) => vars.has(name))).toEqual([]);
   });

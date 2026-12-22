@@ -208,8 +208,8 @@ $status-badge-tones: (
   #{$design-language-selector} & {
     @each $name, $tone in $status-badge-tones {
       &[data-tone="#{$name}"] {
-        --dl-tag-fill: #{nth($tone, 1)};
-        --dl-tag-fg: #{nth($tone, 2)};
+        --status-badge-fill: #{nth($tone, 1)};
+        --status-badge-fg: #{nth($tone, 2)};
       }
     }
 
@@ -217,7 +217,7 @@ $status-badge-tones: (
     // compatibility sheet does. Package 10 painted standalone ARCHIVED/DRAFT with a host --n700 and `neutral` with
     // --n400 first; designLanguage now paints this tone ink, the default look still the host pair when supplied.
     &[data-tone="neutral"] {
-      --dl-tag-fg: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
+      --status-badge-fg: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
     }
   }
 }
@@ -226,7 +226,7 @@ $status-badge-tones: (
 // from the provider's context, so also in server HTML). The body switch never selects it: whatever body attribute a shell
 // emits before hydration, the badge paints its own look (review 64b F2), as the former inline paint did. Every badge
 // renders the marker, including hosts that set only the body switch. Classic and designLanguage paint the tone
-// (`--dl-tag-*`); the default look puts the host pair first.
+// (`--status-badge-fill/-fg`); the default look puts the host pair first.
 //
 // Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. Fill and ink are read as a pair
 // (review 64b F1): each zero-weight color-mix term is invalid unless its partner resolves too, so one host token alone
@@ -255,8 +255,8 @@ $status-badge-host-paint: (
     var(--status-badge-host-ink)
   );
   // Classic and designLanguage: the look's tone wins.
-  background-color: var(--dl-tag-fill, var(--status-badge-host-pair-fill));
-  color: var(--dl-tag-fg, var(--status-badge-host-pair-ink));
+  background-color: var(--status-badge-fill, var(--status-badge-host-pair-fill));
+  color: var(--status-badge-fg, var(--status-badge-host-pair-ink));
 
   @each $name, $pair in $status-badge-host-paint {
     &[data-tone='#{$name}'] {
@@ -282,8 +282,8 @@ $status-badge-host-paint: (
 
 // Default look (D18): the host brand pair first when supplied, the tone otherwise.
 .status-badge[data-look='default'][data-tone] {
-  background-color: var(--status-badge-host-pair-fill, var(--dl-tag-fill));
-  color: var(--status-badge-host-pair-ink, var(--dl-tag-fg));
+  background-color: var(--status-badge-host-pair-fill, var(--status-badge-fill));
+  color: var(--status-badge-host-pair-ink, var(--status-badge-fg));
 }
 
 // The default-size danger badge: its paired danger paint, keyed on the marker too (review 64b F1), with package 10's
@@ -291,10 +291,10 @@ $status-badge-host-paint: (
 .status-badge[data-look='default'][data-size='default'][data-tone='danger'] {
   --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
   --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
-  --dl-tag-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)));
-  --dl-tag-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)));
-  background-color: var(--dl-tag-fill);
-  color: var(--dl-tag-fg);
+  --status-badge-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)));
+  --status-badge-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)));
+  background-color: var(--status-badge-fill);
+  color: var(--status-badge-fg);
 }
 
 body[data-design-language]:where([data-design-language='default']) .status-badge[data-size='default'][data-tone] {
@@ -302,7 +302,7 @@ body[data-design-language]:where([data-design-language='default']) .status-badge
 
   @each $name, $fill in (success: var(--dl-ok-soft), warning: var(--dl-warn-soft)) {
     &[data-tone='#{$name}'] {
-      --dl-tag-fill: color-mix(
+      --status-badge-fill: color-mix(
         in srgb,
         #{$fill} var(--vgk-status-badge-outline-fill-opacity, 100%),
         transparent

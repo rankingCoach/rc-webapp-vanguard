@@ -11,8 +11,8 @@
 // The default look's bar, outside a layout that publishes the content column, uses the entire viewport.
 @layer vanguard.defaults {
   :global(:where(html):has(> body[data-design-language='default'])) {
-    --dl-content-left: 0px;
-    --dl-content-width: 100vw;
+    --vanguard-action-bar-content-left: 0px;
+    --vanguard-action-bar-content-width: 100vw;
   }
 }
 
@@ -21,16 +21,16 @@
     @include every-look-values(vanguard-action-bar);
     // CustomerLayout publishes live column measurements on the document element. Without them the bar follows the
     // .react-container that ActionBar.tsx measures, so it never covers a menu beside it.
-    --vanguard-action-bar-column-left: var(--dl-content-left, var(--vanguard-action-bar-page-left, 0px));
-    --vanguard-action-bar-column-width: var(--dl-content-width, var(--vanguard-action-bar-page-width, 100vw));
+    --vanguard-action-bar-column-left: var(--vanguard-action-bar-content-left, var(--vanguard-action-bar-page-left, 0px));
+    --vanguard-action-bar-column-width: var(--vanguard-action-bar-content-width, var(--vanguard-action-bar-page-width, 100vw));
     --vanguard-action-bar-inset: var(--vgk-action-bar-bottom-inset, 24px);
-    --dl-action-bar-width: min(
+    --vanguard-action-bar-width: min(
       var(--vgk-action-bar-max-width, 880px),
       calc(var(--vanguard-action-bar-column-width) - 2 * var(--vgk-action-bar-gutter, 16px))
     );
     bottom: var(--vanguard-action-bar-inset);
-    left: calc(var(--vanguard-action-bar-column-left) + (var(--vanguard-action-bar-column-width) - var(--dl-action-bar-width)) / 2);
-    width: var(--dl-action-bar-width);
+    left: calc(var(--vanguard-action-bar-column-left) + (var(--vanguard-action-bar-column-width) - var(--vanguard-action-bar-width)) / 2);
+    width: var(--vanguard-action-bar-width);
     box-sizing: border-box;
     padding: var(--vgk-action-bar-padding, 14px 16px 14px 20px);
     border-radius: var(--vgk-action-bar-radius, 24px);
@@ -45,7 +45,7 @@
 
     @media (max-width: 767px) {
       --vanguard-action-bar-inset: var(--vgk-action-bar-phone-inset, 16px);
-      --dl-action-bar-width: calc(100vw - 2 * var(--vanguard-action-bar-inset));
+      --vanguard-action-bar-width: calc(100vw - 2 * var(--vanguard-action-bar-inset));
       left: var(--vanguard-action-bar-inset);
     }
   }

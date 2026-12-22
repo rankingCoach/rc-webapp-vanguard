@@ -128,14 +128,14 @@ export const ToneVariablesReachBadgePaint: Story = {
     const probe = document.createElement('canvas').getContext('2d')!;
     const paint = readPresetStyles(() => badges.map((badge) => {
       const sample = document.createElement('span');
-      sample.style.backgroundColor = 'var(--dl-tag-fill)';
+      sample.style.backgroundColor = 'var(--status-badge-fill)';
       badge.append(sample);
       const expectedFill = getComputedStyle(sample).backgroundColor;
       sample.remove();
       const style = getComputedStyle(badge);
       return {
-        fillToken: style.getPropertyValue('--dl-tag-fill').trim(),
-        inkToken: style.getPropertyValue('--dl-tag-fg').trim(),
+        fillToken: style.getPropertyValue('--status-badge-fill').trim(),
+        inkToken: style.getPropertyValue('--status-badge-fg').trim(),
         fill: style.backgroundColor,
         ink: style.color,
         labelInk: getComputedStyle(badge.querySelector('[data-slot="text"]')!).color,

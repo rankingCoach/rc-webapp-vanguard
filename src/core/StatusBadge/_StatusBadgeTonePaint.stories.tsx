@@ -11,7 +11,7 @@ import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-statu
  * D39.2: toned badges paint from the module sheet (`data-tone` + `data-status`), never inline. Each badge is compared with a reference element that carries the
  * same classes and data attributes plus an explicit inline formula:
  * - default look (D18, host brand colours first): the host pair when both of its tokens are supplied, else the tone;
- * - classic and the designLanguage look: the look's tone (`--dl-tag-*`) only, so host theme tints no longer beat it.
+ * - classic and the designLanguage look: the look's tone (`--status-badge-fill/-fg`) only, so host theme tints no longer beat it.
  */
 const meta = { title: 'Vanguard/StatusBadge/Tone Paint' } satisfies Meta;
 export default meta;
@@ -126,17 +126,19 @@ const untoned = (item: Case) => {
 /**
  * Default look (D18): the host pair first, then the tone. Review 64b: fill and ink come from one source, so the host
  * pair paints only when both of its tokens are supplied (pre-D39.2 inline paint mixed a lone host token with the tone).
- * The default-size danger tone is the paired danger paint, which the sheet resolves into `--dl-tag-*`.
+ * The default-size danger tone is the paired danger paint, which the sheet resolves into `--status-badge-fill/-fg`.
  */
 const hostFirstFormula: Formula = (item, palette) => {
   const { tone, fill, ink } = facts(item);
   if (!tone) return untoned(item);
   if (fill in palette && ink in palette) return { 'background-color': `var(${fill})`, color: `var(${ink})` };
-  return { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' };
+  return { 'background-color': 'var(--status-badge-fill)', color: 'var(--status-badge-fg)' };
 };
 /** D39.2 in classic and the designLanguage look: the look's tone wins. */
 const toneFirstFormula: Formula = (item) =>
-  facts(item).tone ? { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' } : untoned(item);
+  facts(item).tone
+    ? { 'background-color': 'var(--status-badge-fill)', color: 'var(--status-badge-fg)' }
+    : untoned(item);
 
 /** A colour as the canvas paints it (RGBA bytes): the host pair may compute to color(srgb …), same pixels (review 64b). */
 const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;

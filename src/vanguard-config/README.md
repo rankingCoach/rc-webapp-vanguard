@@ -53,8 +53,9 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
    The 84 `--dl-*` tokens of the design language (`design-language-tokens` + `cloud-ground` of
    `src/styles/_design-language.scss`) are knobs with `classic: "unset"`: classic never declares them, the default look
    declares them on `body[data-design-language]`. A gate compiles those mixins and requires the same 84 values.
-   Variables a component sets for its own subtree (e.g. `--dl-tag-fill`) are not knobs: they are listed in
-   `componentScoped` with the `src` file that sets them; every `var(--dl-*)` in `src` must be one or the other.
+   Variables a component sets for its own subtree (e.g. `--status-badge-fill`) are not knobs: they are listed in
+   `componentScoped` with the `src` file that sets them, and a gate checks that file sets each and `src` reads it; every
+   `var(--dl-*)` in `src` must be a knob.
 2. **prop**: a component's default prop. The component calls `useComponentDefaults('<Name>', props)`; the in-code
    default stays as the last resort and must equal the knob's `designLanguage` column. A prop passed on the instance always
    wins.

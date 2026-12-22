@@ -11,8 +11,8 @@
   max-width: 100%;
   padding: 0 9px;
   border-radius: var(--dl-r-pill);
-  background: var(--dl-tag-fill);
-  color: var(--dl-tag-fg);
+  background: var(--status-badge-fill);
+  color: var(--status-badge-fg);
   white-space: nowrap;
 
   // Vanguard's Text sets its weight and colour inline
@@ -27,18 +27,18 @@
 }
 
 .ok {
-  --dl-tag-fill: var(--dl-ok-soft);
-  --dl-tag-fg: var(--dl-ok-fg);
+  --status-badge-fill: var(--dl-ok-soft);
+  --status-badge-fg: var(--dl-ok-fg);
 }
 
 .neutral {
-  --dl-tag-fill: var(--dl-neutral-soft);
-  --dl-tag-fg: var(--fn-fg-light);
+  --status-badge-fill: var(--dl-neutral-soft);
+  --status-badge-fg: var(--fn-fg-light);
 }
 
 .err {
-  --dl-tag-fill: var(--dl-err-soft);
-  --dl-tag-fg: var(--dl-err-fg);
+  --status-badge-fill: var(--dl-err-soft);
+  --status-badge-fg: var(--dl-err-fg);
 }
 
 .dot {

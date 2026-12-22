@@ -4,8 +4,8 @@ import { page } from '@test-utils/storybook-browser-events';
 import { ActionBar } from '../ActionBar';
 import type { Story } from './_ActionBar.default';
 
-const contentLeft = '--dl-content-left';
-const contentWidth = '--dl-content-width';
+const contentLeft = '--vanguard-action-bar-content-left';
+const contentWidth = '--vanguard-action-bar-content-width';
 
 type Look = '' | 'default' | null;
 

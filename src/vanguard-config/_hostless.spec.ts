@@ -4169,7 +4169,7 @@ const deadChild = (entry: Entry, children: ChildClasses): boolean => {
  */
 type StoryProof = { row: string; story: string; play: string };
 const PROVEN_BY_STORY: StoryProof[] = [
-  // (empty) The StatusBadge `--dl-tag-*` inline rows left with D39.2: the toned paint moved into StatusBadge.module.scss,
+  // (empty) The StatusBadge `--status-badge-fill/-fg` inline rows left with D39.2: the toned paint moved into StatusBadge.module.scss,
   // where the scan resolves it statically against the tone rules of the same sheet.
 ];
 /**

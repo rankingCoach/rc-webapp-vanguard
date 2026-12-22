@@ -37,26 +37,26 @@
     }
   },
   "componentScoped": {
-    "$comment": "--dl-* variables a component sets for its own subtree (not tokens of the look). A var(--dl-*) read in src must be a registered knob or listed here with the src file that sets it; setBy outside src = not ported yet, and then nothing in src may read it.",
-    "--dl-action-bar-width": {
+    "$comment": "Variables a component sets for its own subtree (not tokens of the look, not knobs). Each is set by its setBy file in src and read in src; a var(--dl-*) read in src must be a registered knob.",
+    "--vanguard-action-bar-width": {
       "setBy": "src/core/ActionBar/ActionBar.module.scss"
     },
-    "--dl-alert-icon": {
+    "--vanguard-alert-icon": {
       "setBy": "src/core/Alert/Alert.scss"
     },
-    "--dl-alert-tone": {
+    "--vanguard-alert-tone": {
       "setBy": "src/core/Alert/Alert.scss"
     },
-    "--dl-tag-fg": {
+    "--status-badge-fg": {
       "setBy": "src/core/StatusBadge/StatusBadge.module.scss"
     },
-    "--dl-tag-fill": {
+    "--status-badge-fill": {
       "setBy": "src/core/StatusBadge/StatusBadge.module.scss"
     },
-    "--dl-content-left": {
+    "--vanguard-action-bar-content-left": {
       "setBy": "src/core/ActionBar/ActionBar.module.scss"
     },
-    "--dl-content-width": {
+    "--vanguard-action-bar-content-width": {
       "setBy": "src/core/ActionBar/ActionBar.module.scss"
     }
   },
