@@ -229,9 +229,8 @@
     --vgk-charts-series-three-rgb: var(--dl-data-third-rgb);
     --vgk-charts-series-three-soft: rgba(var(--vanguard-chart-03-rgb), 0.1);
     --vgk-charts-series-three-half: rgba(var(--vanguard-chart-03-rgb), 0.5);
-    --vgk-charts-grid-stroke: var(--dl-line);
+    --vgk-charts-grid-stroke: light-dark(#e6eaf0, #263349);
     --vgk-charts-axis-label-ink: light-dark(#506586, #b9c5d8);
-    --vgk-charts-axis-label-size: 11px;
     --vgk-slider-thumb-fill: light-dark(#ffffff, #18212f);
     --vgk-chip-radius: var(--dl-r-pill);
     --vgk-chip-outlined-fill: var(--dl-tint);
@@ -601,6 +600,7 @@
     --vgk-charts-series-three-rgb: var(--agent-glow-accent-rgb, 21, 93, 252);
     --vgk-charts-series-four-color: #1447e6;
     --vgk-charts-series-five-color: #193cb8;
+    --vgk-charts-grid-stroke: var(--dl-line);
     --vgk-charts-axis-label-ink: var(--dl-fg-muted);
     --vgk-switch-checked-fill: var(--dl-accent);
     --vgk-switch-focus-ring-color: var(--dl-ring-color);

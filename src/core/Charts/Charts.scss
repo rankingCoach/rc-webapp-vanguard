@@ -15,19 +15,39 @@
   --vanguard-chart-03-rgb: var(--sc-charts-03-rgb, var(--vgk-charts-series-three-rgb, 0, 172, 231));
   --vanguard-chart-03-op10: var(--sc-charts-03-op10, var(--vgk-charts-series-three-soft, rgba(0, 172, 231, 0.1)));
   --vanguard-chart-03-op50: var(--sc-charts-03-op50, var(--vgk-charts-series-three-half, rgba(0, 172, 231, 0.5)));
+}
 
-  :is([data-slot="area-chart"], [data-slot="bar-chart"], [data-slot="hsb-chart"], [data-slot="line-chart"]) {
-    .apexcharts-gridline,
-    .apexcharts-grid-borders line,
-    .apexcharts-xaxis-tick,
-    .apexcharts-yaxis-tick {
-      stroke: var(--vgk-charts-grid-stroke, currentColor);
+// The accepted design-language axes (review point "Chart grid and axes") in every look: hairline grid lines and ticks,
+// 11px light labels. In dark the hairline is the colour of the cards, so the grid is a tenth of the text colour there.
+// The line chart keeps its own dashed grid (LineChart.scss) and takes only the labels.
+:is([data-slot="area-chart"], [data-slot="bar-chart"], [data-slot="hsb-chart"]) {
+  .apexcharts-gridline,
+  .apexcharts-grid-borders line,
+  .apexcharts-xaxis-tick,
+  .apexcharts-yaxis-tick {
+    @include every-look {
+      --chart-host-grid-stroke: light-dark(var(--fn-divider-gl), color-mix(in srgb, var(--fn-fg) 10%, transparent));
+      stroke: var(--chart-host-grid-stroke, var(--vgk-charts-grid-stroke, light-dark(#e6eaf0, #263349)));
     }
+  }
+}
 
-    .apexcharts-xaxis-label,
-    .apexcharts-yaxis-label {
-      fill: var(--fn-fg-light, var(--vgk-charts-axis-label-ink, #506586));
-      font-size: var(--vgk-charts-axis-label-size, 12px);
+:is([data-slot="area-chart"], [data-slot="bar-chart"], [data-slot="hsb-chart"], [data-slot="line-chart"]) {
+  .apexcharts-xaxis-label,
+  .apexcharts-yaxis-label {
+    @include every-look {
+      fill: var(--fn-fg-light, var(--vgk-charts-axis-label-ink, light-dark(#506586, #b9c5d8)));
+      font-size: var(--vgk-charts-axis-label-size, 11px);
+    }
+  }
+
+  // The default look draws every grid, the line chart's too, with its own line colour.
+  .apexcharts-gridline,
+  .apexcharts-grid-borders line,
+  .apexcharts-xaxis-tick,
+  .apexcharts-yaxis-tick {
+    @include default-look {
+      stroke: var(--vgk-charts-grid-stroke, var(--dl-line));
     }
   }
 }

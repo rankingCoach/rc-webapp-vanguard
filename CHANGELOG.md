@@ -70,6 +70,10 @@ All notable changes to this project will be documented in this file. See [standa
   only and the button is full width. The bar fills with `--fn-bg-surface` instead of `--fn-bg`, and the page's bottom margin also clears
   the gap under the bar. Under `data-design-language=""` it no longer covers a menu beside the page. The default look is
   unchanged.
+* **Charts:** in the classic look the bar, stacked bar and area charts now draw their grid lines and ticks as the theme's
+  hairline (in dark, a tenth of the text colour, because the hairline is the colour of the cards), and axis labels are 11px in
+  `--fn-fg-light`, also in the line chart. The line chart keeps its dashed grid, now under `data-design-language=""` too. A
+  colour or font size for axis labels passed in a chart's options has no effect. The default look is unchanged.
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.

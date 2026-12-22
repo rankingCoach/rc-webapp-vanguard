@@ -49,7 +49,7 @@
 
     .apexcharts-gridline {
       stroke-dasharray: 3;
-      stroke: rc_transparent(--fn-shadow, 0.2); // todo: replace with opacity/n900/20
+      stroke: rc_transparent(--fn-shadow, 0.2, light-dark(#01040b, #ffffff)); // todo: replace with opacity/n900/20
     }
 
     .apexcharts-xaxis-texts-g {

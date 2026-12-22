@@ -7966,11 +7966,13 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-charts-grid-stroke",
-      "classic": "currentColor",
-      "designLanguage": "var(--dl-line)",
+      "classic": "light-dark(#e6eaf0, #263349)",
+      "designLanguage": "#e6eaf0",
+      "dark": "#263349",
       "source": {
         "file": "src/core/Charts/Charts.scss"
-      }
+      },
+      "default": "var(--dl-line)"
     },
     {
       "id": "charts.axisLabelInk",
@@ -7978,7 +7980,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-charts-axis-label-ink",
-      "classic": "#506586",
+      "classic": "light-dark(#506586, #b9c5d8)",
       "designLanguage": "#506586",
       "dark": "#b9c5d8",
       "source": {
@@ -7992,7 +7994,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-charts-axis-label-size",
-      "classic": "12px",
+      "classic": "11px",
       "designLanguage": "11px",
       "source": {
         "file": "src/core/Charts/Charts.scss"

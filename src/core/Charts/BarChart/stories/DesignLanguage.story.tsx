@@ -53,7 +53,7 @@ const render = () => (
     <span data-testid="series-3" style={{ color: 'var(--dl-data-third)' }} />
     <span data-testid="alternate-channels" style={{ color: 'rgb(var(--vanguard-chart-02-rgb))' }} />
     <span data-testid="third-channels" style={{ color: 'rgb(var(--vanguard-chart-03-rgb))' }} />
-    <span data-testid="grid" style={{ color: 'var(--dl-line)' }} />
+    <span data-testid="grid" style={{ color: 'var(--fn-divider-gl, #e6eaf0)' }} />
   </div>
 );
 
