@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (76)
+## Pairs (77)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -69,6 +69,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `alert.dangerIconInk` | `--vgk-alert-danger-icon-ink` | `#f44034` | `#ff5242` | light-dark() |
 | `alert.warnIconInk` | `--vgk-alert-warn-icon-ink` | `#db7d0a` | `#ef8700` | light-dark() |
 | `alert.successIconInk` | `--vgk-alert-success-icon-ink` | `#1ba138` | `#36c34f` | light-dark() |
+| `skeleton.fill` | `--vgk-skeleton-fill` | `#b9c5d8` | `#18212f` | light-dark() |
 | `button.mutedFill` | `--vgk-button-muted-fill` | `rgba(185, 197, 216, 0.25)` | `rgba(255, 255, 255, 0.1)` | light-dark() |
 | `button.mutedHoverFill` | `--vgk-button-muted-hover-fill` | `rgba(185, 197, 216, 0.16)` | `rgba(255, 255, 255, 0.1)` | light-dark() |
 | `button.mutedInk` | `--vgk-button-muted-ink` | `#263349` | `#f6f9fc` | light-dark() |

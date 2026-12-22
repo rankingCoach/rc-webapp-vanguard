@@ -38,10 +38,6 @@
   "alert.fill": {
     "background-color": "transparent"
   },
-  "skeleton.fill": {
-    "background-color": "transparent",
-    "background": "transparent"
-  },
   "tagList.fill": {
     "background-color": "transparent"
   },

@@ -204,9 +204,8 @@
     --vgk-progress-bar-indicator-fill: var(--dl-accent);
     --vgk-progress-bar-radius: var(--dl-r-pill);
     --vgk-progress-bar-indicator-radius: var(--dl-r-pill);
-    --vgk-skeleton-fill: var(--dl-skeleton-fill);
+    --vgk-skeleton-fill: light-dark(#b9c5d8, #18212f);
     --vgk-skeleton-radius: var(--dl-r-sm);
-    --vgk-skeleton-shadow: var(--dl-skeleton-shadow);
     --vgk-tag-list-height: 22px;
     --vgk-tag-list-padding: 0 9px;
     --vgk-tag-list-gap: 4px;
@@ -494,7 +493,9 @@
     --vgk-line-alert-circle-padding: 0px;
     --vgk-progress-bar-track-fill: color-mix(in srgb, var(--dl-accent) 20%, transparent);
     --vgk-progress-bar-max-height: 8px;
+    --vgk-skeleton-fill: var(--dl-skeleton-fill);
     --vgk-skeleton-radius: var(--dl-r-md);
+    --vgk-skeleton-shadow: var(--dl-skeleton-shadow);
     --vgk-tag-list-padding: 0 8px;
     --vgk-tag-list-fill: var(--dl-tint);
     --vgk-tag-list-label-weight: 500;

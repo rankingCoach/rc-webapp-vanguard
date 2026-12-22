@@ -52,6 +52,10 @@ All notable changes to this project will be documented in this file. See [standa
   `--fn-bg-var`, `--fn-brd-gl` and `--button-muted-*` colours still come first, so an outlined chip keeps a themed border.
   Chips that can only be deleted, such as the selected values of `Autocomplete`, no longer turn grey on keyboard focus.
   Sizes, text and the default look are unchanged.
+* **Skeleton:** the classic look now has the design-language shape: 8px corners by default instead of 4px. Circles and a
+  `borderRadius` you pass stay. The fill stays the theme's grey `--fn-bg-hov-n-gl` in classic and under
+  `data-design-language=""`, with no shadow. Without a theme it is the same grey instead of transparent. The default look is
+  unchanged.
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.

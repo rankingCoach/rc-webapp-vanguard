@@ -85,5 +85,6 @@ export const Light: Story = {
 
 export const Dark: Story = {
   globals: { theme: 'dark' },
-  play: checkPaint('dark', '#090d17', '#18212f', '#b9c5d8'),
+  // The skeleton keeps the classic shimmer under the empty attribute: white over the grey in both schemes.
+  play: checkPaint('dark', '#090d17', '#18212f', '#ffffff'),
 };

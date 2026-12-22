@@ -71,7 +71,7 @@
   "progressBar.maxHeight": [["core/ProgressBar/_ProgressBar.stories.tsx#ProgressBarWithValue","light","rest","max-height"]],
   "progressBar.radius": [["core/ProgressBar/_ProgressBar.stories.tsx#ProgressBarWithValue","light","rest","border-radius"]],
   "progressBar.indicatorRadius": [["core/ProgressBar/_ProgressBar.stories.tsx#ProgressBarWithValue","light","rest","border-radius"]],
-  "skeleton.fill": [["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#PulseAndOptOut","light","rest","background-color"],["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#PulseAndOptOut","light","rest","background"]],
+  "skeleton.fill": [["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#PulseAndOptOut","light","rest","background-color"],["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#PulseAndOptOut","dark","rest","background-color"],["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#StaticFill","light","rest","background"],["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#StaticFill","dark","rest","background"]],
   "skeleton.radius": [["core/Skeleton/_SkeletonHostlessPulse.stories.tsx#PulseAndOptOut","light","rest","border-radius"]],
   "tagList.padding": [["core/TagList/_TagHostlessChip.stories.tsx#RemovableTagVariantDebtPaint","light","rest","padding"]],
   "tagList.gap": [["core/TagList/_TagHostlessChip.stories.tsx#RemovableTagVariantDebtPaint","light","rest","gap"]],

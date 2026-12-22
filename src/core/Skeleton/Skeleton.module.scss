@@ -1,13 +1,16 @@
 @import '@styles/design-language';
 
+// One shape in every look, in the classic grey: the review (point 17 "Skeletons") took the design language's 8px corners but
+// not its glass (page) or tint (card), nor the shadow that goes with the glass. Those stay the default look's.
 .container {
   /* Skeleton shimmer derived from the base surface token, not a second theme
      token. --fn-bg-hov-n-gl already themes correctly (light grey / dark slate),
      and mixing it toward white yields a "lighter base" highlight in either
      scheme without depending on theme-specific tokens (e.g. --fn-bg-disabled,
      which some brand themes map to an accent colour). */
-  --fn-skeleton-base: var(--fn-bg-hov-n-gl);
-  --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-bg-hov-n-gl), white 24%);
+  --fn-skeleton-base: var(--fn-bg-hov-n-gl, var(--vgk-skeleton-fill, light-dark(#b9c5d8, #18212f)));
+  --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), white 24%);
+  --vanguard-skeleton-radius: var(--vgk-skeleton-radius, 8px);
 
   overflow: hidden;
   position: relative;
@@ -19,10 +22,8 @@
 }
 
 .container {
-  @include design-language {
-    --fn-skeleton-base: var(--fn-bg-hov-n-gl, var(--vgk-skeleton-fill, transparent));
+  @include default-look {
     --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), var(--dl-skeleton-highlight) 24%);
-    --vanguard-skeleton-radius: var(--vgk-skeleton-radius, 4px);
     box-shadow: var(--vgk-skeleton-shadow, none);
   }
 }

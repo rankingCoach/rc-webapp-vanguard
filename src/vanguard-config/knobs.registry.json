@@ -5341,19 +5341,21 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-skeleton-fill",
-      "classic": "transparent",
-      "designLanguage": "var(--dl-skeleton-fill)",
+      "classic": "light-dark(#b9c5d8, #18212f)",
+      "designLanguage": "#b9c5d8",
       "source": {
         "file": "src/core/Skeleton/Skeleton.module.scss"
       },
-      "cobrandVar": "--fn-bg-hov-n-gl"
+      "cobrandVar": "--fn-bg-hov-n-gl",
+      "default": "var(--dl-skeleton-fill)",
+      "dark": "#18212f"
     },
     {
       "id": "skeleton.radius",
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-skeleton-radius",
-      "classic": "4px",
+      "classic": "8px",
       "designLanguage": "var(--dl-r-sm)",
       "source": {
         "file": "src/core/Skeleton/Skeleton.module.scss"
@@ -5367,10 +5369,11 @@
       "kind": "token",
       "var": "--vgk-skeleton-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-skeleton-shadow)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Skeleton/Skeleton.module.scss"
-      }
+      },
+      "default": "var(--dl-skeleton-shadow)"
     },
     {
       "id": "tagList.height",
