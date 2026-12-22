@@ -1,5 +1,18 @@
 #!/usr/bin/env node
 
+// Agent commands run before the interactive prompt below opens on stdin (`mcp` speaks JSON-RPC on stdin/stdout).
+const AGENT_COMMANDS = { mcp: "./vanguard-mcp.mjs", "link-skills": "./vanguard-link-skills.mjs" };
+if (require.main === module && Object.hasOwn(AGENT_COMMANDS, process.argv[2] ?? "")) {
+  const { pathToFileURL } = require("url");
+  import(pathToFileURL(require("path").join(__dirname, AGENT_COMMANDS[process.argv[2]])).href)
+    .then((m) => m.main(process.argv.slice(3)))
+    .catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    });
+  return;
+}
+
 const VanguardConfig = require("./vanguard-config");
 const readline = require("readline");
 
@@ -331,6 +344,8 @@ Commands:
   status                  Show current configuration
   clean-assets            Clean assets based on .vanguardrc configuration
   rebuild                 Force rebuild the library (same as postinstall build)
+  mcp                     Start the Vanguard MCP server (stdio) with this version's data
+  link-skills             Copy the Vanguard agent skill into .claude/skills (and .agents/skills)
 
 Examples:
   node scripts/vanguard-cli.js init

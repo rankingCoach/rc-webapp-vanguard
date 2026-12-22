@@ -33,13 +33,29 @@ export const withoutStorybookTheme = () => {
     ownerNode instanceof Element &&
     (ownerNode.getAttribute('data-vite-dev-id') ?? '').includes('/.storybook/theming.css'),
   );
-  const restore = themes.map((sheet) => {
-    const disabled = sheet.disabled;
+  // A docs page mounts several stories in one document and their cleanups run in no fixed order, so each sheet
+  // counts its holders: the state from before the first one comes back only when the last one lets go.
+  for (const sheet of themes) {
+    const hold = themeHolds.get(sheet) ?? { count: 0, disabled: sheet.disabled };
+    hold.count += 1;
+    themeHolds.set(sheet, hold);
     sheet.disabled = true;
-    return () => { sheet.disabled = disabled; };
-  });
-  return () => restore.forEach((reenable) => reenable());
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    for (const sheet of themes) {
+      const hold = themeHolds.get(sheet);
+      if (!hold) continue;
+      hold.count -= 1;
+      if (hold.count > 0) continue;
+      themeHolds.delete(sheet);
+      sheet.disabled = hold.disabled;
+    }
+  };
 };
+const themeHolds = new WeakMap<CSSStyleSheet, { count: number; disabled: boolean }>();
 
 /** Probe classic and both opted-in presets on the same focused element. */
 export const expectFocusOutlineInEveryLook = (element: HTMLElement) => {

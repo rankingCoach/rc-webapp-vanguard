@@ -7,7 +7,8 @@ import { afterAll, describe, expect, test } from 'vitest';
 
 /**
  * G5 (5.0, breaking): the package exports are closed. Only the root, the named subpaths (`./<Dir>`, `./common/<Name>`,
- * `./helpers`, `./hooks`, `./config`, `./_internal`, CSS modules), `./style.css` and `./package.json` resolve; no
+ * `./helpers`, `./hooks`, `./config`, `./_internal`, CSS modules), `./style.css`, `./style.layered.css` and
+ * `./package.json` resolve; no
  * wildcard, so `@rankingcoach/vanguard/dist/…` (chunks and declarations) does not. Checked on a packed layout (the
  * files `pnpm pack` ships, under a consumer's node_modules) with Node's resolver (runtime) and TypeScript's
  * (declarations). Needs a prior build; skipped without dist/.
@@ -74,6 +75,7 @@ type Target = string | Record<string, string>;
 const FIXED: Record<string, Target> = {
   '.': { types: './dist/types/index.d.ts', import: './dist/index.js', require: './dist/index.js' },
   './style.css': './dist/vanguard.css',
+  './style.layered.css': './dist/vanguard.layered.css',
   './package.json': './package.json',
 };
 /** No key may name a dist folder, a declaration folder, a chunk or a built file. */

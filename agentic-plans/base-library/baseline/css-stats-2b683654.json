@@ -1,0 +1,216 @@
+{
+  "tool": "css-stats",
+  "measured": "2026-12-15T09:21:07.798Z",
+  "archive": {
+    "file": "/Users/radu/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz",
+    "bytes": 5966614,
+    "sha256": "fa47e49259ac4f7e7224c46c0c497d1f125b4c16297bab9fd45ff85b5e771726"
+  },
+  "package": "@rankingcoach/vanguard@5.0.0-rc.1",
+  "definitions": {
+    "gzip": "Node zlib gzipSync level 9",
+    "brotli": "Node zlib brotliCompressSync, default quality 11",
+    "vanguardClassPrefixes": [
+      "vanguard-",
+      "vg-",
+      "vng-"
+    ],
+    "anchorAttributes": "[data-slot*], [data-vg-*]",
+    "moduleMapPattern": "/\\.module\\.(s?css|sass|less)\\d*\\.js$/"
+  },
+  "toolFingerprint": {
+    "sha256": "b797c25772ab4607b631c9aaa42e67001e6d087dfef93e7c5de4a3762a97fa88",
+    "files": {
+      "css-stats.mjs": "a07de8bf908911d1677f9cc377357d0bcf75dcb58c2bb295643392f5742b116e",
+      "lib/tool-common.mjs": "ce20679f10662eab68979cd7bad4017f9190233fe9779228286de83a5d9b1ab1"
+    },
+    "packages": {
+      "postcss": "8.5.15"
+    }
+  },
+  "node": "v24.14.1",
+  "sheets": [
+    {
+      "path": "dist-wordpress/vanguard.css",
+      "export": null,
+      "sha256": "5e9c030ea9785a66bd3b7ca97cae73c8e26b46713e1cd97b7b0ed3c538ae5365",
+      "bytes": 376116,
+      "gzip": 49430,
+      "brotli": 40436,
+      "rules": 1793,
+      "selectors": 2262,
+      "important": 46,
+      "muiTokens": 1449,
+      "unanchoredSelectors": 621,
+      "unanchoredByKind": {
+        "mui": 65,
+        "global class": 539,
+        "element, :root or attribute only": 17
+      },
+      "atRules": {
+        "charset": 1,
+        "layer": 5,
+        "media": 86,
+        "keyframes": 26,
+        "supports": 2,
+        "container": 1,
+        "property": 1
+      },
+      "layers": {
+        "atRules": 5,
+        "names": [
+          "vanguard.defaults",
+          "vanguard.preset",
+          "vanguard.config"
+        ],
+        "rulesInLayers": 7
+      },
+      "collidingClassTokens": null,
+      "collisions": null,
+      "moduleMaps": 0,
+      "unanchoredGlobalClassesTop": [
+        "rc-modal 172",
+        "modal-content 127",
+        "rc-text 122",
+        "modalRoot 91",
+        "modal-fullscreen 76",
+        "modal-content-wrapper 68",
+        "modalRoot-window-controls 68",
+        "modal-compact 52",
+        "modal-footer 52",
+        "modal-header 52",
+        "modal-compact-enabled 36",
+        "modal-stacked 30",
+        "Tag-container 29",
+        "modalRoot-window-expanded 26",
+        "modal-footer-buttons 25",
+        "modal-stack-activate 23",
+        "modal-body 22",
+        "modalRoot-stacked 21",
+        "modal-header-close-btn 16",
+        "modalRoot-drop-target 15",
+        "modal-header-title-container 13",
+        "modal-stack-tabs 13",
+        "paragraph 13",
+        "text-tight 12",
+        "heading-2 11",
+        "heading-3 11",
+        "heading-4 11",
+        "modal-footer-group 11",
+        "display-1 10",
+        "display-2 10",
+        "heading-1 10",
+        "tag-btn-delete 10",
+        "Accordion-container 9",
+        "modal-close-btn 9",
+        "modal-header-icon-container 9",
+        "modalRoot-stack-back 9",
+        "font-weight-bold 8",
+        "modalRoot-window-morphing 8",
+        "SplitView-left-component 8",
+        "tag 8"
+      ]
+    },
+    {
+      "path": "dist/vanguard.css",
+      "export": "style.css",
+      "sha256": "f7355b1c61e8e610913ff402fedfab4cacde27385c76c83103d781e28ab2ec52",
+      "bytes": 1062581,
+      "gzip": 159342,
+      "brotli": 123052,
+      "rules": 6817,
+      "selectors": 7877,
+      "important": 611,
+      "muiTokens": 2073,
+      "unanchoredSelectors": 1863,
+      "unanchoredByKind": {
+        "mui": 65,
+        "global class": 1757,
+        "element, :root or attribute only": 41
+      },
+      "atRules": {
+        "charset": 1,
+        "layer": 8,
+        "keyframes": 73,
+        "media": 415,
+        "supports": 7,
+        "container": 11,
+        "-ms-keyframes": 1,
+        "-moz-keyframes": 1,
+        "-webkit-keyframes": 4,
+        "-o-keyframes": 1,
+        "property": 1,
+        "font-face": 1
+      },
+      "layers": {
+        "atRules": 8,
+        "names": [
+          "vanguard.defaults",
+          "vanguard.preset",
+          "vanguard.config"
+        ],
+        "rulesInLayers": 8
+      },
+      "collidingClassTokens": 2,
+      "collisions": [
+        {
+          "token": "container_9N",
+          "modules": [
+            "dist/index-LocationCardSource.module.scss.js",
+            "dist/index-RichTextEditor.module.scss.js"
+          ]
+        },
+        {
+          "token": "hr_yd",
+          "modules": [
+            "dist/index-LocalVisibilityVsCompetitorsContent.module.scss.js",
+            "dist/index-WebReputationVsCompetitors.module.scss.js"
+          ]
+        }
+      ],
+      "moduleMaps": 434,
+      "unanchoredGlobalClassesTop": [
+        "video-js 240",
+        "date-range-picker-dropdown 178",
+        "rc-modal 172",
+        "modal-content 129",
+        "rc-text 122",
+        "modalRoot 91",
+        "modal-fullscreen 77",
+        "modal-content-wrapper 68",
+        "modalRoot-window-controls 68",
+        "vjs-icon-placeholder 65",
+        "modal-footer 62",
+        "rdrDayNumber 61",
+        "modal-header 54",
+        "modal-body 52",
+        "modal-compact 52",
+        "vjs-volume-panel 42",
+        "vjs-menu 41",
+        "Cropper-modal 40",
+        "modal-compact-enabled 36",
+        "vjs-volume-control 34",
+        "lineChart-container 33",
+        "rdrEndEdge 33",
+        "rdrStartEdge 33",
+        "modal-stacked 30",
+        "SplitView-resize-handle 29",
+        "Tag-container 29",
+        "rdrDayToday 28",
+        "apexchartsrcLineChart 27",
+        "rdrInRange 27",
+        "modalRoot-window-expanded 26",
+        "ToggleButtonGroup-segmented 26",
+        "cropper-point 25",
+        "modal-footer-buttons 25",
+        "rdrDay 24",
+        "modal-stack-activate 23",
+        "CropperBase-container 22",
+        "modalRoot-stacked 21",
+        "rdrDayDisabled 21",
+        "vjs-no-flex 21",
+        "ToggleButtonGroup-container 20"
+      ]
+    }
+  ]
+}

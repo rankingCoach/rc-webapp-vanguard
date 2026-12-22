@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "tsx src/index.ts",
+    "start": "node ../scripts/vanguard-cli.js mcp",
+    "start:legacy-ts": "tsx src/index.ts",
     "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "gen:mcp-context": "node scripts/generate-component-context.mjs",

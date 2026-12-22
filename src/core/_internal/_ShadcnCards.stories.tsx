@@ -2,6 +2,7 @@ import { DashboardCard } from '@common/DashboardCard/DashboardCard';
 import { HoverableCard } from '@common/HoverableCard/HoverableCard';
 import { ReviewCard } from '@common/ReviewCard/ReviewCard';
 import type { StoryObj } from '@storybook/react-vite';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { ActionBar } from '@vanguard/ActionBar/ActionBar';
 import { expect, waitFor, within } from 'storybook/test';
 
@@ -58,11 +59,10 @@ const setup = (look: '' | 'default') => () => {
     sheet.ownerNode.dataset.viteDevId?.endsWith('/.storybook/theming.css'),
   );
   if (!hostTheme) throw new Error('Storybook host theme stylesheet is missing');
-  const previouslyDisabled = hostTheme.disabled;
-  if (look === 'default') hostTheme.disabled = true;
+  const restoreTheme = look === 'default' ? withoutStorybookTheme() : undefined;
   document.body.setAttribute(name, look);
   return () => {
-    hostTheme.disabled = previouslyDisabled;
+    restoreTheme?.();
     if (previous === null) document.body.removeAttribute(name);
     else document.body.setAttribute(name, previous);
   };

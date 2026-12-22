@@ -65,8 +65,9 @@ codereview_FE.md
 codereview_BE.md
 codereview.md
 
-# Agent docs: build output of scripts/generate-agent-docs.mjs (shipped in the tarball, not committed)
+# Agent docs and the agent skill: build output of scripts/generate-agent-docs.mjs (shipped in the tarball, not committed)
 /docs/
+/skills/vanguard/SKILL.md
 __pycache__/
 
 # Build metadata for gates (module graph), never packed

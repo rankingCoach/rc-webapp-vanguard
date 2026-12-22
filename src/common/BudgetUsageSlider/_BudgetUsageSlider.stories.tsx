@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -51,11 +52,10 @@ const hostless = (theme: 'light' | 'dark'): Story => ({
       item.ownerNode.dataset.viteDevId?.endsWith('/.storybook/theming.css'),
     );
     if (!sheet) throw new Error('Missing Storybook host theme');
-    const disabled = sheet.disabled;
-    sheet.disabled = true;
+    const restoreTheme = withoutStorybookTheme();
     document.body.setAttribute('data-design-language', 'default');
     return () => {
-      sheet.disabled = disabled;
+      restoreTheme();
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
     };
