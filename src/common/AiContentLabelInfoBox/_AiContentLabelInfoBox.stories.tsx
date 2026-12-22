@@ -31,3 +31,26 @@ export const Classic: Story = {
   },
 };
 export const DesignLanguage: Story = { ...Classic, beforeEach: look(true), globals: { theme: 'dark' } };
+
+/** The empty attribute keeps the classic box; the borderless strip is the default look's only. */
+export const DesignLanguageKeepsTheClassicBox: Story = {
+  beforeEach: look(true),
+  play: async ({ canvasElement }) => {
+    const { body } = document;
+    const box = canvasElement.querySelector<HTMLElement>('[data-testid="info-box-content"]')!;
+    const read = () => {
+      const css = getComputedStyle(box);
+      return Object.fromEntries(
+        [...css].filter((name) => !name.startsWith('--')).map((name) => [name, css.getPropertyValue(name)]),
+      );
+    };
+    const designLanguage = read();
+    body.removeAttribute('data-design-language');
+    await expect(designLanguage).toEqual(read());
+    await expect(box).toHaveStyle({ borderTopWidth: '1px', boxShadow: 'none', backdropFilter: 'none' });
+    await expect(getComputedStyle(box).borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+
+    body.setAttribute('data-design-language', 'default');
+    await expect(getComputedStyle(box).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+  },
+};

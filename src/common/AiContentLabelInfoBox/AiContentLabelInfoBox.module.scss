@@ -6,10 +6,10 @@
   background: var(--fn-bg-surface);
 }
 
-// Design language (GST-25, GST-14B notice): no bordered box; a strip in the control fill of its ground, glass on the
-// cloud and tinted inside a card or drawer, radius 12.
+// Default look only (GST-25, GST-14B notice): no bordered box; a strip in the control fill of its ground, glass on the
+// cloud and tinted inside a card or drawer, radius 12. The empty attribute keeps the classic box, as InfoBox does.
 .infoBox.infoBox [data-testid="info-box-content"] {
-  @include design-language {
+  @include default-look {
     border-color: transparent;
     border-radius: var(--dl-r-md);
     background: var(--dl-control-fill);

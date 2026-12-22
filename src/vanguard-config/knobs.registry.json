@@ -2348,7 +2348,7 @@
         {
           "var": "--fn-bg-surface",
           "file": "src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss",
-          "selector": "body[data-design-language] .infoBox.infoBox [data-testid=info-box-content]",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]",
           "property": "background"
         }
       ]
