@@ -68,10 +68,18 @@ export const InfoBoxInkAndBorder: Story = {
         glyphs: glyphs().map((glyph) => getComputedStyle(glyph!).fill),
       };
     });
-    expect(styles.designLanguageLight.border[0]).toBe('0px');
-    expect(styles.designLanguageDark.border[0]).toBe('0px');
-    expect(styles.designLanguageLight.titleHeight).toBe('21px');
-    expect(styles.designLanguageDark.titleHeight).toBe('21px');
+    // The empty attribute keeps the classic notice: its colours come from the host theme only, so without one there is no
+    // border, the glyphs have no fill and the texts take the inherited colour.
+    const classic = { border: '0px', titleHeight: '28px', glyph: 'none' };
+    const read = ({ border, titleHeight, glyphs }: typeof styles.designLanguageLight) => ({
+      border: border[0],
+      titleHeight,
+      glyph: [...new Set(glyphs)].join(),
+    });
+    expect(read(styles.designLanguageLight)).toEqual(classic);
+    expect(read(styles.designLanguageDark)).toEqual(classic);
+    expect(styles.designLanguageLight.descriptionInk).toBe('rgb(0, 0, 0)');
+    expect(styles.designLanguageDark.descriptionInk).toBe('rgb(255, 255, 255)');
     expect(styles.defaultLookLight).toEqual({
       border: ['1px', 'oklch(0.922 0 0)'],
       titleHeight: '20px',

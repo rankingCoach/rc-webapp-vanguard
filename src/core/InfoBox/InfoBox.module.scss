@@ -78,8 +78,10 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   }
 }
 
+// The notice look (a borderless strip, a bare tone glyph, buttons on the text's line) is the default look's only: the empty
+// attribute keeps the classic box (review point 28 "Notices (InfoBox)", parked).
 .InfoBoxComponent {
-  @include design-language {
+  @include default-look {
     box-sizing: border-box;
     min-height: var(--vgk-info-box-min-height, 0);
     padding: var(--vgk-info-box-padding, #{$x1} #{$x1} #{$x1} #{$x1_5});

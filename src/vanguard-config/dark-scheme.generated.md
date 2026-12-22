@@ -86,7 +86,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `toggleButtonGroup.labelInk` | `--vgk-toggle-button-group-label-ink` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverInk` | `--vgk-toggle-button-group-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
 
-## Fixed by design: knobs (25)
+## Fixed by design: knobs (27)
 
 | Knob | Reason |
 | --- | --- |
@@ -95,6 +95,8 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.shDark` | The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes. |
 | `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
 | `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
+| `infoBox.dismissFill` | classic notice colour, one value in both schemes; only default-look rules read the knob |
+| `infoBox.dismissHoverFill` | classic notice colour, one value in both schemes; only default-look rules read the knob |
 | `alert.infoIconInk` | classic alert colour, one value in both schemes; only default-look rules read the knob |
 | `menu.itemFocusFill` | The existing menu item uses the same legacy keyboard focus tint in both schemes. |
 | `switch.checkedFill` | classic switch colour, one value in both schemes; only default-look rules read the knob |

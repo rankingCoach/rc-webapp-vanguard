@@ -31,6 +31,10 @@ All notable changes to this project will be documented in this file. See [standa
 * **Alert:** `data-design-language=""` no longer restyles the alert. It is the classic one: a coloured box with a 1px border
   and 2px corners, bold 16px text in the tone's colour and no icon. The `alert.*` knobs now act in the default look only.
   Classic and the default look are unchanged.
+* **InfoBox:** `data-design-language=""` no longer restyles the notice. It is the classic one: a box with a 1px border and
+  16px corners and no fill, the icon in its circle (a triangle for `warn`), a 16px / 500 title, 14px / 24px text, and the
+  buttons below the text, also on phones. The `infoBox.*` knobs, `infoBox.toneGlyphOnly` included, now act in the default
+  look only. Classic and the default look are unchanged.
 * **CheckBox:** `data-design-language=""` no longer restyles the checkbox. It is the classic one: a 20px box (it was 18px)
   with 4px corners, the theme's border and fill colours, and no focus ring: keyboard focus changes only the border and fill
   colour. The `checkBox.*` knobs now act in the default look only. Classic and the default look are unchanged.

@@ -4536,7 +4536,7 @@
       "kind": "token",
       "var": "--vgk-info-box-min-height",
       "classic": "auto",
-      "designLanguage": "48px",
+      "designLanguage": "auto",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss",
         "classicFallback": "0"
@@ -4550,10 +4550,11 @@
       "kind": "token",
       "var": "--vgk-info-box-padding",
       "classic": "#{$x1} #{$x1} #{$x1} #{$x1_5}",
-      "designLanguage": "12px 16px",
+      "designLanguage": "#{$x1} #{$x1} #{$x1} #{$x1_5}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "12px 16px"
     },
     {
       "id": "infoBox.borderWidth",
@@ -4562,7 +4563,7 @@
       "kind": "token",
       "var": "--vgk-info-box-border-width",
       "classic": "#{$x0_125}",
-      "designLanguage": "0",
+      "designLanguage": "#{$x0_125}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -4575,10 +4576,11 @@
       "kind": "token",
       "var": "--vgk-info-box-radius",
       "classic": "#{$x2}",
-      "designLanguage": "var(--dl-notice-radius)",
+      "designLanguage": "#{$x2}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "var(--dl-notice-radius)"
     },
     {
       "id": "infoBox.fill",
@@ -4586,10 +4588,11 @@
       "kind": "token",
       "var": "--vgk-info-box-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-notice-fill)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "var(--dl-notice-fill)"
     },
     {
       "id": "infoBox.shadow",
@@ -4598,10 +4601,11 @@
       "kind": "token",
       "var": "--vgk-info-box-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-notice-shadow)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "var(--dl-notice-shadow)"
     },
     {
       "id": "infoBox.blur",
@@ -4610,7 +4614,7 @@
       "kind": "token",
       "var": "--vgk-info-box-blur",
       "classic": "none",
-      "designLanguage": "var(--dl-notice-blur)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -4622,10 +4626,11 @@
       "kind": "token",
       "var": "--vgk-info-box-content-gap",
       "classic": "normal",
-      "designLanguage": "12px",
+      "designLanguage": "normal",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "12px"
     },
     {
       "id": "infoBox.firstLineHeight",
@@ -4635,11 +4640,12 @@
       "kind": "token",
       "var": "--vgk-info-box-first-line-height",
       "classic": "1.5rem",
-      "designLanguage": "21px",
+      "designLanguage": "1.5rem",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss",
         "classicFallback": "#{$x3 + $x0_5}"
-      }
+      },
+      "default": "21px"
     },
     {
       "id": "infoBox.iconSize",
@@ -4648,7 +4654,7 @@
       "kind": "token",
       "var": "--vgk-info-box-icon-size",
       "classic": "16px",
-      "designLanguage": "18px",
+      "designLanguage": "16px",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -4660,10 +4666,11 @@
       "kind": "token",
       "var": "--vgk-info-box-body-column-gap",
       "classic": "normal",
-      "designLanguage": "12px",
+      "designLanguage": "normal",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "12px"
     },
     {
       "id": "infoBox.bodyRowGap",
@@ -4671,10 +4678,11 @@
       "kind": "token",
       "var": "--vgk-info-box-body-row-gap",
       "classic": "normal",
-      "designLanguage": "10px",
+      "designLanguage": "normal",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "10px"
     },
     {
       "id": "infoBox.titleSpacing",
@@ -4683,10 +4691,11 @@
       "kind": "token",
       "var": "--vgk-info-box-title-spacing",
       "classic": "0",
-      "designLanguage": "-8px",
+      "designLanguage": "0",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "-8px"
     },
     {
       "id": "infoBox.titleWeight",
@@ -4695,7 +4704,7 @@
       "kind": "token",
       "var": "--vgk-info-box-title-weight",
       "classic": "500",
-      "designLanguage": "600",
+      "designLanguage": "500",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -4708,10 +4717,11 @@
       "kind": "token",
       "var": "--vgk-info-box-title-font-size",
       "classic": "#{$x2}",
-      "designLanguage": "14px",
+      "designLanguage": "#{$x2}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "14px"
     },
     {
       "id": "infoBox.titleLineHeight",
@@ -4720,7 +4730,7 @@
       "kind": "token",
       "var": "--vgk-info-box-title-line-height",
       "classic": "calc(#{$x4} - #{$x0_5})",
-      "designLanguage": "21px",
+      "designLanguage": "calc(#{$x4} - #{$x0_5})",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -4763,10 +4773,11 @@
       "kind": "token",
       "var": "--vgk-info-box-description-font-size",
       "classic": "#{$x1_75}",
-      "designLanguage": "14px",
+      "designLanguage": "#{$x1_75}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "14px"
     },
     {
       "id": "infoBox.descriptionLineHeight",
@@ -4775,10 +4786,11 @@
       "kind": "token",
       "var": "--vgk-info-box-description-line-height",
       "classic": "#{$x3}",
-      "designLanguage": "21px",
+      "designLanguage": "#{$x3}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "21px"
     },
     {
       "id": "infoBox.actionsInset",
@@ -4787,10 +4799,11 @@
       "kind": "token",
       "var": "--vgk-info-box-actions-inset",
       "classic": "#{$x2}",
-      "designLanguage": "0",
+      "designLanguage": "#{$x2}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "0"
     },
     {
       "id": "infoBox.actionsGap",
@@ -4799,10 +4812,11 @@
       "kind": "token",
       "var": "--vgk-info-box-actions-gap",
       "classic": "#{$x1}",
-      "designLanguage": "0.5rem",
+      "designLanguage": "#{$x1}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "0.5rem"
     },
     {
       "id": "infoBox.dismissFill",
@@ -4811,11 +4825,13 @@
       "kind": "token",
       "var": "--vgk-info-box-dismiss-fill",
       "classic": "rgba(185, 197, 216, 0.25)",
-      "designLanguage": "transparent",
+      "designLanguage": "rgba(185, 197, 216, 0.25)",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "cobrandVar": "--button-muted-background-color"
+      "cobrandVar": "--button-muted-background-color",
+      "default": "transparent",
+      "darkFixed": "classic notice colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "infoBox.dismissHoverFill",
@@ -4824,11 +4840,13 @@
       "kind": "token",
       "var": "--vgk-info-box-dismiss-hover-fill",
       "classic": "rgba(185, 197, 216, 0.16)",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "rgba(185, 197, 216, 0.16)",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "cobrandVar": "--button-muted-hover-background-color"
+      "cobrandVar": "--button-muted-hover-background-color",
+      "default": "var(--dl-tint)",
+      "darkFixed": "classic notice colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "infoBox.mobileButtonPaddingY",
@@ -4837,10 +4855,11 @@
       "kind": "token",
       "var": "--vgk-info-box-mobile-button-padding-y",
       "classic": "#{$x1_5}",
-      "designLanguage": "1rem",
+      "designLanguage": "#{$x1_5}",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "1rem"
     },
     {
       "id": "infoBox.mobileButtonHeight",
@@ -4849,10 +4868,11 @@
       "kind": "token",
       "var": "--vgk-info-box-mobile-button-height",
       "classic": "0",
-      "designLanguage": "48px",
+      "designLanguage": "0",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "default": "48px"
     },
     {
       "id": "infoBox.toneGlyphOnly",
@@ -4860,11 +4880,12 @@
       "standaloneReason": "preset-only",
       "kind": "behaviour",
       "classic": false,
-      "designLanguage": true,
+      "designLanguage": false,
       "source": {
         "file": "src/core/InfoBox/InfoBox.tsx",
         "match": "useVanguardBehaviour('infoBox.toneGlyphOnly')"
-      }
+      },
+      "default": true
     },
     {
       "id": "alert.gap",
