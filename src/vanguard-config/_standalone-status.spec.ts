@@ -24,20 +24,6 @@ const sassAnchors = new Set([
   'text.helpFontSize',
   'text.helpLineHeight',
   'text.helpTightLineHeight',
-  'drawer.layoutGap',
-  'textEditDrawer.titleLineHeight',
-  'textEditDrawer.descriptionFontSize',
-  'textEditDrawer.descriptionLineHeight',
-  'textEditDrawer.bodyGap',
-  'textEditDrawer.bodyPadding',
-  'textEditDrawer.restorePaddingY',
-  'textEditDrawer.restorePaddingX',
-  'textEditDrawer.restoreFontSize',
-  'textEditDrawer.actionPaddingY',
-  'textEditDrawer.actionPaddingX',
-  'textEditDrawer.actionFontSize',
-  'textEditDrawer.mobileBodyPadding',
-  'textEditDrawer.mobileActionPaddingY',
   'infoBox.padding',
   'infoBox.borderWidth',
   'infoBox.radius',
@@ -201,7 +187,7 @@ describe('standalone knob status', () => {
     }
     expect(invalid).toEqual([]);
     expect(actualSass.sort()).toEqual([...sassAnchors, ...Object.keys(legacyExpressions)].sort());
-    expect(actualSass).toHaveLength(44);
+    expect(actualSass).toHaveLength(30);
   });
 
   test('the release gate includes the standalone Chromium project', () => {

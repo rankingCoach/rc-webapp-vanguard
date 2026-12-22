@@ -20,60 +20,6 @@
   "modal.closeButtonOpacity": {
     "opacity": "1"
   },
-  "textEditDrawer.minHeight": {
-    "min-height": "0"
-  },
-  "textEditDrawer.maxWidth": {
-    "max-width": "none"
-  },
-  "textEditDrawer.titlePadding": {
-    "padding": "0"
-  },
-  "textEditDrawer.descriptionPadding": {
-    "padding": "0"
-  },
-  "textEditDrawer.restoreMinHeight": {
-    "min-height": "0"
-  },
-  "textEditDrawer.footerPosition": {
-    "position": "static"
-  },
-  "textEditDrawer.footerDirection": {
-    "flex-direction": "row"
-  },
-  "textEditDrawer.footerGap": {
-    "gap": "normal"
-  },
-  "textEditDrawer.footerPadding": {
-    "padding": "0"
-  },
-  "textEditDrawer.footerBorder": {
-    "border-top": "none"
-  },
-  "textEditDrawer.footerFill": {
-    "background": "transparent"
-  },
-  "textEditDrawer.actionMinHeight": {
-    "min-height": "0"
-  },
-  "textEditDrawer.cancelFill": {
-    "background-color": "transparent"
-  },
-  "textEditDrawer.mobileWidth": {
-    "width": "auto"
-  },
-  "textEditDrawer.mobileTitlePadding": {
-    "padding": "0"
-  },
-  "textEditDrawer.mobileDescriptionPadding": {
-    "padding": "0"
-  },
-  "textEditDrawer.mobileFooterPadding": {
-    "padding": "0"
-  },
-  "textEditDrawer.mobileActionMinHeight": {
-    "min-height": "0"
-  },
   "infoBox.fill": {
     "background": "transparent"
   },

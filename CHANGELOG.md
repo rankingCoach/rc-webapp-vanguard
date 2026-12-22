@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file. See [standa
   confirm, accept and error dialogs are at most 480px wide. `ModalFooter` `buttonsPosition` no longer moves the actions.
   Under `data-design-language=""` the confirm button is no longer solid red and `LoadingModal` shows its animated picture
   again; both stay in the default look.
+* **Drawer:** the classic look now has the design-language drawer: 24px inner corners, a softer veil and shadow, and a
+  32px close button at the top right instead of a row of its own at the top left, so content starts 40px higher. A title
+  leaves room for the button. Below 768px the drawer takes the whole screen without rounded corners. Inside
+  `DrawerLayout` the drawer drops its own header row and 40px 48px inset, and the footer sits at the bottom.
+* **TextEditDrawer:** the classic look now has the design-language layout: a 20px title, a small "Restore to default"
+  button, and a footer at the bottom with Cancel left of Save (40px buttons, 48px on phones). The input is unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

@@ -154,7 +154,7 @@ function distinguishingValues(property: string, input: string) {
   if (/background-image/.test(property)) values.push('linear-gradient(rgb(1 93 227), transparent)');
   if (/filter/.test(property)) values.push('blur(9px)');
   if (/display|flex|grid|align|justify|place|position|overflow|visibility/.test(property)) {
-    values.push('block', 'absolute', 'row-reverse', 'center', 'end');
+    values.push('block', 'absolute', 'row-reverse', 'column', 'center', 'end');
   }
   if (/transform/.test(property)) values.push('scale(1.05)', '97deg');
   if (/opacity|line-height/.test(property) || input.includes('%')) values.push('0.37', '37%');

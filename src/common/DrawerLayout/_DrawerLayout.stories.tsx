@@ -137,11 +137,16 @@ export const DesignLanguageWithoutFooter: Story = {
   },
 };
 
-/** Switch off: the same content in Vanguard's square paper with its 40 / 48 px inset (callers branch before this). */
+/** No look attribute: the same drawer, with the round X (classic carries the accepted drawer look since 5.0). */
 export const SwitchOff: Story = {
   render: () => <OpenOnMount withFooter={true} width={'medium'} />,
   play: async () => {
-    const { paper } = await shellIsReady();
-    await expect(getComputedStyle(paper).borderTopLeftRadius).toBe('0px');
+    const { drawer, paper } = await shellIsReady();
+    await expect(getComputedStyle(paper).borderTopLeftRadius).toBe('24px');
+    await expect(drawer.parentElement).toHaveStyle({ padding: '0px', boxSizing: 'border-box' });
+    await expect(Math.round(drawer.getBoundingClientRect().height)).toBe(window.innerHeight);
+    const close = getComputedStyle(within(drawer).getByTestId('drawer-close_button'));
+    await waitFor(() => expect([close.width, close.height, close.borderRadius]).toEqual(['32px', '32px', '50%']));
+    await expect(close.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   },
 };

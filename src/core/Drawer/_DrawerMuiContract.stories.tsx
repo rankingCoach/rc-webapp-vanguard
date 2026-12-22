@@ -147,7 +147,9 @@ export const PaperSurfaceAndBackdropPaint: Story = {
 
     const backdrop = getBackdrop() as HTMLElement;
     await expect(root).toContainElement(backdrop);
-    await expect(getComputedStyle(backdrop).backgroundColor).toBe('rgba(0, 0, 0, 0.5)');
+    await expect(getComputedStyle(backdrop).backgroundColor).toBe(
+      resolveColor('color-mix(in srgb, light-dark(#263349, #090d17) 38%, transparent)'),
+    );
     await waitFor(() => expect(getComputedStyle(backdrop).opacity).toBe('1'), SETTLE);
     const b = backdrop.getBoundingClientRect();
     await expect(Math.round(b.height)).toBe(window.innerHeight);
@@ -243,8 +245,8 @@ export const PersistentDockedNoModal: Story = {
 
     await expect(root).not.toHaveAttribute('role');
     await expect(getBackdrop()).toBeNull();
-    // docked (persistent) paper is flat: no drop shadow
-    await expect(getComputedStyle(paper).boxShadow).toBe('none');
+    // docked (persistent) paper is flat in MUI; Vanguard's drawer casts its own soft shadow
+    await expect(getComputedStyle(paper).boxShadow).toContain('0px 12px 40px 0px');
     // docked paper is still fixed to the right edge
     await expect(getComputedStyle(paper).position).toBe('fixed');
     await waitFor(

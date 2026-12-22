@@ -37,13 +37,22 @@ $dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
   }
 }
 
-// Rules that started as design language and are now the look of every preset (the modal family, 5.0). The selector always
+// Rules that started as design language and are now the look of every preset (the modal family and the drawers, 5.0). The selector always
 // matches and keeps the weight of the `design-language` mixin, so the default look's own rules still win over them.
 @mixin every-look {
   body:not([data-design-language]) &,
   #{$design-language-selector} & {
     @content;
   }
+}
+
+// The accepted look's theme-bound values for the components that carry it in every look: the host theme's colour first,
+// then a light and dark pair. The knobs fall back to them where no look attribute sets the `--dl-*` tokens.
+@mixin every-look-values($name) {
+  --#{$name}-panel-shadow: 0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent);
+  --#{$name}-focus-ring: 0 0 0 2px var(--fn-bg-surface, light-dark(#ffffff, #f6f9fc)), 0 0 0 4px var(--p500, light-dark(#006a85, #358cff)), 0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent);
+  --#{$name}-tint: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent);
+  --#{$name}-tint-hov: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent);
 }
 
 // Applies the content only in Vanguard's default look (`data-design-language="default"`).

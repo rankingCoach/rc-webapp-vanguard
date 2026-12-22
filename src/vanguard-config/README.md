@@ -5,10 +5,10 @@ Vanguard 5.0 has three looks: **classic** (Vanguard 4), **designLanguage** (the 
 optional `.vanguard/` folder. The co-brand theme CSS (`--fn-*`, `--button-*`, reseller definitions) keeps working
 unchanged and is not part of this engine.
 
-The modal family is the exception to "classic = Vanguard 4": `Modal`, its header, body and footer, and the confirm,
-accept, success and error dialogs carry the accepted design-language styling in classic too. Their knobs have that value
-as `classic`, and their rules use the `every-look` mixin (`src/styles/_design-language.scss`). The solid red confirm
-button and the ring loading dialog are the default look's only.
+The modal family and the drawers are the exceptions to "classic = Vanguard 4": `Modal`, its header, body and footer, the
+confirm, accept, success and error dialogs, `Drawer` and `TextEditDrawer` carry the accepted design-language styling in
+classic too. Their knobs have that value as `classic`, and their rules use the `every-look` mixin
+(`src/styles/_design-language.scss`). The solid red confirm button and the ring loading dialog are the default look's only.
 
 This file lives here and not under `docs/`: `/docs/` is gitignored and rebuilt by `scripts/generate-agent-docs.mjs`.
 

@@ -62,7 +62,7 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
         dialog.style.setProperty("--button-default-background-color", "initial");
         const expectedTint = document.createElement("span");
         expectedTint.hidden = true;
-        expectedTint.style.backgroundColor = "light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08))";
+        expectedTint.style.backgroundColor = "color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent)";
         dialog.append(expectedTint);
         try {
           await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe(getComputedStyle(expectedTint).backgroundColor));

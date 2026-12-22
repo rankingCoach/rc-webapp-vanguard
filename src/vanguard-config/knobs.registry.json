@@ -2527,7 +2527,7 @@
       "kind": "token",
       "var": "--vgk-drawer-paper-radius",
       "cobrand": "shape",
-      "classic": "0",
+      "classic": "1.5rem",
       "designLanguage": "var(--dl-r-2xl)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2676,10 +2676,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-paper-shadow",
-      "classic": "var(--Paper-shadow)",
+      "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
       "designLanguage": "var(--dl-sh-pop)",
       "source": {
-        "file": "src/core/Drawer/Drawer.module.scss"
+        "file": "src/core/Drawer/Drawer.module.scss",
+        "classicFallback": "var(--drawer-panel-shadow)"
       },
       "default": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
@@ -2690,7 +2691,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-veil",
-      "classic": "rgba(0, 0, 0, 0.5)",
+      "classic": "color-mix(in srgb, light-dark(#263349, #090d17) 38%, transparent)",
       "designLanguage": "var(--dl-veil)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2702,7 +2703,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-empty-close-display",
-      "classic": "flex",
+      "classic": "none",
       "designLanguage": "none",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2714,7 +2715,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-top",
-      "classic": "auto",
+      "classic": "16px",
       "designLanguage": "16px",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2726,7 +2727,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-right",
-      "classic": "auto",
+      "classic": "16px",
       "designLanguage": "16px",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2738,7 +2739,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-size",
-      "classic": "auto",
+      "classic": "32px",
       "designLanguage": "32px",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2751,7 +2752,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-radius",
-      "classic": "4px",
+      "classic": "50%",
       "designLanguage": "50%",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2765,10 +2766,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/Drawer/Drawer.module.scss"
+        "file": "src/core/Drawer/Drawer.module.scss",
+        "classicFallback": "var(--drawer-tint)"
       },
       "cobrandVar": "--button-muted-background-color",
       "default": "transparent"
@@ -2779,10 +2781,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-hover-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
       "designLanguage": "var(--dl-tint-hov)",
       "source": {
-        "file": "src/core/Drawer/Drawer.module.scss"
+        "file": "src/core/Drawer/Drawer.module.scss",
+        "classicFallback": "var(--drawer-tint-hov)"
       },
       "cobrandVar": "--button-muted-hover-background-color",
       "default": "var(--dl-tint)"
@@ -2793,10 +2796,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-focus-ring",
-      "classic": "0 0 0 2px var(--dl-accent, #006a85)",
+      "classic": "0 0 0 2px light-dark(#ffffff, #f6f9fc), 0 0 0 4px light-dark(#006a85, #358cff), 0 0 0 7px color-mix(in srgb, light-dark(#006a85, #358cff) 18%, transparent)",
       "designLanguage": "var(--dl-ring)",
       "source": {
-        "file": "src/core/Drawer/Drawer.module.scss"
+        "file": "src/core/Drawer/Drawer.module.scss",
+        "classicFallback": "var(--drawer-focus-ring)"
       }
     },
     {
@@ -2805,7 +2809,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-close-icon-size",
-      "classic": "16px",
+      "classic": "18px",
       "designLanguage": "18px",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -2990,7 +2994,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-layout-gap",
-      "classic": "#{$x1}",
+      "classic": "0",
       "designLanguage": "0",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -3002,7 +3006,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-layout-header-display",
-      "classic": "block",
+      "classic": "none",
       "designLanguage": "none",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -3014,7 +3018,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-drawer-managed-content-padding",
-      "classic": "40px 48px",
+      "classic": "0",
       "designLanguage": "0",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
@@ -3903,10 +3907,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-modal-header-close-fill",
-      "classic": "light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08))",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/Modal/Modal.scss"
+        "file": "src/core/Modal/Modal.scss",
+        "classicFallback": "var(--modal-tint)"
       },
       "cobrandVar": "--button-default-background-color",
       "default": "transparent"
@@ -3917,10 +3922,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-modal-header-close-hover-fill",
-      "classic": "light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14))",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
       "designLanguage": "var(--dl-tint-hov)",
       "source": {
-        "file": "src/core/Modal/Modal.scss"
+        "file": "src/core/Modal/Modal.scss",
+        "classicFallback": "var(--modal-tint-hov)"
       },
       "cobrandVar": "--button-default-hover-background-color",
       "default": "var(--dl-tint)"
@@ -3931,10 +3937,11 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-modal-close-fill",
-      "classic": "light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08))",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/Modal/Modal.scss"
+        "file": "src/core/Modal/Modal.scss",
+        "classicFallback": "var(--modal-tint)"
       },
       "cobrandVar": "--button-muted-background-color",
       "default": "transparent"
@@ -3945,10 +3952,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-modal-close-hover-fill",
-      "classic": "light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14))",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
       "designLanguage": "var(--dl-tint-hov)",
       "source": {
-        "file": "src/core/Modal/Modal.scss"
+        "file": "src/core/Modal/Modal.scss",
+        "classicFallback": "var(--modal-tint-hov)"
       },
       "cobrandVar": "--button-muted-hover-background-color",
       "default": "var(--dl-tint)"
@@ -3959,10 +3967,11 @@
       "standaloneReason": "no-observable-effect",
       "kind": "token",
       "var": "--vgk-modal-footer-secondary-fill",
-      "classic": "light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08))",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss",
+        "classicFallback": "var(--modal-tint)"
       },
       "cobrandVar": "--button-default-background-color",
       "default": "var(--dl-input-fill)"
@@ -3973,10 +3982,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-modal-footer-secondary-hover-fill",
-      "classic": "light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14))",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
       "designLanguage": "var(--dl-tint-hov)",
       "source": {
-        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss",
+        "classicFallback": "var(--modal-tint-hov)"
       },
       "cobrandVar": "--button-default-hover-background-color",
       "default": "var(--dl-tint)"
@@ -4054,7 +4064,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-min-height",
-      "classic": "0",
+      "classic": "100%",
       "designLanguage": "100%",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4065,7 +4075,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-max-width",
-      "classic": "none",
+      "classic": "100vw",
       "designLanguage": "100vw",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4076,7 +4086,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-title-padding",
-      "classic": "0",
+      "classic": "24px 64px 0 24px",
       "designLanguage": "24px 64px 0 24px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4088,11 +4098,10 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-title-font-size",
-      "classic": "clamp(1.75rem, 5vw, 2.5rem)",
+      "classic": "20px",
       "designLanguage": "20px",
       "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
-        "classicFallback": "clamp(var(--fluid-type-min, #{$x2}), var(--fluid-type-target, 3vw), var(--fluid-type-max, #{$x2}))"
+        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       }
     },
     {
@@ -4101,7 +4110,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-title-line-height",
-      "classic": "clamp(calc(var(--fluid-type-min) + #{$x1}), var(--fluid-type-target, 3vw), calc(var(--fluid-type-max) + #{$x1}))",
+      "classic": "28px",
       "designLanguage": "28px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4113,7 +4122,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-title-ink",
-      "classic": "#263349",
+      "classic": "light-dark(#263349, #f6f9fc)",
       "designLanguage": "#263349",
       "dark": "#f6f9fc",
       "source": {
@@ -4126,7 +4135,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-description-padding",
-      "classic": "0",
+      "classic": "4px 64px 0 24px",
       "designLanguage": "4px 64px 0 24px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4138,7 +4147,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-description-font-size",
-      "classic": "#{$x2}",
+      "classic": "14px",
       "designLanguage": "14px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4150,7 +4159,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-description-line-height",
-      "classic": "calc(#{$x4} - #{$x0_5})",
+      "classic": "21px",
       "designLanguage": "21px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4162,7 +4171,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-description-ink",
-      "classic": "#506586",
+      "classic": "light-dark(#506586, #b9c5d8)",
       "designLanguage": "#506586",
       "dark": "#b9c5d8",
       "source": {
@@ -4176,7 +4185,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-body-gap",
-      "classic": "#{$x1}",
+      "classic": "8px",
       "designLanguage": "8px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4188,7 +4197,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-body-padding",
-      "classic": "#{$x2} 0",
+      "classic": "16px 24px 24px",
       "designLanguage": "16px 24px 24px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4200,7 +4209,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-restore-padding-y",
-      "classic": "#{$x1}",
+      "classic": "0.375rem",
       "designLanguage": "0.375rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4212,7 +4221,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-restore-padding-x",
-      "classic": "#{$x1_5}",
+      "classic": "0.75rem",
       "designLanguage": "0.75rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4224,7 +4233,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-restore-font-size",
-      "classic": "#{$x1_5}",
+      "classic": "0.8125rem",
       "designLanguage": "0.8125rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4235,7 +4244,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-restore-min-height",
-      "classic": "0",
+      "classic": "32px",
       "designLanguage": "32px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4246,7 +4255,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-position",
-      "classic": "static",
+      "classic": "sticky",
       "designLanguage": "sticky",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4257,7 +4266,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-direction",
-      "classic": "row",
+      "classic": "row-reverse",
       "designLanguage": "row-reverse",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4268,7 +4277,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-justify",
-      "classic": "space-between",
+      "classic": "flex-start",
       "designLanguage": "flex-start",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4279,7 +4288,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-gap",
-      "classic": "normal",
+      "classic": "8px",
       "designLanguage": "8px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4290,7 +4299,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-padding",
-      "classic": "0",
+      "classic": "16px 24px",
       "designLanguage": "16px 24px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4298,21 +4307,24 @@
     },
     {
       "id": "textEditDrawer.footerBorder",
-      "verifiedAlone": true,
+      "verifiedAlone": false,
+      "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-border",
-      "classic": "none",
+      "classic": "1px solid light-dark(#e6eaf0, #263349)",
       "designLanguage": "1px solid var(--dl-line)",
       "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
+        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
+        "classicFallback": "1px solid var(--text-edit-drawer-line)"
       }
     },
     {
       "id": "textEditDrawer.footerFill",
-      "verifiedAlone": true,
+      "verifiedAlone": false,
+      "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-footer-fill",
-      "classic": "transparent",
+      "classic": "light-dark(#ffffff, #18212f)",
       "designLanguage": "#ffffff",
       "dark": "#18212f",
       "source": {
@@ -4326,7 +4338,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-action-padding-y",
-      "classic": "#{$x2}",
+      "classic": "0.75rem",
       "designLanguage": "0.75rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4338,7 +4350,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-action-padding-x",
-      "classic": "#{$x2_5}",
+      "classic": "1rem",
       "designLanguage": "1rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4350,7 +4362,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-action-font-size",
-      "classic": "#{$x2}",
+      "classic": "0.875rem",
       "designLanguage": "0.875rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4361,7 +4373,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-action-min-height",
-      "classic": "0",
+      "classic": "40px",
       "designLanguage": "40px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4369,13 +4381,15 @@
     },
     {
       "id": "textEditDrawer.cancelFill",
-      "verifiedAlone": true,
+      "verifiedAlone": false,
+      "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-cancel-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
+        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
+        "classicFallback": "var(--text-edit-drawer-tint)"
       },
       "cobrandVar": "--button-default-background-color"
     },
@@ -4385,7 +4399,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-cancel-ink",
-      "classic": "#263349",
+      "classic": "light-dark(#263349, #f6f9fc)",
       "designLanguage": "#263349",
       "dark": "#f6f9fc",
       "source": {
@@ -4399,10 +4413,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-cancel-hover-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 14%, transparent)",
       "designLanguage": "var(--dl-tint-hov)",
       "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
+        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
+        "classicFallback": "var(--text-edit-drawer-tint-hov)"
       },
       "cobrandVar": "--button-default-hover-background-color"
     },
@@ -4412,7 +4427,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-cancel-hover-ink",
-      "classic": "#263349",
+      "classic": "light-dark(#263349, #f6f9fc)",
       "designLanguage": "#263349",
       "dark": "#f6f9fc",
       "source": {
@@ -4425,7 +4440,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-width",
-      "classic": "auto",
+      "classic": "100vw",
       "designLanguage": "100vw",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4436,7 +4451,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-title-padding",
-      "classic": "0",
+      "classic": "16px 56px 0 16px",
       "designLanguage": "16px 56px 0 16px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4447,7 +4462,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-description-padding",
-      "classic": "0",
+      "classic": "4px 56px 0 16px",
       "designLanguage": "4px 56px 0 16px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4459,7 +4474,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-body-padding",
-      "classic": "#{$x2} 0",
+      "classic": "16px 16px 24px",
       "designLanguage": "16px 16px 24px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4470,7 +4485,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-footer-padding",
-      "classic": "0",
+      "classic": "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
       "designLanguage": "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4482,7 +4497,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-action-padding-y",
-      "classic": "#{$x1_5}",
+      "classic": "1rem",
       "designLanguage": "1rem",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
@@ -4493,7 +4508,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-text-edit-drawer-mobile-action-min-height",
-      "classic": "0",
+      "classic": "48px",
       "designLanguage": "48px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"

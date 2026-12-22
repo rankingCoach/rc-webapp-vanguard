@@ -4,6 +4,7 @@
 // The drawer shell (sweep P25, SWP-52): the paper's own surface, a column as high as the paper; the body grows and the
 // footer stays pinned at the bottom of the paper's scroller (Vanguard's `drawer_` grid scrolls).
 .drawer {
+  @include every-look-values(drawer);
   @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
@@ -69,6 +70,29 @@
 
   :global(button) {
     @include tinted-icon-button;
+
+    // The same round X without a look attribute, where `tinted-icon-button` does not apply.
+    body:not([data-design-language]) & {
+      --muted-fill: transparent;
+      --muted-fill-hover: transparent;
+      box-sizing: border-box;
+      width: $x4;
+      min-width: $x4;
+      height: $x4;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--drawer-tint);
+
+      &:hover:not(:disabled) {
+        background: var(--drawer-tint-hov);
+      }
+
+      &:focus-visible {
+        // Forced colors removes the shadow and paints this outline.
+        outline: 2px solid transparent;
+        box-shadow: var(--drawer-focus-ring);
+      }
+    }
 
     @include design-language {
       @media (forced-colors: active) {
