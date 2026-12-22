@@ -1,5 +1,6 @@
 import postcss from 'postcss';
 import registry from '../src/vanguard-config/knobs.registry.json';
+import { isLookToken, lookTokenPrefixes } from './look-tokens.mjs';
 import {
   type Sheet,
   type Selector,
@@ -179,7 +180,7 @@ export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting
       // Some states have their own reseller-first paint. The broader knob does not set that theme value.
       const outer = outerVariable(rule.value);
       if (outer && themeVars.has(outer)) return [];
-      if (outer?.startsWith('--dl-')) {
+      if (isLookToken(outer, lookTokenPrefixes(registry))) {
         const role = scopes.findLast((scope) => scope.has(outer))?.get(outer) ?? defaults.get(outer);
         if (role && themeVars.has(outerVariable(role) ?? '')) return [];
       }

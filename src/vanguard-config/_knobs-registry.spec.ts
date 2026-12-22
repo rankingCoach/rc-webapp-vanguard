@@ -51,14 +51,14 @@ type Registry = {
     presence: 'designLanguage' | 'default' | 'classic' | null;
     absent?: 'designLanguage' | 'default' | 'classic' | null;
   };
-  namespaces: Record<string, { strict: boolean; named: boolean } | string>;
+  namespaces: Record<string, { strict: boolean; named: boolean; lookTokens?: string } | string>;
   componentScoped: Record<string, { setBy: string } | string>;
   components: Record<string, { propsType: string; module: string }>;
   knobs: Knob[];
 };
 const registry = readRegistry(root) as Registry;
 const namespaces = Object.entries(registry.namespaces).filter(
-  (e): e is [string, { strict: boolean; named: boolean }] => !e[0].startsWith('$'),
+  (e): e is [string, { strict: boolean; named: boolean; lookTokens?: string }] => !e[0].startsWith('$'),
 );
 const namespaceOf = (name: string) => namespaces.find(([prefix]) => name.startsWith(prefix));
 const knobs = registry.knobs;
@@ -122,14 +122,16 @@ describe('knob registry', () => {
     (_id, k) => {
       const ns = namespaceOf(k.var!);
       expect(ns, `${k.var} must start with one of ${namespaces.map(([p]) => p)}`).toBeDefined();
-      // named namespaces (--vgk-) derive the name from the id; others (--dl-) keep the existing name
-      if (ns![1].named) expect(k.var).toBe(`${ns![0]}${kebab(k.id)}`);
+      // named namespaces (--vgk-) derive the name from the id; others (--dl-) keep the existing name; a look-token
+      // namespace also fixes the id's prefix (`role.*`, `ground.*`)
+      if (ns![1].named) expect(k.var).toBe(`--vgk-${kebab(k.id)}`);
+      if (ns![1].named && ns![1].lookTokens) expect(k.id.startsWith(`${ns![1].lookTokens}.`), k.id).toBe(true);
       if (k.overlayOnly !== undefined) {
         // no Sass declaration: the registry overlay column is its only source
         expect(k.source.file).toBe(REGISTRY);
         expect([k.classic, k.designLanguage, typeof k.default]).toEqual([UNSET, UNSET, 'string']);
       } else if (k.classic === UNSET) {
-        expect(ns![1].named, 'only existing names (--dl-*) may be unset in classic').toBe(false);
+        expect(ns![1].lookTokens, 'only look-token namespaces may be unset in classic').toBeTruthy();
         expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
       } else {
         const { classicFallback } = k.source;
@@ -212,7 +214,10 @@ describe('knob registry', () => {
   test('every component-scoped variable is set by its setBy file and read in src', () => {
     const all = sourceFiles('src').map(read).join('\n');
     const problems = scoped
-      .filter(([name, { setBy }]) => !setBy.startsWith('src/') || !read(setBy).includes(`${name}:`) || !all.includes(`var(${name}`))
+      .filter(
+        ([name, { setBy }]) =>
+          !setBy.startsWith('src/') || !read(setBy).includes(`${name}:`) || !all.includes(`var(${name}`),
+      )
       .map(([name, { setBy }]) => `${name} (${setBy})`);
     expect(problems).toEqual([]);
     expect(scoped.length).toBe(7);

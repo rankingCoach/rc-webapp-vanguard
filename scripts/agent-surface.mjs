@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCss, splitSelectors } from './agent-theme.mjs';
 import { hostReach } from './layer-css.mjs';
+import { isLookToken, lookTokenPrefixes } from './look-tokens.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PKG = '@rankingcoach/vanguard';
@@ -207,7 +208,7 @@ export const themeFacts = (root = ROOT) => {
   const knobs = Array.isArray(registry.knobs) ? registry.knobs : Object.values(registry.knobs ?? {});
   const overlay = Object.values(registry.overlays ?? {}).find((o) => o && typeof o === 'object' && o.preset === 'default');
   const roles = knobs
-    .filter((k) => k.kind === 'token' && typeof k.var === 'string' && k.var.startsWith('--dl-'))
+    .filter((k) => k.kind === 'token' && isLookToken(k.var, lookTokenPrefixes(registry)))
     .map((k) => ({
       id: k.id,
       var: k.var,

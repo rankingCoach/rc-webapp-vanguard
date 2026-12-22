@@ -276,10 +276,10 @@ export const firstTokens = (usage) =>
     .map(([v, n]) => ({ var: v, dependants: n }));
 
 /** Co-brand variables, wrapped: the role tokens that read one are named, knobs only counted. */
-const cobrandLines = (cobrand) => {
+const cobrandLines = (cobrand, roleVars) => {
   if (!cobrand.length) return [];
   const items = cobrand.map((c) => {
-    const roles = c.readers.filter((r) => r.startsWith('--dl-'));
+    const roles = c.readers.filter((r) => roleVars.has(r));
     const knobs = c.readers.length - roles.length;
     return `${c.var} (${[...roles, ...(knobs ? [`${knobs} knob${knobs > 1 ? 's' : ''}`] : [])].join(', ')})`;
   });
@@ -374,7 +374,7 @@ export const buildHostTheme = ({ css, theme, facts }) => {
         ]
       : []),
     '',
-    ...cobrandLines(theme.cobrand ?? []),
+    ...cobrandLines(theme.cobrand ?? [], new Set(theme.roles.map((r) => r.var))),
     facts.knobs
       ? `Component knobs (--vgk-*) go into the same block; ${facts.knobs.file} (beside this file) lists all ${facts.knobs.count} per component with the default look's values.`
       : `Component knobs (--vgk-*) go into the same block; their names are VANGUARD_TOKEN_KNOBS of ${facts.configEntry ?? facts.name}.`,

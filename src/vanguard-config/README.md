@@ -50,6 +50,9 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
    4.x text. Unset = classic, computed on the element itself as before. The default look sets the token on the switch
    element in `@layer vanguard.defaults`. Names: `--vgk-<component>-<thing>` (strict: every `--vgk-*` in `src` must be
    registered), or an existing name from a registered namespace such as the design language's `--dl-*`, kept as is.
+   Look tokens live in the namespaces the registry flags with `lookTokens` (`--vgk-role-*` with ids `role.*`,
+   `--vgk-ground-*` with ids `ground.*`, and for now `--dl-*`): unset in classic, declared only under the switch; no other
+   namespace may be unset in classic.
    The 84 `--dl-*` tokens of the design language (`design-language-tokens` + `cloud-ground` of
    `src/styles/_design-language.scss`) are knobs with `classic: "unset"`: classic never declares them, the default look
    declares them on `body[data-design-language]`. A gate compiles those mixins and requires the same 84 values.

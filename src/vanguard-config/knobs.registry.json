@@ -26,14 +26,25 @@
     }
   },
   "namespaces": {
-    "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. the design language's --dl-*) may be registered as knobs without renaming, other mentions are allowed.",
+    "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. the design language's --dl-*) may be registered as knobs without renaming, other mentions are allowed. named: the var is the prefix's `--vgk-` + kebab(id). lookTokens: look tokens, unset in classic and declared only under the switch; their ids start with `<lookTokens>.` (role.*, ground.*); the only namespaces whose knobs may be unset in classic.",
+    "--vgk-role-": {
+      "strict": true,
+      "named": true,
+      "lookTokens": "role"
+    },
+    "--vgk-ground-": {
+      "strict": true,
+      "named": true,
+      "lookTokens": "ground"
+    },
     "--vgk-": {
       "strict": true,
       "named": true
     },
     "--dl-": {
       "strict": false,
-      "named": false
+      "named": false,
+      "lookTokens": "dl"
     }
   },
   "componentScoped": {

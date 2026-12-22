@@ -21,6 +21,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cobrand from '../src/vanguard-config/cobrand-vars.json' with { type: 'json' };
+import { isLookToken, lookTokenPrefixes } from './look-tokens.mjs';
+
+export { lookTokenPrefixes };
 
 export const DIR = 'src/vanguard-config';
 export const REGISTRY = `${DIR}/knobs.registry.json`;
@@ -33,7 +36,7 @@ const themeVars = new Set(cobrand.vars);
 const isThemeVar = (name) => themeVars.has(name) || (name.endsWith('-rgb') && themeVars.has(name.slice(0, -4)));
 
 /** Follow shared role references before continuing with a var() fallback. Keep repeated theme reads in order. */
-export const orderedRoleThemeReads = (definitions) => {
+export const orderedRoleThemeReads = (definitions, prefixes) => {
   const reads = (name, seen = new Set()) => {
     if (isThemeVar(name)) return [name];
     if (seen.has(name)) return [];
@@ -43,7 +46,7 @@ export const orderedRoleThemeReads = (definitions) => {
     return [...value.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\bvar\(\s*(--[\w-]+)/gi)]
       .flatMap(([, reference]) => reference ? reads(reference, next) : []);
   };
-  return Object.fromEntries([...definitions.keys()].filter((name) => name.startsWith('--dl-')).sort()
+  return Object.fromEntries([...definitions.keys()].filter((name) => isLookToken(name, prefixes)).sort()
     .map((name) => [name, reads(name)]));
 };
 
@@ -280,10 +283,11 @@ const renderDarkDocs = (registry) => {
 
 const renderRoleThemeReads = (registry) => {
   const tokens = changed(registry.knobs.filter((knob) => knob.kind === 'token'));
-  const light = orderedRoleThemeReads(new Map(tokens.map((knob) => [knob.var, knobValue(knob)])));
+  const prefixes = lookTokenPrefixes(registry);
+  const light = orderedRoleThemeReads(new Map(tokens.map((knob) => [knob.var, knobValue(knob)])), prefixes);
   const dark = orderedRoleThemeReads(new Map(tokens.map((knob) => [knob.var,
     knob.channels && knob.dark !== undefined ? knob.dark : knobValue(knob),
-  ])));
+  ])), prefixes);
   const darkOnly = (l, d) => Object.fromEntries(Object.entries(d).filter(([role, reads]) => !same(l[role], reads)));
   // overlay looks (registry `overlays`): the design-language values with the column's on top, pinned separately
   const overlays = {};
@@ -293,8 +297,8 @@ const renderRoleThemeReads = (registry) => {
     const base = new Map(tokens.map((knob) => [knob.var, knobValue(knob)]));
     const baseDark = new Map(tokens.map((knob) => [knob.var, knob.channels && knob.dark !== undefined ? knob.dark : knobValue(knob)]));
     const value = (k) => knobValue({ designLanguage: k[column], dark: k[`${column}Dark`], channels: k.channels });
-    const l = orderedRoleThemeReads(withOwn(base, value));
-    const d = orderedRoleThemeReads(withOwn(baseDark, (k) => (k.channels && k[`${column}Dark`] !== undefined ? k[`${column}Dark`] : value(k))));
+    const l = orderedRoleThemeReads(withOwn(base, value), prefixes);
+    const d = orderedRoleThemeReads(withOwn(baseDark, (k) => (k.channels && k[`${column}Dark`] !== undefined ? k[`${column}Dark`] : value(k))), prefixes);
     overlays[overlayValue(registry, column)] = { default: l, dark: darkOnly(l, d) };
   }
   return JSON.stringify({
