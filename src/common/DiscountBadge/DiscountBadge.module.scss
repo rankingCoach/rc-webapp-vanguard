@@ -32,10 +32,10 @@ $discountBadge: $x2_5 * 6;
 
 
 body[data-design-language]:where([data-design-language='default']) .badge {
-  border: $x0_25 solid var(--fn-bg, var(--dl-hi-on));
-  background: var(--a3500, var(--dl-hi));
+  border: $x0_25 solid var(--fn-bg, var(--agent-accent-text, var(--dl-hi-on-fallback)));
+  background: var(--a3500, var(--agent-accent, var(--dl-hi-fallback)));
 
   .dashed-border {
-    border: $x0_25 dashed var(--fn-bg, var(--dl-hi-on));
+    border: $x0_25 dashed var(--fn-bg, var(--agent-accent-text, var(--dl-hi-on-fallback)));
   }
 }

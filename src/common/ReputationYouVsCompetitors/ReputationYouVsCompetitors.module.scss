@@ -111,12 +111,12 @@
   :global(.rc-text) {
     :global(#rank_badge) {
       &:after {
-        border: $x0_25 solid var(--a2400, var(--dl-hi-strong, #8c6500));
-        background: var(--a2500, var(--dl-hi, #ffb800));
+        border: $x0_25 solid var(--a2400, var(--agent-accent-dark, var(--dl-hi-strong-fallback, #8c6500)));
+        background: var(--a2500, var(--agent-accent, var(--dl-hi-fallback, #ffb800)));
       }
 
       &:before {
-        background: var(--w400, var(--dl-hi-strong, #8c6500));
+        background: var(--w400, var(--agent-accent-dark, var(--dl-hi-strong-fallback, #8c6500)));
       }
     }
   }

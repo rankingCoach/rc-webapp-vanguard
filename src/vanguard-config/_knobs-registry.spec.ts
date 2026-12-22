@@ -413,7 +413,7 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 117 --dl-* tokens (+ 4 overlay-only roles) only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 112 --dl-* tokens (+ 4 overlay-only roles) only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
@@ -421,7 +421,7 @@ describe('switch selectors', () => {
       const css = read(rel);
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
-      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(121);
+      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(116);
       expect(css).not.toContain('vanguard.preset {');
     }
   });

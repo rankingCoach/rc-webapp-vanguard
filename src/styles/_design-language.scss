@@ -401,7 +401,7 @@ $field-radius-multiline: $x2_5;
 // Never next to review stars, never for errors, never the main action on white.
 @mixin highlight-fill {
   @include design-language {
-    background: var(--dl-hi);
-    color: var(--dl-hi-on);
+    background: var(--agent-accent, var(--dl-hi-fallback));
+    color: var(--agent-accent-text, var(--dl-hi-on-fallback));
   }
 }

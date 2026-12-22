@@ -106,12 +106,12 @@ body[data-design-language]:where([data-design-language='default']) {
 
   .rankingContainer.goldenRank :global(.rc-text) :global(#rank_badge) {
     &:after {
-      border: 2px solid var(--a2400, var(--dl-hi-strong));
-      background: var(--a2500, var(--dl-hi));
+      border: 2px solid var(--a2400, var(--agent-accent-dark, var(--dl-hi-strong-fallback)));
+      background: var(--a2500, var(--agent-accent, var(--dl-hi-fallback)));
     }
 
     &:before {
-      background: var(--w400, var(--dl-hi-strong));
+      background: var(--w400, var(--agent-accent-dark, var(--dl-hi-strong-fallback)));
     }
   }
 }

@@ -29,7 +29,7 @@ export const HostlessLightAndDark: Story = {
         style={{
           color: 'var(--dl-surface)',
           backgroundColor: 'var(--dl-surface-variant)',
-          borderColor: 'var(--dl-hi)',
+          borderColor: 'var(--agent-accent, var(--dl-hi-fallback))',
           outlineColor: 'color-mix(in srgb, var(--dl-overlay-color) 70%, transparent)',
         }}
       />

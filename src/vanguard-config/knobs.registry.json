@@ -1008,18 +1008,6 @@
       }
     },
     {
-      "id": "dl.hi",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-hi",
-      "classic": "unset",
-      "designLanguage": "var(--agent-accent, var(--dl-hi-fallback))",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
       "id": "dl.hiOnFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -1033,31 +1021,6 @@
       }
     },
     {
-      "id": "dl.hiOn",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-hi-on",
-      "classic": "unset",
-      "designLanguage": "var(--agent-accent-text, var(--dl-hi-on-fallback))",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "dl.hiSoftFallback",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-hi-soft-fallback",
-      "classic": "unset",
-      "designLanguage": "#fff1cc",
-      "dark": "#464438",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
       "id": "dl.hiStrongFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -1066,18 +1029,6 @@
       "classic": "unset",
       "designLanguage": "#8c6500",
       "dark": "#ffe7ab",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "dl.hiStrong",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-hi-strong",
-      "classic": "unset",
-      "designLanguage": "var(--agent-accent-dark, var(--dl-hi-strong-fallback))",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       }
@@ -1842,18 +1793,6 @@
       }
     },
     {
-      "id": "dl.ringGap",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-ring-gap",
-      "classic": "unset",
-      "designLanguage": "var(--fn-bg-surface, var(--dl-ring-gap-fallback))",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
       "id": "dl.ringColor",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -1934,7 +1873,7 @@
       "kind": "token",
       "var": "--dl-ring",
       "classic": "unset",
-      "designLanguage": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent)",
+      "designLanguage": "0 0 0 2px var(--fn-bg-surface, var(--dl-ring-gap-fallback)), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },

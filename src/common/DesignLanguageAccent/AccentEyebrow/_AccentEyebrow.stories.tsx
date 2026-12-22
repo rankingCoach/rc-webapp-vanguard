@@ -35,7 +35,9 @@ const renderSamples = () => (
         {'Google Drive verbinden'}
       </Text>
     </div>
-    <div style={{ padding: 12, borderRadius: 12, background: 'var(--agent-accent-light, var(--dl-hi-soft-fallback))' }}>
+    <div
+      style={{ padding: 12, borderRadius: 12, background: 'var(--agent-accent-light, light-dark(#fff1cc, #464438))' }}
+    >
       <AccentEyebrow />
     </div>
   </>

@@ -86,18 +86,8 @@
     "--dl-glass-hov": [
       "--fn-bg-surface"
     ],
-    "--dl-hi": [
-      "--agent-accent"
-    ],
     "--dl-hi-fallback": [],
-    "--dl-hi-on": [
-      "--agent-accent-text"
-    ],
     "--dl-hi-on-fallback": [],
-    "--dl-hi-soft-fallback": [],
-    "--dl-hi-strong": [
-      "--agent-accent-dark"
-    ],
     "--dl-hi-strong-fallback": [],
     "--dl-line": [
       "--fn-divider-gl"
@@ -157,9 +147,6 @@
       "--agent-surface-start",
       "--agent-face-gradient-start",
       "--agent-base-accent-on-dark"
-    ],
-    "--dl-ring-gap": [
-      "--fn-bg-surface"
     ],
     "--dl-ring-gap-fallback": [],
     "--dl-score-bad": [],
@@ -331,18 +318,8 @@
         "--dl-glass-hov": [
           "--fn-bg-surface"
         ],
-        "--dl-hi": [
-          "--agent-accent"
-        ],
         "--dl-hi-fallback": [],
-        "--dl-hi-on": [
-          "--agent-accent-text"
-        ],
         "--dl-hi-on-fallback": [],
-        "--dl-hi-soft-fallback": [],
-        "--dl-hi-strong": [
-          "--agent-accent-dark"
-        ],
         "--dl-hi-strong-fallback": [],
         "--dl-input": [],
         "--dl-input-fill": [],
@@ -388,9 +365,6 @@
           "--agent-surface-start",
           "--agent-face-gradient-start",
           "--agent-base-accent-on-dark"
-        ],
-        "--dl-ring-gap": [
-          "--fn-bg-surface"
         ],
         "--dl-ring-gap-fallback": [],
         "--dl-score-bad": [],

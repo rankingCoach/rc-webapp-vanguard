@@ -103,7 +103,7 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .highlight {
-    background-color: var(--a2-500, color-mix(in srgb, var(--dl-hi) 35%, transparent));
+    background-color: var(--a2-500, color-mix(in srgb, var(--agent-accent, var(--dl-hi-fallback)) 35%, transparent));
   }
 }
 

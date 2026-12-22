@@ -6,7 +6,7 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  background: var(--agent-accent-light, var(--dl-hi-soft-fallback));
+  background: var(--agent-accent-light, light-dark(#fff1cc, #464438));
   color: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
   flex: none;
 }

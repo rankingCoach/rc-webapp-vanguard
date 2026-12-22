@@ -69,12 +69,8 @@ export type VanguardKnobId =
   | 'dl.lineFallback'
   | 'dl.line'
   | 'dl.hiFallback'
-  | 'dl.hi'
   | 'dl.hiOnFallback'
-  | 'dl.hiOn'
-  | 'dl.hiSoftFallback'
   | 'dl.hiStrongFallback'
-  | 'dl.hiStrong'
   | 'dl.warnFg'
   | 'dl.warnSoftBase'
   | 'dl.warnThemeColor'
@@ -131,7 +127,6 @@ export type VanguardKnobId =
   | 'dl.skeletonHighlight'
   | 'dl.shDark'
   | 'dl.ringGapFallback'
-  | 'dl.ringGap'
   | 'dl.ringColor'
   | 'dl.accentOn'
   | 'dl.tintOn'
@@ -874,12 +869,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.lineFallback': '--dl-line-fallback',
   'dl.line': '--dl-line',
   'dl.hiFallback': '--dl-hi-fallback',
-  'dl.hi': '--dl-hi',
   'dl.hiOnFallback': '--dl-hi-on-fallback',
-  'dl.hiOn': '--dl-hi-on',
-  'dl.hiSoftFallback': '--dl-hi-soft-fallback',
   'dl.hiStrongFallback': '--dl-hi-strong-fallback',
-  'dl.hiStrong': '--dl-hi-strong',
   'dl.warnFg': '--dl-warn-fg',
   'dl.warnSoftBase': '--dl-warn-soft-base',
   'dl.warnThemeColor': '--dl-warn-theme-color',
@@ -936,7 +927,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.skeletonHighlight': '--dl-skeleton-highlight',
   'dl.shDark': '--dl-sh-dark',
   'dl.ringGapFallback': '--dl-ring-gap-fallback',
-  'dl.ringGap': '--dl-ring-gap',
   'dl.ringColor': '--dl-ring-color',
   'dl.accentOn': '--dl-accent-on',
   'dl.tintOn': '--dl-tint-on',

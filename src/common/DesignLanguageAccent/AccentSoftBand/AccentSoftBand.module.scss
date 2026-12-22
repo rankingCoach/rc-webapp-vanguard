@@ -8,7 +8,7 @@
   gap: $x1;
   padding: $x1 $x1_5;
   border-radius: $border-radius-x1_5;
-  background: var(--agent-accent-light, var(--dl-hi-soft-fallback));
+  background: var(--agent-accent-light, light-dark(#fff1cc, #464438));
   color: var(--fn-fg);
 }
 

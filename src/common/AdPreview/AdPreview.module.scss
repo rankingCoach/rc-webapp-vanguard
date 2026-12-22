@@ -46,7 +46,7 @@ $ad-preview-highlight-color: var(--a2-500);
     // Design language (SWP-55 note 5): the text in focus takes the highlight fill (yellow at 35 %, radius 3) in
     // place of the violet mark.
     @include design-language {
-      background-color: color-mix(in srgb, var(--dl-hi) 35%, transparent);
+      background-color: color-mix(in srgb, var(--agent-accent, var(--dl-hi-fallback)) 35%, transparent);
       border-radius: 3px;
     }
   }

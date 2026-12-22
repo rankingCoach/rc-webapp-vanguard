@@ -32,12 +32,8 @@
     --dl-line-fallback: light-dark(#e6eaf0, #263349);
     --dl-line: var(--fn-divider-gl, var(--dl-line-fallback));
     --dl-hi-fallback: light-dark(#ffb800, #ffcf5e);
-    --dl-hi: var(--agent-accent, var(--dl-hi-fallback));
     --dl-hi-on-fallback: light-dark(#2b1d00, #090d17);
-    --dl-hi-on: var(--agent-accent-text, var(--dl-hi-on-fallback));
-    --dl-hi-soft-fallback: light-dark(#fff1cc, #464438);
     --dl-hi-strong-fallback: light-dark(#8c6500, #ffe7ab);
-    --dl-hi-strong: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
     --dl-warn-fg: light-dark(#9a5806, #ef8700);
     --dl-warn-soft-base: light-dark(#db7d0a, #ef8700);
     --dl-warn-theme-color: rgb(var(--w500-rgb));
@@ -95,9 +91,8 @@
     --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent);
     --dl-ring-gap-fallback: light-dark(#ffffff, #f6f9fc);
-    --dl-ring-gap: var(--fn-bg-surface, var(--dl-ring-gap-fallback));
     --dl-ring-color: var(--dl-accent);
-    --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
+    --dl-ring: 0 0 0 2px var(--fn-bg-surface, var(--dl-ring-gap-fallback)), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
     --dl-ring-dark: 0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff);
     --dl-r-xs: 6px;
     --dl-r-sm: 0.5rem;

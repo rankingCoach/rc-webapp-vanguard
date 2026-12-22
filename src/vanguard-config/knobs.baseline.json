@@ -843,6 +843,11 @@
     "dl.loaderVeil": "deleted: never read; owner D-TASK-1, 2026-12-22",
     "dl.shellFg": "deleted: never read; owner D-TASK-1, 2026-12-22",
     "dl.shellMuted": "deleted: never read; owner D-TASK-1, 2026-12-22",
-    "dl.shellMutedFallback": "deleted: never read; owner D-TASK-1, 2026-12-22"
+    "dl.shellMutedFallback": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.hi": "read --agent-accent with fallback role.hiFallback; owner D-TASK-1, 2026-12-22",
+    "dl.hiOn": "read --agent-accent-text with fallback role.hiOnFallback; owner D-TASK-1, 2026-12-22",
+    "dl.hiStrong": "read --agent-accent-dark with fallback role.hiStrongFallback; owner D-TASK-1, 2026-12-22",
+    "dl.ringGap": "read --fn-bg-surface with fallback role.ringGapFallback (inside role.ring); owner D-TASK-1, 2026-12-22",
+    "dl.hiSoftFallback": "inline literal light-dark(#fff1cc, #464438); owner D-TASK-1, 2026-12-22"
   }
 }
