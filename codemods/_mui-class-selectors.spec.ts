@@ -175,7 +175,7 @@ describe('mui-class-selectors: input → output', () => {
   });
 });
 
-// Coverage C2 rows 12/13: two design-language tokens are gone in 5.0 with no 1:1 role; every read is listed.
+// Every design-language token 5.0 removed: each read is listed with its successor from codemods/dl-token-migration.md.
 describe('mui-class-selectors: removed design-language tokens', () => {
   it.each([
     ['/x/a.scss', `.a {\n  color: var(--dl-data-alt-strong);\n}\n.b { background: var(--dl-tint-press, #eee); }\n.c { color: var(--dl-data-alt-strong-x); }\n`, [2, 4]],
@@ -191,6 +191,30 @@ describe('mui-class-selectors: removed design-language tokens', () => {
   it('still rewrites the MUI selectors in the same file', () => {
     const { output, report } = run('/x/b.scss', `.MuiInputBase-root { color: var(--dl-tint-press); }\n`);
     expect(output).not.toContain('.MuiInputBase-root');
-    expect(report.skipped.map((s: Site) => [s.reason, s.detail])).toEqual([['removed-token', '--dl-tint-press']]);
+    expect(report.skipped.map((s: Site) => [s.reason, s.detail])).toEqual([
+      ['removed-token', '--dl-tint-press -> removed, no successor'],
+    ]);
+  });
+
+  it.each([
+    ['a role', '--dl-accent', '--dl-accent -> --vgk-role-accent (role.accent)'],
+    ['a ground', '--dl-control-fill', '--dl-control-fill -> --vgk-ground-control-fill (ground.controlFill)'],
+    ['a helper', '--dl-tag-fill', '--dl-tag-fill -> --status-badge-fill (no id)'],
+    [
+      'a theme read',
+      '--dl-hi',
+      '--dl-hi -> --agent-accent (read the theme variable, fallback --vgk-role-hi-fallback)',
+    ],
+    ['a deleted name', '--dl-shell-fg', '--dl-shell-fg -> removed, no successor'],
+  ])('names the successor of %s', (_kind, token, detail) => {
+    const input = `.a { color: var(${token}); }\n`;
+    const { output, report } = run('/x/c.scss', input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((s: Site) => [s.reason, s.detail])).toEqual([['removed-token', detail]]);
+  });
+
+  it('matches the longest name: --dl-accent-on is not read as --dl-accent', () => {
+    const { report } = run('/x/d.scss', '.a { color: var(--dl-accent-on); }\n');
+    expect(report.skipped.map((s: Site) => s.detail)).toEqual(['--dl-accent-on -> --vgk-role-accent-on (role.accentOn)']);
   });
 });

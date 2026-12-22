@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### ⚠ BREAKING CHANGES
 
+* **Design-language tokens:** the `--dl-*` custom properties and `dl.*` knob ids are removed, no aliases. Roles are `--vgk-role-*` (ids `role.*`), grounds `--vgk-ground-*` (`ground.*`), component helpers are renamed, 5 aliases read the theme directly and 12 unused ones are deleted. Table: `codemods/dl-token-migration.md`; `vanguard-codemod mui-class-selectors <dir>` lists every old read with its successor.
 * **Default look switch:** set `body[data-design-language="default"]` for hosts that opt in through the DOM. A leftover raw `shadcn` value silently selects Design Language with no error. A raw `default` value that previously selected Design Language now selects the new default look. Use an empty attribute for Design Language and omit it for Classic. The typed preset `'default'` stays the same.
 * **Modal family:** the classic look (no `data-design-language` attribute) now has the design-language dialog: 24px
   corners, left-aligned title with a tinted icon disc, no coloured top line, 32px close button, right-aligned actions,

@@ -108,6 +108,31 @@ describe('knob registry', () => {
     }
   });
 
+  test('the removed design-language tokens: table of 140 rows matches the registry and the baseline', () => {
+    const rows = read('codemods/dl-token-migration.md')
+      .split('\n')
+      .map((line) =>
+        line
+          .split('|')
+          .slice(1, -1)
+          .map((c) => c.trim().replace(/^`|`$/g, '')),
+      )
+      .filter((cells) => cells.length === 4 && cells[0].startsWith(`--${'dl'}-`));
+    expect(rows).toHaveLength(140);
+    expect(new Set(rows.map(([oldVar]) => oldVar)).size).toBe(rows.length);
+    const byId = new Map(knobs.map((knob) => [knob.id, knob.var]));
+    const vars = new Set(byId.values());
+    const baseline = JSON.parse(read('src/vanguard-config/knobs.baseline.json')) as { removed: Record<string, string> };
+    for (const [oldVar, oldId, newVar, newId] of rows) {
+      expect(vars.has(oldVar), oldVar).toBe(false);
+      if (oldId !== 'no id') {
+        expect(byId.has(oldId), oldId).toBe(false);
+        expect(baseline.removed[oldId], oldId).toBeTruthy();
+      }
+      if (newVar.startsWith('--vgk-')) expect(byId.get(newId), newId).toBe(newVar);
+    }
+  });
+
   test.each(knobs.map((k) => [k.id, k] as const))('%s: complete (kind, classic, default, source)', (_id, k) => {
     expect(k.id).toMatch(/^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/);
     expect(['token', 'prop', 'behaviour']).toContain(k.kind);
@@ -435,7 +460,6 @@ describe('switch selectors', () => {
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --vgk-role-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
       expect(new Set(css.match(/^ {4}--vgk-role-[\w-]+/gm)).size).toBe(103);
-      expect(css).not.toMatch(/^ {4}--dl-/m);
       expect(new Set(css.match(/^ {4}--vgk-ground-[\w-]+/gm)).size).toBe(13);
       expect(css).not.toContain('vanguard.preset {');
     }
