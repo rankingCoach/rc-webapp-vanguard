@@ -46,7 +46,8 @@ const describeType = (ts, checker, type, depth = 0) => {
   if (type.getCallSignatures().length) return { fn: true };
   if (text === 'Date') return { date: true };
   if (/^(RefObject|MutableRefObject|Ref)</.test(text)) return { value: { current: null } };
-  if (type.flags & ts.TypeFlags.Object && depth < 2) {
+  // an intersection (`A & B`, the props of many components) has the properties of its members
+  if (type.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection) && depth < 2) {
     const fields = {};
     for (const prop of type.getProperties()) {
       if (prop.flags & ts.SymbolFlags.Optional) continue;
@@ -122,11 +123,28 @@ const frameOf = (error, root, distDir) => {
 };
 
 /**
- * Control for the exports that fail on the server: the same element, rendered in a DOM (jsdom, a dev dependency; the
- * control is skipped where jsdom is not installed) with react-dom/client. `dom: 'yes'` means the failure is the
- * server's (a browser global, a portal); an error there too means the probe's minimal props or a missing parent
- * (data, context), not the server. Runs after every server render, because it installs the DOM globals.
+ * Control for the exports that fail on the server: the same element, rendered in a DOM (jsdom, a dev dependency) with
+ * react-dom/client. `dom: 'yes'` means the failure is the server's (a browser global, a portal); an error there too
+ * means the probe's minimal props or a missing parent (data, context), not the server. Where jsdom is not installed
+ * the control cannot run and the failed exports get no `dom`: a reader that needs it must say so (see
+ * scripts/agent-host-facts.mjs), never read "no server-only failure" from it. Runs after every server render, because
+ * it installs the DOM globals; it takes them out again, so a later probe in the same process has no DOM either.
  */
+/**
+ * React leaves work on its scheduler after a commit (the pass over passive effects, which reads `window` when it
+ * runs). Resolves once that queue is empty: an idle task runs after everything queued before it.
+ */
+const reactIdle = (requireFromRoot) =>
+  new Promise((resolve) => {
+    try {
+      // the scheduler react-dom itself loads, not another copy
+      const scheduler = createRequire(requireFromRoot.resolve('react-dom/client'))('scheduler');
+      scheduler.unstable_scheduleCallback(scheduler.unstable_IdlePriority, () => resolve());
+    } catch {
+      setImmediate(resolve);
+    }
+  });
+
 const domControl = async ({ requireFromRoot, React, failed, root }) => {
   if (!failed.length) return;
   let JSDOM;
@@ -136,38 +154,54 @@ const domControl = async ({ requireFromRoot, React, failed, root }) => {
     return;
   }
   const { window } = new JSDOM('<!doctype html><html><body data-design-language="default"></body></html>', { pretendToBeVisual: true, url: 'http://localhost/' });
-  for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'getComputedStyle', 'requestAnimationFrame',
-    'cancelAnimationFrame', 'MutationObserver', 'localStorage', 'sessionStorage', 'matchMedia', 'CustomEvent', 'Event']) {
-    if (key in window && !(key in globalThis && key === 'navigator')) {
-      Object.defineProperty(globalThis, key, { value: typeof window[key] === 'function' && /^[a-z]/.test(key) ? window[key].bind(window) : window[key], configurable: true, writable: true });
+  const before = [];
+  const setGlobal = (key, value) => {
+    before.push([key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  };
+  try {
+    for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'getComputedStyle', 'requestAnimationFrame',
+      'cancelAnimationFrame', 'MutationObserver', 'localStorage', 'sessionStorage', 'matchMedia', 'CustomEvent', 'Event']) {
+      if (key in window && !(key in globalThis && key === 'navigator')) {
+        setGlobal(key, typeof window[key] === 'function' && /^[a-z]/.test(key) ? window[key].bind(window) : window[key]);
+      }
     }
-  }
-  window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-  globalThis.matchMedia ??= window.matchMedia;
-  globalThis.IS_REACT_ACT_ENVIRONMENT = false;
-  // jsdom has no layout observers; a browser has
-  class NoObserver { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
-  globalThis.ResizeObserver ??= NoObserver;
-  globalThis.IntersectionObserver ??= NoObserver;
-  const { createRoot } = requireFromRoot('react-dom/client');
-  const { flushSync } = requireFromRoot('react-dom');
-  for (const { fact, element } of failed) {
-    const container = window.document.createElement('div');
-    window.document.body.appendChild(container);
-    let caught = null;
-    const reactRoot = createRoot(container, { onUncaughtError: (error) => (caught ??= error), onRecoverableError: () => {} });
-    try {
-      flushSync(() => reactRoot.render(element()));
-    } catch (error) {
-      caught ??= error;
+    window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    if (globalThis.matchMedia == null) setGlobal('matchMedia', window.matchMedia);
+    setGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+    // jsdom has no layout observers; a browser has
+    class NoObserver { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
+    if (globalThis.ResizeObserver == null) setGlobal('ResizeObserver', NoObserver);
+    if (globalThis.IntersectionObserver == null) setGlobal('IntersectionObserver', NoObserver);
+    const { createRoot } = requireFromRoot('react-dom/client');
+    const { flushSync } = requireFromRoot('react-dom');
+    for (const { fact, element } of failed) {
+      const container = window.document.createElement('div');
+      window.document.body.appendChild(container);
+      let caught = null;
+      const reactRoot = createRoot(container, { onUncaughtError: (error) => (caught ??= error), onRecoverableError: () => {} });
+      try {
+        flushSync(() => reactRoot.render(element()));
+      } catch (error) {
+        caught ??= error;
+      }
+      fact.dom = caught ? messageOf(caught, root) : 'yes';
+      try {
+        flushSync(() => reactRoot.unmount());
+      } catch {
+        // unmount errors do not change the fact
+      }
+      container.remove();
     }
-    fact.dom = caught ? messageOf(caught, root) : 'yes';
-    try {
-      flushSync(() => reactRoot.unmount());
-    } catch {
-      // unmount errors do not change the fact
+  } finally {
+    // React's queued work still needs the DOM globals: let it finish before they go
+    await reactIdle(requireFromRoot);
+    // as it was before: what the control added goes, what it replaced comes back
+    for (const [key, descriptor] of before.reverse()) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
     }
-    container.remove();
+    window.close();
   }
 };
 
@@ -258,8 +292,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const distDir = option('--dist') ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
   const facts = await ssrProbe({ distDir });
   const json = `${JSON.stringify(facts, null, 2)}\n`;
-  if (option('--json')) fs.writeFileSync(option('--json'), json);
-  else process.stdout.write(json);
-  // dist modules may leave timers or handles behind: the facts are complete, end the process
-  process.exit(0);
+  // dist modules may leave timers or handles behind: the facts are complete, end the process. On stdout only once
+  // the text has been handed over: a pipe takes it in pieces, and exiting at once would cut it short.
+  if (option('--json')) {
+    fs.writeFileSync(option('--json'), json);
+    process.exit(0);
+  } else process.stdout.write(json, () => process.exit(0));
 }

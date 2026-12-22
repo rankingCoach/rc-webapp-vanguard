@@ -1,10 +1,12 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { COLLISION_SENTENCES } from './agent-collisions.mjs';
+import { playRangeOf } from './agent-examples.mjs';
 import { GENERATED_MARKER, MCP_JSON } from './agent-skill.mjs';
 import { hostReachingRules } from './agent-surface.mjs';
 import { layerCss } from './layer-css.mjs';
@@ -22,6 +24,17 @@ const root = resolve(__dirname, '..');
 const PKG = '@rankingcoach/vanguard';
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const exportKeys = new Set(Object.keys(pkg.exports));
+const ts = createRequire(import.meta.url)('typescript5');
+
+/** The first statement of `code` as a story: its source file, the statement and the story object it declares. */
+const storyOf = (code: string) => {
+  const sf = ts.createSourceFile('story.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const statement = sf.statements[0];
+  let node = statement.declarationList.declarations[0].initializer;
+  while (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) node = node.expression;
+  return { sf, statement, node };
+};
+const memberNames = (code: string): string[] => storyOf(code).node.properties.map((p: { name?: { text: string } }) => p.name?.text ?? '...');
 
 let out = '';
 let skillFile = '';
@@ -194,6 +207,7 @@ describe('MCP server', () => {
       const details = run('get_component_details', { componentName });
       const keys = Object.keys(details);
       // what an agent writes code from comes before the story list
+      for (const k of ['import', 'props', 'stories']) expect(keys, `${componentName} ${k}`).toContain(k);
       for (const k of ['import', 'props']) expect(keys.indexOf(k), `${componentName} ${k}`).toBeLessThan(keys.indexOf('stories'));
       expect(details.stories.length).toBeLessThanOrEqual(EXAMPLES_DEFAULT_LIMIT);
       const all = run('get_component_details', { componentName, full: true });
@@ -216,13 +230,104 @@ describe('MCP server', () => {
     expect(run('get_component_examples', { componentName: 'Button', limit: 1 }).stories).toHaveLength(1);
   });
 
-  it('picks no deprecated or legacy story by default, and cuts only the play member', () => {
+  it('picks no deprecated or legacy story by default', () => {
     const data = loadData(dataFile);
     for (const c of data.components) for (const p of pickStories(c)) expect(p.story.name, c.name).not.toMatch(/deprecat|legacy/i);
+  });
+
+  it("cuts only the story object's own play member, read from the syntax tree", () => {
+    const cut = (code: string) => {
+      const { sf, statement, node } = storyOf(code);
+      return withoutPlay(code, playRangeOf(ts, sf, statement, node));
+    };
     const story = 'export const S = {\n  args: { a: 1 },\n  play: async ({ canvasElement }) => {\n    await expect(canvasElement).toBeTruthy();\n  },\n  render: () => <B />,\n};';
-    expect(withoutPlay(story)).toBe('export const S = {\n  args: { a: 1 },\n  render: () => <B />,\n};');
-    expect(withoutPlay('export const S = {\n  args: { a: 1 },\n  play: async () => {},\n};')).toBe('export const S = {\n  args: { a: 1 },\n};');
-    expect(withoutPlay('export const S = { args: {} };')).toBe('export const S = { args: {} };');
+    expect(cut(story)).toBe('export const S = {\n  args: { a: 1 },\n  render: () => <B />,\n};');
+    expect(cut('export const S = {\n  args: { a: 1 },\n  play: async () => {},\n};')).toBe('export const S = {\n  args: { a: 1 },\n};');
+    expect(cut('export const S = { args: {} };')).toBe('export const S = { args: {} };');
+    // a `play` inside args is an arg, not the story's interaction test
+    expect(cut('export const S = {\n  args: {\n    play: true,\n  },\n  play: async () => {\n    await step();\n  },\n};')).toBe('export const S = {\n  args: {\n    play: true,\n  },\n};');
+    expect(cut('export const S = {\n  args: {\n    play: true,\n  },\n};')).toBe('export const S = {\n  args: {\n    play: true,\n  },\n};');
+    // quotes in a comment, in JSX text and in a template are not string starts
+    expect(cut("export const S = {\n  play: async () => {\n    // the user's click, `once`\n    await click(`${a}'s`);\n  },\n  render: () => <p>Don't</p>,\n};")).toBe(
+      "export const S = {\n  render: () => <p>Don't</p>,\n};",
+    );
+    // the other ways to write the member: shorthand, method, a call, typed and wrapped story objects
+    expect(cut('export const S = {\n  args: { a: 1 },\n  play,\n};')).toBe('export const S = {\n  args: { a: 1 },\n};');
+    expect(cut('export const S = {\n  async play({ canvasElement }) {\n    await step(canvasElement);\n  },\n  args: { a: 1 },\n};')).toBe('export const S = {\n  args: { a: 1 },\n};');
+    expect(cut("export const S: Story = {\n  args: { a: 1 },\n  play: check('top', [1, 2]),\n} satisfies Story;")).toBe('export const S: Story = {\n  args: { a: 1 },\n} satisfies Story;');
+    // on one line: the member goes with its comma, and with the comma before it when it is the last
+    expect(cut('export const S = { args: { a: 1 }, play: run };')).toBe('export const S = { args: { a: 1 } };');
+    expect(cut('export const S = { play: run, args: { a: 1 } };')).toBe('export const S = { args: { a: 1 } };');
+    expect(cut('export const S = {\n  play: run, // checked in the browser\n  args: { a: 1 },\n};')).toBe('export const S = {\n  // checked in the browser\n  args: { a: 1 },\n};');
+    // no range, or one that does not fit the source: the source as it is
+    expect(withoutPlay(story, undefined)).toBe(story);
+    for (const range of [[5, 5], [-1, 4], [0, story.length + 1], [1.5, 4], ['0', '4'], [3]]) expect(withoutPlay(story, range), JSON.stringify(range)).toBe(story);
+  });
+
+  it('the data names the play member of every story that has one, and the brief answer leaves exactly that member out', () => {
+    const data = loadData(dataFile);
+    let withPlay = 0;
+    let served = 0;
+    for (const c of data.components) {
+      for (const st of c.stories ?? []) {
+        if (!st.code) {
+          expect(st.playRange, `${c.name}/${st.name}`).toBeUndefined();
+          continue;
+        }
+        const members = memberNames(st.code);
+        expect(Boolean(st.playRange), `${c.name}/${st.name}`).toBe(members.includes('play'));
+        if (!st.playRange) continue;
+        withPlay++;
+        const [start, end] = st.playRange;
+        expect(st.code.slice(start, end), `${c.name}/${st.name}`).toMatch(/^[\s,]*(?:async\s+)?['"]?play\b/);
+        const brief = withoutPlay(st.code, st.playRange);
+        expect(storyOf(brief).sf.parseDiagnostics.length, `${c.name}/${st.name}`).toBe(storyOf(st.code).sf.parseDiagnostics.length);
+        expect(memberNames(brief), `${c.name}/${st.name}`).toEqual(members.filter((m) => m !== 'play'));
+        if (st.example) continue;
+        // a story without a stand-alone example is answered with its source, without the interaction test
+        const answer = JSON.parse(callTool(data, 'get_component_examples', { componentName: c.name, storyName: st.id }).content[0].text);
+        const mine = answer.stories.find((x: { name: string }) => x.name === st.name);
+        expect(mine, `${c.name}/${st.name}`).toMatchObject({ code: brief, standalone: false });
+        served++;
+      }
+    }
+    expect(withPlay).toBeGreaterThan(1000);
+    expect(served).toBeGreaterThan(300);
+  });
+
+  it('ranks related components by the score before its cap, and reads a limit below one as one', () => {
+    const component = (name: string, tags: string[], keywords: string[] = []) => ({ name, summary: `${name} summary`, tags, keywords });
+    const data = {
+      components: [
+        component('Ref', ['a', 'b', 'c', 'd'], ['k']),
+        component('Alpha', ['a', 'b']), // 10: the cap
+        component('Beta', ['a', 'b', 'c']), // 15
+        component('Gamma', ['a', 'b', 'c', 'd'], ['k']), // 23
+        component('Delta', ['a']), // 5
+      ],
+      hooks: [],
+      helpers: [],
+    };
+    const related = (args: object) => JSON.parse(callTool(data, 'get_related_components', { componentName: 'Ref', ...args }).content[0].text).related;
+    expect(related({}).map((r: { name: string }) => r.name)).toEqual(['Gamma', 'Beta', 'Alpha', 'Delta']);
+    expect(related({}).map((r: { similarityScore: number }) => r.similarityScore)).toEqual([1, 1, 1, 0.5]);
+    expect(related({ limit: 2 }).map((r: { name: string }) => r.name)).toEqual(['Gamma', 'Beta']);
+    // the result keeps its shape: the score it is sorted by is not part of it
+    expect(Object.keys(related({})[0]).sort()).toEqual(['name', 'relationshipReason', 'similarityScore', 'summary']);
+    // similar: shared keywords only; same-tags: shared tags only; all: both
+    expect(related({ relationshipType: 'similar' })).toEqual([{ name: 'Gamma', summary: 'Gamma summary', relationshipReason: 'Shares 1 keywords: k', similarityScore: 0.3 }]);
+    expect(related({ relationshipType: 'same-tags' }).map((r: { name: string; relationshipReason: string }) => [r.name, r.relationshipReason])).toEqual([
+      ['Gamma', 'Shares 4 tags: a, b, c, d'],
+      ['Beta', 'Shares 3 tags: a, b, c'],
+      ['Alpha', 'Shares 2 tags: a, b'],
+      ['Delta', 'Shares 1 tags: a'],
+    ]);
+    for (const limit of [0, -1, 0.5]) {
+      expect(related({ limit }).map((r: { name: string }) => r.name), `limit ${limit}`).toEqual(['Gamma']);
+      const search = JSON.parse(callTool(loadData(dataFile), 'search_components', { query: 'button', limit }).content[0].text);
+      expect(search.results, `limit ${limit}`).toHaveLength(1);
+      expect(JSON.parse(callTool(loadData(dataFile), 'get_component_examples', { componentName: 'Button', limit }).content[0].text).stories, `limit ${limit}`).toHaveLength(1);
+    }
   });
 
   it('speaks MCP over stdio through `vanguard mcp`', async () => {
@@ -250,11 +355,36 @@ describe('MCP server', () => {
     expect(JSON.parse(replies[2].result.content[0].text).name).toBe('useMediaQuery');
   }, 30_000);
 
+  it('starts when its file is run through a linked path (a package manager links the package)', () => {
+    const base = mkdtempSync(join(tmpdir(), 'vg-linked-'));
+    try {
+      symlinkSync(__dirname, join(base, 'scripts'), 'dir');
+      const mcp = spawnSync(process.execPath, [join(base, 'scripts', 'vanguard-mcp.mjs'), '--data', dataFile], { encoding: 'utf8', input: '{"jsonrpc":"2.0","id":1,"method":"ping"}\n' });
+      expect(mcp.status).toBe(0);
+      expect(mcp.stdout.trim()).toBe('{"jsonrpc":"2.0","id":1,"result":{}}');
+      const link = spawnSync(process.execPath, [join(base, 'scripts', 'vanguard-link-skills.mjs'), '--help'], { encoding: 'utf8', cwd: base });
+      expect(link.status).toBe(0);
+      expect(link.stdout).toMatch(/^Usage: vanguard link-skills /);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   it('handles unknown methods and notifications as JSON-RPC requires', () => {
     const data = loadData(dataFile);
     expect(handleMessage(data, { jsonrpc: '2.0', method: 'notifications/cancelled' })).toBeNull();
     expect(handleMessage(data, { jsonrpc: '2.0', id: 9, method: 'nope' })).toMatchObject({ id: 9, error: { code: -32601 } });
     expect(handleMessage(data, { jsonrpc: '2.0', id: 10, method: 'initialize', params: { protocolVersion: '1999-01-01' } })?.result.protocolVersion).toBe('2025-06-18');
+  });
+
+  it('answers an initialize without a protocol version, or with malformed params, with -32602 and the request id', () => {
+    const data = loadData(dataFile);
+    const init = (params: unknown) => handleMessage(data, { jsonrpc: '2.0', id: 11, method: 'initialize', ...(params === undefined ? {} : { params }) });
+    for (const params of [undefined, [], {}, { protocolVersion: 7 }, { protocolVersion: '2025-06-18', capabilities: 'all' }, { protocolVersion: '2025-06-18', clientInfo: [] }]) {
+      expect(init(params), JSON.stringify(params)).toMatchObject({ id: 11, error: { code: -32602 } });
+    }
+    expect(init({ protocolVersion: '2025-06-18' })).toMatchObject({ id: 11, result: { protocolVersion: '2025-06-18' } });
+    expect(init({ protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'spec', version: '0' } })).toMatchObject({ id: 11, result: { protocolVersion: '2025-06-18' } });
   });
 
   it('answers invalid requests with -32600 and id null; ids are strings or numbers; an unknown method with an id gets -32601', () => {
@@ -320,6 +450,108 @@ describe('vanguard link-skills', () => {
       expect(r.targets[0].removed).toEqual(['old-reference.md']);
       expect(readdirSync(dir).sort()).toEqual([MANIFEST_FILE, 'SKILL.md', 'personal.md'].sort());
       expect(existsSync(join(host, '.claude', 'skills', 'outside.md'))).toBe(true);
+    } finally {
+      rmSync(host, { recursive: true, force: true });
+    }
+  });
+
+  it('does not follow a linked sub-directory to remove a recorded file', () => {
+    const base = mkdtempSync(join(tmpdir(), 'vg-link-'));
+    try {
+      const host = join(base, 'host');
+      const elsewhere = join(base, 'elsewhere');
+      const dir = join(host, '.claude', 'skills', 'vanguard');
+      mkdirSync(join(dir, 'real'), { recursive: true });
+      mkdirSync(elsewhere);
+      writeFileSync(join(elsewhere, 'victim.md'), 'not written by link-skills');
+      writeFileSync(join(dir, 'real', 'old.md'), 'shipped by an older version');
+      symlinkSync(elsewhere, join(dir, 'sub'), 'dir');
+      writeFileSync(join(dir, MANIFEST_FILE), JSON.stringify({ files: ['SKILL.md', 'sub/victim.md', 'real/old.md'] }));
+      const r = linkSkills({ hostRoot: host, skillDir: skillDir() });
+      expect(r.targets[0].removed).toEqual([join('real', 'old.md')]);
+      expect(readFileSync(join(elsewhere, 'victim.md'), 'utf8')).toBe('not written by link-skills');
+      expect(existsSync(join(dir, 'real', 'old.md'))).toBe(false);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  it('puts new files in place: a hard link elsewhere keeps its content', () => {
+    const base = mkdtempSync(join(tmpdir(), 'vg-link-'));
+    try {
+      const host = join(base, 'host');
+      const dir = join(host, '.claude', 'skills', 'vanguard');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(base, 'elsewhere.md'), 'not written by link-skills');
+      writeFileSync(join(base, 'elsewhere.json'), '{"files":[]}');
+      linkSync(join(base, 'elsewhere.md'), join(dir, 'SKILL.md'));
+      linkSync(join(base, 'elsewhere.json'), join(dir, MANIFEST_FILE));
+      linkSkills({ hostRoot: host, skillDir: skillDir() });
+      expect(readFileSync(join(base, 'elsewhere.md'), 'utf8')).toBe('not written by link-skills');
+      expect(readFileSync(join(base, 'elsewhere.json'), 'utf8')).toBe('{"files":[]}');
+      expect(readFileSync(join(dir, 'SKILL.md'), 'utf8')).toBe(readFileSync(skillFile, 'utf8'));
+      expect(statSync(join(dir, 'SKILL.md')).nlink).toBe(1);
+      expect(readdirSync(dir).sort()).toEqual([MANIFEST_FILE, 'SKILL.md'].sort());
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  it('never removes a file it has just written, however an earlier manifest spells it', () => {
+    for (const spelling of ['./SKILL.md', 'SKILL.md', 'skill.md', '.\\SKILL.md', 'sub/../SKILL.md']) {
+      const host = mkdtempSync(join(tmpdir(), 'vg-host-'));
+      try {
+        const dir = join(host, '.claude', 'skills', 'vanguard');
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, MANIFEST_FILE), JSON.stringify({ files: [spelling, './old/../old-reference.md'] }));
+        writeFileSync(join(dir, 'old-reference.md'), 'shipped by an older version');
+        const r = linkSkills({ hostRoot: host, skillDir: skillDir() });
+        expect(r.targets[0].removed, spelling).toEqual(['old-reference.md']);
+        expect(readFileSync(join(dir, 'SKILL.md'), 'utf8'), spelling).toBe(readFileSync(skillFile, 'utf8'));
+        expect(JSON.parse(readFileSync(join(dir, MANIFEST_FILE), 'utf8')).files, spelling).toEqual(['SKILL.md']);
+      } finally {
+        rmSync(host, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it('names a file it replaces that no earlier run wrote, also in a dry run', () => {
+    const host = mkdtempSync(join(tmpdir(), 'vg-host-'));
+    try {
+      const dir = join(host, '.claude', 'skills', 'vanguard');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'SKILL.md'), 'written by hand');
+      expect(linkSkills({ hostRoot: host, skillDir: skillDir(), dryRun: true }).targets[0].replaced).toEqual(['SKILL.md']);
+      expect(readFileSync(join(dir, 'SKILL.md'), 'utf8')).toBe('written by hand');
+      expect(linkSkills({ hostRoot: host, skillDir: skillDir() }).targets[0].replaced).toEqual(['SKILL.md']);
+      expect(readFileSync(join(dir, 'SKILL.md'), 'utf8')).toBe(readFileSync(skillFile, 'utf8'));
+      // its own file from the run before, and an unchanged copy, are not named
+      expect(linkSkills({ hostRoot: host, skillDir: skillDir() }).targets[0].replaced).toEqual([]);
+      rmSync(join(dir, MANIFEST_FILE));
+      expect(linkSkills({ hostRoot: host, skillDir: skillDir() }).targets[0].replaced).toEqual([]);
+    } finally {
+      rmSync(host, { recursive: true, force: true });
+    }
+  });
+
+  it('writes nothing for --help, an unknown argument or --dir without a directory', () => {
+    const host = mkdtempSync(join(tmpdir(), 'vg-host-'));
+    try {
+      const cli = (...args: string[]) => spawnSync(process.execPath, [join(__dirname, 'vanguard-link-skills.mjs'), ...args], { encoding: 'utf8', cwd: host });
+      for (const flag of ['--help', '-h']) {
+        const help = cli(flag);
+        expect(help.status, flag).toBe(0);
+        expect(help.stdout, flag).toMatch(/^Usage: vanguard link-skills /);
+      }
+      const mistyped = cli('--dryrun');
+      expect(mistyped.status).toBe(1);
+      expect(mistyped.stderr).toMatch(/unknown argument --dryrun/);
+      for (const args of [['--dir'], ['--dir', '--dry-run']]) {
+        const noDir = cli(...args);
+        expect(noDir.status, args.join(' ')).toBe(1);
+        expect(noDir.stderr, args.join(' ')).toMatch(/--dir needs a directory/);
+      }
+      expect(readdirSync(host)).toEqual([]);
     } finally {
       rmSync(host, { recursive: true, force: true });
     }

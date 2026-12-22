@@ -133,7 +133,8 @@ export const declarationOf = (name, startFile, distDir) => {
  * The MCP data. `records`: generate-exports-props records of the documented root exports (with `statics`); `kindOf`:
  * the generator's kind function; `loadMeta(name)`: exports-meta of a name; `facts`: packageFacts; `typeFacts`: Map
  * name → strict facts (agent-typecheck); `examples`: Map name → { stories, minimal } (stories with `code` and/or a
- * compiled `example`; `minimal`: a compiled example from the required props, when no story gave one).
+ * compiled `example`, and `playRange`, where the `play` member is in `code`, for a story that has one; `minimal`: a
+ * compiled example from the required props, when no story gave one).
  */
 export const buildMcpData = ({ records, kindOf, loadMeta, facts, typeFacts = new Map(), examples = new Map() }) => {
   const byId = new Map(records.map((r) => [normalizeId(r.name), r.name]));
@@ -167,7 +168,9 @@ export const buildMcpData = ({ records, kindOf, loadMeta, facts, typeFacts = new
     const tf = typeFacts.get(r.name) ?? null;
     if (kind === 'component' || kind === 'parts') {
       const ex = examples.get(r.name) ?? { stories: [] };
-      const stories = ex.stories.filter((x) => x.code || x.example).map(({ name, id, code, example }) => ({ name, id, ...(code ? { code } : {}), ...(example ? { example } : {}) }));
+      const stories = ex.stories
+        .filter((x) => x.code || x.example)
+        .map(({ name, id, code, playRange, example }) => ({ name, id, ...(code ? { code, ...(playRange ? { playRange } : {}) } : {}), ...(example ? { example } : {}) }));
       components.push({
         id: `component:${normalizeId(r.name)}`,
         kind: 'component',

@@ -2,15 +2,16 @@
 // Package gate (Track 2): the packed tarball must ship docs/llms.txt, skills/vanguard/SKILL.md, the rest of the agent
 // surface (AGENT_SURFACE_ENTRIES) and one docs/components/<Name>.md per value export of src/index.ts, and the shipped
 // docs must belong to the shipped code: the fingerprint the generator recorded (docs/agent-surface.inputs.json,
-// scripts/agent-inputs.mjs) must equal the one recomputed from the archive (version, exports, declarations,
-// stylesheets) and from this checkout (generator modules, src/ with its stories). Usage: node scripts/check-package-contents.mjs <tgz>
+// scripts/agent-inputs.mjs) must equal the one recomputed from the archive (version, exports, package fields,
+// declarations, stylesheets, entry files, the skill) and from this checkout (generator modules, src/ with its stories).
+// Usage: node scripts/check-package-contents.mjs <tgz>
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
-import { differingParts, INPUTS_FILE, INPUTS_FORMAT, shippedParts, sourceParts } from './agent-inputs.mjs';
+import { differingParts, INPUTS_FILE, INPUTS_FORMAT, shippedParts, SKILL_FILE, sourceParts } from './agent-inputs.mjs';
 import { parseEntryExports } from './generate-agent-docs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,9 +42,11 @@ export const missingDerivedNoticeLines = (text) => DERIVED_NOTICE_LINES.filter((
 
 /**
  * The rest of the agent surface (fast track F4): the MCP data and the host theme template the generator writes, the
- * MCP server and `vanguard link-skills` (scripts/vanguard-cli.js starts them), and the generator's modules.
+ * command that starts the MCP server and `vanguard link-skills` (scripts/vanguard-cli.js, the target of
+ * package.json `bin.vanguard`), those two modules, and the generator's modules.
  */
 export const AGENT_SURFACE_ENTRIES = [
+  'package/scripts/vanguard-cli.js',
   'package/docs/mcp/vanguard-mcp.json',
   'package/docs/theme/host-theme.template.css',
   'package/docs/theme/host-collisions.md',
@@ -113,7 +116,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (entries.includes(`package/docs/${INPUTS_FILE}`)) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-pack-'));
     try {
-      execFileSync('tar', ['-xzf', tgz, '-C', tmp, 'package/package.json', 'package/docs', 'package/dist'], { maxBuffer: 64 * 1024 * 1024 });
+      // the skill is one of the fingerprint's parts; an archive without it is already reported above
+      const skill = entries.includes(`package/${SKILL_FILE}`) ? [`package/${SKILL_FILE}`] : [];
+      execFileSync('tar', ['-xzf', tgz, '-C', tmp, 'package/package.json', 'package/docs', 'package/dist', ...skill], { maxBuffer: 64 * 1024 * 1024 });
       const problem = docsInputsProblem(path.join(tmp, 'package'));
       if (problem) missing.push(problem);
     } finally {

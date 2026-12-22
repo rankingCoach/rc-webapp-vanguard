@@ -33,6 +33,8 @@ export const loadData = (file = DEFAULT_DATA) => {
 
 const lower = (s) => String(s ?? '').toLowerCase();
 const findByName = (items, name) => items.find((x) => x.name === name) ?? items.find((x) => lower(x.name) === lower(name));
+/** A `limit` argument as a count: whole and at least 1 (a negative one would cut from the end of the list). */
+const atMost = (limit) => Math.max(1, Math.floor(limit));
 
 // ---- tools (pure functions of the data; the result objects keep the earlier server's shapes) -------------------------
 
@@ -86,7 +88,7 @@ export const searchComponents = (data, { query, searchMode = 'all', tags, catego
   }
   // Sorted by the uncapped score (an exact name first), then by name; relevanceScore stays the earlier 0-1 value.
   results.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'en'));
-  return results.slice(0, limit).map(({ score: _score, ...r }) => r);
+  return results.slice(0, atMost(limit)).map(({ score: _score, ...r }) => r);
 };
 
 export const getRelatedComponents = (data, { componentName, relationshipType = 'all', limit = 10 }) => {
@@ -99,7 +101,8 @@ export const getRelatedComponents = (data, { componentName, relationshipType = '
     if (c.name === ref.name) continue;
     let score = 0;
     const reasons = [];
-    const sharedTags = refTags.filter((t) => (c.tags ?? []).map(lower).includes(t));
+    // similar: shared keywords; same-tags: shared tags; all: both (as the tool's description says)
+    const sharedTags = relationshipType === 'similar' ? [] : refTags.filter((t) => (c.tags ?? []).map(lower).includes(t));
     if (sharedTags.length) {
       score += 5 * sharedTags.length;
       reasons.push(`Shares ${sharedTags.length} tags: ${sharedTags.join(', ')}`);
@@ -111,10 +114,12 @@ export const getRelatedComponents = (data, { componentName, relationshipType = '
         reasons.push(`Shares ${sharedKeywords.length} keywords: ${sharedKeywords.join(', ')}`);
       }
     }
-    if (score > 0) related.push({ name: c.name, summary: c.summary, relationshipReason: reasons.join('; '), similarityScore: Math.min(score / 10, 1) });
+    if (score > 0) related.push({ score, name: c.name, summary: c.summary, relationshipReason: reasons.join('; '), similarityScore: Math.min(score / 10, 1) });
   }
-  related.sort((a, b) => b.similarityScore - a.similarityScore || a.name.localeCompare(b.name, 'en'));
-  return { component: ref.name, related: related.slice(0, limit) };
+  // Sorted by the uncapped score, as the search is: similarityScore is 1 for every score of 10 or more, and `limit`
+  // would otherwise keep the first of those by name instead of the most related.
+  related.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'en'));
+  return { component: ref.name, related: related.slice(0, atMost(limit)).map(({ score: _score, ...r }) => r) };
 };
 
 // ---- examples: the brief default ----------------------------------------------------------------------------------------
@@ -124,29 +129,16 @@ export const EXAMPLES_DEFAULT_LIMIT = 3;
 export const EXAMPLE_PICK_MAX_CHARS = 2000;
 export const EXAMPLE_PICK_MAX_LINES = 40;
 
-/** The story object without its `play` member (interaction-test steps, not usage). Source left as is when unsure. */
-export const withoutPlay = (code) => {
-  const m = /\n([ \t]*)play\s*:\s*/.exec(code);
-  if (!m) return code;
-  let depth = 0;
-  let j = m.index + m[0].length;
-  for (; j < code.length; j++) {
-    const c = code[j];
-    if (c === '"' || c === "'" || c === '`') {
-      for (j++; j < code.length && code[j] !== c; j++) if (code[j] === '\\') j++;
-      continue;
-    }
-    if (c === '(' || c === '{' || c === '[') depth++;
-    else if (c === ')' || c === '}' || c === ']') {
-      if (depth === 0) break; // end of the story object: play was its last member
-      depth--;
-    } else if (c === ',' && depth === 0) {
-      j++;
-      break;
-    }
-  }
-  if (depth !== 0) return code;
-  return `${code.slice(0, m.index)}\n${code.slice(j).replace(/^[ \t]*\n/, '')}`;
+/**
+ * A story's source without its `play` member (interaction-test steps, not usage). `playRange` is where the generator
+ * found that member in `code` (scripts/agent-examples.mjs playRangeOf, from the syntax tree); a story without one, or
+ * a range that does not fit the source, leaves the source as it is.
+ */
+export const withoutPlay = (code, playRange) => {
+  if (typeof code !== 'string' || !Array.isArray(playRange)) return code;
+  const [start, end] = playRange;
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > code.length) return code;
+  return code.slice(0, start) + code.slice(end);
 };
 
 const DEPRECATED = /@deprecated|\bdeprecated\b/i;
@@ -170,7 +162,7 @@ export const pickStories = (component, limit = EXAMPLES_DEFAULT_LIMIT) => {
   const deprecated = fields.filter(isDeprecated).map((f) => f.name);
   const candidates = (component.stories ?? [])
     .filter((s) => s.example && !/deprecat|legacy/i.test(`${s.name} ${s.id ?? ''}`))
-    .map((s) => ({ story: s, code: s.example, test: /\n\s*play\s*:/.test(s.code ?? '') }))
+    .map((s) => ({ story: s, code: s.example, test: Boolean(s.playRange) }))
     .filter((c) => c.code.length <= EXAMPLE_PICK_MAX_CHARS && c.code.trimEnd().split('\n').length <= EXAMPLE_PICK_MAX_LINES && !deprecated.some((p) => usesProp(c.code, p)))
     .map((c) => ({ ...c, shows: new Set(props.filter((p) => usesProp(c.code, p))) }));
   const picked = [];
@@ -233,7 +225,7 @@ export const getComponentExamples = (data, { componentName, storyName, story, li
   if (!c) return null;
   const wanted = storyName ?? story;
   const all = c.stories ?? [];
-  const cap = limit === undefined ? (full || wanted ? Infinity : EXAMPLES_DEFAULT_LIMIT) : Math.max(1, Math.floor(limit));
+  const cap = limit === undefined ? (full || wanted ? Infinity : EXAMPLES_DEFAULT_LIMIT) : atMost(limit);
   let chosen;
   if (wanted) {
     const exact = all.filter((s) => s.name === wanted || s.id === wanted);
@@ -241,7 +233,7 @@ export const getComponentExamples = (data, { componentName, storyName, story, li
   } else chosen = full ? all.slice(0, cap) : pickStories(c, cap).map((p) => p.story);
   const stories = chosen.map((s) => {
     if (full) return { name: s.name, code: s.code ?? s.example, ...(s.code && s.example ? { example: s.example } : {}) };
-    return s.example ? { name: s.name, code: s.example } : { name: s.name, code: withoutPlay(s.code), standalone: false };
+    return s.example ? { name: s.name, code: s.example } : { name: s.name, code: withoutPlay(s.code, s.playRange), standalone: false };
   });
   const shown = new Set(chosen.map((x) => x.name));
   const others = all.filter((s) => !shown.has(s.name)).map((s) => s.name);
@@ -403,7 +395,13 @@ export const handleMessage = (data, msg) => {
   const fail = (code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
   switch (msg.method) {
     case 'initialize': {
-      const asked = msg.params?.protocolVersion;
+      // MCP: `params` is an object whose protocolVersion is a string; a version this server does not speak is
+      // answered with one it does, anything else is not a negotiation.
+      const params = msg.params;
+      const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+      if (!isObject(params) || typeof params.protocolVersion !== 'string') return fail(-32602, 'Invalid params: initialize needs params.protocolVersion (a string)');
+      for (const key of ['capabilities', 'clientInfo']) if (params[key] !== undefined && !isObject(params[key])) return fail(-32602, `Invalid params: initialize params.${key} must be an object`);
+      const asked = params.protocolVersion;
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
@@ -466,4 +464,13 @@ export const main = async (argv = []) => {
   }
 };
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+// Run directly (`node …/vanguard-mcp.mjs`): real paths on both sides, since a package manager may link the package
+// (compared as given, a linked path would start nothing and exit 0).
+const runDirectly = () => {
+  try {
+    return Boolean(process.argv[1]) && fs.realpathSync(path.resolve(process.argv[1])) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+if (runDirectly()) main(process.argv.slice(2));

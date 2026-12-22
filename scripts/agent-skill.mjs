@@ -92,7 +92,7 @@ const stylesheetSection = (facts, theme) => {
   }
   if (layered) {
     lines.push(
-      `Hosts with their own cascade layers (Tailwind 4): load \`import '${layered.specifier}';\` instead. It is the whole sheet inside ${layered.layers ? `\`${layered.layers.join('`, `')}\`` : 'cascade layers'}${layered.hostRules.length ? `; it still has ${list(layered.hostRules)}` : '; it sets nothing on the host\'s root or bare elements'}. The host's first layer statement must name \`vanguard\` between its base and components layers:`,
+      `Hosts with their own cascade layers (Tailwind 4): load \`import '${layered.specifier}';\` instead. It is the whole sheet inside ${layered.layers ? `\`${layered.layers.join('`, `')}\`` : 'cascade layers'}${layered.hostRules.length ? `; it still has ${list(layered.hostRules)}` : '; it has no rule on bare elements, and on the host\'s root it declares custom properties only (`--*`, listed in `docs/theme/host-collisions.md`)'}. The host's first layer statement must name \`vanguard\` between its base and components layers:`,
       '',
       '```css',
       '@layer properties, theme, base, vanguard, components, utilities;',
@@ -321,10 +321,13 @@ const importsSection = (facts) => {
     'A subpath re-exports the root\'s own modules (same objects), so mixing them is safe. Every component page lists its import lines; never import a deep `dist/…` path or any other path.',
     '',
   );
-  if (facts.commonOnly?.length) {
-    const ex = facts.commonOnly[0];
+  // One entry per subpath and export; a default export is not a name the root could have, so it is counted apart.
+  const onlyNamed = (facts.commonOnly ?? []).filter((x) => x.name !== 'default');
+  if (onlyNamed.length) {
+    const ex = onlyNamed[0];
+    const defaults = facts.commonOnly.length - onlyNamed.length;
     lines.push(
-      `The root does not export everything: ${facts.commonOnly.length} names exist only under \`${PKG}/common/<Name>\` (\`import { ${ex.name} } from '${ex.specifier}';\` compiles, the same name from \`${PKG}\` does not). \`docs/llms.txt\` lists them under "Only under common subpaths".`,
+      `The root does not export everything: ${new Set(onlyNamed.map((x) => x.name)).size} names exist only under \`${PKG}/common/<Name>\` (\`import { ${ex.name} } from '${ex.specifier}';\` compiles, the same name from \`${PKG}\` does not)${defaults ? `, and ${defaults} of those subpaths have a default export` : ''}. \`docs/llms.txt\` lists them under "Only under common subpaths".`,
       '',
     );
   }

@@ -14,21 +14,22 @@ import { FORM_EXAMPLE_BODY } from './agent-skill.mjs';
  * bundled from FIXTURE with Vite's esbuild, one case per `?case=`.
  *
  * - `formstatus`: the pattern the skill shipped until A1f (`useFormStatus()` in a child of `<Form action={form.formAction}>`).
- *   Pinned: `pending` stays false during a one-second action. If this starts to pass, the skill may go back to it.
- * - `optimistic`: the skill's Forms example as it ships (FORM_EXAMPLE_BODY of agent-skill.mjs, its `save` made to take
- *   one second): the `useOptimistic` flag set inside the action disables the button during the action, not after.
+ *   Pinned: `pending` stays false while the action runs. If this starts to pass, the skill may go back to it.
+ * - `optimistic`: the skill's Forms example as it ships (FORM_EXAMPLE_BODY of agent-skill.mjs, its `save` made to wait
+ *   for the test): the `useOptimistic` flag set inside the action disables the button during the action, not after.
  * - `messages`: a required field submitted empty shows the validator's key; with `window.TranslationsData` set before
  *   the first render it shows the host's text.
  */
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
-const built = ['subpaths/Form.js', 'subpaths/Button.js', 'subpaths/Input.js', 'subpaths/hooks.js'].every((f) => fs.existsSync(path.join(dist, f)));
+// A build is there when its entry is; an entry the fixture imports and the build lacks fails the bundling below.
+const built = fs.existsSync(path.join(dist, 'index.js'));
 const hasBrowser = fs.existsSync(chromium.executablePath());
 
 const sub = (name: string) => JSON.stringify(path.join(dist, 'subpaths', `${name}.js`));
 const SAVE = '/* your API call */';
-// the skill's example; its API call becomes a one-second wait the page can observe
-const SKILL_EXAMPLE = FORM_EXAMPLE_BODY.join('\n').replace(SAVE, 'await wait(1000); window.__done += 1;');
+// the skill's example; its API call becomes a wait the test ends (`held`), so the page is read while the action runs
+const SKILL_EXAMPLE = FORM_EXAMPLE_BODY.join('\n').replace(SAVE, 'await held(); window.__done += 1;');
 const FIXTURE = `
 import { useOptimistic } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -40,8 +41,13 @@ import { useFormStore } from ${sub('hooks')};
 
 const which = new URLSearchParams(location.search).get('case');
 if (which === 'translated') Object.assign(window, { TranslationsData: { validation_required: 'Please fill this in' } });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// An action waits here until the test calls window.__release(): no fixed time, so a slow machine reads the same state.
+window.__started = 0;
 window.__done = 0;
+const held = () => new Promise((release) => {
+  window.__release = release;
+  window.__started += 1;
+});
 
 const StatusButton = () => {
   const { pending } = useFormStatus();
@@ -49,7 +55,7 @@ const StatusButton = () => {
 };
 
 const WithFormStatus = () => {
-  const form = useFormStore({ initialValues: { name: 'Ada' }, inputs: { name: { fieldType: 'Input', validation: { required: true } } }, action: async () => { await wait(1000); window.__done += 1; return 'Saved'; } });
+  const form = useFormStore({ initialValues: { name: 'Ada' }, inputs: { name: { fieldType: 'Input', validation: { required: true } } }, action: async () => { await held(); window.__done += 1; return 'Saved'; } });
   return <Form config={form.formConfig} action={form.formAction}><Input label="Name" field="name" /><StatusButton /></Form>;
 };
 
@@ -77,21 +83,32 @@ const open = async (which: string) => {
 };
 
 /**
- * Types a name, clicks submit and reads whether the submit button is disabled at 300 ms (the action takes 1000 ms) and
- * after the action. Both patterns disable the button with the same value they pass to `isLoading`.
+ * Types a name, clicks submit and reads whether the submit button is disabled while the action runs and after it. The
+ * action waits for the test (the fixture's `held`), so "during" is read with the action known to be running: the
+ * button is watched for a second of that time (`true` as soon as it is disabled, `false` if it never is), then the
+ * action is released. "after" is read once the action has ended, and waits for the button to be enabled again. Both
+ * patterns disable the button with the same value they pass to `isLoading`.
  */
-const disabled = (page: import('playwright').Page) => page.$eval('button[type=submit]', (b) => (b as HTMLButtonElement).disabled);
+type Held = { __started: number; __done: number; __release: () => void };
+const SUBMIT = 'button[type=submit]';
+const disabled = (page: import('playwright').Page) => page.$eval(SUBMIT, (b) => (b as HTMLButtonElement).disabled);
+/** Whether the submit button reaches `state` within `timeout`. */
+const becomes = (page: import('playwright').Page, state: boolean, timeout: number) =>
+  page
+    .waitForFunction(([selector, want]) => (document.querySelector(selector as string) as HTMLButtonElement | null)?.disabled === want, [SUBMIT, state] as const, { timeout })
+    .then(() => true, () => false);
 const pendingDuringAction = async (which: string) => {
   const { page, errors } = await open(which);
   try {
     await page.fill('input', 'Ada Lovelace');
     const before = await disabled(page);
-    await page.click('button[type=submit]');
-    await page.waitForTimeout(300);
-    const during = await disabled(page);
-    await page.waitForFunction(() => (window as unknown as { __done: number }).__done === 1, null, { timeout: 5000 });
-    await page.waitForTimeout(100);
-    const after = await disabled(page);
+    await page.click(SUBMIT);
+    await page.waitForFunction(() => (window as unknown as Held).__started === 1, null, { timeout: 15_000 });
+    const during = await becomes(page, true, 1000);
+    expect(await page.evaluate(() => (window as unknown as Held).__done), 'the action is still held').toBe(0);
+    await page.evaluate(() => (window as unknown as Held).__release());
+    await page.waitForFunction(() => (window as unknown as Held).__done === 1, null, { timeout: 15_000 });
+    const after = !(await becomes(page, false, 5000));
     return { before, during, after, errors };
   } finally {
     await page.close();

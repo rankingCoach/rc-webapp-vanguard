@@ -18,7 +18,10 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-/** Probe facts → { forwarders, components, failures, serverOnly: [{ forwarder, export, name, error }] }. */
+/**
+ * Probe facts → { forwarders, components, failures, serverOnly: [{ forwarder, export, name, error }] }. Throws when a
+ * failed render has no DOM control to read.
+ */
 export const summariseServerRender = (probe) => {
   let forwarders = 0;
   let components = 0;
@@ -33,6 +36,10 @@ export const summariseServerRender = (probe) => {
       components += 1;
       if (fact.render === 'yes' || fact.render === undefined) continue;
       failures += 1;
+      // The probe's DOM control tells a server-only failure from the others; where it did not run (jsdom is not
+      // installed) "no server-only component" is not a fact, and the skill would state it.
+      if (fact.dom === undefined)
+        throw new Error(`${forwarder}#${exportName} fails on the server and has no DOM control (is jsdom, a dev dependency, installed?): the components that fail only on a server cannot be told from the others`);
       if (fact.dom === 'yes')
         serverOnly.push({ forwarder, export: exportName, name: exportName === 'default' ? path.basename(forwarder) : exportName, error: String(fact.render).split('\n')[0] });
     }
@@ -49,7 +56,7 @@ export const serverRenderFacts = (distDir) => {
     execFileSync(process.execPath, [path.join(HERE, 'ssr-probe.mjs'), '--dist', distDir, '--json', json], { stdio: ['ignore', 'ignore', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
     return summariseServerRender(JSON.parse(fs.readFileSync(json, 'utf8')));
   } catch (e) {
-    throw new Error(`[agent-host-facts] the server-render probe failed: ${String(e.stderr ?? e.message).trim().split('\n').slice(-3).join(' ')}`);
+    throw new Error(`[agent-host-facts] the server-render probe failed: ${String(e.stderr?.length ? e.stderr : e.message).trim().split('\n').slice(-3).join(' ')}`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

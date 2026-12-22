@@ -23,17 +23,37 @@ const STORYBOOK_RE = /^(?:@storybook\/|storybook\/)/;
 /** What a Storybook spy (`fn()`, `action('x')`) becomes in a shipped example: a handler that accepts any arguments. */
 const NOOP = '(..._args: unknown[]) => {}';
 
-/** Story files of a component's own folder: stories/*.story.tsx, then its _*.stories.tsx files. */
+/**
+ * Story files of a component's own folder, the ones Storybook shows (its glob takes `_*.stories.tsx` at any depth, and
+ * a suite imports its `*.story.tsx` files). The story files come first, so that a story is read where it is written
+ * before a suite passes it on: stories/*.story.tsx, then the ones deeper in stories/ (by path), then the folder's
+ * _*.stories.tsx suites, then the suites in stories/. A `*.stories.tsx` without the underscore is in no Storybook
+ * glob and is not a story file.
+ */
 export const storyFilesOf = (name, componentFile) => {
   const dir = path.dirname(componentFile);
   if (path.basename(dir) !== name) return [];
   const storyDir = path.join(dir, 'stories');
   const byName = (a, b) => a.localeCompare(b, 'en');
-  return [
-    ...(fs.existsSync(storyDir) ? fs.readdirSync(storyDir).filter((f) => f.endsWith('.story.tsx')).sort(byName).map((f) => path.join(storyDir, f)) : []),
-    ...fs.readdirSync(dir).filter((f) => /^_.*\.stories\.tsx$/.test(f)).sort(byName).map((f) => path.join(dir, f)),
-  ];
+  const isStory = (f) => f.endsWith('.story.tsx');
+  const isSuite = (f) => /^_.*\.stories\.tsx$/.test(path.basename(f));
+  const direct = fs.existsSync(storyDir) ? fs.readdirSync(storyDir).filter(isStory).sort(byName).map((f) => path.join(storyDir, f)) : [];
+  const suites = fs.readdirSync(dir).filter(isSuite).sort(byName).map((f) => path.join(dir, f));
+  const under = fs.existsSync(storyDir)
+    ? fs
+        .readdirSync(storyDir, { recursive: true, withFileTypes: true })
+        .filter((d) => d.isFile())
+        .map((d) => path.join(d.parentPath ?? d.path, d.name))
+        .filter((f) => !direct.includes(f))
+        .sort((a, b) => byName(path.relative(storyDir, a).split(path.sep).join('/'), path.relative(storyDir, b).split(path.sep).join('/')))
+    : [];
+  return [...direct, ...under.filter(isStory), ...suites, ...under.filter(isSuite)];
 };
+
+/** A story that only passes another on (`{ ...Imported }`): how a suite lists the stories of its stories/ folder. */
+const isForward = (ts, node) => node.properties.length === 1 && ts.isSpreadAssignment(node.properties[0]) && ts.isIdentifier(unwrap(ts, node.properties[0].expression));
+/** `_Input.basic.stories.tsx` → `Input.basic`: the name of a suite or story file, for a story that shares its export name with another. */
+const suiteLabel = (file) => path.basename(file).replace(/^_/, '').replace(/\.(?:stories|story)\.tsx$/, '');
 
 /**
  * The specifier an example imports `name` from: the preferred one (the documented export's own subpath) when it
@@ -157,6 +177,32 @@ const textOf = (node, sf) => {
 
 const objProp = (ts, obj, key) => obj?.properties.find((p) => ts.isPropertyAssignment(p) && propName(ts, p) === key);
 
+/**
+ * Where the story object's own `play` member (interaction-test steps, not usage) is in its statement's text: the
+ * [start, end) to take out so the rest reads as the story without it. Its lines when it stands on lines of its own,
+ * else the member with its comma. null when the story object has no `play` of its own. Read from the syntax tree: a
+ * `play` inside args, a shorthand `play,`, quotes in comments and JSX text cannot be told apart by scanning the text.
+ */
+export const playRangeOf = (ts, sf, statement, node) => {
+  const at = node.properties.findIndex((p) => !ts.isSpreadAssignment(p) && propName(ts, p) === 'play');
+  if (at < 0) return null;
+  const text = sf.text;
+  const member = node.properties[at];
+  let start = member.getStart(sf);
+  let end = member.getEnd();
+  const comma = /^\s*,/.exec(text.slice(end));
+  if (comma) end += comma[0].length;
+  const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+  const toLineEnd = /^[ \t]*(?:\r?\n|$)/.exec(text.slice(end));
+  if (/^[ \t]*$/.test(text.slice(lineStart, start)) && toLineEnd) {
+    start = lineStart;
+    end += toLineEnd[0].length;
+  } else if (comma) end += /^[ \t]*/.exec(text.slice(end))[0].length;
+  else if (at > 0) start = node.properties[at - 1].getEnd(); // the last member of a one-line object: its comma goes too
+  const base = statement.getStart(sf);
+  return [start - base, Math.min(end, statement.getEnd()) - base];
+};
+
 const resolveRelative = (fromFile, spec) => {
   if (!spec.startsWith('.')) return null;
   const base = path.resolve(path.dirname(fromFile), spec);
@@ -164,9 +210,9 @@ const resolveRelative = (fromFile, spec) => {
 };
 
 /**
- * Stand-alone snippets of a component's stories. Returns [{ id, name, code?, snippet?, why? }]: `code` is the story's
- * own statement (the raw source, when shippable and at most MAX_SNIPPET), `snippet` the stand-alone version (not yet
- * compiled), `why` why there is none. Local declarations come from the story file and from the relative modules it
+ * Stand-alone snippets of a component's stories. Returns [{ id, name, code?, playRange?, snippet?, why? }]: `code` is
+ * the story's own statement (the raw source, when shippable and at most MAX_SNIPPET), `playRange` where its `play`
+ * member is in `code` (playRangeOf), `snippet` the stand-alone version (not yet compiled), `why` why there is none. Local declarations come from the story file and from the relative modules it
  * imports (story helper files such as `_Button.default.tsx`); Storybook's `fn()` / `action()` spies become no-ops.
  */
 export const storySnippets = (name, componentFile, { index, prefer }) => {
@@ -230,12 +276,20 @@ export const storySnippets = (name, componentFile, { index, prefer }) => {
     const metaArgs = objProp(ts, metaNode, 'args');
     const metaComponent = objProp(ts, metaNode, 'component');
     for (const story of f.stories) {
-      if (seen.has(story.id)) continue;
-      seen.add(story.id);
+      // An export name met again: a suite passing on a story of its stories/ folder is the same story (once is
+      // enough); anything else is another story that happens to share the name (`WithLabel` in two suites) and is
+      // kept under an id and a name that say which file it is from.
+      const again = seen.has(story.id);
+      if (again && isForward(ts, story.node)) continue;
+      // `:` and not `@`: `Name@Input.basic` reads as an e-mail address, which the docs must not hold
+      const id = again ? `${story.id}:${suiteLabel(file)}` : story.id;
+      if (seen.has(id)) continue;
+      seen.add(id);
       const nameProp = objProp(ts, story.node, 'name');
-      const display = nameProp && ts.isStringLiteral(nameProp.initializer) ? nameProp.initializer.text : story.id;
+      const display = `${nameProp && ts.isStringLiteral(nameProp.initializer) ? nameProp.initializer.text : story.id}${again ? ` (${suiteLabel(file)})` : ''}`;
       const raw = story.statement.getText(sf);
-      const record = { id: story.id, name: display, ...(raw.length <= MAX_SNIPPET && shippable(raw) ? { code: raw } : {}) };
+      const playRange = playRangeOf(ts, sf, story.statement, story.node);
+      const record = { id, name: display, ...(raw.length <= MAX_SNIPPET && shippable(raw) ? { code: raw, ...(playRange ? { playRange } : {}) } : {}) };
       const why = (reason) => out.push({ ...record, why: reason });
       const props = storyProps(story.node);
       if (!props) {

@@ -29,7 +29,8 @@
  *
  * Usage: node scripts/generate-agent-docs.mjs [outDir] [--dist <dir>] [--skill <file> | --no-skill]
  *   outDir default docs; the skill is written to skills/vanguard/SKILL.md when outDir is the default, else only with
- *   --skill. --dist reads the build facts from another built dist (default: dist).
+ *   --skill. --dist reads the build facts from another build: the dist/ directory of a package root, such as an
+ *   extracted archive's package/dist (default: dist).
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -490,10 +491,30 @@ export const buildPages = (records, wordpress, facts = null, { typeFacts = new M
  * Head of llms.txt: what the package is, imports and stylesheets, all from the package facts (the stylesheet-order
  * rule and the sections after it are hand-written behaviour, not paths or versions).
  */
+/** What the common-only exports count: the distinct names, the default exports, and a named one to show. */
+export const commonOnlyCounts = (list = []) => {
+  const named = list.filter((x) => x.name !== 'default');
+  return { names: new Set(named.map((x) => x.name)).size, defaults: list.length - named.length, example: named[0] ?? null };
+};
+
+/** `import Portal from '<pkg>/common/Portal';`: how a default export of a common subpath is imported. */
+const defaultImportLine = (specifier) => `import ${specifier.split('/').pop().replace(/[^A-Za-z0-9_$]/g, '')} from '${specifier}';`;
+
 const llmsHead = (facts) => {
   const keys = facts ? [...facts.exportKeys] : ['.'];
   const components = keys.filter((k) => /^\.\/[A-Z][A-Za-z0-9]*$/.test(k)).length;
-  const common = keys.filter((k) => k.startsWith('./common/')).length;
+  // The entries under ./common/ (their style files are keys too, and are not entries), by the tier of their folder.
+  const commonKeys = keys.filter((k) => /^\.\/common\/[^.]+$/.test(k));
+  const common = commonKeys.length;
+  const otherTiers = new Map();
+  for (const k of commonKeys) {
+    const tier = facts?.tiers?.folders?.[k.slice(2)]?.tier;
+    if (tier && tier !== 'common') otherTiers.set(tier, (otherTiers.get(tier) ?? 0) + 1);
+  }
+  const tierNote = otherTiers.size
+    ? `most are rankingCoach product blocks, tier \`common\`; ${[...otherTiers].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([tier, n]) => `${n} are tier \`${tier}\``).join(', ')}`
+    : 'rankingCoach product blocks, tier `common`';
+  const only = commonOnlyCounts(facts?.commonOnly);
   const groups = ['./hooks', './helpers', './config'].filter((k) => keys.includes(k)).map((k) => `\`${PKG}${k.slice(1)}\``);
   const flat = facts?.sheets?.flat;
   const layered = facts?.sheets?.layered;
@@ -504,10 +525,10 @@ const llmsHead = (facts) => {
     '',
     '## Imports',
     '',
-    `- \`package.json\` \`exports\` is closed: only its keys resolve. The root exports the components, hooks and helpers this file indexes (${facts?.rootExports ? `${facts.rootExports} names, values and types` : 'the names below'}): \`import { Button, Text } from '${PKG}';\`.${facts?.commonOnly?.length ? ` It does not export the ${facts.commonOnly.length} names that exist only under \`${PKG}/common/<Name>\` (listed in "Only under common subpaths" below): \`import { ${facts.commonOnly[0].name} } from '${facts.commonOnly[0].specifier}';\`.` : ''}`,
+    `- \`package.json\` \`exports\` is closed: only its keys resolve. The root exports the components, hooks and helpers this file indexes (${facts?.rootExports ? `${facts.rootExports} names, values and types` : 'the names below'}): \`import { Button, Text } from '${PKG}';\`.${only.example ? ` It does not export the ${only.names} names${only.defaults ? ` and ${only.defaults} default exports` : ''} that exist only under \`${PKG}/common/<Name>\` (listed in "Only under common subpaths" below): \`import { ${only.example.name} } from '${only.example.specifier}';\`.` : ''}`,
     ...(components ? [`- ${components} component folders also have a subpath that re-exports the same objects: \`${facts.subpathOf?.('Button') ?? `${PKG}/<Folder>`}\`. Each page lists the import lines of its export.`] : []),
     ...(groups.length ? [`- Groups: ${groups.join(', ')}.`] : []),
-    ...(common ? [`- ${common} subpaths \`${PKG}/common/<Name>\` export rankingCoach product blocks (tier \`common\`); those that are not also root exports have no page here and must be imported from their subpath.`] : []),
+    ...(common ? [`- ${common} subpaths \`${PKG}/common/<Name>\` export the blocks of the library's \`common\` folder (${tierNote}); those that are not also root exports have no page here and must be imported from their subpath.`] : []),
     ...(flat ? [`- Stylesheet: \`import '${flat.specifier}';\` once per app.${layered ? ` Hosts with their own cascade layers (Tailwind 4): \`import '${layered.specifier}';\` instead (see the skill).` : ''}`] : []),
     ...(facts?.wordpress ? ['- WordPress hosts use the single bundle in `dist-wordpress/` (its export list is a curated subset; each component page says "WordPress bundle: yes/no"); import from the root there.'] : []),
     '- Do not import any other path (no deep `dist/…` paths, no source files).',
@@ -605,14 +626,16 @@ export const buildLlms = (records, wordpress, special = [], noPage = [], facts =
   if (facts?.commonOnly?.length) {
     const bySpec = new Map();
     for (const { name, specifier } of facts.commonOnly) bySpec.set(specifier, [...(bySpec.get(specifier) ?? []), name]);
+    const only = commonOnlyCounts(facts.commonOnly);
     out.push(
       '### Only under common subpaths',
       '',
-      `Value exports the root does not have; import them from the subpath shown (\`import { X } from '<subpath>';\`). ${facts.commonOnly.length} names.`,
+      `Value exports the root does not have; import them from the subpath shown (\`import { X } from '<subpath>';\`${only.defaults ? ', a default export by the line given' : ''}). ${only.names} names${only.defaults ? `, ${only.defaults} default exports` : ''}.`,
       '',
       ...[...bySpec].map(([spec, list]) => {
         const serverOnly = (facts.ssr?.serverOnly ?? []).filter((x) => `${PKG}/${x.forwarder}` === spec).map((x) => (x.export === 'default' ? 'the default export' : `\`${x.export}\``));
-        return `- \`${spec}\`: ${list.map((n) => `\`${n}\``).join(', ')}${serverOnly.length ? ` (${serverOnly.join(', ')} does not render on a server: see the skill, "Next.js")` : ''}`;
+        const shown = list.map((n) => (n === 'default' ? `the default export (\`${defaultImportLine(spec)}\`)` : `\`${n}\``));
+        return `- \`${spec}\`: ${shown.join(', ')}${serverOnly.length ? ` (${serverOnly.join(', ')} does not render on a server: see the skill, "Next.js")` : ''}`;
       }),
       '',
     );
@@ -624,7 +647,8 @@ export const buildLlms = (records, wordpress, special = [], noPage = [], facts =
 /**
  * Writes llms.txt, the pages, the MCP data and the host theme template into `outDir` (replaced), and the skill to
  * `skillFile` when given.
- * `distDir`: the built dist the package facts are read from (default <root>/dist; missing → no build facts).
+ * `distDir`: the built dist the package facts are read from: the dist/ of a package root (default <root>/dist). A
+ * missing or incomplete build, and a directory that is not such a dist/, stop the generation.
  */
 /**
  * What a Next.js server component meets in the `'use client'` entries, for the skill: the enums those entries export
@@ -696,16 +720,17 @@ const compiledExamples = (records, typeFacts, index, specOf, pkgRoot) => {
   const perComponent = {};
   for (const [name, { stories, minimal }] of perName) {
     const out = stories.map((st) => {
+      const source = { name: st.name, id: st.id, ...(st.code ? { code: st.code, ...(st.playRange ? { playRange: st.playRange } : {}) } : {}) };
       if (!st.snippet) {
         drop(st.why.replace(/^uses \S+ from \S+, which/, 'uses a name from a module').replace(/^renders \S+, which/, 'renders a component').replace(/named \S+/, 'named …').replace(/arg \S+/, 'an arg'));
-        return { name: st.name, id: st.id, ...(st.code ? { code: st.code } : {}) };
+        return source;
       }
       const d = diagnostics.get(`${name}/story/${st.id}`);
       if (d.length) {
         drop(`does not compile (TS${d[0].code})`);
-        return { name: st.name, id: st.id, ...(st.code ? { code: st.code } : {}) };
+        return source;
       }
-      return { name: st.name, id: st.id, ...(st.code ? { code: st.code } : {}), example: st.snippet };
+      return { ...source, example: st.snippet };
     });
     const kept = out.filter((x) => x.example).length;
     const minimalOk = minimal && !diagnostics.get(`${name}/minimal`).length ? minimal : null;
@@ -736,21 +761,56 @@ const clientFunctions = (index, decl, facts) => {
   return out.sort((a, b) => common(a) - common(b) || a.name.localeCompare(b.name, 'en'));
 };
 
-/** Names exported only under `<pkg>/common/<Name>` (not by the root), with their specifier. */
-const commonOnly = (index) =>
+/**
+ * Value exports that exist only under `<pkg>/common/<Name>` (not in the root): one entry per specifier that exports
+ * the name, so a name several subpaths export (`default` above all) is listed under each of them.
+ */
+export const commonOnly = (index) =>
   [...index]
     .filter(([, hits]) => hits.length && hits.every((h) => h.specifier.startsWith(`${PACKAGE_NAME}/common/`)) && hits.some((h) => h.value))
-    .map(([name, hits]) => ({ name, specifier: hits[0].specifier }))
+    .flatMap(([name, hits]) => hits.filter((h) => h.value).map((h) => ({ name, specifier: h.specifier })))
     .sort((a, b) => a.specifier.localeCompare(b.specifier, 'en') || a.name.localeCompare(b.name, 'en'));
 
+/**
+ * Why `outDir` cannot be the output directory, or null. generate() removes that directory before it writes, so it must
+ * be absent, empty or an earlier output of this generator (it holds llms.txt or INPUTS_FILE, or nothing but the
+ * generator's own directories), and never the repository or a directory that holds it: a mistyped argument (`.`,
+ * `..`, `src`) would otherwise delete what it names.
+ */
+export const outputDirProblem = (outDir, root = ROOT) => {
+  const dir = path.resolve(outDir);
+  const toRoot = path.relative(dir, root);
+  if (toRoot === '' || (toRoot !== '..' && !toRoot.startsWith(`..${path.sep}`) && !path.isAbsolute(toRoot)))
+    return `refusing ${dir} as the output directory: it is removed before the files are written, and it holds the repository.`;
+  let entries;
+  try {
+    entries = fs.readdirSync(dir);
+  } catch (e) {
+    if (e.code === 'ENOENT') return null;
+    return `refusing ${dir} as the output directory: ${e.code === 'ENOTDIR' ? 'it is a file' : e.message}.`;
+  }
+  // An earlier output names itself; one that stopped before its first file holds only the generator's own directories.
+  const own = ['components', 'mcp', path.basename(path.dirname(HOST_THEME_FILE))];
+  if (entries.includes('llms.txt') || entries.includes(INPUTS_FILE) || entries.every((e) => own.includes(e))) return null;
+  return `refusing ${dir} as the output directory: it is removed before the files are written, and it holds files this generator did not write (no llms.txt, no ${INPUTS_FILE}). Name an empty or a new directory.`;
+};
+
 export const generate = (outDir, { distDir, skillFile = null } = {}) => {
+  const refused = outputDirProblem(outDir);
+  if (refused) throw new Error(`[generate-agent-docs] ${refused}`);
   const { main } = require('./generate-exports-props.js');
   const all = [...parseEntryExports(path.join(ROOT, 'src', 'index.ts'))].sort();
   const special = all.filter((n) => Object.hasOwn(SPECIAL_PAGES, n));
   const names = all.filter((n) => !special.includes(n));
   const facts = packageFacts({ distDir });
   // The build facts must exist and be newer than their sources: no section is written from a missing or stale build.
+  // facts.distDir is null when the build has no index.js: nothing below can be read from it.
+  if (!facts.distDir) throw new Error(`[generate-agent-docs] no build in ${path.resolve(distDir ?? path.join(ROOT, 'dist'))} (index.js is missing): build the library first (pnpm run build-lib).`);
   const pkgRoot = path.dirname(facts.distDir);
+  // The declarations, the sheets and package.json are read beside the build, by their paths in package.json: another
+  // build stands in only as the dist/ of a package root (an extracted archive's package/dist).
+  if (path.basename(facts.distDir) !== 'dist' || !fs.existsSync(path.join(pkgRoot, 'package.json')))
+    throw new Error(`[generate-agent-docs] ${facts.distDir} cannot stand in for the build: give the dist/ directory of a package root (a directory named dist beside its package.json).`);
   const stale = staleBuildProblem({ root: ROOT, pkgRoot });
   if (stale) throw new Error(`[generate-agent-docs] ${stale}`);
   const records = main({ write: false, quiet: true, names }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -803,19 +863,18 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   const common = commonOnly(index);
   facts.rootExports = decl.exportsOf(PACKAGE_NAME).length;
   facts.commonOnly = common;
-  let skill = null;
-  if (skillFile) {
-    const exported = new Set(all);
-    const entries = [...mcp.components, ...mcp.hooks, ...mcp.helpers];
-    skill = buildSkill({
-      facts,
-      theme,
-      entries,
-      exported,
-      cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0,
-      server: serverFacts(records, facts) && { ...serverFacts(records, facts), functions: clientFunctions(index, decl, facts) },
-      messageKeys: validationMessageKeys(pkgRoot),
-    });
+  // The skill is built on every run, also when it is not written (no `skillFile`): the fingerprint below records the
+  // skill of this generation, so docs written without it never vouch for a skill file from another one.
+  const skill = buildSkill({
+    facts,
+    theme,
+    entries: [...mcp.components, ...mcp.hooks, ...mcp.helpers],
+    exported: new Set(all),
+    cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0,
+    server: serverFacts(records, facts) && { ...serverFacts(records, facts), functions: clientFunctions(index, decl, facts) },
+    messageKeys: validationMessageKeys(pkgRoot),
+  });
+  {
     // The skill's own examples are hand-written: they must compile, or the build fails.
     const blocks = new Map(tsxBlocks(skill).map((b, i) => [`skill/${i}`, b]));
     const failed = [...checkSnippets(blocks, { root: pkgRoot })].filter(([, d]) => d.length);
@@ -841,7 +900,7 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
     fs.writeFileSync(skillFile, skill);
   }
   // What these files were generated from (scripts/agent-inputs.mjs), for the package gate.
-  fs.writeFileSync(path.join(outDir, INPUTS_FILE), `${JSON.stringify(inputsRecord({ root: ROOT, pkgRoot }), null, 2)}\n`);
+  fs.writeFileSync(path.join(outDir, INPUTS_FILE), `${JSON.stringify(inputsRecord({ root: ROOT, pkgRoot, skill }), null, 2)}\n`);
   return {
     count: pages.size,
     sources: Object.fromEntries(records.map((r) => [r.name, r.from])),

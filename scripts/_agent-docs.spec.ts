@@ -1,11 +1,12 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { channelTokens } from './agent-host-facts.mjs';
 import { exportTypes, libCheckFacts, publicIndex } from './agent-typecheck.mjs';
-import { generate, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSource } from './generate-agent-docs.mjs';
+import { documentedExports } from './check-package-contents.mjs';
+import { generate, outputDirProblem, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSource } from './generate-agent-docs.mjs';
 import { ssrProbe } from './ssr-probe.mjs';
 
 /**
@@ -55,12 +56,19 @@ describe('agent docs (docs/)', () => {
     expect(links).toEqual(pages);
   });
 
-  it('give every PascalCase value export of src/index.ts that is a component a page', () => {
-    const exported = [...parseEntryExports(join(root, 'src', 'index.ts'))] as string[];
-    const pages = new Set(listFiles(join(fresh, 'components')).map((f) => f.replace(/\.md$/, '')));
+  it('give every value export of src/index.ts a page, and no page without an export', () => {
+    const entry = join(root, 'src', 'index.ts');
+    const exported = [...parseEntryExports(entry)] as string[];
+    const pages = listFiles(join(fresh, 'components')).map((f) => f.replace(/\.md$/, ''));
+    // The names the package gate wants a page for (scripts/check-package-contents.mjs): every value export but the
+    // constants written in the entry itself.
+    const required = [...documentedExports(entry)] as string[];
+    expect(required.length).toBeGreaterThan(300);
+    expect(required.filter((name) => !pages.includes(name)), 'exports without a page').toEqual([]);
+    expect(pages.filter((name) => !exported.includes(name)), 'pages without an export').toEqual([]);
     for (const name of ['Text', 'Button', 'Input', 'Select', 'Switch', 'Form', 'Modal', 'DataTable', 'useFormStore']) {
       expect(exported, name).toContain(name);
-      expect(pages.has(name), name).toBe(true);
+      expect(pages, name).toContain(name);
     }
   });
 
@@ -114,6 +122,50 @@ describe('agent docs (docs/)', () => {
       .filter((f) => /\.(tsx?|jsx?|s?css)$/.test(f))
       .filter((f) => /from\s+['"][^'"]*\/(docs|skills)\//.test(readFileSync(join(root, 'src', f), 'utf8')));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('agent docs: the output directory, which the generator removes before it writes', () => {
+  it('is never the repository, a directory that holds it, or a directory of files the generator did not write', () => {
+    expect(outputDirProblem(root)).toMatch(/holds the repository/);
+    expect(outputDirProblem(resolve(root, '..'))).toMatch(/holds the repository/);
+    expect(outputDirProblem(resolve(root, '..', '..'))).toMatch(/holds the repository/);
+    for (const dir of ['src', 'scripts']) expect(outputDirProblem(join(root, dir)), dir).toMatch(/did not write/);
+    // a folder on the way down whose name starts with two dots is still on the way down
+    expect(outputDirProblem(join(root, 'scripts'), join(root, 'scripts', '..inner', 'repo'))).toMatch(/holds the repository/);
+    expect(outputDirProblem(join(root, 'package.json'))).toMatch(/it is a file/);
+  });
+
+  it('is a new or empty directory, or an earlier output', () => {
+    const base = mkdtempSync(join(tmpdir(), 'vg-agent-out-'));
+    try {
+      expect(outputDirProblem(base)).toBeNull();
+      expect(outputDirProblem(join(base, 'new', 'docs'))).toBeNull();
+      // an output that stopped before its first file
+      mkdirSync(join(base, 'components'));
+      mkdirSync(join(base, 'mcp'));
+      expect(outputDirProblem(base)).toBeNull();
+      writeFileSync(join(base, 'notes.md'), 'mine');
+      expect(outputDirProblem(base)).toMatch(/did not write/);
+      writeFileSync(join(base, 'llms.txt'), 'an earlier output');
+      expect(outputDirProblem(base)).toBeNull();
+      expect(outputDirProblem(fresh)).toBeNull();
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+
+  it('generate() refuses before it removes anything, and names the missing build instead of failing on it', () => {
+    const base = mkdtempSync(join(tmpdir(), 'vg-agent-out-'));
+    try {
+      writeFileSync(join(base, 'notes.md'), 'mine');
+      expect(() => generate(base)).toThrow(/refusing .* as the output directory/);
+      expect(readFileSync(join(base, 'notes.md'), 'utf8')).toBe('mine');
+      expect(() => generate(join(base, 'docs'), { distDir: join(base, 'no-build') })).toThrow(/no build in .*no-build \(index\.js is missing\): build the library first/);
+      expect(existsSync(join(base, 'docs'))).toBe(false);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });
 
@@ -282,6 +334,9 @@ describe('server rendering, knobs, dark mode, modules (A1e)', () => {
     expect(named.sort()).toEqual(expected.sort());
     expect(line).toMatch(/next\/dynamic/);
     expect(line).toMatch(/ssr: false/);
+    // The probe's DOM control leaves no DOM behind: a second probe in this process finds the same server.
+    for (const key of ['window', 'document', 'HTMLElement', 'matchMedia', 'ResizeObserver', 'IS_REACT_ACT_ENVIRONMENT']) expect(key in globalThis, key).toBe(false);
+    expect(await ssrProbe({ distDir: join(root, 'dist') })).toEqual(probe);
   }, 120_000);
 
   it('ships the knobs list, links it from the skill, llms.txt and the template, and lists a component\'s own knobs on its page', () => {

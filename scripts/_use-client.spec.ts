@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import {
   USE_CLIENT,
   chunkExportNames,
@@ -27,7 +27,15 @@ const read = (name: string) => fs.readFileSync(path.join(subpaths, `${name}.js`)
 const isClientFile = (name: string) => read(name).startsWith(`${USE_CLIENT}\n`);
 
 describe('use client', () => {
-  const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'vg-use-client-'));
+  const scratchDirs: string[] = [];
+  const scratch = () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-use-client-'));
+    scratchDirs.push(dir);
+    return dir;
+  };
+  afterAll(() => {
+    for (const dir of scratchDirs) fs.rmSync(dir, { recursive: true, force: true });
+  });
 
   test('chunkExportNames reads the names an emitted chunk exports', () => {
     const file = path.join(scratch(), 'chunk.js');
