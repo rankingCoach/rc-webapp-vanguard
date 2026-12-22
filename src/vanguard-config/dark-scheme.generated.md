@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (78)
+## Pairs (79)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `slider.thumbFill` | `--vgk-slider-thumb-fill` | `#ffffff` | `#18212f` | light-dark() |
 | `toggleButtonGroup.labelInk` | `--vgk-toggle-button-group-label-ink` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverInk` | `--vgk-toggle-button-group-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `toggleButtonGroup.selectedInk` | `--vgk-toggle-button-group-selected-ink` | `#263349` | `#f6f9fc` | light-dark() |
 
 ## Fixed by design: knobs (30)
 

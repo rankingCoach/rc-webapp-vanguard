@@ -41,23 +41,21 @@ const colours = (
     const checkBox = canvas.getByTestId('selection-checkbox').querySelector('.vanguard-checkbox')!;
     const thumb = root.querySelector<HTMLElement>('[data-slot="slider-thumb"]')!;
     const weeks = canvas.getByRole('button', { name: 'Weeks' });
-    // The slider's surface-coloured thumb is the default look's only; the empty attribute keeps the classic slider.
-    const readThumb = () => {
+    // The slider's surface-coloured thumb and the segmented control's label colours are the default look's only; the empty
+    // attribute keeps the classic ones.
+    const readDefaultLook = () => {
       document.body.setAttribute('data-design-language', 'default');
       try {
-        return getComputedStyle(thumb).backgroundColor;
+        return { thumb: getComputedStyle(thumb).backgroundColor, label: getComputedStyle(weeks).color };
       } finally {
         document.body.setAttribute('data-design-language', '');
       }
     };
     thumb.style.transition = 'none';
-    // The thumb is read after `waitFor`: switching the look inside it would trigger its own DOM observer again.
+    // The default look is read after `waitFor`: switching the look inside it would trigger its own DOM observer again.
     const check = async ({ border, thumb: fill, label }: typeof fallback) => {
-      await waitFor(() => expect({
-        border: getComputedStyle(checkBox).borderTopColor,
-        label: getComputedStyle(weeks).color,
-      }).toEqual({ border, label }));
-      await expect(readThumb()).toBe(fill);
+      await waitFor(() => expect(getComputedStyle(checkBox).borderTopColor).toBe(border));
+      await expect(readDefaultLook()).toEqual({ thumb: fill, label });
     };
     const theme = {
       '--fn-brd-gl': '#123456',
@@ -67,7 +65,8 @@ const colours = (
     };
     const checkHover = async (label: string) => {
       await userEvent.hover(weeks);
-      await waitFor(() => expect(getComputedStyle(weeks).color).toBe(label));
+      await expect(weeks.matches(':hover')).toBe(true);
+      await expect(readDefaultLook().label).toBe(label);
       await userEvent.unhover(weeks);
     };
 
@@ -93,13 +92,13 @@ const colours = (
 export const Light = colours('light', {
   border: 'rgb(38, 51, 73)',
   thumb: 'oklch(1 0 0)',
-  label: 'rgb(80, 101, 134)',
-  hover: 'rgb(38, 51, 73)',
+  label: 'oklch(0.145 0 0)',
+  hover: 'oklch(0.556 0 0)',
 });
 
 export const Dark = colours('dark', {
   border: 'rgb(246, 249, 252)',
   thumb: 'oklch(1 0 0)',
-  label: 'rgb(185, 197, 216)',
-  hover: 'rgb(246, 249, 252)',
+  label: 'oklch(0.985 0 0)',
+  hover: 'oklch(0.708 0 0)',
 });

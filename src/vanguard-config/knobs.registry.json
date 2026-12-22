@@ -8818,7 +8818,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-track-padding",
       "classic": "#{$x0_25}",
-      "designLanguage": "4px",
+      "designLanguage": "#{$x0_25}",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8831,7 +8831,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-track-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-control-fill)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8844,7 +8844,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-track-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-control-shadow)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8858,7 +8858,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-track-blur",
       "classic": "none",
-      "designLanguage": "var(--dl-control-blur)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8886,7 +8886,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-hover-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-tint)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8914,7 +8914,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-selected-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-selected)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8928,7 +8928,8 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-selected-ink",
       "classic": "#263349",
-      "designLanguage": "var(--dl-selected-fg)",
+      "designLanguage": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8941,7 +8942,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-selected-weight",
       "classic": "500",
-      "designLanguage": "600",
+      "designLanguage": "500",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8954,10 +8955,11 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-focus-ring",
       "classic": "none",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
-      }
+      },
+      "default": "var(--dl-ring)"
     },
     {
       "id": "toggleButtonGroup.trackRadius",
@@ -8966,7 +8968,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-track-radius",
       "classic": "#{$x0_5 + $x0_25}",
-      "designLanguage": "var(--dl-ctl-radius)",
+      "designLanguage": "#{$x0_5 + $x0_25}",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -8980,7 +8982,7 @@
       "kind": "token",
       "var": "--vgk-toggle-button-group-item-radius",
       "classic": "#{$x0_5}",
-      "designLanguage": "var(--dl-ctl-radius)",
+      "designLanguage": "#{$x0_5}",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },

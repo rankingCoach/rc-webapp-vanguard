@@ -42,6 +42,11 @@ All notable changes to this project will be documented in this file. See [standa
   of the theme's shadow colour without a shadow, a translucent white selected tab that brightens the tray, regular label
   text in the theme's button colour, and the classic focus ring. The `tabs.*` knobs for the tray's fill, shadow and blur, the
   selected tab and the label now act in the default look only. Classic, the default look and the other themes are unchanged.
+* **ToggleButtonGroup:** `data-design-language=""` no longer restyles the segmented control (`variant="segmented"`). It is
+  the classic one: a track in the muted button's fill with a 2px inset (it was 4px), 6px corners (4px on the items) unless
+  `rounded`, and no shadow, so it is 4px less tall; the pressed item is a white glass chip at weight 500 (it was 600), and
+  keyboard focus shows the outline without the ring around it. The `toggleButtonGroup.*` knobs now act in the default look
+  only. Classic, the default look and the outlined group are unchanged.
 * **CheckBox:** `data-design-language=""` no longer restyles the checkbox. It is the classic one: a 20px box (it was 18px)
   with 4px corners, the theme's border and fill colours, and no focus ring: keyboard focus changes only the border and fill
   colour. The `checkBox.*` knobs now act in the default look only. Classic and the default look are unchanged.
