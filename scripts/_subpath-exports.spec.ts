@@ -35,10 +35,12 @@ describe('subpath exports', () => {
       require: './dist/index.js',
     });
     expect(pkg.exports['./style.css']).toBe('./dist/vanguard.css');
+    // the layered variant for hosts with layered CSS (plan 05 §3 step 4, scripts/layer-css.mjs)
+    expect(pkg.exports['./style.layered.css']).toBe('./dist/vanguard.layered.css');
     expect(pkg.exports['./dist/*']).toBeUndefined();
     const wildcards = Object.keys(pkg.exports).filter((k) => k.includes('*'));
     expect(wildcards).toEqual([]);
-    const subpaths = Object.keys(pkg.exports).filter((k) => !['.', './style.css', './package.json'].includes(k));
+    const subpaths = Object.keys(pkg.exports).filter((k) => !['.', './style.css', './style.layered.css', './package.json'].includes(k));
     expect(subpaths.sort()).toEqual([...plan.map((p) => `./${p.name}`), ...Object.keys(commonExports(root))].sort());
     for (const [key, value] of Object.entries(commonExports(root))) expect(pkg.exports[key], key).toEqual(value);
   });

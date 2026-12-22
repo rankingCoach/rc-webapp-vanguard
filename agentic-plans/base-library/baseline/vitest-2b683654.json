@@ -1,0 +1,70 @@
+{
+  "vanguardCommit": "2b683654",
+  "measured": "2026-12-15",
+  "node": "v24.14.1",
+  "note": "Run on the -radu branch at d93e5779, whose product source equals 2b683654 (only agentic-plans/ differs). One project at a time under the heavy-run lock.",
+  "projects": {
+    "spec": {
+      "command": "pnpm exec vitest run --project spec",
+      "wallSeconds": 57,
+      "files": 809,
+      "tests": 8073,
+      "passed": 8071,
+      "failed": 2,
+      "skipped": 0,
+      "failedTests": [
+        "src/helpers/_round-number-in-locale.spec.ts > abbreviateNumberInLocale English keeps its short form",
+        "src/core/VanguardEnvironment/_VanguardEnvironment.spec.tsx > number formatting from the environment useFormatNumberInLocale writes German by default and the provider locale otherwise"
+      ]
+    },
+    "scripts": {
+      "command": "pnpm exec vitest run --project scripts",
+      "wallSeconds": 37,
+      "files": 45,
+      "tests": 408,
+      "passed": 407,
+      "failed": 1,
+      "skipped": 0,
+      "failedTests": [
+        "scripts/_packed-declarations.spec.ts > strict packed declarations checks the wordpress published entry graph"
+      ]
+    },
+    "codemods": {
+      "command": "pnpm exec vitest run --project codemods",
+      "wallSeconds": 6,
+      "files": 10,
+      "tests": 314,
+      "passed": 314,
+      "failed": 0,
+      "skipped": 0,
+      "failedTests": []
+    },
+    "knob-sweep": {
+      "command": "pnpm exec vitest run --project knob-sweep",
+      "wallSeconds": 23,
+      "files": 1,
+      "tests": 50,
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "failedTests": []
+    }
+  },
+  "knownFailures": [
+    {
+      "tests": [
+        "src/helpers/_round-number-in-locale.spec.ts > abbreviateNumberInLocale English keeps its short form",
+        "src/core/VanguardEnvironment/_VanguardEnvironment.spec.tsx > number formatting from the environment useFormatNumberInLocale writes German by default and the provider locale otherwise"
+      ],
+      "cause": "Node 24.14.1 ships CLDR 48, where en-GB compact notation is 1.3k; the specs expect 1.3K (CLDR 47, Node 22, which the publish job uses).",
+      "evidence": "Both files pass under Node 22.20.0: 41 of 41 tests (runs/2b683654-vitest/spec-locale-node22.log)."
+    },
+    {
+      "tests": [
+        "scripts/_packed-declarations.spec.ts > strict packed declarations checks the wordpress published entry graph"
+      ],
+      "cause": "~/.npmrc on this machine sets ignore-scripts=true, so the package postinstall that removes dist/subpaths for a WordPress consumer does not run in the spec own npm install.",
+      "evidence": "With npm_config_ignore_scripts=false the file passes: 5 of 5 tests (runs/2b683654-vitest/scripts-packed-declarations-scripts-on.log)."
+    }
+  ]
+}
