@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { Tabs } from './Tabs';
+import { expectClassicPaint, readPresetStyles, useLook, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { VANGUARD_TOKEN_KNOBS } from '../../vanguard-config/knobs.generated';
+import { Tabs, type TabsProps } from './Tabs';
 import styles from './Tabs.module.scss';
 import { userEvent } from '@test-utils/storybook-browser-events';
 
@@ -94,40 +95,199 @@ export const TabsDebtPaint: Story = {
   },
 };
 
-export const FloatingSelected: Story = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
-  },
-  render: (args) => (
-    <div style={{
-      '--button-muted-inverted-on-dark-background-color': 'initial',
-      '--button-muted-inverted-on-dark-text-color': 'initial',
-      '--button-muted-inverted-blend-mode': 'initial',
-    } as CSSProperties}>
-      <Tabs {...args} />
-      <span data-testid="track" style={{ backgroundColor: 'var(--dl-control-fill)' }} />
-      <span data-testid="selected" style={{ backgroundColor: 'var(--dl-selected)', color: 'var(--dl-selected-fg)' }} />
+const FloatingBar = ({ name, ...props }: TabsProps & { name: string }) => {
+  const [value, setValue] = useState(props.tabs[0].value);
+  return (
+    <div data-testid={name} style={{ marginBottom: 12 }}>
+      <Tabs {...props} theme="floating" value={value} onValueChange={setValue} />
+    </div>
+  );
+};
+
+const indicatorOf = (bar: HTMLElement) =>
+  waitFor(() => {
+    const indicator = within(bar).getByRole('tablist').querySelector<HTMLElement>(':scope > [aria-hidden="true"]');
+    expect(indicator).not.toBeNull();
+    return indicator!;
+  });
+
+/** The indicator glides to the tab it marks; the bar is compared once it has stopped there. */
+const indicatorStopsAt = async (bar: HTMLElement, tab: HTMLElement) => {
+  const indicator = await indicatorOf(bar);
+  await waitFor(() => {
+    expect(indicator.getAnimations()).toHaveLength(0);
+    expect(Math.abs(indicator.getBoundingClientRect().left - tab.getBoundingClientRect().left)).toBeLessThan(1);
+    expect(Math.abs(indicator.getBoundingClientRect().width - tab.getBoundingClientRect().width)).toBeLessThan(1);
+  });
+};
+
+/** Knobs that differed in the design language. Unset there, every reader falls back to the classic value. */
+const selectionKnobs = ([
+  'tabs.selectedFill', 'tabs.selectedInk', 'tabs.selectedBlend', 'tabs.selectedWeight', 'tabs.selectedFocusRingColor',
+  'tabs.trackFill', 'tabs.trackShadow', 'tabs.trackBlur',
+] as const).map((id) => VANGUARD_TOKEN_KNOBS[id]);
+
+/** The empty attribute keeps the classic floating tabs: tray, selected tab, labels, focus ring and scroll buttons. */
+export const ClassicFloating: Story = {
+  beforeEach: useLook(''),
+  render: ({ tabs }) => (
+    <div className="classic-tabs-story">
+      <style>
+        {`.classic-tabs-story *, .classic-tabs-story *::before, .classic-tabs-story *::after {
+          transition: none !important;
+        }`}
+      </style>
+      <FloatingBar name="plain" tabs={tabs} />
+      <FloatingBar name="icons" tabs={[
+        { label: 'One icon', value: 'one', tabIcons: ['google'] },
+        { label: 'Two icons', value: 'two', tabIcons: ['google', 'twitter'] },
+      ]} />
+      <FloatingBar name="error" tabs={[{ label: 'Error', value: 'error', hasError: true }, { label: 'Other', value: 'other' }]} />
+      <FloatingBar name="node" tabs={[{ label: <b>Node</b>, value: 'node' }, { label: <b>Other node</b>, value: 'other' }]} />
+      <FloatingBar
+        name="overflow"
+        style={{ maxWidth: 320 }}
+        tabs={Array.from({ length: 10 }, (_, index) => ({ label: `Section ${index}`, value: index }))}
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const tabs = canvas.getByRole('tablist');
-    const track = tabs.closest('[data-slot="tabs"]')!.firstElementChild!;
-    const label = canvas.getByText('Overview');
-    const selected = getComputedStyle(canvas.getByTestId('selected'));
+    const names = ['plain', 'icons', 'error', 'node', 'overflow'];
+    const themed = getComputedStyle(document.body).getPropertyValue('--fn-shadow').trim() !== '';
+    const plain = canvas.getByTestId('plain');
+    const [first, second] = within(plain).getAllByRole('tab');
+    const track = within(plain).getByRole('tablist').closest('[data-slot="tabs"]')!.firstElementChild as HTMLElement;
 
-    await expect(getComputedStyle(track).backgroundColor).toBe(getComputedStyle(canvas.getByTestId('track')).backgroundColor);
-    await expect(label).toHaveStyle({ color: selected.color, fontWeight: '600' });
-    await waitFor(() => {
-      const indicator = tabs.querySelector<HTMLElement>('[aria-hidden="true"]');
-      expect(indicator).not.toBeNull();
-      const style = getComputedStyle(indicator!);
-      expect(style.backgroundColor).toBe(selected.backgroundColor);
-      expect(style.mixBlendMode).toBe('normal');
+    const knobs = getComputedStyle(document.body);
+    await expect(selectionKnobs.filter((knob) => knobs.getPropertyValue(knob) !== '')).toEqual([]);
+    await expect(track).toHaveStyle({ padding: '2px', borderRadius: '26px', boxShadow: 'none', backdropFilter: 'none' });
+    // The tray is the theme's shadow colour, so there is none without a host theme.
+    await expect(getComputedStyle(track).backgroundColor === 'rgba(0, 0, 0, 0)').toBe(!themed);
+    await expect(await indicatorOf(plain)).toHaveStyle({
+      backgroundColor: 'rgba(255, 255, 255, 0.6)',
+      mixBlendMode: 'plus-lighter',
+      boxShadow: 'none',
     });
+    await expect(first).toHaveStyle({ color: 'rgb(38, 51, 73)', fontWeight: '500' });
+    await expect(canvas.getByText('Overview')).toHaveStyle({
+      color: 'rgb(38, 51, 73)',
+      fontWeight: '400',
+      fontSize: '16px',
+      lineHeight: '28px',
+    });
+
+    const next = await within(canvas.getByTestId('overflow')).findByRole('button', { name: 'Scroll to end' });
+    await waitFor(() => expect(next.querySelector('svg')).not.toBeNull(), { timeout: 10_000 });
+    // A web font that arrives late changes the label widths, and the indicators follow a moment later.
+    await document.fonts.ready;
+    for (const name of names) {
+      const bar = canvas.getByTestId(name);
+      await indicatorStopsAt(bar, within(bar).getAllByRole('tab')[0]);
+    }
+    for (const name of names) await expectClassicPaint(canvas.getByTestId(name), `${name} at rest`);
+
+    for (const name of names) {
+      const bar = canvas.getByTestId(name);
+      const [selected, other] = within(bar).getAllByRole('tab');
+      await userEvent.hover(other);
+      await expect(other.matches(':hover'), name).toBe(true);
+      await expectClassicPaint(bar, `${name}, unselected tab hovered`);
+      await userEvent.hover(selected);
+      await expectClassicPaint(bar, `${name}, selected tab hovered`);
+      await userEvent.unhover(selected);
+    }
+
+    await userEvent.tab();
+    first.focus();
+    await expect(first.matches(':focus-visible')).toBe(true);
+    if (themed) {
+      await expect(first).toHaveStyle({ outline: 'rgb(0, 98, 255) solid 2px', outlineOffset: '-2px', boxShadow: 'none' });
+    }
+    await expectClassicPaint(plain, 'selected tab focused');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(second).toHaveFocus();
+    await expectClassicPaint(plain, 'unselected tab focused');
+    next.focus();
+    await expect(next.matches(':focus-visible')).toBe(true);
+    await expectClassicPaint(canvas.getByTestId('overflow'), 'scroll button focused');
+
+    await userEvent.click(second);
+    await userEvent.unhover(second);
+    await expect(second).toHaveAttribute('aria-selected', 'true');
+    await indicatorStopsAt(plain, second);
+    await expectClassicPaint(plain, 'another tab selected');
   },
 };
+
+const hostless = (look: string) => () => {
+  const restoreTheme = withoutStorybookTheme();
+  const restoreLook = useLook(look)();
+  return () => {
+    restoreLook();
+    restoreTheme();
+  };
+};
+
+export const ClassicFloatingDark: Story = { ...ClassicFloating, globals: { theme: 'dark' } };
+/** Without a host theme the design language showed most: its accent, selected fill and shadow have values of their own. */
+export const ClassicFloatingHostless: Story = { ...ClassicFloating, beforeEach: hostless('') };
+export const ClassicFloatingHostlessDark: Story = { ...ClassicFloatingHostless, globals: { theme: 'dark' } };
+
+/** Only the default look paints the tinted tray and the solid selected tab with its shadow. */
+export const DefaultLookFloating: Story = {
+  beforeEach: hostless('default'),
+  render: (args) => (
+    <>
+      <Tabs {...args} />
+      <span data-testid="track" style={{ backgroundColor: 'var(--dl-tint)' }} />
+      <span
+        data-testid="selected"
+        style={{
+          backgroundColor: 'light-dark(oklch(1 0 0), oklch(1 0 0 / 4.5%))',
+          color: 'var(--dl-fg)',
+          boxShadow: 'var(--dl-sh-card)',
+          outline: '1px solid oklch(from var(--dl-ring-color) l c h / 1)',
+        }}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tabs = canvas.getByRole('tablist').closest<HTMLElement>('[data-slot="tabs"]')!;
+    const expected = getComputedStyle(canvas.getByTestId('selected'));
+    const tab = canvas.getByRole('tab', { name: 'Overview' });
+
+    // The names above are real: this look sets the ones that differ from the classic value.
+    await expect(getComputedStyle(document.body).getPropertyValue(VANGUARD_TOKEN_KNOBS['tabs.selectedFill'])).not.toBe('');
+    await expect(expected.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(expected.boxShadow).not.toBe('none');
+    await expect(tabs.firstElementChild).toHaveStyle({
+      backgroundColor: getComputedStyle(canvas.getByTestId('track')).backgroundColor,
+      boxShadow: 'none',
+      backdropFilter: 'none',
+    });
+    await expect(await indicatorOf(tabs)).toHaveStyle({
+      backgroundColor: expected.backgroundColor,
+      mixBlendMode: 'normal',
+      boxShadow: expected.boxShadow,
+    });
+    await expect(tab).toHaveStyle({ color: expected.color, fontWeight: '500' });
+    await expect(canvas.getByText('Overview')).toHaveStyle({
+      color: expected.color,
+      fontWeight: '500',
+      fontSize: '14px',
+      lineHeight: '20px',
+    });
+
+    await userEvent.tab();
+    tab.focus();
+    await expect(tab.matches(':focus-visible')).toBe(true);
+    await expect(getComputedStyle(tab).outlineColor).toBe(expected.outlineColor);
+  },
+};
+
+export const DefaultLookFloatingDark: Story = { ...DefaultLookFloating, globals: { theme: 'dark' } };
 
 export const FloatingPresetGeometry: Story = {
   play: async ({ canvasElement }) => {

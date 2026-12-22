@@ -184,8 +184,10 @@ body[data-design-language='default'] .scroll-shadow {
   }
 }
 
+// The tinted tray and the solid selected chip are the default look's only: the empty attribute keeps the classic floating
+// tabs (review point 22 "Floating tabs", rejected).
 .tabs-container.floating {
-  @include design-language {
+  @include default-look {
     --vanguard-tabs-selected-fill: var(--button-muted-inverted-on-dark-background-color, var(--vgk-tabs-selected-fill, rgba(255, 255, 255, 0.6)));
     --vanguard-tabs-selected-ink: var(--button-muted-inverted-on-dark-text-color, var(--vgk-tabs-selected-ink, #263349));
     --vanguard-tabs-selected-blend: var(--button-muted-inverted-blend-mode, var(--vgk-tabs-selected-blend, plus-lighter));

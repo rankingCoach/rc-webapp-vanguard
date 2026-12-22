@@ -38,6 +38,10 @@ All notable changes to this project will be documented in this file. See [standa
 * **TagList, Tag:** `data-design-language=""` no longer restyles tags. A tag without a delete button is the classic one: 40px
   tall (it was 22px) with 8px corners and regular 16px text in the inherited colour, and the primary tag has the classic
   tint. The `tagList.*` knobs now act in the default look only. Classic and the default look are unchanged.
+* **Tabs:** `data-design-language=""` no longer restyles tabs with `theme="floating"`. They are the classic ones: a tray in 10%
+  of the theme's shadow colour without a shadow, a translucent white selected tab that brightens the tray, regular label
+  text in the theme's button colour, and the classic focus ring. The `tabs.*` knobs for the tray's fill, shadow and blur, the
+  selected tab and the label now act in the default look only. Classic, the default look and the other themes are unchanged.
 * **CheckBox:** `data-design-language=""` no longer restyles the checkbox. It is the classic one: a 20px box (it was 18px)
   with 4px corners, the theme's border and fill colours, and no focus ring: keyboard focus changes only the border and fill
   colour. The `checkBox.*` knobs now act in the default look only. Classic and the default look are unchanged.

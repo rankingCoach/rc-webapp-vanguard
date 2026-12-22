@@ -87,7 +87,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `toggleButtonGroup.labelInk` | `--vgk-toggle-button-group-label-ink` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverInk` | `--vgk-toggle-button-group-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
 
-## Fixed by design: knobs (27)
+## Fixed by design: knobs (30)
 
 | Knob | Reason |
 | --- | --- |
@@ -110,6 +110,9 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `slider.trackHoverFill` | classic slider colour, one value in both schemes; only default-look rules read the knob |
 | `slider.thumbBorderColor` | classic slider colour, one value in both schemes; only default-look rules read the knob |
 | `slider.simpleThumbBorderColor` | classic slider colour, one value in both schemes; only default-look rules read the knob |
+| `tabs.selectedFill` | classic tabs colour, one value in both schemes; only default-look rules read the knob |
+| `tabs.selectedInk` | classic tabs colour, one value in both schemes; only default-look rules read the knob |
+| `tabs.selectedFocusRingColor` | classic tabs colour, one value in both schemes; only default-look rules read the knob |
 | `dateCalendar.dayInk` | The classic calendar day ink uses the same Material palette on white paper in both schemes. Use the classic preset to restore it in dark. |
 | `dateCalendar.dayOutsideInk` | Classic outside-month day ink uses the same Material palette on white paper in both schemes. Use the classic preset to restore it in dark. |
 | `dateCalendar.dayDisabledInk` | Classic disabled day ink uses the same Material palette on white paper in both schemes. Use the classic preset to restore it in dark. |
