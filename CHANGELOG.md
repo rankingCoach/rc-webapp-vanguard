@@ -28,6 +28,9 @@ All notable changes to this project will be documented in this file. See [standa
 * **Button:** `data-design-language=""` no longer restyles the button. It is the classic one: no shadow on primary and muted
   buttons, a 32px blur behind blurred ones, and the classic focus ring. The button's shadow, blur and focus ring colour
   knobs now act in the default look only. Classic and the default look are unchanged.
+* **Alert:** `data-design-language=""` no longer restyles the alert. It is the classic one: a coloured box with a 1px border
+  and 2px corners, bold 16px text in the tone's colour and no icon. The `alert.*` knobs now act in the default look only.
+  Classic and the default look are unchanged.
 * **CheckBox:** `data-design-language=""` no longer restyles the checkbox. It is the classic one: a 20px box (it was 18px)
   with 4px corners, the theme's border and fill colours, and no focus ring: keyboard focus changes only the border and fill
   colour. The `checkBox.*` knobs now act in the default look only. Classic and the default look are unchanged.

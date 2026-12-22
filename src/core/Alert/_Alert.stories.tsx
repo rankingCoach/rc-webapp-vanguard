@@ -6,9 +6,15 @@ import { Danger as _Danger } from "./stories/Danger.story";
 import { Warn as _Warn } from "./stories/Warn.story";
 import { Success as _Success } from "./stories/Success.story";
 
-import { DesignLanguage as _DesignLanguage } from "./stories/DesignLanguage.story";
+import {
+  DefaultLook as _DefaultLook,
+  DesignLanguage as _DesignLanguage,
+  DesignLanguageDark as _DesignLanguageDark,
+} from "./stories/DesignLanguage.story";
 
 export const DesignLanguage: Story = { ..._DesignLanguage };
+export const DesignLanguageDark: Story = { ..._DesignLanguageDark };
+export const DefaultLook: Story = { ..._DefaultLook };
 export const Default: Story = { ..._Default };
 export const Danger: Story = { ..._Danger };
 export const Warn: Story = { ..._Warn };

@@ -4872,10 +4872,11 @@
       "kind": "token",
       "var": "--vgk-alert-gap",
       "classic": "normal",
-      "designLanguage": "12px",
+      "designLanguage": "normal",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "default": "12px"
     },
     {
       "id": "alert.minHeight",
@@ -4884,7 +4885,7 @@
       "kind": "token",
       "var": "--vgk-alert-min-height",
       "classic": "0",
-      "designLanguage": "48px",
+      "designLanguage": "0",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -4896,10 +4897,11 @@
       "kind": "token",
       "var": "--vgk-alert-padding",
       "classic": "0.75rem 1.25rem",
-      "designLanguage": "12px 16px",
+      "designLanguage": "0.75rem 1.25rem",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "default": "12px 16px"
     },
     {
       "id": "alert.border",
@@ -4908,7 +4910,7 @@
       "kind": "token",
       "var": "--vgk-alert-border",
       "classic": "1px solid transparent",
-      "designLanguage": "0",
+      "designLanguage": "1px solid transparent",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -4916,28 +4918,28 @@
         {
           "var": "--e500",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-danger",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-danger",
           "property": "border",
           "restore": "1px solid var(--e500)"
         },
         {
           "var": "--p500",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-info",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-info",
           "property": "border",
           "restore": "1px solid var(--p500)"
         },
         {
           "var": "--s500",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-success",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-success",
           "property": "border",
           "restore": "1px solid var(--s500)"
         },
         {
           "var": "--w500",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-warn",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-warn",
           "property": "border",
           "restore": "1px solid var(--w500)"
         }
@@ -4950,10 +4952,11 @@
       "kind": "token",
       "var": "--vgk-alert-radius",
       "classic": "0.125rem",
-      "designLanguage": "var(--dl-notice-radius)",
+      "designLanguage": "0.125rem",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "default": "var(--dl-notice-radius)"
     },
     {
       "id": "alert.shadow",
@@ -4962,10 +4965,11 @@
       "kind": "token",
       "var": "--vgk-alert-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-notice-shadow)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "default": "var(--dl-notice-shadow)"
     },
     {
       "id": "alert.blur",
@@ -4974,7 +4978,7 @@
       "kind": "token",
       "var": "--vgk-alert-blur",
       "classic": "none",
-      "designLanguage": "var(--dl-notice-blur)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -4987,7 +4991,7 @@
       "kind": "token",
       "var": "--vgk-alert-icon-size",
       "classic": "0",
-      "designLanguage": "18px",
+      "designLanguage": "0",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -5000,10 +5004,11 @@
       "kind": "token",
       "var": "--vgk-alert-icon-offset",
       "classic": "0",
-      "designLanguage": "1.5px",
+      "designLanguage": "0",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "default": "1.5px"
     },
     {
       "id": "alert.textWeight",
@@ -5011,7 +5016,7 @@
       "kind": "token",
       "var": "--vgk-alert-text-weight",
       "classic": "bold",
-      "designLanguage": "400",
+      "designLanguage": "bold",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -5039,10 +5044,11 @@
       "kind": "token",
       "var": "--vgk-alert-font-size",
       "classic": "#{$x2}",
-      "designLanguage": "14px",
+      "designLanguage": "#{$x2}",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "default": "14px"
     },
     {
       "id": "alert.lineHeight",
@@ -5051,7 +5057,7 @@
       "kind": "token",
       "var": "--vgk-alert-line-height",
       "classic": "calc(#{$x4} - #{$x0_5})",
-      "designLanguage": "21px",
+      "designLanguage": "calc(#{$x4} - #{$x0_5})",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -5093,11 +5099,13 @@
       "kind": "token",
       "var": "--vgk-alert-info-icon-ink",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
-      "cobrandVar": "--p500"
+      "cobrandVar": "--p500",
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic alert colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "alert.successIconInk",
@@ -5119,7 +5127,7 @@
       "kind": "token",
       "var": "--vgk-alert-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-notice-fill)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -5127,28 +5135,29 @@
         {
           "var": "--e100",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-danger",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-danger",
           "property": "background-color"
         },
         {
           "var": "--p100",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-info",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-info",
           "property": "background-color"
         },
         {
           "var": "--s100",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-success",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-success",
           "property": "background-color"
         },
         {
           "var": "--w100",
           "file": "src/core/Alert/Alert.scss",
-          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-warn",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-warn",
           "property": "background-color"
         }
-      ]
+      ],
+      "default": "var(--dl-notice-fill)"
     },
     {
       "id": "lineAlert.minHeight",

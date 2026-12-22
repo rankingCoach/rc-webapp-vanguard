@@ -11,10 +11,10 @@ The modal family, the drawers, the progress bar and the status badge are the exc
 as `classic`, and their rules use the `every-look` mixin (`src/styles/_design-language.scss`). The solid red confirm
 button and the ring loading dialog are the default look's only.
 
-Fields, buttons, the slider and the checkbox go the other way: `Input`, `Select`, `Textarea` with its counter,
-`ColorPicker`, every other `InputBase` field, `Button`, `Slider` and `CheckBox` look classic under **designLanguage** too, so
-the `field.*`, `textarea.*`, `colorPicker.*`, `button.*`, `slider.*` and `checkBox.*` knobs have the classic value there and
-their rules use the `default-look` mixin.
+Fields, buttons, the slider, the checkbox and the alert go the other way: `Input`, `Select`, `Textarea` with its counter,
+`ColorPicker`, every other `InputBase` field, `Button`, `Slider`, `CheckBox` and `Alert` look classic under **designLanguage**
+too, so the `field.*`, `textarea.*`, `colorPicker.*`, `button.*`, `slider.*`, `checkBox.*` and `alert.*` knobs have the
+classic value there and their rules use the `default-look` mixin.
 `button.mutedFocusRingColor` keeps its design-language value: other components read it for their focus ring through
 `interactive-focus`.
 
