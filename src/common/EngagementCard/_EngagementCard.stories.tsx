@@ -106,6 +106,56 @@ export const Error = statusStory('error', 'Error', 'This post has an error.');
 export const NotApproved = statusStory('not_approved', 'Not Approved', 'The platform did not approve this post.');
 export const Publishing = statusStory('publishing', 'Publishing', 'This post is being published.');
 
+const taggedStatuses = ['published', 'scheduled', 'publishing', 'not_approved', 'error', 'draft'] as const;
+/** The status tag is the accepted flat pill in classic too: tinted for every status, and the same as under the attribute. */
+export const ClassicStatusTags: Story = {
+  beforeEach: () => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    document.body.removeAttribute(attribute);
+    return () => {
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    };
+  },
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {taggedStatuses.map((status) => (
+        <EngagementCard key={status} item={{ ...defaultItem, status, statusLabel: status }} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tags = () =>
+      canvas.getAllByTestId('engagement-card-status').map((slot) => slot.querySelector('[data-slot="status-badge"]')!);
+    await waitFor(() => expect(tags()).toHaveLength(taggedStatuses.length));
+    const canvas2d = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    // the painted pixel: classic may write the same colour in another form
+    const pixel = (color: string) => {
+      canvas2d.clearRect(0, 0, 1, 1);
+      canvas2d.fillStyle = color;
+      canvas2d.fillRect(0, 0, 1, 1);
+      return Array.from(canvas2d.getImageData(0, 0, 1, 1).data).join(',');
+    };
+    const read = () =>
+      tags().map((tag) => {
+        const { height, padding, borderRadius, backgroundColor, color } = getComputedStyle(tag);
+        const label = getComputedStyle(tag.querySelector('[data-slot="text"]')!);
+        return [height, padding, borderRadius, pixel(backgroundColor), pixel(color), pixel(label.color)]
+          .concat(label.fontSize, label.fontWeight, label.lineHeight);
+      });
+    const classic = read();
+    for (const [index, [height, , radius, fill]] of classic.entries()) {
+      await expect([height, radius], taggedStatuses[index]).toEqual(['22px', '999px']);
+      await expect(fill, `${taggedStatuses[index]} is tinted`).not.toMatch(/,0$/);
+    }
+    document.body.setAttribute('data-design-language', '');
+    await waitFor(() => expect(tags().every((tag) => (tag as HTMLElement).dataset.look === 'designLanguage')).toBe(true));
+    await expect(read()).toEqual(classic);
+  },
+};
+
 const longContentWithUrl =
   'This is a longer text to test text break text this is the first line This is a longer text to test text break text \nhttps://google.ro/this_is_a_longer_urn_to_test_breakage ';
 

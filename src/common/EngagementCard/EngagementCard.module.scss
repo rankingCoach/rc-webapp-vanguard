@@ -139,9 +139,10 @@
 }
 
 // Status: a flat tag, 22 high, text in the tone's dark step (GEN rule 11). Inline Vanguard styles (the published fill,
-// the Text's weight) win over classes, so the weight is forced.
+// the Text's weight) win over classes, so the weight is forced. In every look, like StatusBadge; classic has no `--dl-*`
+// tokens, so each falls back to that token's own value.
 .status-tag {
-  @include design-language {
+  @include every-look {
     box-sizing: border-box;
     height: 22px;
     padding: 0 9px;
@@ -157,37 +158,38 @@
 }
 
 .status-tag-neutral {
-  @include design-language {
-    background: var(--dl-tint);
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+  @include every-look {
+    background: var(--dl-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
+    color: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
   }
 }
 
 .status-tag-info {
-  @include design-language {
-    background: rgba(var(--dl-accent-rgb), 0.1);
-    color: var(--p700, var(--dl-accent-strong-fallback));
+  @include every-look {
+    --engagement-status-info-fill: rgba(var(--dl-accent-rgb), 0.1);
+    background: var(--engagement-status-info-fill, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
+    color: var(--p700, var(--dl-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
   }
 }
 
 .status-tag-ok {
-  @include design-language {
-    background: var(--dl-ok-soft);
-    color: var(--s900, var(--dl-ok-fg));
+  @include every-look {
+    background: var(--dl-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
+    color: var(--s900, var(--dl-ok-fg, light-dark(#137a2a, #36c34f)));
   }
 }
 
 .status-tag-warn {
-  @include design-language {
-    background: var(--dl-warn-soft);
-    color: var(--w900, var(--dl-warn-fg));
+  @include every-look {
+    background: var(--dl-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
+    color: var(--w900, var(--dl-warn-fg, light-dark(#9a5806, #ef8700)));
   }
 }
 
 .status-tag-err {
-  @include design-language {
-    background: var(--dl-err-soft);
-    color: var(--e900, var(--dl-err-fg));
+  @include every-look {
+    background: var(--dl-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
+    color: var(--e900, var(--dl-err-fg, light-dark(#c0271c, #fe6b5e)));
   }
 }
 

@@ -7,7 +7,7 @@ import { StatusBadge } from './StatusBadge';
 /**
  * Review 64 F2: the provider writes `body[data-design-language]` only in a client effect, so server HTML has no body
  * switch. The badge takes its look from context at render and must carry it itself, so the sheet can paint the toned
- * badge before hydration (no inline paint in the opted-in looks, D39.2).
+ * badge before hydration (no inline paint, D39.2).
  */
 const serverBadge = (preset?: 'classic' | 'designLanguage' | 'default') => {
   const container = document.createElement('div');
@@ -22,6 +22,8 @@ describe('StatusBadge server render', () => {
   test.each([
     ['default', 'default'],
     ['designLanguage', 'designLanguage'],
+    ['classic', 'classic'],
+    [undefined, 'classic'],
   ] as const)('preset %s: the badge carries its look and tone, no inline paint', (preset, look) => {
     const element = serverBadge(preset);
     expect(document.body.hasAttribute('data-design-language')).toBe(false);
@@ -42,15 +44,6 @@ describe('StatusBadge server render', () => {
           </VanguardThemeProvider>,
         );
       expect(markup(true)).toBe(markup(false));
-    },
-  );
-
-  test.each([['classic'], [undefined]] as const)(
-    'preset %s: classic markup, 4.0 inline paint, no look marker',
-    (preset) => {
-      const element = serverBadge(preset);
-      expect(element).not.toHaveAttribute('data-look');
-      expect(element.getAttribute('style')).toBe('background-color:var(--s100)');
     },
   );
 });

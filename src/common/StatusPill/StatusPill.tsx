@@ -9,7 +9,7 @@ export interface StatusPillProps {
   children: string;
   className?: string;
   size?: 'xs' | 'sm';
-  /** For tight tile rows: the 24px badge icon is dropped and a long status wraps inside the pill. */
+  /** For tight tile rows: the badge dot is dropped and a long status wraps inside the pill. */
   compact?: boolean;
   /** `false` for a status the caller did not write (a model's or a customer's words); the caller escapes it. Default: translated. */
   translate?: boolean;
@@ -26,7 +26,7 @@ const TONE = {
 
 /**
  * Vanguard StatusBadge on the state scales. `error` (e.g. an Ads publishing error) shares the
- * danger tone with `red` but keeps the badge icon, so a failure never reads as a mere red state.
+ * danger tone with `red` but keeps the badge dot, so a failure never reads as a mere red state.
  */
 const StatusPill = (props: StatusPillProps) => {
   const { status = 'gray', children, className, size = 'xs', compact = false, translate = true, testId } = props;

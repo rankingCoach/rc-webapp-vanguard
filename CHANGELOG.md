@@ -28,6 +28,11 @@ All notable changes to this project will be documented in this file. See [standa
 * **Button:** `data-design-language=""` no longer restyles the button. It is the classic one: no shadow on primary and muted
   buttons, a 32px blur behind blurred ones, and the classic focus ring. The button's shadow, blur and focus ring colour
   knobs now act in the default look only. Classic and the default look are unchanged.
+* **StatusBadge:** the classic look now has the design-language badge: a flat 22px pill in the tone's tint, 12px / 600 text in
+  the tone's dark step, and a 6px dot instead of the round icon, also where you pass an `icon`. Badges without an icon get no
+  dot. AI, Ado, scheduled and other statuses without a tone keep their colours and icon and take only the shape.
+  `size="compact"` stays 18px tall, with 12px text. The big and glass variants and the default look are unchanged.
+* **EngagementCard:** the status badge has the same look in classic, so error, scheduled, draft and not approved get a tint.
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.

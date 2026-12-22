@@ -34,12 +34,12 @@ describe('Vanguard StatusBadge compact size', () => {
     expect(text.style.fontSize).toBe('');
   });
 
-  it('adds the compact class and renders 11px bold text', async () => {
+  it('adds the compact class and leaves the text size and weight to the sheet', async () => {
     await render(<StatusBadge status={'ado'} text={'New'} size={'compact'} hideIcon translate={false} />);
     const text = appScreen.getByText('New');
     expect(getBadge('New').classList.contains(styles.compact)).toBe(true);
-    expect(text.style.fontSize).toBe('11px');
-    expect(text.style.fontWeight).toBe('bold');
+    expect(text.style.fontSize).toBe('');
+    expect(text.style.fontWeight).toBe('var(--vanguard-status-badge-weight, 400)');
   });
 
   it('keeps the compact label on one line, ending in an ellipsis', async () => {

@@ -54,9 +54,6 @@
   "tagList.primaryFill": {
     "background-color": "transparent"
   },
-  "statusBadge.height": {
-    "min-height": "0"
-  },
   "trendDelta.padding": {
     "padding": "0px"
   },

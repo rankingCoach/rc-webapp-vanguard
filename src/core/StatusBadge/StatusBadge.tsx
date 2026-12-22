@@ -63,7 +63,7 @@ export interface StatusBadgeProps {
    * Text only: `status`, the icon props and `size` are ignored.
    */
   variant?: 'small' | 'big' | 'glass';
-  /** Only applies to the `small` variant. `compact`: 18px tall, 11px bold text. */
+  /** Only applies to the `small` variant. `compact`: 18px tall. */
   size?: StatusBadgeSize;
   iconVariant?: StatusBadgeIconVariant;
   isBlurred?: boolean;
@@ -71,7 +71,6 @@ export interface StatusBadgeProps {
   capitalizeStatus?: boolean;
 }
 
-const COMPACT_FONT_SIZE = 11;
 const badgeTones: Record<string, string> = {
   '--s100': 'success',
   '--w100': 'warning',
@@ -181,28 +180,24 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   const hasIcon = !hideIcon && iconVariant !== 'none';
   const spinning = hasIcon && (status === 'publishing' || status === 'queued');
   const tone = spinning ? 'accent' : badgeTones[bgColor];
-  // Toned badges in the opted-in looks paint from the module sheet by data-tone + data-status (D39.2).
-  const useTone = designLanguage && Boolean(tone);
-  const defaultLabelStyle = designLanguage ? {
-    style: {
-      display: 'block',
-      color: useTone ? 'inherit' : parseCssVariable(textColor),
-      fontWeight: 'var(--vanguard-status-badge-weight, 400)',
-    },
-  } : {};
-  const labelStyle = designLanguage ? {
-    style: {
-      ...defaultLabelStyle.style,
-      fontWeight: fontWeight ? { regular: 400, medium: 500, bold: 700 }[fontWeight] : defaultLabelStyle.style?.fontWeight,
-      ...(isCompact && {
-        whiteSpace: 'nowrap' as const,
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        wordBreak: 'initial' as const,
-        maxWidth: '100%',
-      }),
-    },
-  } : {};
+  // Toned badges paint from the module sheet by data-tone + data-status (D39.2).
+  const useTone = Boolean(tone);
+  const valueStyle = {
+    display: 'block',
+    color: useTone ? 'inherit' : parseCssVariable(textColor),
+    fontWeight: 'var(--vanguard-status-badge-weight, 400)',
+  };
+  const labelStyle = {
+    ...valueStyle,
+    fontWeight: fontWeight ? { regular: 400, medium: 500, bold: 700 }[fontWeight] : valueStyle.fontWeight,
+    ...(isCompact && {
+      whiteSpace: 'nowrap' as const,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      wordBreak: 'initial' as const,
+      maxWidth: '100%',
+    }),
+  };
 
   return (
     <div
@@ -219,7 +214,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-status={status}
       data-tone={tone}
       // The look from context at render, so server HTML paints before the client writes the body switch (review 64 F2).
-      data-look={designLanguage ? (defaultLook ? 'default' : 'designLanguage') : undefined}
+      data-look={defaultLook ? 'default' : designLanguage ? 'designLanguage' : 'classic'}
       style={{
         backgroundColor: useTone ? undefined : `var(${bgColor})`,
         border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',
@@ -240,14 +235,13 @@ export const StatusBadge = (props: StatusBadgeProps) => {
         type={TextTypes.textCaption}
         isBlurred={isBlurred}
         fontWeight={fontWeight ?? (isCompact ? FontWeights.bold : undefined)}
-        fontSize={isCompact && !designLanguage ? COMPACT_FONT_SIZE : undefined}
         capitalize={capitalizeStatus}
         color={textColor}
         textWrap={isCompact ? 'no-wrap' : 'wrap'}
         ellipsis={isCompact}
         className={isCompact ? styles.compactLabel : undefined}
         translate={translate}
-        {...labelStyle}
+        style={labelStyle}
       >
         {text}
       </Text>
@@ -259,8 +253,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
             translate={false}
             color={textColor}
             type={TextTypes.textCaption}
-            fontSize={isCompact && !designLanguage ? COMPACT_FONT_SIZE : undefined}
-            {...defaultLabelStyle}
+            style={valueStyle}
           >
             {numberValue}
           </Text>

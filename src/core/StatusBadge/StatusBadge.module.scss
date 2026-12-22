@@ -156,47 +156,35 @@ body[data-design-language]:where([data-design-language='default']) {
   margin-left: 8px;
 }
 
+// Tone fill and ink. Classic has no `--dl-*` tokens, so each falls back to that token's own value (_design-language.scss).
 $status-badge-tones: (
-  success: (var(--dl-ok-soft), var(--dl-ok-fg)),
-  warning: (var(--dl-warn-soft), var(--dl-warn-fg)),
-  danger: (var(--dl-err-soft), var(--dl-err-fg)),
-  neutral: (var(--dl-neutral-soft), var(--dl-fg-muted)),
-  accent: (var(--dl-accent-soft), var(--dl-accent-strong)),
+  success: (var(--dl-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent)), var(--dl-ok-fg, light-dark(#137a2a, #36c34f))),
+  warning: (var(--dl-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent)), var(--dl-warn-fg, light-dark(#9a5806, #ef8700))),
+  danger: (var(--dl-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent)), var(--dl-err-fg, light-dark(#c0271c, #fe6b5e))),
+  neutral: (var(--dl-neutral-soft, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 10%, transparent)), var(--dl-fg-muted, light-dark(#506586, #b9c5d8))),
+  accent: (var(--dl-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent)), var(--dl-accent-strong, var(--p700, light-dark(#00495d, #6db3ff)))),
 );
 
 .status-badge {
-  @include design-language {
+  // The accepted badge: a flat pill in the tone's tint with a dot instead of the round icon, in every look.
+  @include every-look {
     box-sizing: border-box;
-    gap: var(--vgk-status-badge-gap, 4px);
-    border-radius: var(--vgk-status-badge-radius, 32px);
-    padding: var(--vgk-status-badge-padding, 2px 12px 2px 2px);
+    gap: var(--vgk-status-badge-gap, 6px);
+    border-radius: var(--vgk-status-badge-radius, 999px);
+    padding: var(--vgk-status-badge-padding, 0 9px);
 
     &.compact:not(.status-badge-no-icon):not(.status-badge-none-icon) {
-      padding: var(--vgk-status-badge-padding, 2px 12px 2px 2px);
+      padding: var(--vgk-status-badge-padding, 0 9px);
     }
 
     &:not(.compact) {
-      min-height: var(--vgk-status-badge-height, 0);
+      min-height: var(--vgk-status-badge-height, 22px);
     }
 
     [data-slot="text"] {
-      --vanguard-status-badge-weight: var(--vgk-status-badge-label-weight, 400);
+      --vanguard-status-badge-weight: var(--vgk-status-badge-label-weight, 600);
       font-size: var(--vgk-status-badge-label-size, 12px);
       line-height: var(--vgk-status-badge-label-line-height, 16px);
-    }
-
-    @each $name, $tone in $status-badge-tones {
-      &[data-tone="#{$name}"] {
-        --dl-tag-fill: #{nth($tone, 1)};
-        --dl-tag-fg: #{nth($tone, 2)};
-      }
-    }
-
-    // Named exception (review 64 F1): the neutral tone's ink follows a host --fn-fg-light when supplied, as rc's
-    // compatibility sheet does. Package 10 painted standalone ARCHIVED/DRAFT with a host --n700 and `neutral` with
-    // --n400 first; designLanguage now paints this tone ink, the default look still the host pair when supplied.
-    &[data-tone="neutral"] {
-      --dl-tag-fg: var(--fn-fg-light, var(--dl-fg-muted));
     }
 
     &[data-tone] {
@@ -214,11 +202,31 @@ $status-badge-tones: (
   }
 }
 
-// D39.2 toned paint (never inline in the opted-in looks), keyed only on the badge's own look marker (`data-look`, rendered
+.status-badge {
+  // The tones, in every look. Server HTML in the default look has no body switch yet: it paints the host pair or nothing.
+  body:not([data-design-language]) &:not([data-look='default']),
+  #{$design-language-selector} & {
+    @each $name, $tone in $status-badge-tones {
+      &[data-tone="#{$name}"] {
+        --dl-tag-fill: #{nth($tone, 1)};
+        --dl-tag-fg: #{nth($tone, 2)};
+      }
+    }
+
+    // Named exception (review 64 F1): the neutral tone's ink follows a host --fn-fg-light when supplied, as rc's
+    // compatibility sheet does. Package 10 painted standalone ARCHIVED/DRAFT with a host --n700 and `neutral` with
+    // --n400 first; designLanguage now paints this tone ink, the default look still the host pair when supplied.
+    &[data-tone="neutral"] {
+      --dl-tag-fg: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
+    }
+  }
+}
+
+// D39.2 toned paint (never inline), keyed only on the badge's own look marker (`data-look`, rendered
 // from the provider's context, so also in server HTML). The body switch never selects it: whatever body attribute a shell
-// emits before hydration, the badge paints its own look (review 64b F2), as the former inline paint did. Every badge in an
-// opted-in look renders the marker, including hosts that set only the body switch. The body switch still defines the
-// tones (`--dl-tag-*`); where it does not yet, the host pair paints, or nothing.
+// emits before hydration, the badge paints its own look (review 64b F2), as the former inline paint did. Every badge
+// renders the marker, including hosts that set only the body switch. Classic and designLanguage paint the tone
+// (`--dl-tag-*`); the default look puts the host pair first.
 //
 // Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. Fill and ink are read as a pair
 // (review 64b F1): each zero-weight color-mix term is invalid unless its partner resolves too, so one host token alone
@@ -246,7 +254,7 @@ $status-badge-host-paint: (
     color-mix(in srgb, var(--status-badge-host-fill) 0%, transparent) 0%,
     var(--status-badge-host-ink)
   );
-  // designLanguage: the look's tone wins. Before the body switch defines the tones (server HTML), the host pair paints.
+  // Classic and designLanguage: the look's tone wins.
   background-color: var(--dl-tag-fill, var(--status-badge-host-pair-fill));
   color: var(--dl-tag-fg, var(--status-badge-host-pair-ink));
 
@@ -292,11 +300,11 @@ $status-badge-host-paint: (
 body[data-design-language]:where([data-design-language='default']) .status-badge[data-size='default'][data-tone] {
   border: 1px solid var(--fn-divider-gl, var(--dl-line));
 
-  @each $name in success, warning {
+  @each $name, $fill in (success: var(--dl-ok-soft), warning: var(--dl-warn-soft)) {
     &[data-tone='#{$name}'] {
       --dl-tag-fill: color-mix(
         in srgb,
-        #{nth(map-get($status-badge-tones, $name), 1)} var(--vgk-status-badge-outline-fill-opacity, 100%),
+        #{$fill} var(--vgk-status-badge-outline-fill-opacity, 100%),
         transparent
       );
     }

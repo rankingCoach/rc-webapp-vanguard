@@ -8,12 +8,10 @@ import { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-status';
 
 /**
- * D39.2: toned badges paint from the module sheet (`data-tone` + `data-status`), never inline, in the designLanguage and
- * default looks. Classic keeps its 4.0 inline style. Each badge is compared with a reference element that carries the
+ * D39.2: toned badges paint from the module sheet (`data-tone` + `data-status`), never inline. Each badge is compared with a reference element that carries the
  * same classes and data attributes plus an explicit inline formula:
- * - classic: the 4.0 inline style;
  * - default look (D18, host brand colours first): the host pair when both of its tokens are supplied, else the tone;
- * - designLanguage look: the look's tone (`--dl-tag-*`) only, so host theme tints no longer beat it.
+ * - classic and the designLanguage look: the look's tone (`--dl-tag-*`) only, so host theme tints no longer beat it.
  */
 const meta = { title: 'Vanguard/StatusBadge/Tone Paint' } satisfies Meta;
 export default meta;
@@ -119,12 +117,11 @@ const facts = (item: Case) => {
   };
 };
 
-/** 4.0 tag `StatusBadge.tsx`: `backgroundColor: var(bg)`, `border: 1px solid var(border)` when set. */
-const classicFormula: Formula = (item) => {
+/** Statuses without a tone (ai, ado, …): `backgroundColor: var(bg)`, `border: 1px solid var(border)` when set, inline. */
+const untoned = (item: Case) => {
   const { bgColor, borderColor } = facts(item);
   return { 'background-color': `var(${bgColor})`, ...(borderColor && { border: `1px solid var(${borderColor})` }) };
 };
-const untoned = (item: Case) => classicFormula(item, {});
 
 /**
  * Default look (D18): the host pair first, then the tone. Review 64b: fill and ink come from one source, so the host
@@ -137,7 +134,7 @@ const hostFirstFormula: Formula = (item, palette) => {
   if (fill in palette && ink in palette) return { 'background-color': `var(${fill})`, color: `var(${ink})` };
   return { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' };
 };
-/** D39.2 in the designLanguage look: the look's tone wins. */
+/** D39.2 in classic and the designLanguage look: the look's tone wins. */
 const toneFirstFormula: Formula = (item) =>
   facts(item).tone ? { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' } : untoned(item);
 
@@ -190,7 +187,7 @@ const render = () => (
 );
 
 /** Compare every badge, palette and scheme with a reference element painted by `formula`. */
-const compare = (canvasElement: HTMLElement, formula: Formula, inlinePaintAllowed: boolean) => {
+const compare = (canvasElement: HTMLElement, formula: Formula) => {
   const wrapper = canvasElement.querySelector<HTMLElement>('[data-testid=badges]')!;
   const badges = Array.from(wrapper.querySelectorAll<HTMLElement>(':scope > [data-slot=status-badge]'));
   expect(badges).toHaveLength(cases.length);
@@ -210,7 +207,7 @@ const compare = (canvasElement: HTMLElement, formula: Formula, inlinePaintAllowe
           if (badge.dataset.tone !== tone) mismatches.push(`${label}: data-tone ${badge.dataset.tone} ≠ ${tone}`);
           if (tone && !badge.matches(`[data-slot="status-badge"][data-tone="${tone}"]`))
             mismatches.push(`${label}: rc tone selector`);
-          if (tone && !inlinePaintAllowed) {
+          if (tone) {
             const inline = ['background-color', 'color', '--status-badge-host-ink'].filter((property) =>
               badge.style.getPropertyValue(property),
             );
@@ -244,32 +241,48 @@ export const Classic: Story = {
   beforeEach: withLook(null),
   render,
   play: ({ canvasElement }) => {
-    const badges = Array.from(
-      canvasElement.querySelectorAll<HTMLElement>('[data-testid=badges] > [data-slot=status-badge]'),
-    );
-    const styleAttributes = badges.map((badge) => badge.getAttribute('style'));
-    const tagStyleAttributes = cases.map((item) => {
-      const reference = document.createElement('div');
-      for (const [property, value] of Object.entries(classicFormula(item, {})))
-        reference.style.setProperty(property, value);
-      return reference.getAttribute('style');
-    });
-    expect(styleAttributes).toEqual(tagStyleAttributes);
-    compare(canvasElement, classicFormula, true);
+    compare(canvasElement, toneFirstFormula);
+    // Classic has no `--dl-*` tokens: its fallbacks must paint what the tokens paint, in both schemes.
+    const wrapper = canvasElement.querySelector<HTMLElement>('[data-testid=badges]')!;
+    const badges = Array.from(wrapper.querySelectorAll<HTMLElement>(':scope > [data-tone]'));
+    const brand = { '--s500': '#227722', '--w500': '#aa6600', '--e500': '#aa2222', '--n500': '#556677' };
+    const root = document.documentElement;
+    const previousScheme = root.getAttribute('data-color-scheme');
+    try {
+      for (const palette of [{}, { ...brand, '--p500': '#7722aa', '--p700': '#441166', '--fn-fg-light': '#445566' }]) {
+        for (const [token, value] of Object.entries(palette) as [string, string][])
+          document.body.style.setProperty(token, value);
+        for (const scheme of ['light', 'dark']) {
+          root.setAttribute('data-color-scheme', scheme);
+          root.style.colorScheme = scheme;
+          const classic = badges.map(paint);
+          document.body.setAttribute('data-design-language', '');
+          const designLanguage = badges.map(paint);
+          document.body.removeAttribute('data-design-language');
+          expect(classic).toEqual(designLanguage);
+          expect(classic.filter(([fill]) => rgba(fill).endsWith(',0'))).toEqual([]);
+        }
+        for (const token of Object.keys(palette)) document.body.style.removeProperty(token);
+      }
+    } finally {
+      if (previousScheme === null) root.removeAttribute('data-color-scheme');
+      else root.setAttribute('data-color-scheme', previousScheme);
+      root.style.colorScheme = '';
+    }
   },
 };
 
 export const DefaultLookKeepsHostFirst: Story = {
   beforeEach: withLook('default'),
   render,
-  play: ({ canvasElement }) => compare(canvasElement, hostFirstFormula, false),
+  play: ({ canvasElement }) => compare(canvasElement, hostFirstFormula),
 };
 
 export const DesignLanguageToneWins: Story = {
   beforeEach: withLook(''),
   render,
   play: ({ canvasElement }) => {
-    compare(canvasElement, toneFirstFormula, false);
+    compare(canvasElement, toneFirstFormula);
     // The rework's point: with host theme tints present, the designLanguage paint is the tone, not the tint.
     const success = canvasElement.querySelector<HTMLElement>('[data-testid=badges] > [data-status=success]')!;
     const wrapper = canvasElement.querySelector<HTMLElement>('[data-testid=badges]')!;
@@ -299,14 +312,14 @@ export const DesignLanguageToneWins: Story = {
 
 /**
  * Review 64 F2: server HTML from a provider preset has no body switch until the client effect writes it. The badge's
- * own look marker lets the sheet paint the host pair before hydration, as the former inline paint did.
+ * own look marker lets the sheet paint before hydration: the host pair in the default look, the tone in the others.
  */
 export const ServerMarkupPaintsWithoutBodySwitch: Story = {
   beforeEach: withLook(null),
   render: () => <div data-testid="server" style={{ '--s100': '#d2f3dd', '--s900': '#174e2b' } as CSSProperties} />,
   play: ({ canvasElement }) => {
     const host = canvasElement.querySelector<HTMLElement>('[data-testid=server]')!;
-    for (const preset of ['default', 'designLanguage'] as const) {
+    for (const preset of ['default', 'designLanguage', 'classic'] as const) {
       host.innerHTML = renderToString(
         <VanguardThemeProvider config={{ preset }}>
           <StatusBadge status="success" text="Published" translate={false} />
@@ -314,8 +327,17 @@ export const ServerMarkupPaintsWithoutBodySwitch: Story = {
       );
       const badge = host.querySelector<HTMLElement>('[data-slot=status-badge]')!;
       expect(document.body.hasAttribute('data-design-language')).toBe(false);
-      expect(rgba(getComputedStyle(badge).backgroundColor), preset).toBe(rgba('#d2f3dd'));
-      expect(rgba(getComputedStyle(badge).color), preset).toBe(rgba('#174e2b'));
+      const { backgroundColor, color } = getComputedStyle(badge);
+      if (preset === 'default') {
+        expect(rgba(backgroundColor), preset).toBe(rgba('#d2f3dd'));
+        expect(rgba(color), preset).toBe(rgba('#174e2b'));
+      } else {
+        const tone = document.createElement('span');
+        tone.style.color = 'light-dark(#137a2a, #36c34f)';
+        host.append(tone);
+        expect(rgba(backgroundColor), preset).not.toBe(rgba('#d2f3dd'));
+        expect(color, preset).toBe(getComputedStyle(tone).color);
+      }
     }
     host.innerHTML = '';
   },

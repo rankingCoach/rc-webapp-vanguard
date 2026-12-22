@@ -5545,7 +5545,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-status-badge-gap",
-      "classic": "4px",
+      "classic": "6px",
       "designLanguage": "6px",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
@@ -5557,7 +5557,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-status-badge-radius",
-      "classic": "32px",
+      "classic": "999px",
       "designLanguage": "var(--dl-r-pill)",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
@@ -5569,7 +5569,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-status-badge-padding",
-      "classic": "2px 12px 2px 2px",
+      "classic": "0 9px",
       "designLanguage": "0 9px",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
@@ -5581,7 +5581,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-status-badge-height",
-      "classic": "0",
+      "classic": "22px",
       "designLanguage": "22px",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
@@ -5593,7 +5593,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-status-badge-label-weight",
-      "classic": "400",
+      "classic": "600",
       "designLanguage": "600",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"

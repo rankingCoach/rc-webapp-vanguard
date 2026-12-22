@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { StatusBadge } from '../StatusBadge';
 import type { Story } from './_StatusBadge.default';
 
@@ -38,5 +38,20 @@ export const DesignLanguage: Story = {
     await expect(getComputedStyle(badge('Published'), '::before').width).toBe('6px');
     await expect(getComputedStyle(badge('No icon'), '::before').content).toBe('none');
     await expect(badge('Compact')).toHaveStyle({ height: '18px', padding: '0px 9px' });
+
+    // Classic carries the same badge: every badge measures and paints the same without the attribute.
+    const read = () =>
+      Array.from(canvasElement.querySelectorAll<HTMLElement>('[data-slot="status-badge"]')).map((element) => {
+        const { height, minHeight, padding, gap, borderRadius, backgroundColor, color } = getComputedStyle(element);
+        const dot = getComputedStyle(element, '::before');
+        const label = getComputedStyle(element.querySelector('[data-slot="text"]')!);
+        return [height, minHeight, padding, gap, borderRadius, backgroundColor, color, dot.content, dot.width]
+          .concat(dot.backgroundColor, label.color, label.fontSize, label.fontWeight, label.lineHeight);
+      });
+    const accepted = read();
+    await expect(accepted).toHaveLength(5);
+    document.body.removeAttribute('data-design-language');
+    await waitFor(() => expect(badge('Published').dataset.look).toBe('classic'));
+    await expect(read()).toEqual(accepted);
   },
 };

@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import badgeStyles from '@vanguard/StatusBadge/StatusBadge.module.scss';
 import { expect, test } from 'vitest';
 import StatusPill from './StatusPill';
 
@@ -24,25 +25,29 @@ test.each([
   );
 });
 
-test('shows an error icon only when the error pill is not compact', async () => {
+test('shows the badge dot only on an error pill that is not compact', () => {
   const { rerender } = render(
     <StatusPill status="error" testId="status">
       Publishing failed
     </StatusPill>,
   );
-  const icon = () => screen.getByTestId('status').querySelector('[data-slot="icon"]');
+  // The dot is the toned badge's ::before, drawn unless the badge has the no-icon class.
+  const hasDot = () => {
+    const badge = screen.getByTestId('status').querySelector('[data-slot="status-badge"][data-tone="danger"]')!;
+    return !badge.classList.contains(badgeStyles.statusBadgeNoIcon);
+  };
 
-  await waitFor(() => expect(icon()).toBeInTheDocument());
+  expect(hasDot()).toBe(true);
   rerender(
     <StatusPill status="error" compact testId="status">
       Publishing failed
     </StatusPill>,
   );
-  await waitFor(() => expect(icon()).toBeNull());
+  expect(hasDot()).toBe(false);
   rerender(
     <StatusPill status="red" testId="status">
       Publishing failed
     </StatusPill>,
   );
-  await waitFor(() => expect(icon()).toBeNull());
+  expect(hasDot()).toBe(false);
 });
