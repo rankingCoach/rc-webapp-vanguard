@@ -231,6 +231,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * **Fixed (behaviour change):** Input forwards `readonly` to the native control, preserving focus and form submission.
 * **Fixed (behaviour change):** IconButton activates once per Enter or Space press using the same click action as pointer input.
 
+* Slider `type="primary"` keeps its handles above the coloured track in every look. A handle that was moved went under the
+  track, and a held one under the other handle of the range.
 * InfoBox omits the briefly focusable dismiss button when dismissal is not requested.
 * EditCategories and EditServiceAreasForm clear an uncommitted search query on blur, as 4.0 did, without starting a new
   search.

@@ -306,13 +306,16 @@
         background: var(--fn-bg-surface);
         box-shadow: none;
         filter: drop-shadow(4px 0px 2px rc_transparent(--fn-shadow, 0.15));
-        z-index: 3;
+        // Once a handle moves, its inline z-index (2 held, 1 let go) would put it under the track. The rail and track keep
+        // their layers: BudgetUsageSlider draws its ranges between them.
+        z-index: 3 !important;
 
         &:hover {
           background-color: var(--fn-bg-surface);
         }
 
         &.Mui-active {
+          z-index: 4 !important;
           background-color: var(--fn-bg-surface);
         }
       }
