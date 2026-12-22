@@ -1915,7 +1915,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-loader-veil:"
-      }
+      },
+      "default": "color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent)"
     },
     {
       "id": "dl.skeletonHighlight",
@@ -6982,11 +6983,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-veil-opacity",
-      "classic": "50%",
+      "classic": "45%",
       "designLanguage": "45%",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "45%"
     },
     {
       "id": "loader.veilBackdrop",
@@ -6994,11 +6996,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-veil-backdrop",
-      "classic": "none",
+      "classic": "blur(2px)",
       "designLanguage": "blur(2px)",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "blur(2px)"
     },
     {
       "id": "loader.veilFadeDuration",
@@ -7006,11 +7009,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-veil-fade-duration",
-      "classic": "0s",
+      "classic": "0.2s",
       "designLanguage": "0.2s",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "0.2s"
     },
     {
       "id": "loader.veilFadeDelay",
@@ -7018,11 +7022,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-veil-fade-delay",
-      "classic": "0s",
+      "classic": "0.15s",
       "designLanguage": "0.15s",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "0.15s"
     },
     {
       "id": "loader.discSize",
@@ -7030,11 +7035,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-disc-size",
-      "classic": "200px",
+      "classic": "64px",
       "designLanguage": "64px",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "64px"
     },
     {
       "id": "loader.discRadius",
@@ -7042,11 +7048,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-disc-radius",
-      "classic": "0",
+      "classic": "50%",
       "designLanguage": "50%",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "50%"
     },
     {
       "id": "loader.discFill",
@@ -7054,7 +7061,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-disc-fill",
-      "classic": "transparent",
+      "classic": "light-dark(#ffffff, #18212f)",
       "designLanguage": "#ffffff",
       "dark": "#18212f",
       "source": {
@@ -7069,10 +7076,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-disc-shadow",
-      "classic": "none",
+      "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
       "designLanguage": "var(--dl-sh-pop)",
       "source": {
-        "file": "src/core/Loader/Loader.scss"
+        "file": "src/core/Loader/Loader.scss",
+        "classicFallback": "var(--loader-panel-shadow)"
       },
       "default": "var(--dl-sh-pop)"
     },
@@ -7082,11 +7090,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-offset",
-      "classic": "20px",
+      "classic": "18px",
       "designLanguage": "18px",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "18px"
     },
     {
       "id": "loader.spinnerSize",
@@ -7094,11 +7103,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-size",
-      "classic": "160px",
+      "classic": "28px",
       "designLanguage": "28px",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "28px"
     },
     {
       "id": "loader.spinnerWidth",
@@ -7106,11 +7116,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-width",
-      "classic": "0",
+      "classic": "3px",
       "designLanguage": "3px",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "3px"
     },
     {
       "id": "loader.spinnerTrack",
@@ -7118,11 +7129,13 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-track",
-      "classic": "transparent",
+      "classic": "light-dark(#e6eaf0, #263349)",
       "designLanguage": "var(--dl-line)",
       "source": {
-        "file": "src/core/Loader/Loader.scss"
-      }
+        "file": "src/core/Loader/Loader.scss",
+        "classicFallback": "var(--loader-track)"
+      },
+      "default": "var(--dl-line)"
     },
     {
       "id": "loader.spinnerAccent",
@@ -7130,11 +7143,13 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-accent",
-      "classic": "currentColor",
+      "classic": "light-dark(#006a85, #358cff)",
       "designLanguage": "var(--dl-accent)",
       "source": {
-        "file": "src/core/Loader/Loader.scss"
-      }
+        "file": "src/core/Loader/Loader.scss",
+        "classicFallback": "var(--loader-accent)"
+      },
+      "default": "var(--dl-accent)"
     },
     {
       "id": "loader.spinnerRadius",
@@ -7142,11 +7157,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-radius",
-      "classic": "80px",
+      "classic": "50%",
       "designLanguage": "50%",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "50%"
     },
     {
       "id": "loader.spinnerShadowOffset",
@@ -7154,11 +7170,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-spinner-shadow-offset",
-      "classic": "6px",
+      "classic": "0",
       "designLanguage": "0",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "0"
     },
     {
       "id": "loader.reducedMotionDuration",
@@ -7166,11 +7183,12 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-loader-reduced-motion-duration",
-      "classic": "1s",
+      "classic": "2s",
       "designLanguage": "2s",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "default": "2s"
     },
     {
       "id": "loadingModal.maxWidth",
