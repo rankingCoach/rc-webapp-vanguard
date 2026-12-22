@@ -309,14 +309,6 @@
     --vgk-switch-checked-fill: var(--dl-accent);
     --vgk-switch-focus-ring-color: var(--dl-accent);
     --vgk-switch-focus-ring: var(--dl-ring);
-    --vgk-check-box-content-radius: 5px;
-    --vgk-check-box-large-size: 18px;
-    --vgk-check-box-accent: var(--dl-accent);
-    --vgk-check-box-checked-hover-fill: var(--dl-accent);
-    --vgk-check-box-border-color: light-dark(#b9c5d8, #869cc0);
-    --vgk-check-box-radius: 5px;
-    --vgk-check-box-focus-ring: var(--dl-ring);
-    --vgk-check-box-disabled-border-color: var(--dl-line);
     --vgk-slider-rail-fill: var(--dl-line);
     --vgk-slider-track-fill: var(--dl-accent);
     --vgk-slider-track-hover-fill: var(--dl-accent);
@@ -690,6 +682,7 @@
     --vgk-check-box-border-width: 1px;
     --vgk-check-box-border-color: var(--dl-input);
     --vgk-check-box-radius: 4px;
+    --vgk-check-box-focus-ring: var(--dl-ring);
     --vgk-check-box-disabled-border-color: var(--dl-input);
     --vgk-check-box-unchecked-fill: var(--dl-input-fill);
     --vgk-check-box-checked-ink: var(--dl-accent-on);

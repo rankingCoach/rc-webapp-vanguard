@@ -8125,7 +8125,7 @@
       "kind": "token",
       "var": "--vgk-check-box-content-radius",
       "classic": "6px",
-      "designLanguage": "5px",
+      "designLanguage": "6px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
@@ -8137,7 +8137,7 @@
       "kind": "token",
       "var": "--vgk-check-box-large-size",
       "classic": "20px",
-      "designLanguage": "18px",
+      "designLanguage": "20px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
@@ -8150,12 +8150,13 @@
       "kind": "token",
       "var": "--vgk-check-box-accent",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-accent)"
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "checkBox.checkedHoverFill",
@@ -8164,12 +8165,13 @@
       "kind": "token",
       "var": "--vgk-check-box-checked-hover-fill",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-bg-cta-hov",
-      "default": "var(--dl-accent)"
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "checkBox.borderWidth",
@@ -8193,12 +8195,12 @@
       "var": "--vgk-check-box-border-color",
       "classic": "#b9c5d8",
       "designLanguage": "#b9c5d8",
-      "dark": "#869cc0",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "default": "var(--dl-input)"
+      "default": "var(--dl-input)",
+      "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "checkBox.radius",
@@ -8206,7 +8208,7 @@
       "kind": "token",
       "var": "--vgk-check-box-radius",
       "classic": "4px",
-      "designLanguage": "5px",
+      "designLanguage": "4px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
@@ -8219,10 +8221,11 @@
       "kind": "token",
       "var": "--vgk-check-box-focus-ring",
       "classic": "none",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
-      }
+      },
+      "default": "var(--dl-ring)"
     },
     {
       "id": "checkBox.disabledBorderColor",
@@ -8231,12 +8234,13 @@
       "kind": "token",
       "var": "--vgk-check-box-disabled-border-color",
       "classic": "#b9c5d8",
-      "designLanguage": "var(--dl-line)",
+      "designLanguage": "#b9c5d8",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "default": "var(--dl-input)"
+      "default": "var(--dl-input)",
+      "darkFixed": "classic checkbox colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "checkBox.uncheckedFill",

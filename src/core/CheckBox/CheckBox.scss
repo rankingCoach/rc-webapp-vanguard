@@ -148,8 +148,10 @@
   user-select: none; // when clicking the label, it sometimes selects label's text
 }
 
+// The design-language checkbox (its size, corners, border colours and focus ring) is the default look's only: the empty
+// attribute keeps the classic checkbox (review point 25 "Checkbox", parked).
 .vanguard-checkbox-container {
-  @include design-language {
+  @include default-look {
     --vanguard-checkbox-content-radius: var(--vgk-check-box-content-radius, 6px);
     --vanguard-checkbox-large-size: var(--vgk-check-box-large-size, 20px);
     --vanguard-checkbox-accent: var(--fn-bg-cta, var(--vgk-check-box-accent, #006a85));
