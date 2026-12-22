@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/design-language";
 
 .controls {
   display: flex;
@@ -79,6 +80,33 @@
     0 0,
     $x0_5 $x0_5;
   background-size: $x1 $x1;
+}
+
+// Design language: Vanguard's LineAlert (left bar, drop shadow, text in the tone) as the flat notice tile of a dialog
+.notice {
+  @include design-language {
+    width: 100%;
+
+    > * {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: none;
+      min-height: 0;
+      padding: $x1_5 $x2;
+      border: 0;
+      border-radius: var(--dl-notice-radius);
+      background: var(--dl-notice-fill);
+      box-shadow: var(--dl-notice-shadow);
+      align-items: flex-start;
+      gap: $x1_5;
+    }
+
+    :global(.rc-text) {
+      font-size: 14px !important;
+      line-height: 21px !important;
+      color: var(--fn-fg, var(--dl-fg)) !important;
+    }
+  }
 }
 
 body[data-design-language]:where([data-design-language='default']) {

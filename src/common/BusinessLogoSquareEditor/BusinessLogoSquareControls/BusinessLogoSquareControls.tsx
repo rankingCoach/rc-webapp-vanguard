@@ -212,11 +212,13 @@ export const BusinessLogoSquareControls = (props: BusinessLogoSquareControlsProp
           {/* Shape-neutral on purpose: this same hint carries a 16:9 wordmark, a tall lockup and an SVG
               of unknown proportions, and a key that claims "wider than it is tall" is wrong for two of
               the three. */}
-          <LineAlert type={'info'}>
-            {
-              'This logo is not square. Padding keeps every letter, but a square version reads better as a profile picture.'
-            }
-          </LineAlert>
+          <div className={styles.notice}>
+            <LineAlert type={'info'}>
+              {
+                'This logo is not square. Padding keeps every letter, but a square version reads better as a profile picture.'
+              }
+            </LineAlert>
+          </div>
           <Button
             type={ButtonTypes.muted}
             size={ButtonSizes.extraLarge}

@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
 // Rendered only under the design language.
 .links {
@@ -8,11 +9,16 @@
   min-width: 0;
 }
 
-.title {
+// Two lines, then an ellipsis; Text's inline display style would beat a clamp set on the Text itself.
+.title-clamp {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.title {
   font-size: 16px !important;
   line-height: 22px !important;
   font-weight: 700 !important;
@@ -37,7 +43,6 @@
   font-size: 13px !important;
   line-height: 18px !important;
   color: var(--fn-fg, #263349) !important;
-  overflow-wrap: anywhere;
 }
 
 .link {
@@ -45,9 +50,10 @@
   align-items: flex-start;
   gap: $x1;
   min-width: 0;
-  color: var(--dl-accent-strong, var(--p500));
+  max-width: 100%;
+  color: var(--p700, var(--dl-accent-strong-fallback));
   text-decoration: none;
-  border-radius: var(--dl-r-xs, 4px);
+  border-radius: $border-radius-x0_75;
 
   &:hover .link-text {
     text-decoration: underline !important;
@@ -61,7 +67,6 @@
 
 .link-text {
   min-width: 0;
-  overflow-wrap: anywhere;
   font-size: 13px !important;
   line-height: 18px !important;
   font-weight: 600 !important;
@@ -78,7 +83,7 @@
   align-items: flex-start;
   gap: $x1;
   padding: $x1_5 $x2;
-  border-radius: var(--dl-r-md, 12px);
+  border-radius: $border-radius-x1_5;
   background: var(--dl-tint, var(--fn-bg-var));
 }
 

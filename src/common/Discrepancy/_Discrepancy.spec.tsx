@@ -76,6 +76,9 @@ describe('isEmptyDiscrepancyLabel', () => {
     ['an element with no children', React.createElement('div'), true],
     ['an element with an empty children array', React.createElement('div', null, []), true],
     ['an element with actual children', React.createElement('div', null, 'some text'), false],
+    // a component renders its content from its own props, so having no children says nothing about it
+    // biome-ignore lint/correctness/useJsxKeyInIterable: test-table rows, never rendered as a list
+    ['a component element without children', React.createElement(() => null), false],
   ] as const)('%s -> %s', (_label, labelText, expected) => {
     expect(isEmptyDiscrepancyLabel(labelText as React.ReactNode)).toBe(expected);
   });

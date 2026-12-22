@@ -63,7 +63,7 @@ export const FlatPage = (props: FlatPageProps) => {
   }
 
   return (
-    <div data-slot={'flat-page'} className={classNames(styles.flatPage, className)}>
+    <div data-slot={'flat-page'} className={classNames(styles.flatPage, !title && styles.withoutTitle, className)}>
       {backButton}
       {title ? (
         <PageSection
