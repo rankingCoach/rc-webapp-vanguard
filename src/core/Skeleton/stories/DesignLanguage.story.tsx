@@ -69,7 +69,7 @@ export const DefaultLook: Story = {
       {render()}
       <span
         data-testid="reference"
-        style={{ backgroundColor: 'var(--dl-skeleton-fill)', borderRadius: 'var(--dl-r-md)' }}
+        style={{ backgroundColor: 'var(--vgk-ground-skeleton-fill)', borderRadius: 'var(--dl-r-md)' }}
       />
       <span
         data-testid="highlight"

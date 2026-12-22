@@ -26,11 +26,11 @@ body[data-design-language]:where([data-design-language='default']) .info-box {
     box-sizing: border-box;
     max-width: 500px;
     padding: $x1_5 $x2;
-    border-radius: var(--dl-notice-radius);
-    background: var(--dl-notice-fill);
-    box-shadow: var(--dl-notice-shadow);
-    backdrop-filter: var(--dl-notice-blur);
-    -webkit-backdrop-filter: var(--dl-notice-blur);
+    border-radius: var(--vgk-ground-notice-radius);
+    background: var(--vgk-ground-notice-fill);
+    box-shadow: var(--vgk-ground-notice-shadow);
+    backdrop-filter: var(--vgk-ground-notice-blur);
+    -webkit-backdrop-filter: var(--vgk-ground-notice-blur);
     text-align: left;
 }
 

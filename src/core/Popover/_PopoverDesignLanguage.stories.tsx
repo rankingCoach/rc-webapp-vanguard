@@ -25,13 +25,13 @@ export const CardGround: Story = {
     const tooltip = await within(document.body).findByRole('tooltip');
     const read = (element: HTMLElement) => {
       const css = getComputedStyle(element);
-      return ['--dl-control-fill', '--dl-control-shadow', '--button-muted-background-color'].map((name) =>
+      return ['--vgk-ground-control-fill', '--vgk-ground-control-shadow', '--button-muted-background-color'].map((name) =>
         css.getPropertyValue(name));
     };
     await expect(read(tooltip)).toEqual(read(document.body));
 
     document.body.setAttribute('data-design-language', 'default');
-    await expect(getComputedStyle(tooltip).getPropertyValue('--dl-control-shadow').trim()).toBe('none');
+    await expect(getComputedStyle(tooltip).getPropertyValue('--vgk-ground-control-shadow').trim()).toBe('none');
   },
 };
 

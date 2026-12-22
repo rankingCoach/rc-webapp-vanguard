@@ -142,7 +142,8 @@ describe('knob registry', () => {
         }
         expect(read(k.source.file)).toContain(`var(${k.var}, ${classicFallback ?? k.classic})`);
       }
-      if (k.designLanguage !== k.classic) expect(String(k.designLanguage), 'default must be plain CSS').not.toMatch(/#\{|\$/);
+      if (k.designLanguage !== k.classic)
+        expect(String(k.designLanguage), 'default must be plain CSS').not.toMatch(/#\{|\$/);
       if (k.cobrand) expect(['brand', 'shape']).toContain(k.cobrand);
     },
   );
@@ -276,9 +277,11 @@ describe('knob registry', () => {
       '@import "design-language";\nbody[data-design-language] {\n  @include cloud-ground;\n}\n',
       { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
     ).css;
-    const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()] as const);
+    const declared = [...css.matchAll(/^\s*(--vgk-ground-[a-z0-9-]+):\s*([^;]+);/gm)].map(
+      (m) => [m[1], m[2].trim()] as const,
+    );
     const knobbed = knobs
-      .filter((k) => k.var?.startsWith('--dl-') && k.source.file === 'src/styles/_design-language.scss')
+      .filter((k) => k.var?.startsWith('--vgk-ground-') && k.source.file === 'src/styles/_design-language.scss')
       .map((k) => [k.var, knobValue(k)]);
     expect(knobbed).toEqual(declared);
     expect(knobbed.length).toBe(13);
@@ -351,9 +354,7 @@ describe('knob registry', () => {
     };
     const files = renderAll({ ...registry, knobs: [token] });
     for (const suffix of ['', '.wordpress']) {
-      expect(files[`src/vanguard-config/vanguard-tokens${suffix}.generated.css`]).toContain(
-        `${source.var}: 24px;`,
-      );
+      expect(files[`src/vanguard-config/vanguard-tokens${suffix}.generated.css`]).toContain(`${source.var}: 24px;`);
     }
   });
 
@@ -413,7 +414,7 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 112 --dl-* tokens (+ 4 overlay-only roles) only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 99 --dl-* tokens (+ 4 overlay-only roles) and 13 --vgk-ground-* knobs only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
@@ -421,7 +422,8 @@ describe('switch selectors', () => {
       const css = read(rel);
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
-      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(116);
+      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(103);
+      expect(new Set(css.match(/^ {4}--vgk-ground-[\w-]+/gm)).size).toBe(13);
       expect(css).not.toContain('vanguard.preset {');
     }
   });
@@ -438,7 +440,9 @@ describe('consumer-only knobs (review 4.5): marked, and the marker stays true', 
       .filter((k) => k.consumerOnly !== undefined)
       .filter(
         (k) =>
-          JSON.stringify(k.designLanguage) !== JSON.stringify(k.classic) || k.dark !== undefined || k.default !== undefined,
+          JSON.stringify(k.designLanguage) !== JSON.stringify(k.classic) ||
+          k.dark !== undefined ||
+          k.default !== undefined,
       )
       .map((k) => k.id);
     expect(stale).toEqual([]);

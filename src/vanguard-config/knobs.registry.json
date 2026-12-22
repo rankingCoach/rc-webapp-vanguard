@@ -2009,16 +2009,16 @@
       }
     },
     {
-      "id": "dl.controlFill",
+      "id": "ground.controlFill",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-control-fill",
+      "var": "--vgk-ground-control-fill",
       "classic": "unset",
       "designLanguage": "var(--dl-glass)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-control-fill:"
+        "match": "--vgk-ground-control-fill:"
       },
       "overridesTheme": [
         {
@@ -2042,16 +2042,16 @@
       ]
     },
     {
-      "id": "dl.controlFillHov",
+      "id": "ground.controlFillHov",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-control-fill-hov",
+      "var": "--vgk-ground-control-fill-hov",
       "classic": "unset",
       "designLanguage": "var(--dl-glass-hov)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-control-fill-hov:"
+        "match": "--vgk-ground-control-fill-hov:"
       },
       "overridesTheme": [
         {
@@ -2069,151 +2069,151 @@
       ]
     },
     {
-      "id": "dl.controlShadow",
+      "id": "ground.controlShadow",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-control-shadow",
+      "var": "--vgk-ground-control-shadow",
       "classic": "unset",
       "designLanguage": "var(--dl-sh-ctl)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-control-shadow:"
+        "match": "--vgk-ground-control-shadow:"
       }
     },
     {
-      "id": "dl.controlShadowHov",
+      "id": "ground.controlShadowHov",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-control-shadow-hov",
+      "var": "--vgk-ground-control-shadow-hov",
       "classic": "unset",
       "designLanguage": "var(--dl-sh-ctl-hov)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-control-shadow-hov:"
+        "match": "--vgk-ground-control-shadow-hov:"
       }
     },
     {
-      "id": "dl.fieldShadow",
+      "id": "ground.fieldShadow",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-field-shadow",
+      "var": "--vgk-ground-field-shadow",
       "classic": "unset",
       "designLanguage": "var(--dl-sh-field)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-field-shadow:"
+        "match": "--vgk-ground-field-shadow:"
       }
     },
     {
-      "id": "dl.controlBlur",
+      "id": "ground.controlBlur",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-control-blur",
+      "var": "--vgk-ground-control-blur",
       "classic": "unset",
       "designLanguage": "none",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-control-blur:"
+        "match": "--vgk-ground-control-blur:"
       }
     },
     {
-      "id": "dl.controlFg",
+      "id": "ground.controlFg",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-control-fg",
+      "var": "--vgk-ground-control-fg",
       "classic": "unset",
       "designLanguage": "var(--fn-fg, var(--dl-fg))",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-control-fg:"
+        "match": "--vgk-ground-control-fg:"
       }
     },
     {
-      "id": "dl.skeletonFill",
+      "id": "ground.skeletonFill",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-skeleton-fill",
+      "var": "--vgk-ground-skeleton-fill",
       "classic": "unset",
       "designLanguage": "var(--dl-glass)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-skeleton-fill:"
+        "match": "--vgk-ground-skeleton-fill:"
       },
       "default": "var(--dl-tint)"
     },
     {
-      "id": "dl.skeletonShadow",
+      "id": "ground.skeletonShadow",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-skeleton-shadow",
+      "var": "--vgk-ground-skeleton-shadow",
       "classic": "unset",
       "designLanguage": "var(--dl-sh-field)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-skeleton-shadow:"
+        "match": "--vgk-ground-skeleton-shadow:"
       },
       "default": "none"
     },
     {
-      "id": "dl.noticeFill",
+      "id": "ground.noticeFill",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-notice-fill",
+      "var": "--vgk-ground-notice-fill",
       "classic": "unset",
       "designLanguage": "var(--dl-glass)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-notice-fill:"
+        "match": "--vgk-ground-notice-fill:"
       },
       "default": "var(--dl-surface)"
     },
     {
-      "id": "dl.noticeRadius",
+      "id": "ground.noticeRadius",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-notice-radius",
+      "var": "--vgk-ground-notice-radius",
       "classic": "unset",
       "designLanguage": "var(--dl-r-2xl)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-notice-radius:"
+        "match": "--vgk-ground-notice-radius:"
       },
       "default": "var(--dl-r-lg)"
     },
     {
-      "id": "dl.noticeShadow",
+      "id": "ground.noticeShadow",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-notice-shadow",
+      "var": "--vgk-ground-notice-shadow",
       "classic": "unset",
       "designLanguage": "var(--dl-sh-field)",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-notice-shadow:"
+        "match": "--vgk-ground-notice-shadow:"
       },
       "default": "none"
     },
     {
-      "id": "dl.noticeBlur",
+      "id": "ground.noticeBlur",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
-      "var": "--dl-notice-blur",
+      "var": "--vgk-ground-notice-blur",
       "classic": "unset",
       "designLanguage": "none",
       "source": {
         "file": "src/styles/_design-language.scss",
-        "match": "--dl-notice-blur:"
+        "match": "--vgk-ground-notice-blur:"
       }
     },
     {
@@ -4269,7 +4269,7 @@
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "default": "var(--dl-notice-radius)"
+      "default": "var(--vgk-ground-notice-radius)"
     },
     {
       "id": "infoBox.fill",
@@ -4281,7 +4281,7 @@
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "default": "var(--dl-notice-fill)"
+      "default": "var(--vgk-ground-notice-fill)"
     },
     {
       "id": "infoBox.shadow",
@@ -4294,7 +4294,7 @@
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "default": "var(--dl-notice-shadow)"
+      "default": "var(--vgk-ground-notice-shadow)"
     },
     {
       "id": "infoBox.blur",
@@ -4666,7 +4666,7 @@
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
-      "default": "var(--dl-notice-radius)"
+      "default": "var(--vgk-ground-notice-radius)"
     },
     {
       "id": "alert.shadow",
@@ -4679,7 +4679,7 @@
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
-      "default": "var(--dl-notice-shadow)"
+      "default": "var(--vgk-ground-notice-shadow)"
     },
     {
       "id": "alert.blur",
@@ -4867,7 +4867,7 @@
           "property": "background-color"
         }
       ],
-      "default": "var(--dl-notice-fill)"
+      "default": "var(--vgk-ground-notice-fill)"
     },
     {
       "id": "lineAlert.minHeight",
@@ -4973,7 +4973,7 @@
       "source": {
         "file": "src/core/LineAlert/LineAlert.module.scss"
       },
-      "default": "var(--dl-notice-shadow)"
+      "default": "var(--vgk-ground-notice-shadow)"
     },
     {
       "id": "lineAlert.circlePadding",
@@ -5057,7 +5057,7 @@
         "file": "src/core/Skeleton/Skeleton.module.scss"
       },
       "cobrandVar": "--fn-bg-hov-n-gl",
-      "default": "var(--dl-skeleton-fill)",
+      "default": "var(--vgk-ground-skeleton-fill)",
       "dark": "#18212f"
     },
     {
@@ -5083,7 +5083,7 @@
       "source": {
         "file": "src/core/Skeleton/Skeleton.module.scss"
       },
-      "default": "var(--dl-skeleton-shadow)"
+      "default": "var(--vgk-ground-skeleton-shadow)"
     },
     {
       "id": "tagList.height",
@@ -8392,7 +8392,7 @@
       "kind": "token",
       "var": "--vgk-chip-clickable-fill",
       "classic": "color-mix(in srgb, light-dark(#ffffff, #18212f) 72%, transparent)",
-      "designLanguage": "var(--dl-control-fill)",
+      "designLanguage": "var(--vgk-ground-control-fill)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss",
         "classicFallback": "var(--chip-control-fill)"
@@ -8407,7 +8407,7 @@
       "kind": "token",
       "var": "--vgk-chip-clickable-shadow",
       "classic": "0 1px 2px color-mix(in srgb, light-dark(#01040b, #ffffff) 5%, transparent), 0 4px 14px color-mix(in srgb, light-dark(#01040b, #ffffff) 6%, transparent)",
-      "designLanguage": "var(--dl-control-shadow)",
+      "designLanguage": "var(--vgk-ground-control-shadow)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss",
         "classicFallback": "var(--chip-control-shadow)"
@@ -8421,7 +8421,7 @@
       "kind": "token",
       "var": "--vgk-chip-clickable-blur",
       "classic": "none",
-      "designLanguage": "var(--dl-control-blur)",
+      "designLanguage": "var(--vgk-ground-control-blur)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       },
@@ -8434,7 +8434,7 @@
       "kind": "token",
       "var": "--vgk-chip-clickable-hover-fill",
       "classic": "color-mix(in srgb, light-dark(#ffffff, #18212f) 94%, transparent)",
-      "designLanguage": "var(--dl-control-fill-hov)",
+      "designLanguage": "var(--vgk-ground-control-fill-hov)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss",
         "classicFallback": "var(--chip-control-fill-hov)"
@@ -9557,8 +9557,8 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-field-fill",
-      "classic": "var(--dl-control-fill)",
-      "designLanguage": "var(--dl-control-fill)",
+      "classic": "var(--vgk-ground-control-fill)",
+      "designLanguage": "var(--vgk-ground-control-fill)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9578,8 +9578,8 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-field-hover-fill",
-      "classic": "var(--dl-control-fill-hov)",
-      "designLanguage": "var(--dl-control-fill-hov)",
+      "classic": "var(--vgk-ground-control-fill-hov)",
+      "designLanguage": "var(--vgk-ground-control-fill-hov)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9599,8 +9599,8 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-field-shadow",
-      "classic": "var(--dl-field-shadow)",
-      "designLanguage": "var(--dl-field-shadow)",
+      "classic": "var(--vgk-ground-field-shadow)",
+      "designLanguage": "var(--vgk-ground-field-shadow)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },

@@ -77,7 +77,7 @@ export const DefaultLookVariants: StoryObj = {
         color: 'var(--vgk-field-disabled-border-color, var(--vgk-field-border-color, transparent))',
         borderColor: 'var(--vgk-field-error-border-color, transparent)',
       }} />
-      <span data-testid="field-shadow" style={{ boxShadow: 'var(--vgk-field-shadow, var(--dl-field-shadow))' }} />
+      <span data-testid="field-shadow" style={{ boxShadow: 'var(--vgk-field-shadow, var(--vgk-ground-field-shadow))' }} />
       <span data-testid="grey-ground" style={{ color: 'var(--dl-surface)', backgroundColor: 'var(--dl-surface-variant)' }} />
       <span data-testid="highlight-backgrounds" style={{
         color: 'var(--dl-err-soft)',

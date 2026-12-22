@@ -73,13 +73,13 @@ test('a compiled design-language role with a reseller variable outermost protect
 
 test('a theme role in a knob fallback does not protect the rule', () => {
   const fill = `--${'vgk'}-field-fill`;
-  const css = `body[data-design-language] { --dl-control-fill: var(--fn-bg, #fff); }
+  const css = `body[data-design-language] { --vgk-ground-control-fill: var(--fn-bg, #fff); }
     .field { background: var(--fn-bg); }
-    body[data-design-language] .field { background: var(${fill}, var(--dl-control-fill)); }`;
+    body[data-design-language] .field { background: var(${fill}, var(--vgk-ground-control-fill)); }`;
 
   expect(inspectCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
     expect.objectContaining({ knob: 'field.fill', theme: '--fn-bg' }),
-    expect.objectContaining({ knob: 'dl.controlFill', theme: '--fn-bg', disposition: 'theme-first role' }),
+    expect.objectContaining({ knob: 'ground.controlFill', theme: '--fn-bg', disposition: 'theme-first role' }),
   ]);
   expect(findCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
     expect.objectContaining({ knob: 'field.fill', theme: '--fn-bg', disposition: 'override' }),
@@ -123,9 +123,9 @@ test('substitution expands a fallback role, preserving the reseller value throug
   const fill = `--${'vgk'}-field-fill`;
   const values = new Map([
     [fill, 'initial'],
-    ['--dl-control-fill', 'color-mix(in srgb, var(--fn-bg, white) 8%, transparent)'],
+    ['--vgk-ground-control-fill', 'color-mix(in srgb, var(--fn-bg, white) 8%, transparent)'],
   ]);
-  expect(substituteCssValue(`var(${fill}, var(--dl-control-fill))`, values)).toBe(
+  expect(substituteCssValue(`var(${fill}, var(--vgk-ground-control-fill))`, values)).toBe(
     'color-mix(in srgb, var(--fn-bg) 8%, transparent)',
   );
 });

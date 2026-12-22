@@ -44,7 +44,7 @@ export const CardPaper: Story = {
     await expect(boxShadow).toContain('12px 40px');
     const controls = (element: HTMLElement) => {
       const css = getComputedStyle(element);
-      return ['--dl-control-fill', '--dl-control-shadow', '--button-muted-background-color'].map((name) =>
+      return ['--vgk-ground-control-fill', '--vgk-ground-control-shadow', '--button-muted-background-color'].map((name) =>
         css.getPropertyValue(name));
     };
     const expectPanel = async (list: HTMLElement) => {
@@ -59,7 +59,7 @@ export const CardPaper: Story = {
       body.setAttribute('data-design-language', 'default');
       await expect(getComputedStyle(paper).borderRadius).not.toBe('4px');
       await expect(getComputedStyle(paper).boxShadow).not.toBe(boxShadow);
-      await expect(getComputedStyle(list).getPropertyValue('--dl-control-shadow').trim()).toBe('none');
+      await expect(getComputedStyle(list).getPropertyValue('--vgk-ground-control-shadow').trim()).toBe('none');
       body.setAttribute('data-design-language', '');
     };
 

@@ -24,8 +24,8 @@ export const DisplayAndClickable: Story = {
       <Chip testId="display" label="Display" variant="outlined" />
       <Chip testId="action" label="Action" onClick={() => undefined} />
       <span data-testid="display-fill" style={{ backgroundColor: 'var(--dl-tint)' }} />
-      <span data-testid="control-fill" style={{ backgroundColor: 'var(--dl-control-fill)' }} />
-      <span data-testid="hover-fill" style={{ backgroundColor: 'var(--dl-control-fill-hov)' }} />
+      <span data-testid="control-fill" style={{ backgroundColor: 'var(--vgk-ground-control-fill)' }} />
+      <span data-testid="hover-fill" style={{ backgroundColor: 'var(--vgk-ground-control-fill-hov)' }} />
       <span data-testid="ring" style={{ boxShadow: 'var(--dl-ring)' }} />
     </div>
   ),

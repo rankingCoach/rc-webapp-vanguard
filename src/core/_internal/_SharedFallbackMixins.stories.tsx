@@ -9,8 +9,8 @@ import { expect, waitFor, within } from 'storybook/test';
 export default { title: 'Vanguard/Shared fallback mixins' };
 
 const probeStyle = {
-  color: 'var(--dl-control-fg)',
-  backgroundColor: 'var(--dl-notice-fill)',
+  color: 'var(--vgk-ground-control-fg)',
+  backgroundColor: 'var(--vgk-ground-notice-fill)',
   border: '1px solid var(--button-muted-text-color)',
 };
 

@@ -13,9 +13,9 @@
   overflow-x: auto;
   @include design-language {
     border-radius: $border-radius-full;
-    background: var(--dl-control-fill);
-    box-shadow: var(--dl-control-shadow);
-    backdrop-filter: var(--dl-control-blur);
+    background: var(--vgk-ground-control-fill);
+    box-shadow: var(--vgk-ground-control-shadow);
+    backdrop-filter: var(--vgk-ground-control-blur);
   }
   scrollbar-width: none;
 

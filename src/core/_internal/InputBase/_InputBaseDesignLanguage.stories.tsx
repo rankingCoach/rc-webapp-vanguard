@@ -10,9 +10,9 @@ import { InputBase } from './InputBase';
 const ground = {
   '--fn-bg': '#fdfcfb',
   '--fn-brd-gl': '#8899aa',
-  '--dl-control-fill': '#ecf3fa',
-  '--dl-control-fill-hov': '#dce8f4',
-  '--dl-field-shadow': '0 1px 3px rgb(46, 61, 76)',
+  '--vgk-ground-control-fill': '#ecf3fa',
+  '--vgk-ground-control-fill-hov': '#dce8f4',
+  '--vgk-ground-field-shadow': '0 1px 3px rgb(46, 61, 76)',
   '--buttons-border-radius': '17px',
   '--fn-bg-surface': '#fff',
   '--e500': '#aa0050',

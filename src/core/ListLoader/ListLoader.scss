@@ -77,7 +77,7 @@ body[data-design-language]:where([data-design-language='default']) .list-loader 
 
   .avatar,
   .animated-line {
-    background-color: var(--fn-brd-gl, var(--dl-skeleton-fill));
+    background-color: var(--fn-brd-gl, var(--vgk-ground-skeleton-fill));
     animation-name: list-loader-default-look-pulse;
   }
 }

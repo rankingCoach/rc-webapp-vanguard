@@ -94,9 +94,9 @@
       min-height: 0;
       padding: $x1_5 $x2;
       border: 0;
-      border-radius: var(--dl-notice-radius);
-      background: var(--dl-notice-fill);
-      box-shadow: var(--dl-notice-shadow);
+      border-radius: var(--vgk-ground-notice-radius);
+      background: var(--vgk-ground-notice-fill);
+      box-shadow: var(--vgk-ground-notice-shadow);
       align-items: flex-start;
       gap: $x1_5;
     }

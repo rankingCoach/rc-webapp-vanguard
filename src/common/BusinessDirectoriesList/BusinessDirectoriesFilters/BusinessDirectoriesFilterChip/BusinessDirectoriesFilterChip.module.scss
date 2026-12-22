@@ -34,17 +34,17 @@
   @include design-language {
     border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
     corner-shape: var(--button-corner-shape, var(--dl-ctl-corner));
-    background: var(--button-muted-background-color, var(--dl-control-fill));
-    box-shadow: var(--dl-control-shadow);
-    backdrop-filter: var(--dl-control-blur);
-    color: var(--dl-control-fg);
+    background: var(--button-muted-background-color, var(--vgk-ground-control-fill));
+    box-shadow: var(--vgk-ground-control-shadow);
+    backdrop-filter: var(--vgk-ground-control-blur);
+    color: var(--vgk-ground-control-fg);
     gap: $x0_5 + $x0_25;
     height: $x4;
     padding: 0 $x1_5 + $x0_25;
 
     &:hover {
-      background: var(--button-muted-hover-background-color, var(--button-muted-background-color, var(--dl-control-fill-hov)));
-      box-shadow: var(--dl-control-shadow-hov);
+      background: var(--button-muted-hover-background-color, var(--button-muted-background-color, var(--vgk-ground-control-fill-hov)));
+      box-shadow: var(--vgk-ground-control-shadow-hov);
     }
 
     &:focus-visible {

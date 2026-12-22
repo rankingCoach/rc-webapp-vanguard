@@ -76,7 +76,7 @@ $tray-glow: $x4;
 .recommended {
   @include design-language {
     box-shadow: var(--top-task-ado-shadow);
-    --dl-control-fg: var(--top-task-ado-control-ink);
+    --vgk-ground-control-fg: var(--top-task-ado-control-ink);
     --button-muted-background-color: var(--dl-on-dark-sec);
     --button-muted-hover-background-color: var(--dl-on-dark-sec-hov);
     --button-muted-blend-mode: normal;

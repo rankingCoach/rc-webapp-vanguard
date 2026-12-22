@@ -24,28 +24,6 @@
     ],
     "--dl-background": [],
     "--dl-cloud-base-fallback": [],
-    "--dl-control-blur": [],
-    "--dl-control-fg": [
-      "--fn-fg"
-    ],
-    "--dl-control-fill": [
-      "--fn-bg-surface"
-    ],
-    "--dl-control-fill-hov": [
-      "--fn-bg-surface"
-    ],
-    "--dl-control-shadow": [
-      "--fn-shadow-rgb",
-      "--fn-shadow",
-      "--fn-shadow-rgb",
-      "--fn-shadow"
-    ],
-    "--dl-control-shadow-hov": [
-      "--fn-shadow-rgb",
-      "--fn-shadow",
-      "--fn-shadow-rgb",
-      "--fn-shadow"
-    ],
     "--dl-ctl-corner": [
       "--button-corner-shape"
     ],
@@ -73,12 +51,6 @@
     ],
     "--dl-fg": [],
     "--dl-fg-muted": [],
-    "--dl-field-shadow": [
-      "--fn-shadow-rgb",
-      "--fn-shadow",
-      "--fn-shadow-rgb",
-      "--fn-shadow"
-    ],
     "--dl-font-sans": [],
     "--dl-glass": [
       "--fn-bg-surface"
@@ -100,17 +72,6 @@
     ],
     "--dl-neutral-theme-color": [
       "--n500-rgb"
-    ],
-    "--dl-notice-blur": [],
-    "--dl-notice-fill": [
-      "--fn-bg-surface"
-    ],
-    "--dl-notice-radius": [],
-    "--dl-notice-shadow": [
-      "--fn-shadow-rgb",
-      "--fn-shadow",
-      "--fn-shadow-rgb",
-      "--fn-shadow"
     ],
     "--dl-ok-fg": [],
     "--dl-ok-soft": [
@@ -223,16 +184,7 @@
     "--dl-shadow-theme-color": [
       "--fn-shadow-rgb"
     ],
-    "--dl-skeleton-fill": [
-      "--fn-bg-surface"
-    ],
     "--dl-skeleton-highlight": [],
-    "--dl-skeleton-shadow": [
-      "--fn-shadow-rgb",
-      "--fn-shadow",
-      "--fn-shadow-rgb",
-      "--fn-shadow"
-    ],
     "--dl-surface": [],
     "--dl-surface-variant": [],
     "--dl-tint": [
@@ -252,6 +204,54 @@
     "--dl-warn-soft-base": [],
     "--dl-warn-theme-color": [
       "--w500-rgb"
+    ],
+    "--vgk-ground-control-blur": [],
+    "--vgk-ground-control-fg": [
+      "--fn-fg"
+    ],
+    "--vgk-ground-control-fill": [
+      "--fn-bg-surface"
+    ],
+    "--vgk-ground-control-fill-hov": [
+      "--fn-bg-surface"
+    ],
+    "--vgk-ground-control-shadow": [
+      "--fn-shadow-rgb",
+      "--fn-shadow",
+      "--fn-shadow-rgb",
+      "--fn-shadow"
+    ],
+    "--vgk-ground-control-shadow-hov": [
+      "--fn-shadow-rgb",
+      "--fn-shadow",
+      "--fn-shadow-rgb",
+      "--fn-shadow"
+    ],
+    "--vgk-ground-field-shadow": [
+      "--fn-shadow-rgb",
+      "--fn-shadow",
+      "--fn-shadow-rgb",
+      "--fn-shadow"
+    ],
+    "--vgk-ground-notice-blur": [],
+    "--vgk-ground-notice-fill": [
+      "--fn-bg-surface"
+    ],
+    "--vgk-ground-notice-radius": [],
+    "--vgk-ground-notice-shadow": [
+      "--fn-shadow-rgb",
+      "--fn-shadow",
+      "--fn-shadow-rgb",
+      "--fn-shadow"
+    ],
+    "--vgk-ground-skeleton-fill": [
+      "--fn-bg-surface"
+    ],
+    "--vgk-ground-skeleton-shadow": [
+      "--fn-shadow-rgb",
+      "--fn-shadow",
+      "--fn-shadow-rgb",
+      "--fn-shadow"
     ]
   },
   "dark": {},
@@ -271,18 +271,6 @@
         ],
         "--dl-background": [],
         "--dl-cloud-base-fallback": [],
-        "--dl-control-blur": [],
-        "--dl-control-fg": [
-          "--fn-fg"
-        ],
-        "--dl-control-fill": [
-          "--fn-bg-surface"
-        ],
-        "--dl-control-fill-hov": [
-          "--fn-bg-surface"
-        ],
-        "--dl-control-shadow": [],
-        "--dl-control-shadow-hov": [],
         "--dl-ctl-corner": [
           "--button-corner-shape"
         ],
@@ -310,7 +298,6 @@
         ],
         "--dl-fg": [],
         "--dl-fg-muted": [],
-        "--dl-field-shadow": [],
         "--dl-font-sans": [],
         "--dl-glass": [
           "--fn-bg-surface"
@@ -333,10 +320,6 @@
         "--dl-neutral-theme-color": [
           "--n500-rgb"
         ],
-        "--dl-notice-blur": [],
-        "--dl-notice-fill": [],
-        "--dl-notice-radius": [],
-        "--dl-notice-shadow": [],
         "--dl-ok-fg": [],
         "--dl-ok-soft": [
           "--s500-rgb",
@@ -407,9 +390,7 @@
         "--dl-shadow-theme-color": [
           "--fn-shadow-rgb"
         ],
-        "--dl-skeleton-fill": [],
         "--dl-skeleton-highlight": [],
-        "--dl-skeleton-shadow": [],
         "--dl-surface": [],
         "--dl-surface-variant": [],
         "--dl-tint": [],
@@ -424,7 +405,26 @@
         "--dl-warn-soft-base": [],
         "--dl-warn-theme-color": [
           "--w500-rgb"
-        ]
+        ],
+        "--vgk-ground-control-blur": [],
+        "--vgk-ground-control-fg": [
+          "--fn-fg"
+        ],
+        "--vgk-ground-control-fill": [
+          "--fn-bg-surface"
+        ],
+        "--vgk-ground-control-fill-hov": [
+          "--fn-bg-surface"
+        ],
+        "--vgk-ground-control-shadow": [],
+        "--vgk-ground-control-shadow-hov": [],
+        "--vgk-ground-field-shadow": [],
+        "--vgk-ground-notice-blur": [],
+        "--vgk-ground-notice-fill": [],
+        "--vgk-ground-notice-radius": [],
+        "--vgk-ground-notice-shadow": [],
+        "--vgk-ground-skeleton-fill": [],
+        "--vgk-ground-skeleton-shadow": []
       },
       "dark": {}
     }

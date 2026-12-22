@@ -40,8 +40,10 @@ const resolveVars = (expr: string, env: Record<string, string>): string => {
   return resolveVars(expr.slice(0, at) + value + expr.slice(end + 1), env);
 };
 
-// --vgk-* knobs wrap a component's value; --dl-* tokens take theme values (brand colours) by design.
-const tokenKnobs = knobs.filter((k) => k.kind === 'token' && k.var?.startsWith('--vgk-'));
+// --vgk-* knobs wrap a component's value; --dl-* tokens and the ground look tokens take theme values (brand colours) by design.
+const tokenKnobs = knobs.filter(
+  (k) => k.kind === 'token' && k.var?.startsWith('--vgk-') && !k.id.startsWith('ground.'),
+);
 const shadowing = tokenKnobs.filter((k) => k.cobrandVar);
 
 describe('co-brand theme variables win over knobs (R1-10 F2)', () => {

@@ -143,19 +143,19 @@ export type VanguardKnobId =
   | 'dl.rPill'
   | 'dl.adoStrong'
   | 'dl.cloudBaseFallback'
-  | 'dl.controlFill'
-  | 'dl.controlFillHov'
-  | 'dl.controlShadow'
-  | 'dl.controlShadowHov'
-  | 'dl.fieldShadow'
-  | 'dl.controlBlur'
-  | 'dl.controlFg'
-  | 'dl.skeletonFill'
-  | 'dl.skeletonShadow'
-  | 'dl.noticeFill'
-  | 'dl.noticeRadius'
-  | 'dl.noticeShadow'
-  | 'dl.noticeBlur'
+  | 'ground.controlFill'
+  | 'ground.controlFillHov'
+  | 'ground.controlShadow'
+  | 'ground.controlShadowHov'
+  | 'ground.fieldShadow'
+  | 'ground.controlBlur'
+  | 'ground.controlFg'
+  | 'ground.skeletonFill'
+  | 'ground.skeletonShadow'
+  | 'ground.noticeFill'
+  | 'ground.noticeRadius'
+  | 'ground.noticeShadow'
+  | 'ground.noticeBlur'
   | 'drawer.paperRadius'
   | 'drawer.innerEdgeWidth'
   | 'drawer.innerEdgeColor'
@@ -943,19 +943,19 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.rPill': '--dl-r-pill',
   'dl.adoStrong': '--dl-ado-strong',
   'dl.cloudBaseFallback': '--dl-cloud-base-fallback',
-  'dl.controlFill': '--dl-control-fill',
-  'dl.controlFillHov': '--dl-control-fill-hov',
-  'dl.controlShadow': '--dl-control-shadow',
-  'dl.controlShadowHov': '--dl-control-shadow-hov',
-  'dl.fieldShadow': '--dl-field-shadow',
-  'dl.controlBlur': '--dl-control-blur',
-  'dl.controlFg': '--dl-control-fg',
-  'dl.skeletonFill': '--dl-skeleton-fill',
-  'dl.skeletonShadow': '--dl-skeleton-shadow',
-  'dl.noticeFill': '--dl-notice-fill',
-  'dl.noticeRadius': '--dl-notice-radius',
-  'dl.noticeShadow': '--dl-notice-shadow',
-  'dl.noticeBlur': '--dl-notice-blur',
+  'ground.controlFill': '--vgk-ground-control-fill',
+  'ground.controlFillHov': '--vgk-ground-control-fill-hov',
+  'ground.controlShadow': '--vgk-ground-control-shadow',
+  'ground.controlShadowHov': '--vgk-ground-control-shadow-hov',
+  'ground.fieldShadow': '--vgk-ground-field-shadow',
+  'ground.controlBlur': '--vgk-ground-control-blur',
+  'ground.controlFg': '--vgk-ground-control-fg',
+  'ground.skeletonFill': '--vgk-ground-skeleton-fill',
+  'ground.skeletonShadow': '--vgk-ground-skeleton-shadow',
+  'ground.noticeFill': '--vgk-ground-notice-fill',
+  'ground.noticeRadius': '--vgk-ground-notice-radius',
+  'ground.noticeShadow': '--vgk-ground-notice-shadow',
+  'ground.noticeBlur': '--vgk-ground-notice-blur',
   'drawer.paperRadius': '--vgk-drawer-paper-radius',
   'drawer.innerEdgeWidth': '--vgk-drawer-inner-edge-width',
   'drawer.innerEdgeColor': '--vgk-drawer-inner-edge-color',
@@ -1645,12 +1645,12 @@ export const VANGUARD_THEME_OVERRIDES = {
   'dl.shCard': [
     {"var":"--fn-shadow","file":"src/common/DashboardCard/DashboardCard.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"},
   ],
-  'dl.controlFill': [
+  'ground.controlFill': [
     {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
     {"var":"--fn-bg-surface","file":"src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]","property":"background"},
   ],
-  'dl.controlFillHov': [
+  'ground.controlFillHov': [
     {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag:hover","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
   ],

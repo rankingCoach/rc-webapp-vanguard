@@ -15,7 +15,7 @@ default look's only.
 The panel of `Menu`, `Select` and `SearchableSelect` takes only the shadow (`menu.paperShadow`): its corners, and the tinted
 controls inside a menu or a `Popover` (`card-ground`), are the default look's.
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
-ground (`dl.skeletonFill`, `dl.skeletonShadow`) is the default look's.
+ground (`ground.skeletonFill`, `ground.skeletonShadow`) is the default look's.
 
 Fields, buttons, the slider, the checkbox, the switch, the radio, the alert, the notice, tags, floating tabs and the segmented
 control go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field,
@@ -206,7 +206,7 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
 (`@layer vanguard.config`) < co-brand theme CSS (unlayered, on `:root`) < instance props.
 
 1. All token declarations, the project's included, sit on the switch element. A custom property set on a closer
-   element wins by inheritance whatever its layer, so never set knob tokens on wrappers or story decorators.
+   element wins by inheritance whatever its layer, so never set knob tokens on wrappers or story decorators. Vanguard's own ground mixins re-set `ground.*` per element by design.
 2. The project's `tokens.css` must start with the full layer statement, or a first `@layer vanguard.config` would make
    that layer the lowest.
 3. No `!important` in the layers (it inverts layer order).

@@ -105,7 +105,7 @@ body[data-design-language]:where([data-design-language='default']) {
     .vanguard-input .MuiPickersOutlinedInput-root {
       color: var(--fn-fg, var(--dl-fg));
       font-weight: var(--theme-weight-regular, normal);
-      background: var(--fn-bg, var(--vgk-field-fill, var(--dl-control-fill)));
+      background: var(--fn-bg, var(--vgk-field-fill, var(--vgk-ground-control-fill)));
 
       .MuiPickersOutlinedInput-notchedOutline {
         border-color: var(--fn-brd-gl, var(--vgk-field-border-color, transparent));

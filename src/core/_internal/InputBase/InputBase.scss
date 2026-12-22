@@ -550,8 +550,8 @@
     &:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root {
       border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
       // Resolve the ground tokens on the field. Dialogs and dark surfaces publish their own fills and shadow.
-      background: var(--vgk-field-fill, var(--dl-control-fill));
-      box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+      background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
+      box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       transition:
         background-color var(--vgk-field-transition-duration, 200ms) ease,
         box-shadow var(--vgk-field-transition-duration, 200ms) ease;
@@ -561,7 +561,7 @@
       }
 
       &:hover:not(.Mui-disabled):not(.Mui-focused) {
-        background: var(--vgk-field-hover-fill, var(--dl-control-fill-hov));
+        background: var(--vgk-field-hover-fill, var(--vgk-ground-control-fill-hov));
       }
 
       &.Mui-focused {
@@ -657,8 +657,8 @@ body[data-design-language='default'] :where(.vanguard-input) {
 
   &.vanguard-input-small {
     .MuiOutlinedInput-root {
-      --vanguard-input-small-hover: var(--button-muted-hover-background-color, var(--dl-control-fill-hov));
-      background: var(--button-muted-background-color, var(--dl-control-fill));
+      --vanguard-input-small-hover: var(--button-muted-hover-background-color, var(--vgk-ground-control-fill-hov));
+      background: var(--button-muted-background-color, var(--vgk-ground-control-fill));
 
       .MuiOutlinedInput-input {
         color: var(--fn-fg, var(--dl-fg));
@@ -667,7 +667,7 @@ body[data-design-language='default'] :where(.vanguard-input) {
       &:hover:not(.Mui-disabled):not(.Mui-focused) {
         background:
           linear-gradient(var(--vanguard-input-small-hover), var(--vanguard-input-small-hover)),
-          var(--button-muted-background-color, var(--dl-control-fill));
+          var(--button-muted-background-color, var(--vgk-ground-control-fill));
       }
 
       &.Mui-focused {
@@ -765,8 +765,8 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
   :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) {
     min-height: var(--vgk-field-height, auto);
     border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
-    background: var(--vgk-field-fill, var(--dl-control-fill));
-    box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+    background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
+    box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
     font-size: var(--vanguard-field-font-size);
     line-height: var(--vanguard-field-line-height);
 
@@ -808,7 +808,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     }
 
     &:hover:not(.Mui-disabled):not(.Mui-focused):not(.Mui-error) {
-      background: var(--vgk-field-hover-fill, var(--dl-control-fill-hov));
+      background: var(--vgk-field-hover-fill, var(--vgk-ground-control-fill-hov));
 
       > fieldset {
         border-color: var(--vgk-field-hover-border-color, var(--vgk-field-border-color, transparent));
@@ -816,10 +816,10 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     }
 
     &.Mui-focused {
-      background: var(--vgk-field-fill, var(--dl-control-fill));
+      background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
       box-shadow:
         0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--dl-ring-color)),
-        var(--vgk-field-shadow, var(--dl-field-shadow));
+        var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       outline: 2px solid transparent;
 
       > fieldset {
@@ -832,13 +832,13 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     }
 
     &.Mui-error {
-      background: var(--vgk-field-fill, var(--dl-control-fill));
-      box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+      background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
+      box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
 
       &.Mui-focused:not(.Mui-disabled) {
         box-shadow:
           0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
-          var(--vgk-field-shadow, var(--dl-field-shadow));
+          var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       }
 
       > fieldset {
@@ -902,7 +902,7 @@ body[data-design-language='default'] :is([data-slot='input'], [data-slot='select
   .MuiOutlinedInput-root.Mui-disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+    box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
 
     > .MuiOutlinedInput-input {
       cursor: inherit;

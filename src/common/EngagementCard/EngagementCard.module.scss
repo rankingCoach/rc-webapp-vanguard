@@ -201,10 +201,10 @@
       height: $x4;
       padding: 0;
       border-radius: $border-radius-full;
-      background: var(--dl-control-fill);
+      background: var(--vgk-ground-control-fill);
 
       &:hover {
-        background: var(--dl-control-fill-hov);
+        background: var(--vgk-ground-control-fill-hov);
       }
 
       &:focus-visible {
