@@ -8594,7 +8594,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-chip-radius",
-      "classic": "16px",
+      "classic": "999px",
       "designLanguage": "var(--dl-r-pill)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
@@ -8620,10 +8620,11 @@
       "standaloneReason": "no-observable-effect",
       "kind": "token",
       "var": "--vgk-chip-outlined-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/Chip/Chip.module.scss"
+        "file": "src/core/Chip/Chip.module.scss",
+        "classicFallback": "var(--chip-tint)"
       },
       "default": "transparent"
     },
@@ -8632,10 +8633,11 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-chip-filled-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#506586, #b9c5d8) 8%, transparent)",
       "designLanguage": "var(--dl-tint)",
       "source": {
-        "file": "src/core/Chip/Chip.module.scss"
+        "file": "src/core/Chip/Chip.module.scss",
+        "classicFallback": "var(--chip-tint)"
       },
       "cobrandVar": "--fn-bg-var",
       "default": "var(--dl-tint)"
@@ -8646,10 +8648,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-chip-clickable-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#ffffff, #18212f) 72%, transparent)",
       "designLanguage": "var(--dl-control-fill)",
       "source": {
-        "file": "src/core/Chip/Chip.module.scss"
+        "file": "src/core/Chip/Chip.module.scss",
+        "classicFallback": "var(--chip-control-fill)"
       },
       "cobrandVar": "--button-muted-background-color",
       "default": "var(--dl-tint)"
@@ -8660,10 +8663,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-chip-clickable-shadow",
-      "classic": "none",
+      "classic": "0 1px 2px color-mix(in srgb, light-dark(#01040b, #ffffff) 5%, transparent), 0 4px 14px color-mix(in srgb, light-dark(#01040b, #ffffff) 6%, transparent)",
       "designLanguage": "var(--dl-control-shadow)",
       "source": {
-        "file": "src/core/Chip/Chip.module.scss"
+        "file": "src/core/Chip/Chip.module.scss",
+        "classicFallback": "var(--chip-control-shadow)"
       },
       "default": "none"
     },
@@ -8686,10 +8690,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-chip-clickable-hover-fill",
-      "classic": "transparent",
+      "classic": "color-mix(in srgb, light-dark(#ffffff, #18212f) 94%, transparent)",
       "designLanguage": "var(--dl-control-fill-hov)",
       "source": {
-        "file": "src/core/Chip/Chip.module.scss"
+        "file": "src/core/Chip/Chip.module.scss",
+        "classicFallback": "var(--chip-control-fill-hov)"
       },
       "cobrandVar": "--button-muted-hover-background-color",
       "default": "var(--dl-tint-hov)"
@@ -8699,10 +8704,11 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-chip-focus-ring",
-      "classic": "none",
+      "classic": "0 0 0 2px light-dark(#ffffff, #f6f9fc), 0 0 0 4px light-dark(#006a85, #358cff), 0 0 0 7px color-mix(in srgb, light-dark(#006a85, #358cff) 18%, transparent)",
       "designLanguage": "var(--dl-ring)",
       "source": {
-        "file": "src/core/Chip/Chip.module.scss"
+        "file": "src/core/Chip/Chip.module.scss",
+        "classicFallback": "var(--chip-focus-ring)"
       }
     },
     {

@@ -154,7 +154,7 @@
   "chip.mediumHeight": [["core/Chip/_ChipHostlessPaint.stories.tsx#DeleteOnlyFocusRing","light","rest","height"]],
   "chip.radius": [["core/Chip/_ChipHostlessPaint.stories.tsx#DeleteOnlyFocusRing","light","rest","border-radius"]],
   "chip.filledFill": [["core/Chip/_ChipHostlessPaint.stories.tsx#DeleteOnlyFocusRing","light","rest","background-color"],["core/Chip/_ChipHostlessPaint.stories.tsx#DeleteOnlyFocusRing","light","rest","background"]],
-  "chip.focusRing": [["core/Chip/_ChipHostlessPaint.stories.tsx#DeleteOnlyFocusRing","light","focus","box-shadow"]],
+  "chip.focusRing": [["core/Chip/_ChipHostlessPaint.stories.tsx#ClickableFocusRing","light","focus","box-shadow"]],
   "toggleButtonGroup.itemInlinePadding": [["core/ToggleButtonGroup/_ToggleButtonGroupHostlessPaint.stories.tsx#JoinedInkAndEdges","light","rest","padding-inline"]],
   "toggleButtonGroup.segmentedLabelSize": [["core/ToggleButtonGroup/_ToggleButtonGroupHostlessPaint.stories.tsx#CompactSegmentedItems","light","rest","font-size"]],
   "toggleButtonGroup.trackShadow": [["core/ToggleButtonGroup/_ToggleButtonGroupHostlessPaint.stories.tsx#CompactSegmentedItems","light","rest","box-shadow"]],

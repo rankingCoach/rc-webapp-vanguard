@@ -59,3 +59,23 @@ export const DeleteOnlyFocusRing: Story = {
     });
   },
 };
+
+/** Every look rings a focused clickable chip. The knob sweep reads the ring here: a delete-only chip has it in the default look only. */
+export const ClickableFocusRing: Story = {
+  args: { label: 'Open filter' },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => <Chip {...args} onClick={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const chip = within(canvasElement).getByRole('button', { name: 'Open filter' });
+    chip.style.transition = 'none';
+    await userEvent.tab();
+    expect(chip).toHaveFocus();
+    expect(chip.matches(':focus-visible')).toBe(true);
+
+    const rings = readPresetStyles(() => getComputedStyle(chip).boxShadow);
+    expect(rings.designLanguageLight).toContain('rgb(0, 106, 133) 0px 0px 0px 4px');
+    expect(rings.designLanguageDark).toContain('rgb(53, 140, 255) 0px 0px 0px 4px');
+    expect(rings.defaultLookLight).toBe('oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px');
+    expect(rings.defaultLookDark).toBe('oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px');
+  },
+};

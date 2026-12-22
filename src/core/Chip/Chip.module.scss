@@ -18,9 +18,18 @@
   }
 }
 
+// The accepted design-language chip (review point "Chips") in every look. The mixin has the tint and the focus ring; these
+// are the values of --dl-glass, --dl-glass-hov and --dl-sh-ctl, which classic does not have.
 .chip {
-  @include design-language {
-    border-radius: var(--vgk-chip-radius, 16px);
+  @include every-look-values(chip);
+  --chip-control-fill: color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 72%, transparent);
+  --chip-control-fill-hov: color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 94%, transparent);
+  --chip-control-shadow: 0 1px 2px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent);
+}
+
+.chip {
+  @include every-look {
+    border-radius: var(--vgk-chip-radius, 999px);
     height: var(--vgk-chip-medium-height, 32px);
 
     &[data-size="small"] {
@@ -35,25 +44,25 @@
 
     &[data-variant="outlined"] {
       border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border-color, transparent));
-      background-color: var(--vgk-chip-outlined-fill, transparent);
+      background-color: var(--vgk-chip-outlined-fill, var(--chip-tint));
     }
 
     &[data-variant="filled"] {
-      background-color: var(--fn-bg-var, var(--vgk-chip-filled-fill, transparent));
+      background-color: var(--fn-bg-var, var(--vgk-chip-filled-fill, var(--chip-tint)));
     }
 
     &:global(.MuiChip-clickable):not([data-disabled]) {
-      background-color: var(--button-muted-background-color, var(--vgk-chip-clickable-fill, transparent));
-      box-shadow: var(--vgk-chip-clickable-shadow, none);
+      background-color: var(--button-muted-background-color, var(--vgk-chip-clickable-fill, var(--chip-control-fill)));
+      box-shadow: var(--vgk-chip-clickable-shadow, var(--chip-control-shadow));
       backdrop-filter: var(--vgk-chip-clickable-blur, none);
 
       &:hover {
-        background-color: var(--button-muted-hover-background-color, var(--vgk-chip-clickable-hover-fill, transparent));
+        background-color: var(--button-muted-hover-background-color, var(--vgk-chip-clickable-hover-fill, var(--chip-control-fill-hov)));
       }
 
       &:focus-visible,
       &:global(.Mui-focusVisible) {
-        box-shadow: var(--vgk-chip-focus-ring, none);
+        box-shadow: var(--vgk-chip-focus-ring, var(--chip-focus-ring));
         outline: 2px solid transparent;
         outline-offset: 2px;
       }
@@ -71,7 +80,7 @@
   }
 
   &:global(.MuiChip-filled) {
-    background: var(--fn-bg-var, var(--vgk-chip-filled-fill, transparent));
+    background: var(--fn-bg-var, var(--vgk-chip-filled-fill, var(--chip-tint)));
     color: var(--fn-fg, var(--dl-fg));
   }
 
@@ -83,7 +92,7 @@
   &:global(.MuiChip-deletable):not([data-disabled]) {
     &:focus-visible,
     &:global(.Mui-focusVisible) {
-      box-shadow: var(--vgk-chip-focus-ring, none);
+      box-shadow: var(--vgk-chip-focus-ring, var(--chip-focus-ring));
       outline: 2px solid transparent;
       outline-offset: 2px;
     }

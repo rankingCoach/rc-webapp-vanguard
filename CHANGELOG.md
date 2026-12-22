@@ -39,6 +39,11 @@ All notable changes to this project will be documented in this file. See [standa
   dot. AI, Ado, scheduled and other statuses without a tone keep their colours and icon and take only the shape.
   `size="compact"` stays 18px tall, with 12px text. The big and glass variants and the default look are unchanged.
 * **EngagementCard:** the status badge has the same look in classic, so error, scheduled, draft and not approved get a tint.
+* **Chip:** the classic look now has the design-language chip: a pill with a flat tint, also when outlined. Clickable chips
+  take the muted control fill, a soft shadow and the shared focus ring, and keep that shadow while pressed. The theme's
+  `--fn-bg-var`, `--fn-brd-gl` and `--button-muted-*` colours still come first, so an outlined chip keeps a themed border.
+  Chips that can only be deleted, such as the selected values of `Autocomplete`, no longer turn grey on keyboard focus.
+  Sizes, text and the default look are unchanged.
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.
