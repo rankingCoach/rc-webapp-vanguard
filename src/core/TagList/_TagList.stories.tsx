@@ -18,9 +18,21 @@ export default {
   }),
 };
 
-import { DesignLanguage as _DesignLanguage } from './stories/DesignLanguage.story';
+import {
+  DefaultLook as _DefaultLook,
+  DefaultLookDark as _DefaultLookDark,
+  DesignLanguage as _DesignLanguage,
+  DesignLanguageDark as _DesignLanguageDark,
+  DesignLanguageHostless as _DesignLanguageHostless,
+  DesignLanguageHostlessDark as _DesignLanguageHostlessDark,
+} from './stories/DesignLanguage.story';
 
 export const DesignLanguage: Story = { ..._DesignLanguage };
+export const DesignLanguageDark: Story = { ..._DesignLanguageDark };
+export const DesignLanguageHostless: Story = { ..._DesignLanguageHostless };
+export const DesignLanguageHostlessDark: Story = { ..._DesignLanguageHostlessDark };
+export const DefaultLook: Story = { ..._DefaultLook };
+export const DefaultLookDark: Story = { ..._DefaultLookDark };
 export const Default: Story = { ..._Default };
 export const ChipVariant: Story = { ..._ChipVariant };
 export const ChipFilledVariant: Story = { ..._ChipFilledVariant };

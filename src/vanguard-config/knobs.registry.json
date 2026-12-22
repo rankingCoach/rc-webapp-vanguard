@@ -5402,11 +5402,12 @@
       "kind": "token",
       "var": "--vgk-tag-list-height",
       "classic": "auto",
-      "designLanguage": "22px",
+      "designLanguage": "auto",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss",
         "classicFallback": "0"
-      }
+      },
+      "default": "22px"
     },
     {
       "id": "tagList.padding",
@@ -5414,7 +5415,7 @@
       "kind": "token",
       "var": "--vgk-tag-list-padding",
       "classic": "6px 16px",
-      "designLanguage": "0 9px",
+      "designLanguage": "6px 16px",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
@@ -5426,10 +5427,11 @@
       "kind": "token",
       "var": "--vgk-tag-list-gap",
       "classic": "8px",
-      "designLanguage": "4px",
+      "designLanguage": "8px",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "default": "4px"
     },
     {
       "id": "tagList.radius",
@@ -5437,10 +5439,11 @@
       "kind": "token",
       "var": "--vgk-tag-list-radius",
       "classic": "8px",
-      "designLanguage": "var(--dl-r-pill)",
+      "designLanguage": "8px",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "default": "var(--dl-r-pill)"
     },
     {
       "id": "tagList.fill",
@@ -5448,7 +5451,7 @@
       "kind": "token",
       "var": "--vgk-tag-list-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-neutral-soft)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
@@ -5460,7 +5463,7 @@
       "kind": "token",
       "var": "--vgk-tag-list-label-weight",
       "classic": "400",
-      "designLanguage": "600",
+      "designLanguage": "400",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
@@ -5472,10 +5475,11 @@
       "kind": "token",
       "var": "--vgk-tag-list-label-size",
       "classic": "16px",
-      "designLanguage": "12px",
+      "designLanguage": "16px",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "default": "12px"
     },
     {
       "id": "tagList.labelLineHeight",
@@ -5483,10 +5487,11 @@
       "kind": "token",
       "var": "--vgk-tag-list-label-line-height",
       "classic": "28px",
-      "designLanguage": "16px",
+      "designLanguage": "28px",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "default": "16px"
     },
     {
       "id": "tagList.primaryFill",
@@ -5494,7 +5499,7 @@
       "kind": "token",
       "var": "--vgk-tag-list-primary-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-ok-soft)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
@@ -5507,7 +5512,7 @@
       "kind": "token",
       "var": "--vgk-tag-list-primary-ink",
       "classic": "inherit",
-      "designLanguage": "var(--dl-ok-fg)",
+      "designLanguage": "inherit",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
       },
@@ -5515,7 +5520,7 @@
         {
           "var": "--fn-fg-light",
           "file": "src/core/TagList/Tag/Tag.scss",
-          "selector": "body[data-design-language] .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]",
           "property": "color"
         }
       ],
