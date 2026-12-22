@@ -39,13 +39,26 @@ const colours = (
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-color-scheme', scheme));
     const root = canvas.getByTestId('selection-colours');
     const checkBox = canvas.getByTestId('selection-checkbox').querySelector('.vanguard-checkbox')!;
-    const thumb = root.querySelector('[data-slot="slider-thumb"]')!;
+    const thumb = root.querySelector<HTMLElement>('[data-slot="slider-thumb"]')!;
     const weeks = canvas.getByRole('button', { name: 'Weeks' });
-    const check = ({ border, thumb: fill, label }: typeof fallback) => expect({
-      border: getComputedStyle(checkBox).borderTopColor,
-      thumb: getComputedStyle(thumb).backgroundColor,
-      label: getComputedStyle(weeks).color,
-    }).toEqual({ border, thumb: fill, label });
+    // The slider's surface-coloured thumb is the default look's only; the empty attribute keeps the classic slider.
+    const readThumb = () => {
+      document.body.setAttribute('data-design-language', 'default');
+      try {
+        return getComputedStyle(thumb).backgroundColor;
+      } finally {
+        document.body.setAttribute('data-design-language', '');
+      }
+    };
+    thumb.style.transition = 'none';
+    // The thumb is read after `waitFor`: switching the look inside it would trigger its own DOM observer again.
+    const check = async ({ border, thumb: fill, label }: typeof fallback) => {
+      await waitFor(() => expect({
+        border: getComputedStyle(checkBox).borderTopColor,
+        label: getComputedStyle(weeks).color,
+      }).toEqual({ border, label }));
+      await expect(readThumb()).toBe(fill);
+    };
     const theme = {
       '--fn-brd-gl': '#123456',
       '--fn-bg-surface': '#234567',
@@ -60,15 +73,15 @@ const colours = (
 
     try {
       Object.keys(theme).forEach((name) => root.style.setProperty(name, 'initial'));
-      await waitFor(() => check(fallback));
+      await check(fallback);
       await checkHover(fallback.hover);
       Object.entries(theme).forEach(([name, value]) => root.style.setProperty(name, value));
-      await waitFor(() => check({
+      await check({
         border: 'rgb(18, 52, 86)',
         thumb: 'rgb(35, 69, 103)',
         label: 'rgb(52, 86, 120)',
         hover: 'rgb(69, 103, 137)',
-      }));
+      });
       await checkHover('rgb(69, 103, 137)');
     } finally {
       Object.keys(theme).forEach((name) => root.style.removeProperty(name));
@@ -78,14 +91,14 @@ const colours = (
 
 export const Light = colours('light', {
   border: 'rgb(185, 197, 216)',
-  thumb: 'rgb(255, 255, 255)',
+  thumb: 'oklch(1 0 0)',
   label: 'rgb(80, 101, 134)',
   hover: 'rgb(38, 51, 73)',
 });
 
 export const Dark = colours('dark', {
   border: 'rgb(134, 156, 192)',
-  thumb: 'rgb(24, 33, 47)',
+  thumb: 'oklch(1 0 0)',
   label: 'rgb(185, 197, 216)',
   hover: 'rgb(246, 249, 252)',
 });

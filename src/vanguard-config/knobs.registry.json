@@ -8270,7 +8270,7 @@
       "kind": "token",
       "var": "--vgk-slider-rail-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-line)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
@@ -8284,11 +8284,13 @@
       "kind": "token",
       "var": "--vgk-slider-track-fill",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-bg-cta"
+      "cobrandVar": "--fn-bg-cta",
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "slider.trackHoverFill",
@@ -8297,11 +8299,13 @@
       "kind": "token",
       "var": "--vgk-slider-track-hover-fill",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-bg-cta-hov"
+      "cobrandVar": "--fn-bg-cta-hov",
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "slider.thumbBorderColor",
@@ -8310,11 +8314,13 @@
       "kind": "token",
       "var": "--vgk-slider-thumb-border-color",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-bg-cta"
+      "cobrandVar": "--fn-bg-cta",
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "slider.simpleTrackFill",
@@ -8323,11 +8329,12 @@
       "kind": "token",
       "var": "--vgk-slider-simple-track-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-bg-var"
+      "cobrandVar": "--fn-bg-var",
+      "default": "var(--dl-accent)"
     },
     {
       "id": "slider.simpleThumbBorderColor",
@@ -8336,11 +8343,13 @@
       "kind": "token",
       "var": "--vgk-slider-simple-thumb-border-color",
       "classic": "#b9c5d8",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#b9c5d8",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-brd-gl"
+      "cobrandVar": "--fn-brd-gl",
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic slider colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "slider.primaryRailFill",
@@ -8349,18 +8358,11 @@
       "kind": "token",
       "var": "--vgk-slider-primary-rail-fill",
       "classic": "var(--vanguard-slider-primary-rail-theme-fill)",
-      "designLanguage": "initial",
+      "designLanguage": "var(--vanguard-slider-primary-rail-theme-fill)",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "overridesTheme": [
-        {
-          "var": "--fn-bg-var",
-          "file": "src/core/Slider/Slider.scss",
-          "selector": "body[data-design-language] .vng-slider-container.vng-slider-primary",
-          "property": "--vanguard-slider-rail-fill"
-        }
-      ]
+      "default": "initial"
     },
     {
       "id": "slider.rootHeight",
@@ -8382,10 +8384,11 @@
       "kind": "token",
       "var": "--vgk-slider-track-height",
       "classic": "8px",
-      "designLanguage": "6px",
+      "designLanguage": "8px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "default": "6px"
     },
     {
       "id": "slider.trackRadius",
@@ -8393,10 +8396,11 @@
       "kind": "token",
       "var": "--vgk-slider-track-radius",
       "classic": "4px",
-      "designLanguage": "var(--dl-r-pill)",
+      "designLanguage": "4px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "default": "var(--dl-r-pill)"
     },
     {
       "id": "slider.trackBorderWidth",
@@ -8404,10 +8408,11 @@
       "kind": "token",
       "var": "--vgk-slider-track-border-width",
       "classic": "1px",
-      "designLanguage": "0px",
+      "designLanguage": "1px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "default": "0px"
     },
     {
       "id": "slider.thumbSize",
@@ -8417,7 +8422,7 @@
       "kind": "token",
       "var": "--vgk-slider-thumb-size",
       "classic": "32px",
-      "designLanguage": "20px",
+      "designLanguage": "32px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
@@ -8430,7 +8435,7 @@
       "kind": "token",
       "var": "--vgk-slider-thumb-border-width",
       "classic": "0px",
-      "designLanguage": "2px",
+      "designLanguage": "0px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
@@ -8458,7 +8463,7 @@
       "kind": "token",
       "var": "--vgk-slider-thumb-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-sh-ctl)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
@@ -8472,7 +8477,7 @@
       "kind": "token",
       "var": "--vgk-slider-focus-ring",
       "classic": "none",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },

@@ -326,8 +326,10 @@
   }
 }
 
+// The design-language slider (thin accent track, small outlined thumb, focus ring) is the default look's only: the empty
+// attribute keeps the classic slider (review point 26 "Slider", parked).
 .vng-slider-container {
-  @include design-language {
+  @include default-look {
     --vanguard-slider-rail-fill: var(--fn-bg-var, var(--vgk-slider-rail-fill, transparent));
     --vanguard-slider-track-fill: var(--fn-bg-cta, var(--vgk-slider-track-fill, #006a85));
     --vanguard-slider-track-hover-fill: var(--fn-bg-cta-hov, var(--vgk-slider-track-hover-fill, #006a85));
