@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 @import "@styles/design-language";
 
 .CompetitionChartAnnotationContainer {
@@ -101,15 +102,15 @@
       align-items: flex-start;
       gap: $x0_25;
       padding: 10px 14px;
-      border-radius: var(--dl-r-md);
+      border-radius: $border-radius-x1_5;
       background: var(--fn-bg-var, var(--dl-surface-variant));
       box-shadow: none;
 
       &.own {
-        background: var(--dl-selected);
+        background: var(--p100, var(--dl-selection-surface));
 
         span:global(.rc-text) {
-          color: var(--dl-selected-fg) !important;
+          color: var(--p700, var(--dl-selection-ink)) !important;
         }
       }
 

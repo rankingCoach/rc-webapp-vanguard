@@ -33,8 +33,8 @@ describe('SparkleDisc', () => {
     expect(result.current).toMatchObject({
       icon: IconNames.ai,
       iconHasCircle: true,
-      iconFillColor: 'var(--dl-hi)',
-      iconColor: 'var(--dl-hi-on)',
+      iconFillColor: 'var(--agent-accent, var(--dl-hi-fallback))',
+      iconColor: 'var(--agent-accent-text, var(--dl-hi-on-fallback))',
     });
   });
 });

@@ -1,4 +1,5 @@
 @import '../../styles/spacings';
+@import '@styles/surfaces';
 @import '../../styles/media-mixins';
 @import '../../styles/design-language';
 
@@ -11,7 +12,7 @@
     padding: $x4;
     border-radius: $card-radius-page;
     background: var(--fn-bg-surface, var(--dl-surface));
-    box-shadow: var(--dl-sh-card);
+    box-shadow: $card-shadow;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 

@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 @import "@styles/design-language";
 
 // Shaped like the AI Visibility category filter (a muted rounded button): Vanguard's own muted colours, so reseller
@@ -65,7 +66,7 @@
   @include control-selected;
   @include design-language {
     &:hover {
-      background: var(--dl-selected-press);
+      background: var(--p200, var(--dl-selection-pressed));
       box-shadow: none;
     }
   }
@@ -84,7 +85,7 @@
     min-width: $x2_5;
     height: $x2_5;
     padding: 0 $x0_5 + $x0_25;
-    border-radius: var(--dl-r-pill);
+    border-radius: $border-radius-full;
     background: var(--dl-tint-hov);
   }
 }
@@ -93,7 +94,7 @@
 // its colour from `--directories-filter-count-color` (see BusinessDirectoriesFilterChip.tsx).
 .count-warning {
   @include design-language {
-    --directories-filter-count-color: var(--dl-warn-fg);
+    --directories-filter-count-color: var(--w500, var(--dl-warn-soft-base));
     background: var(--dl-warn-soft);
   }
 }

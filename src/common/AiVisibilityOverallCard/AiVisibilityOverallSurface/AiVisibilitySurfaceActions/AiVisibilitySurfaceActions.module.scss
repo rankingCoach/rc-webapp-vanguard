@@ -10,16 +10,16 @@
   padding-top: $x3;
 }
 
-// The card's main action: `--ado-surface-action-bg / -fg`, a pill in every theme (ADO's parts stay round).
+// The card's main action: `--agent-surface-action-bg / -fg`, a pill in every theme (ADO's parts stay round).
 .mainAction {
-  --button-muted-inverted-background-color: var(--ado-surface-action-bg, var(--fn-fg-on-dark));
+  --button-muted-inverted-background-color: var(--agent-surface-action-bg, var(--fn-fg-on-dark));
   --button-muted-inverted-hover-background-color: color-mix(
     in srgb,
-    var(--ado-surface-action-bg, var(--fn-fg-on-dark)) 88%,
+    var(--agent-surface-action-bg, var(--fn-fg-on-dark)) 88%,
     var(--fn-fg-on-dark)
   );
   --button-muted-inverted-blend-mode: normal;
-  --button-muted-inverted-text-color: var(--ado-surface-action-fg, var(--dl-ado-strong));
+  --button-muted-inverted-text-color: var(--agent-surface-action-fg, var(--dl-ado-strong));
   flex: none;
   border-radius: 999px !important;
   corner-shape: round;
@@ -30,7 +30,7 @@
   flex-direction: column;
   gap: $x0_5;
   max-width: 300px;
-  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent);
+  color: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark)) 85%, transparent);
 }
 
 .note {
@@ -41,6 +41,6 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .notes {
-    color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))) 85%, transparent);
+    color: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))) 85%, transparent);
   }
 }

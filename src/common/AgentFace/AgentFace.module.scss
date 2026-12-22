@@ -3,7 +3,7 @@
 /* AgentFace — the animated arrow-face SVG.
    IDs are scoped classes so multiple instances on one page don't collide.
    Colors come from theme CSS custom properties defined in default-theme.scss
-   (--ado-face-gradient-start, --ado-face-gradient-end, --ado-face-feature, --ado-face-bubble-bg). */
+   (--agent-face-gradient-start, --agent-face-gradient-end, --agent-face-feature, --agent-face-bubble-bg). */
 
 .stage {
   display: block;
@@ -35,18 +35,18 @@
    body / bodyCircle fill comes from the SVG gradient attribute directly. */
 .mouth,
 .eye {
-  fill: var(--ado-face-feature);
+  fill: var(--agent-face-feature);
 }
 
 .mouthCurve,
 .mouthArrow,
 .mouthCheckmark {
-  stroke: var(--ado-face-feature);
+  stroke: var(--agent-face-feature);
 }
 
 /* radial-gradient stops on the <stop> elements inside <defs> */
-.gradStart { stop-color: var(--ado-face-gradient-start); }
-.gradEnd { stop-color: var(--ado-face-gradient-end); }
+.gradStart { stop-color: var(--agent-face-gradient-start); }
+.gradEnd { stop-color: var(--agent-face-gradient-end); }
 
 /* --- the parts we can animate independently --- */
 .mouth,
@@ -194,7 +194,7 @@
 /* VOICE: the face becomes four sound-meter bars (useVoiceBars). The eye travels to the bars' middle and shrinks into
    it; the smile fades as the bars rise out of where it was. Away from voice the bars are faded out. */
 .voiceBar {
-  stroke: var(--ado-face-feature);
+  stroke: var(--agent-face-feature);
   opacity: 0;
   transform: translateY(16px);
   pointer-events: none;
@@ -259,12 +259,12 @@
   padding: 14px 18px;
   box-sizing: border-box;
   background:
-    radial-gradient(40% 12% at 82% 100%, rgba(var(--ado-face-gradient-end-rgb), 0.9) 0%, transparent 100%),
-    radial-gradient(90% 120% at 100% 100%, rgba(var(--ado-face-gradient-end-rgb), 0.4) 0%, transparent 70%),
-    var(--ado-face-gradient-start);
+    radial-gradient(40% 12% at 82% 100%, rgba(var(--agent-face-gradient-end-rgb), 0.9) 0%, transparent 100%),
+    radial-gradient(90% 120% at 100% 100%, rgba(var(--agent-face-gradient-end-rgb), 0.4) 0%, transparent 70%),
+    var(--agent-face-gradient-start);
   border-radius: $x3 $x3 $x1 $x3; /* the tight corner points at Ado (Ado Hub prototype, AdoBubble) */
-  box-shadow: 0 8px 24px rgba(var(--ado-face-gradient-start-rgb), 0.25);
-  color: var(--ado-face-feature);
+  box-shadow: 0 8px 24px rgba(var(--agent-face-gradient-start-rgb), 0.25);
+  color: var(--agent-face-feature);
   text-align: center;
   transform-origin: bottom right;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -299,8 +299,8 @@
   border-radius: $x3 $x3 $x3 $x1;
   transform-origin: bottom left;
   background:
-    radial-gradient(90% 120% at 0% 100%, rgba(var(--ado-face-gradient-end-rgb), 0.4) 0%, transparent 70%),
-    var(--ado-face-gradient-start);
+    radial-gradient(90% 120% at 0% 100%, rgba(var(--agent-face-gradient-end-rgb), 0.4) 0%, transparent 70%),
+    var(--agent-face-gradient-start);
 }
 
 // Opt-in: make the bubble clickable (clicks bubble up to an ancestor handler).
@@ -321,9 +321,9 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   // The face and its bubble keep their dark Ado base in either page scheme.
-  $feature: var(--ado-face-feature, light-dark(var(--dl-surface), var(--dl-fg)));
-  $base: var(--ado-face-gradient-start, var(--dl-ado-strong));
-  $glow: var(--ado-face-gradient-end, var(--dl-data-third));
+  $feature: var(--agent-face-feature, light-dark(var(--dl-surface), var(--dl-fg)));
+  $base: var(--agent-face-gradient-start, var(--dl-ado-strong));
+  $glow: var(--agent-face-gradient-end, var(--dl-data-third));
   $far-glow: var(--agent-face-far-glow, color-mix(in srgb, $glow 40%, transparent));
 
   .mouth,
@@ -342,9 +342,9 @@ body[data-design-language]:where([data-design-language='default']) {
   .gradEnd { stop-color: $glow; }
 
   .bubble {
-    --agent-face-near-glow: rgba(var(--ado-face-gradient-end-rgb), 0.9);
-    --agent-face-far-glow: rgba(var(--ado-face-gradient-end-rgb), 0.4);
-    --agent-face-bubble-shadow: rgba(var(--ado-face-gradient-start-rgb), 0.25);
+    --agent-face-near-glow: rgba(var(--agent-face-gradient-end-rgb), 0.9);
+    --agent-face-far-glow: rgba(var(--agent-face-gradient-end-rgb), 0.4);
+    --agent-face-bubble-shadow: rgba(var(--agent-face-gradient-start-rgb), 0.25);
     $near-glow: var(--agent-face-near-glow, color-mix(in srgb, $glow 90%, transparent));
 
     background:

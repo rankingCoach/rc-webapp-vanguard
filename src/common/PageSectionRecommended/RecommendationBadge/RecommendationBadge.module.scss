@@ -60,15 +60,15 @@ body[data-design-language]:where([data-design-language='default']) {
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
-  background: var(--dl-warn-soft);
-  color: var(--dl-warn-fg);
+  background: var(--w100, var(--dl-warn-soft));
+  color: var(--w500, var(--dl-warn-soft-base));
 }
 
 .tag-text.tag-text {
   font-size: 12px;
   line-height: 16px;
   font-weight: 600 !important;
-  color: var(--dl-warn-fg) !important;
+  color: var(--w500, var(--dl-warn-soft-base)) !important;
 }
 
 .container {

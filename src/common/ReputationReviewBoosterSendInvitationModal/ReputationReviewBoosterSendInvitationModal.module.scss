@@ -1,6 +1,7 @@
 @use "@styles/spacings" as *;
 @use "@styles/media-mixins" as *;
 @use "@styles/design-language" as dl;
+@use "@styles/surfaces";
 
 .message-container {
   background-color: var(--fn-bg-var);
@@ -154,8 +155,8 @@ body[data-design-language]:where([data-design-language='default']) {
 }
 
 .selected {
-  background: var(--dl-selected, #ddf0f5);
-  color: var(--dl-selected-fg, #00495d);
+  background: var(--p100, var(--dl-selection-surface, #ddf0f5));
+  color: var(--p700, var(--dl-selection-ink, #00495d));
 }
 
 .tile {
@@ -184,7 +185,7 @@ body[data-design-language]:where([data-design-language='default']) {
   padding: $x2;
   border-radius: $x1_5;
   background: var(--fn-bg-surface, var(--dl-surface, Canvas));
-  box-shadow: var(--dl-sh-card, none);
+  box-shadow: surfaces.$card-shadow;
   overflow: hidden;
 
   :global(.logo-img) img {

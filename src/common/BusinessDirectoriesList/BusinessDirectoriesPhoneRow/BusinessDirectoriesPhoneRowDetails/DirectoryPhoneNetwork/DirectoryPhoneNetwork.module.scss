@@ -1,5 +1,6 @@
 @import "@styles/design-language";
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
 // Rendered only under the design language on the phone (see BusinessDirectoriesPhoneRowDetails): no attribute scope.
 .network {
@@ -10,11 +11,11 @@
   padding: 0;
   border: 0;
   @include design-language {
-    border-radius: var(--dl-r-sm);
+    border-radius: $border-radius-x1;
   }
   background: none;
   @include design-language {
-    color: var(--dl-accent-strong);
+    color: var(--p700, var(--dl-accent-strong-fallback));
   }
   cursor: pointer;
 
@@ -49,6 +50,6 @@
   line-height: 18px !important;
   font-weight: 600 !important;
   @include design-language {
-    color: var(--dl-accent-strong) !important;
+    color: var(--p700, var(--dl-accent-strong-fallback)) !important;
   }
 }

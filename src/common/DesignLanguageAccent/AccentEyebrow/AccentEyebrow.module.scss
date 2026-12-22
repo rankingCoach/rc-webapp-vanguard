@@ -5,7 +5,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--dl-hi-strong);
+  color: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
   white-space: nowrap;
 }
 

@@ -99,14 +99,14 @@
   // colour and weight inline)
   a {
     @include design-language {
-      color: var(--dl-accent-strong) !important;
+      color: var(--p700, var(--dl-accent-strong-fallback)) !important;
       text-decoration: none;
 
       span:global(.rc-text) {
         font-size: 13px !important;
         line-height: 24px !important;
         font-weight: 600 !important;
-        color: var(--dl-accent-strong) !important;
+        color: var(--p700, var(--dl-accent-strong-fallback)) !important;
       }
 
       &:hover span:global(.rc-text) {
@@ -126,10 +126,9 @@
   }
 }
 
-// The danger action of GST-71: tinted (the card ground's muted fill), red text, S (32 px); L (48 px) on the phone.
+// "Disconnect" (GST-71): tinted (the card ground's muted fill), S (32 px); L (48 px) on the phone.
 .disconnect-button {
   @include design-language {
-    --button-muted-text-color: var(--dl-err-fg);
     --padding-y: #{$x1};
     --padding-x: #{$x1_75};
     --text-size: 13px;
@@ -183,7 +182,7 @@
     // the links are an <a> around an <em> that Vanguard colours itself
     [data-testid="info-box-description"] a,
     [data-testid="info-box-description"] a em {
-      color: var(--dl-accent-strong) !important;
+      color: var(--p700, var(--dl-accent-strong-fallback)) !important;
       font-weight: 600 !important;
       font-style: normal;
     }

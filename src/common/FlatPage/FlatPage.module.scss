@@ -20,6 +20,11 @@
   }
 }
 
+// No title to pull the back button towards: it keeps a gap above the card instead of the row's negative margin.
+.without-title > [data-flat-page-back] {
+  margin-bottom: $x1;
+}
+
 // Same title-to-content gap as PageSection's own header row.
 .with-centered-title {
   display: flex;

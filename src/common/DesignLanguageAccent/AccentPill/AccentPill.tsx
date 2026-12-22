@@ -12,9 +12,9 @@ export interface AccentPillProps {
 }
 
 /**
- * The accent pill (board GST-33 `.hi-pill`): 20 px high, 11 / 700 upper case, `--dl-hi` with `--dl-hi-on` text. Its
- * word is its accessible name. One per card or row, at most three marks per screen view, never in a card with review
- * stars. Renders nothing while the design language is off.
+ * The accent pill (board GST-33 `.hi-pill`): 20 px high, 11 / 700 upper case, `--agent-accent` with
+ * `--agent-accent-text` text. Its word is its accessible name. One per card or row, at most three marks per screen
+ * view, never in a card with review stars. Renders nothing while the design language is off.
  */
 export const AccentPill = (props: AccentPillProps) => {
   const { kind, className, testId } = props;

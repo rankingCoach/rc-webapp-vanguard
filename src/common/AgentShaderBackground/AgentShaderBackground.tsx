@@ -167,7 +167,7 @@ export const AgentShaderBackground = (props: AgentShaderBackgroundProps) => {
 
     // Static-params path: resolve the preset's colors from CSS once per source
     // preset (cached by identity), scoped to the wrapper so it inherits the
-    // `--ado-shader-*-rgb` tokens. The morph path resolves inside resolveParams.
+    // `--agent-shader-*-rgb` tokens. The morph path resolves inside resolveParams.
     let staticSrc: ShaderParams | null = null;
     let staticOut: ShaderParams | null = null;
     const resolveStaticParams = () => {

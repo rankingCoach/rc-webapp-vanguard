@@ -6,9 +6,9 @@ import { Story, stageStyles } from './_AgentFace.default';
 export default {};
 
 type ThemeVars = CSSProperties & {
-  '--ado-face-gradient-start'?: string;
-  '--ado-face-gradient-end'?: string;
-  '--ado-face-feature'?: string;
+  '--agent-face-gradient-start'?: string;
+  '--agent-face-gradient-end'?: string;
+  '--agent-face-feature'?: string;
 };
 
 const THEME_PRESETS: Array<{
@@ -19,54 +19,54 @@ const THEME_PRESETS: Array<{
   {
     name: 'Ado (default)',
     vars: {
-      '--ado-face-gradient-start': '#00495d',
-      '--ado-face-gradient-end': '#12ffff',
-      '--ado-face-feature': '#ffffff',
+      '--agent-face-gradient-start': '#00495d',
+      '--agent-face-gradient-end': '#12ffff',
+      '--agent-face-feature': '#ffffff',
     },
     bg: '#f4f6f7',
   },
   {
     name: 'Sunset',
     vars: {
-      '--ado-face-gradient-start': '#3b0a45',
-      '--ado-face-gradient-end': '#ff7e5f',
-      '--ado-face-feature': '#fff5e6',
+      '--agent-face-gradient-start': '#3b0a45',
+      '--agent-face-gradient-end': '#ff7e5f',
+      '--agent-face-feature': '#fff5e6',
     },
     bg: '#1a0e29',
   },
   {
     name: 'Forest',
     vars: {
-      '--ado-face-gradient-start': '#103018',
-      '--ado-face-gradient-end': '#56e07d',
-      '--ado-face-feature': '#ffffff',
+      '--agent-face-gradient-start': '#103018',
+      '--agent-face-gradient-end': '#56e07d',
+      '--agent-face-feature': '#ffffff',
     },
     bg: '#f0fff5',
   },
   {
     name: 'Royal',
     vars: {
-      '--ado-face-gradient-start': '#1a0a55',
-      '--ado-face-gradient-end': '#a17bff',
-      '--ado-face-feature': '#fff',
+      '--agent-face-gradient-start': '#1a0a55',
+      '--agent-face-gradient-end': '#a17bff',
+      '--agent-face-feature': '#fff',
     },
     bg: '#0f0a26',
   },
   {
     name: 'Mono',
     vars: {
-      '--ado-face-gradient-start': '#1a1a1a',
-      '--ado-face-gradient-end': '#888',
-      '--ado-face-feature': '#fff',
+      '--agent-face-gradient-start': '#1a1a1a',
+      '--agent-face-gradient-end': '#888',
+      '--agent-face-feature': '#fff',
     },
     bg: '#fafafa',
   },
   {
     name: 'Cherry',
     vars: {
-      '--ado-face-gradient-start': '#52001a',
-      '--ado-face-gradient-end': '#ff5a6e',
-      '--ado-face-feature': '#fff',
+      '--agent-face-gradient-start': '#52001a',
+      '--agent-face-gradient-end': '#ff5a6e',
+      '--agent-face-feature': '#fff',
     },
     bg: '#fff5f5',
   },
@@ -121,7 +121,7 @@ export const Themes: Story = {
                 fontFamily: 'ui-monospace, monospace',
               }}
             >
-              {t.vars['--ado-face-gradient-start']} → {t.vars['--ado-face-gradient-end']}
+              {t.vars['--agent-face-gradient-start']} → {t.vars['--agent-face-gradient-end']}
             </code>
           </div>
         ))}
@@ -132,7 +132,7 @@ export const Themes: Story = {
     docs: {
       description: {
         story:
-          'The face palette is theme-driven via CSS custom properties: `--ado-face-gradient-start` and `--ado-face-gradient-end` drive the radial body fill, `--ado-face-feature` styles the eye + mouth, and `--ado-face-bubble-bg` styles the speech bubble. Override any of them on an ancestor element to retheme per-instance. The success-state body uses a fixed green gradient regardless of theme.',
+          'The face palette is theme-driven via CSS custom properties: `--agent-face-gradient-start` and `--agent-face-gradient-end` drive the radial body fill, `--agent-face-feature` styles the eye + mouth, and `--agent-face-bubble-bg` styles the speech bubble. Override any of them on an ancestor element to retheme per-instance. The success-state body uses a fixed green gradient regardless of theme.',
       },
     },
   },

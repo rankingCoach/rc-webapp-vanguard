@@ -53,7 +53,7 @@ const PreviewMock = (props: { channel: string }) => {
         padding: 16,
         borderRadius: 12,
         background: '#ffffff',
-        boxShadow: 'var(--dl-sh-card)',
+        boxShadow: '0 4px 12px rgba(var(--fn-shadow-rgb), 0.05)',
       }}
     >
       <Text translate={false}>{`${channel} · RoboSchool`}</Text>

@@ -1,4 +1,5 @@
 @import 'src/styles/spacings';
+@import "@styles/design-language";
 
 .mask {
   font-family: 'Courier';
@@ -20,4 +21,12 @@
 body[data-design-language='default'] .mask {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
   color: var(--fn-fg, var(--dl-fg));
+}
+
+// Design language: the digits sit on the pill's own fill (no grey box of their own). After the default look's block
+// above, which it overrides at the same specificity.
+.mask {
+  @include design-language {
+    background-color: transparent;
+  }
 }

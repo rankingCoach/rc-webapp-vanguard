@@ -190,8 +190,10 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
     }
   });
 
-  test('unit 2 proof rows are paired: dl.glass, dl.glassHov', () => {
-    expect(paired.map((k) => k.id)).toEqual(expect.arrayContaining(['dl.glass', 'dl.glassHov']));
+  test('unit 2 proof rows: the glass reads the theme surface, its hostless dark comes from the paired dl.surface', () => {
+    expect(paired.map((k) => k.id)).toEqual(expect.arrayContaining(['dl.surface']));
+    const byId = new Map(registry.knobs.map((k) => [k.id, k]));
+    for (const id of ['dl.glass', 'dl.glassHov']) expect(byId.get(id)?.designLanguage, id).toMatch(/var\(--fn-bg-surface, var\(--dl-surface\)\)/);
   });
 
   test('the generated sheets on disk are the rendered ones', () => {

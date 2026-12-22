@@ -55,8 +55,8 @@
 }
 
 .selected {
-  background: var(--dl-selected, #ddf0f5);
-  color: var(--dl-selected-fg, #00495d);
+  background: var(--p100, var(--dl-selection-surface, #ddf0f5));
+  color: var(--p700, var(--dl-selection-ink, #00495d));
 
   :global(.rc-text) {
     font-weight: 600 !important;

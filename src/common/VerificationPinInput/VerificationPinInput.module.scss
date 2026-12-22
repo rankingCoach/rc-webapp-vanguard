@@ -1,4 +1,5 @@
 @import 'src/styles/spacings';
+@import "@styles/design-language";
 
 .input {
   font-size: $x1_75 + $x2;
@@ -23,5 +24,15 @@ body[data-design-language='default'] .input {
 
   &.error {
     border-color: var(--e500, var(--dl-err-fg));
+  }
+}
+
+// Design language: the field is the pill; this box around it doubled the outline (the error rings the pill). After the
+// default look's block above, which it overrides at the same specificity.
+.input {
+  @include design-language {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
   }
 }

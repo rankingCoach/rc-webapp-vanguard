@@ -47,7 +47,7 @@
   @include design-language {
     --button-muted-background-color: transparent;
     --button-muted-hover-background-color: var(--dl-tint);
-    --button-muted-text-color: var(--dl-accent-strong);
+    --button-muted-text-color: var(--p700, var(--dl-accent-strong-fallback));
     --dl-control-shadow: none;
     --dl-control-shadow-hov: none;
   }

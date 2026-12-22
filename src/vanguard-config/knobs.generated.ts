@@ -92,15 +92,25 @@ export type VanguardKnobId =
   | 'dl.errSoft'
   | 'dl.accentThemeColor'
   | 'dl.accentSoft'
+  | 'dl.scoreBadFallback'
   | 'dl.scoreBad'
+  | 'dl.scoreBadFgFallback'
   | 'dl.scoreBadFg'
+  | 'dl.scoreUnstableFallback'
   | 'dl.scoreUnstable'
+  | 'dl.scoreUnstableFgFallback'
   | 'dl.scoreUnstableFg'
+  | 'dl.scoreStableFallback'
   | 'dl.scoreStable'
+  | 'dl.scoreStableFgFallback'
   | 'dl.scoreStableFg'
+  | 'dl.scoreGoodFallback'
   | 'dl.scoreGood'
+  | 'dl.scoreGoodFgFallback'
   | 'dl.scoreGoodFg'
+  | 'dl.scoreExcellentFallback'
   | 'dl.scoreExcellent'
+  | 'dl.scoreExcellentFgFallback'
   | 'dl.scoreExcellentFg'
   | 'dl.data'
   | 'dl.dataAlt'
@@ -123,6 +133,7 @@ export type VanguardKnobId =
   | 'dl.loaderVeil'
   | 'dl.skeletonHighlight'
   | 'dl.shDark'
+  | 'dl.ringGapFallback'
   | 'dl.ringGap'
   | 'dl.ringColor'
   | 'dl.accentOn'
@@ -898,15 +909,25 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.errSoft': '--dl-err-soft',
   'dl.accentThemeColor': '--dl-accent-theme-color',
   'dl.accentSoft': '--dl-accent-soft',
+  'dl.scoreBadFallback': '--dl-score-bad-fallback',
   'dl.scoreBad': '--dl-score-bad',
+  'dl.scoreBadFgFallback': '--dl-score-bad-fg-fallback',
   'dl.scoreBadFg': '--dl-score-bad-fg',
+  'dl.scoreUnstableFallback': '--dl-score-unstable-fallback',
   'dl.scoreUnstable': '--dl-score-unstable',
+  'dl.scoreUnstableFgFallback': '--dl-score-unstable-fg-fallback',
   'dl.scoreUnstableFg': '--dl-score-unstable-fg',
+  'dl.scoreStableFallback': '--dl-score-stable-fallback',
   'dl.scoreStable': '--dl-score-stable',
+  'dl.scoreStableFgFallback': '--dl-score-stable-fg-fallback',
   'dl.scoreStableFg': '--dl-score-stable-fg',
+  'dl.scoreGoodFallback': '--dl-score-good-fallback',
   'dl.scoreGood': '--dl-score-good',
+  'dl.scoreGoodFgFallback': '--dl-score-good-fg-fallback',
   'dl.scoreGoodFg': '--dl-score-good-fg',
+  'dl.scoreExcellentFallback': '--dl-score-excellent-fallback',
   'dl.scoreExcellent': '--dl-score-excellent',
+  'dl.scoreExcellentFgFallback': '--dl-score-excellent-fg-fallback',
   'dl.scoreExcellentFg': '--dl-score-excellent-fg',
   'dl.data': '--dl-data',
   'dl.dataAlt': '--dl-data-alt',
@@ -929,6 +950,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.loaderVeil': '--dl-loader-veil',
   'dl.skeletonHighlight': '--dl-skeleton-highlight',
   'dl.shDark': '--dl-sh-dark',
+  'dl.ringGapFallback': '--dl-ring-gap-fallback',
   'dl.ringGap': '--dl-ring-gap',
   'dl.ringColor': '--dl-ring-color',
   'dl.accentOn': '--dl-accent-on',

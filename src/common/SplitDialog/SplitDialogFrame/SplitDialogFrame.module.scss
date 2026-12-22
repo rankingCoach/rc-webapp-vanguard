@@ -79,7 +79,7 @@
     position: relative !important;
     flex: none;
     padding: $x2_5 $x5 !important;
-    border-top: 1px solid var(--dl-line, var(--fn-divider-gl));
+    border-top: 1px solid var(--fn-divider-gl, var(--dl-line-fallback));
     background: var(--fn-bg-surface, #ffffff);
     box-shadow: none;
     backdrop-filter: none;

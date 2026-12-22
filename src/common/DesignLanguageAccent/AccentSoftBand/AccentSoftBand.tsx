@@ -19,9 +19,9 @@ export interface AccentSoftBandProps {
 }
 
 /**
- * Rare: one line inside a card that sums up what ADO did (board GST-33 `.hi-band`): `--dl-hi-soft` ground, normal text
- * (`--fn-fg`, never `--dl-hi-on`: a theme's -on can be white), led by the sparkle disc. Never with an alert icon.
- * Renders nothing while the design language is off.
+ * Rare: one line inside a card that sums up what ADO did (board GST-33 `.hi-band`): `--agent-accent-light` ground,
+ * normal text (`--fn-fg`, never `--agent-accent-text`: a theme's -on can be white), led by the sparkle disc. Never
+ * with an alert icon. Renders nothing while the design language is off.
  */
 export const AccentSoftBand = (props: AccentSoftBandProps) => {
   const { text, replacements, context, className, testId } = props;

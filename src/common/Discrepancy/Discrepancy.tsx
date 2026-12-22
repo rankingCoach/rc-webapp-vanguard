@@ -81,7 +81,9 @@ export const isEmptyDiscrepancyLabel = (labelText: React.ReactNode): boolean => 
   if (typeof labelText === 'string') {
     return labelText.trim() === '';
   }
-  if (React.isValidElement(labelText)) {
+  // only a plain DOM element (the diff helpers' `<div>`) is judged by its children: a component such as the list of
+  // categories takes its content through its own props and renders it itself
+  if (React.isValidElement(labelText) && typeof labelText.type === 'string') {
     const children = (labelText.props as { children?: React.ReactNode }).children;
     if (children === undefined || children === null) {
       return true;
@@ -124,7 +126,7 @@ export const Discrepancy = <TServiceAreas extends LocationServiceAreas = Locatio
     const directoryBusinessName = (divergency.dataOnDirectory as Company)?.doingBusinessAsName ?? '';
 
     // check for special chars
-    if (directoryBusinessName.search(/[#<>\[\]\{\}*?!`’±;]+|(\.){2,}/g) >= 0) {
+    if (directoryBusinessName.search(/[#<>[\]{}*?!`’±;]+|(\.){2,}/g) >= 0) {
       setDirectoryBusinessNameDisabled(true);
     }
 
@@ -137,7 +139,7 @@ export const Discrepancy = <TServiceAreas extends LocationServiceAreas = Locatio
       labelText: getTextDifferences(directoryBusinessName, locationBusinessName, 'rgba(var(--e400-rgb),0.4)'),
       infoText: directoryLabel,
       value: DiscrepancySelectionType.DIRECTORY,
-      disabled: directoryBusinessName.search(/[#<>\[\]\{\}*?!`’±;]+|(\.){2,}/g) >= 0 ? true : false,
+      disabled: directoryBusinessName.search(/[#<>[\]{}*?!`’±;]+|(\.){2,}/g) >= 0,
     });
     setDiscrepancyOptions([{ options: companyOptions, fieldReadable: 'Company name' }]);
   };

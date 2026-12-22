@@ -21,7 +21,7 @@ export interface AiVisibilitySurfaceActionsProps {
 }
 
 /**
- * The header's action row (GST-24A note 6): the main action as a pill in `--ado-surface-action-bg / -fg`, the quiet
+ * The header's action row (GST-24A note 6): the main action as a pill in `--agent-surface-action-bg / -fg`, the quiet
  * schedule sentence next to it. Which action and which sentence show follows the plan's audit schedule.
  */
 export const AiVisibilitySurfaceActions = (props: AiVisibilitySurfaceActionsProps) => {

@@ -11,10 +11,10 @@ export interface SparkleDiscProps {
 }
 
 /**
- * ADO's sparkle in a filled disc (board GST-33 `.hi-spark`): `--dl-hi` with a `--dl-hi-on` glyph. It leads a text ADO
- * wrote or an action ADO carries out; the label beside it carries the meaning, so the disc is hidden from screen
- * readers. Inside a Vanguard Button (whose children are text only) use `useSparkleDiscButtonIcon` instead. Renders
- * nothing while the design language is off.
+ * ADO's sparkle in a filled disc (board GST-33 `.hi-spark`): `--agent-accent` with a `--agent-accent-text` glyph. It
+ * leads a text ADO wrote or an action ADO carries out; the label beside it carries the meaning, so the disc is
+ * hidden from screen readers. Inside a Vanguard Button (whose children are text only) use `useSparkleDiscButtonIcon`
+ * instead. Renders nothing while the design language is off.
  */
 export const SparkleDisc = (props: SparkleDiscProps) => {
   const { size = 16, className, testId } = props;

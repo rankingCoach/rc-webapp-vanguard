@@ -26,7 +26,7 @@
     width: $x3;
     height: 1px;
     margin-right: $x0_5;
-    background: var(--dl-line, var(--fn-divider-gl));
+    background: var(--fn-divider-gl, var(--dl-line-fallback));
   }
 }
 
@@ -57,8 +57,8 @@
   color: var(--fn-fg, #263349);
 
   .disc {
-    background: var(--dl-accent, #006a85);
-    color: #ffffff;
+    background: var(--p500, var(--dl-accent-fallback, #006a85));
+    color: var(--fn-bg-cta-fg, #ffffff);
   }
 
   .label :global(.rc-text) {
@@ -67,7 +67,7 @@
 }
 
 .done .disc {
-  color: var(--dl-accent-strong, #00495d);
+  color: var(--p700, var(--dl-accent-strong-fallback, #00495d));
 }
 
 .phoneLine {

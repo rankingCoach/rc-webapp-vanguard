@@ -1,6 +1,6 @@
 @import '@styles/spacings';
 
-// GST-24A `.aivd-tile`: the surface's quiet fill (`--ado-surface-secondary`, RC white 12 %), text in the surface's text
+// GST-24A `.aivd-tile`: the surface's quiet fill (`--agent-surface-secondary`, RC white 12 %), text in the surface's text
 // colour.
 .tile {
   display: flex;
@@ -9,8 +9,8 @@
   min-width: 0;
   padding: $x1_5 $x2;
   border-radius: $x2;
-  background: var(--ado-surface-secondary, var(--dl-on-dark-sec));
-  color: var(--ado-surface-text, var(--fn-fg-on-dark));
+  background: var(--agent-surface-secondary, var(--dl-on-dark-sec));
+  color: var(--agent-surface-text, var(--fn-fg-on-dark));
 }
 
 .label {
@@ -36,6 +36,6 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .tile {
-    color: var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
+    color: var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
   }
 }

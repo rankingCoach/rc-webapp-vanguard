@@ -11,9 +11,9 @@ export interface FreshDotProps {
 }
 
 /**
- * The 8 px dot of an unseen item (board GST-33 `.hi-dot`): `--dl-hi` with a 1 px `--dl-hi-strong` ring. Always beside
- * the item's bold title, never alone; at most three rows of a list carry it, from the fourth on the list head carries
- * one AccentCount. Read as "New". Renders nothing while the design language is off.
+ * The 8 px dot of an unseen item (board GST-33 `.hi-dot`): `--agent-accent` with a 1 px `--agent-accent-dark` ring.
+ * Always beside the item's bold title, never alone; at most three rows of a list carry it, from the fourth on the
+ * list head carries one AccentCount. Read as "New". Renders nothing while the design language is off.
  */
 export const FreshDot = (props: FreshDotProps) => {
   const { accessibleLabel = 'New', className, testId } = props;

@@ -8,7 +8,7 @@
 // below is inert and the app renders as before.
 //
 // Token names: GEN's roles with a `--dl-` prefix (GEN `--glass` = `--dl-glass`), so they never meet another
-// stylesheet's `--ring` or `--accent`. Colours read the theme first (`--p*`, `--ado-*`, `--shell-*`, `--cloud-*`, from
+// stylesheet's `--ring` or `--accent`. Colours read the theme first (`--p*`, `--agent-*`, `--shell-*`, `--cloud-*`, from
 // app/design/client-area/partner-themes/theme-values.json) and fall back to the RC values.
 //
 // Three grounds re-point the control variables (`--dl-control-*` and Vanguard's `--button-muted-*`):
@@ -27,8 +27,8 @@ $field-radius-multiline: $x2_5;
 // the body tokens below and the chart re-point on the root element (design-language-global.scss).
 $dl-data-alt: #7b4fd6;
 $dl-data-alt-rgb: 123, 79, 214;
-$dl-data-third: var(--ado-glow-accent, var(--dl-data-third-fallback));
-$dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
+$dl-data-third: var(--agent-glow-accent, var(--dl-data-third-fallback));
+$dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
 
 // Applies the content only while the design language is on: `.x { @include design-language { … } }`.
 @mixin design-language {
@@ -72,11 +72,11 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-ctl-corner: var(--button-corner-shape, round);
 
   // scheme pairs (dark-ready contract): light-dark() follows the inherited color-scheme, like the host's --fn-* tokens
-  --dl-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(24, 33, 47, 0.72));
-  --dl-glass-hov: light-dark(rgba(255, 255, 255, 0.94), rgba(24, 33, 47, 0.94));
-  --dl-tint: light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08));
-  --dl-tint-hov: light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14));
-  --dl-on-dark-sec: var(--ado-surface-secondary, rgba(255, 255, 255, 0.16));
+  --dl-glass: color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 72%, transparent);
+  --dl-glass-hov: color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 94%, transparent);
+  --dl-tint: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 8%, transparent);
+  --dl-tint-hov: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 14%, transparent);
+  --dl-on-dark-sec: var(--agent-surface-secondary, rgba(255, 255, 255, 0.16));
   --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
   --dl-selection-surface: light-dark(#ddf0f5, #263349);
   --dl-selected: var(--p100, var(--dl-selection-surface));
@@ -89,13 +89,13 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-line: var(--fn-divider-gl, var(--dl-line-fallback));
 
   --dl-hi-fallback: light-dark(#ffb800, #ffcf5e);
-  --dl-hi: var(--ado-highlight, var(--dl-hi-fallback));
+  --dl-hi: var(--agent-accent, var(--dl-hi-fallback));
   --dl-hi-on-fallback: light-dark(#2b1d00, #090d17);
-  --dl-hi-on: var(--ado-highlight-on, var(--dl-hi-on-fallback));
+  --dl-hi-on: var(--agent-accent-text, var(--dl-hi-on-fallback));
   --dl-hi-soft-fallback: light-dark(#fff1cc, #464438);
-  --dl-hi-soft: var(--ado-highlight-soft, var(--dl-hi-soft-fallback));
+  --dl-hi-soft: var(--agent-accent-light, var(--dl-hi-soft-fallback));
   --dl-hi-strong-fallback: light-dark(#8c6500, #ffe7ab);
-  --dl-hi-strong: var(--ado-highlight-strong, var(--dl-hi-strong-fallback));
+  --dl-hi-strong: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
 
   // The warning tone (GEN `.cnt.warn`, `.tone-warn`): counts and tags of items in a warning state, never the highlight.
   // The theme has the fill (`--w500`) but no dark warning text.
@@ -123,16 +123,26 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   // The score scale (GST-24A / 24D `.lv-*`): five fixed steps with the same values in every theme, each with its dark
   // step for text on white (5.4 : 1 or more). The AI visibility header's level pill: the dot takes the step, the word
   // its `-fg`.
-  --dl-score-bad: light-dark(#f44034, #ff5242);
-  --dl-score-bad-fg: light-dark(#c0271c, #fe6b5e);
-  --dl-score-unstable: light-dark(#e14d12, #f76d21);
-  --dl-score-unstable-fg: light-dark(#a8380b, #f76d21);
-  --dl-score-stable: light-dark(#db7d0a, #ffcf5e);
-  --dl-score-stable-fg: light-dark(#9a5806, #ffcf5e);
-  --dl-score-good: light-dark(#259a87, #6accb8);
-  --dl-score-good-fg: light-dark(#17695c, #6accb8);
-  --dl-score-excellent: light-dark(#1ba138, #36c34f);
-  --dl-score-excellent-fg: light-dark(#137a2a, #36c34f);
+  --dl-score-bad-fallback: light-dark(#f44034, #ff5242);
+  --dl-score-bad: var(--score-bad, var(--dl-score-bad-fallback));
+  --dl-score-bad-fg-fallback: light-dark(#c0271c, #fe6b5e);
+  --dl-score-bad-fg: var(--score-bad-fg, var(--dl-score-bad-fg-fallback));
+  --dl-score-unstable-fallback: light-dark(#e14d12, #f76d21);
+  --dl-score-unstable: var(--score-unstable, var(--dl-score-unstable-fallback));
+  --dl-score-unstable-fg-fallback: light-dark(#a8380b, #f76d21);
+  --dl-score-unstable-fg: var(--score-unstable-fg, var(--dl-score-unstable-fg-fallback));
+  --dl-score-stable-fallback: light-dark(#db7d0a, #ffcf5e);
+  --dl-score-stable: var(--score-stable, var(--dl-score-stable-fallback));
+  --dl-score-stable-fg-fallback: light-dark(#9a5806, #ffcf5e);
+  --dl-score-stable-fg: var(--score-stable-fg, var(--dl-score-stable-fg-fallback));
+  --dl-score-good-fallback: light-dark(#259a87, #6accb8);
+  --dl-score-good: var(--score-good, var(--dl-score-good-fallback));
+  --dl-score-good-fg-fallback: light-dark(#17695c, #6accb8);
+  --dl-score-good-fg: var(--score-good-fg, var(--dl-score-good-fg-fallback));
+  --dl-score-excellent-fallback: light-dark(#1ba138, #36c34f);
+  --dl-score-excellent: var(--score-excellent, var(--dl-score-excellent-fallback));
+  --dl-score-excellent-fg-fallback: light-dark(#137a2a, #36c34f);
+  --dl-score-excellent-fg: var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback));
 
   // Data series (petrol, violet, cyan); the chart variables themselves are re-pointed on the root element.
   --dl-data: var(--dl-accent);
@@ -160,11 +170,12 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-skeleton-highlight: light-dark(#ffffff, #b9c5d8);
   // the ADO dark surface (the mobile app card, the ADO tile): a soft petrol drop (GEN `--sh-dark`)
   --dl-sh-dark: 0 16px 32px -16px
-    color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
-  --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
+    color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent);
+  --dl-ring-gap-fallback: light-dark(#ffffff, #f6f9fc);
+  --dl-ring-gap: var(--fn-bg-surface, var(--dl-ring-gap-fallback));
   --dl-ring-color: var(--dl-accent);
   --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
-  --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
+  --dl-ring-dark: 0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff);
 
   --dl-r-xs: 6px;
   --dl-r-sm: #{$x1};
@@ -186,7 +197,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 
   // P48 (sweep batch 5): the dark petrol of ADO's voice button (the phone's Menü pill, the sheet's close button) and
   // the cloud's base colour (the fades under the shell's bottom bar and the menu's list, the rings around counts).
-  --dl-ado-strong: var(--ado-face-gradient-start, #00495d);
+  --dl-ado-strong: var(--agent-face-gradient-start, #00495d);
   --dl-cloud-base-fallback: light-dark(#f5fcff, #090d17);
   --dl-cloud-base: var(--cloud-base, var(--dl-cloud-base-fallback));
 }
@@ -374,11 +385,11 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-control-shadow-hov: none;
   --dl-field-shadow: none;
   --dl-control-blur: none;
-  --dl-control-fg: var(--ado-surface-text, #ffffff);
+  --dl-control-fg: var(--agent-surface-text, #ffffff);
   --button-muted-background-color: var(--dl-on-dark-sec);
   --button-muted-hover-background-color: var(--dl-on-dark-sec-hov);
   --button-muted-blend-mode: normal;
-  --button-muted-text-color: var(--ado-surface-text, #ffffff);
+  --button-muted-text-color: var(--agent-surface-text, #ffffff);
   --dl-skeleton-fill: var(--dl-on-dark-sec);
   --dl-skeleton-shadow: none;
   --dl-notice-fill: var(--dl-on-dark-sec);

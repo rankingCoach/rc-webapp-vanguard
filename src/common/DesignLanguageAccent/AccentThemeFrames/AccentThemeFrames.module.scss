@@ -8,7 +8,7 @@
   box-sizing: border-box;
   max-width: 100%;
   padding: $x4;
-  background: var(--dl-cloud-base, var(--fn-bg));
+  background: var(--cloud-base, var(--dl-cloud-base-fallback, var(--fn-bg)));
 }
 
 .page[data-width="390px"] {

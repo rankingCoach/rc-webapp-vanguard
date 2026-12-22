@@ -12,7 +12,7 @@ const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark', 
   const styles = documentElement.style;
   const previousScheme = styles.colorScheme;
   const colorNames = fallbackScheme
-    ? [...seriesColors, '--p500', '--ado-glow-accent', '--ado-glow-accent-rgb', '--sc-charts-02-rgb', '--sc-charts-03-rgb']
+    ? [...seriesColors, '--p500', '--agent-glow-accent', '--agent-glow-accent-rgb', '--sc-charts-02-rgb', '--sc-charts-03-rgb']
     : seriesColors;
   const previousColors = colorNames.map((name) => [name, styles.getPropertyValue(name), styles.getPropertyPriority(name)] as const);
   body.setAttribute('data-design-language', look);
@@ -117,7 +117,7 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string, look = ''
       expect(getComputedStyle(canvas.getByTestId('alternate-channels')).color).toBe(`rgb(${expected[1]})`);
       expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe(`rgb(${expected[2]})`);
     });
-    document.documentElement.style.setProperty('--ado-glow-accent-rgb', '51, 102, 153');
+    document.documentElement.style.setProperty('--agent-glow-accent-rgb', '51, 102, 153');
     await expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe('rgb(51, 102, 153)');
   },
 });

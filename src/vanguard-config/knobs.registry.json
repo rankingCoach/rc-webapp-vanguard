@@ -732,8 +732,7 @@
       "kind": "token",
       "var": "--dl-glass",
       "classic": "unset",
-      "designLanguage": "rgba(255, 255, 255, 0.72)",
-      "dark": "rgba(24, 33, 47, 0.72)",
+      "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 72%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-glass:"
@@ -746,8 +745,7 @@
       "kind": "token",
       "var": "--dl-glass-hov",
       "classic": "unset",
-      "designLanguage": "rgba(255, 255, 255, 0.94)",
-      "dark": "rgba(24, 33, 47, 0.94)",
+      "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 94%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-glass-hov:"
@@ -760,8 +758,7 @@
       "kind": "token",
       "var": "--dl-tint",
       "classic": "unset",
-      "designLanguage": "rgba(80, 101, 134, 0.08)",
-      "dark": "rgba(185, 197, 216, 0.08)",
+      "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 8%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint:"
@@ -827,8 +824,7 @@
       "kind": "token",
       "var": "--dl-tint-hov",
       "classic": "unset",
-      "designLanguage": "rgba(80, 101, 134, 0.14)",
-      "dark": "rgba(185, 197, 216, 0.14)",
+      "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 14%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint-hov:"
@@ -870,7 +866,7 @@
       "kind": "token",
       "var": "--dl-on-dark-sec",
       "classic": "unset",
-      "designLanguage": "var(--ado-surface-secondary, rgba(255, 255, 255, 0.16))",
+      "designLanguage": "var(--agent-surface-secondary, rgba(255, 255, 255, 0.16))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-on-dark-sec:"
@@ -1028,7 +1024,7 @@
       "kind": "token",
       "var": "--dl-hi",
       "classic": "unset",
-      "designLanguage": "var(--ado-highlight, var(--dl-hi-fallback))",
+      "designLanguage": "var(--agent-accent, var(--dl-hi-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi:"
@@ -1055,7 +1051,7 @@
       "kind": "token",
       "var": "--dl-hi-on",
       "classic": "unset",
-      "designLanguage": "var(--ado-highlight-on, var(--dl-hi-on-fallback))",
+      "designLanguage": "var(--agent-accent-text, var(--dl-hi-on-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi-on:"
@@ -1082,7 +1078,7 @@
       "kind": "token",
       "var": "--dl-hi-soft",
       "classic": "unset",
-      "designLanguage": "var(--ado-highlight-soft, var(--dl-hi-soft-fallback))",
+      "designLanguage": "var(--agent-accent-light, var(--dl-hi-soft-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi-soft:"
@@ -1109,7 +1105,7 @@
       "kind": "token",
       "var": "--dl-hi-strong",
       "classic": "unset",
-      "designLanguage": "var(--ado-highlight-strong, var(--dl-hi-strong-fallback))",
+      "designLanguage": "var(--agent-accent-dark, var(--dl-hi-strong-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi-strong:"
@@ -1351,19 +1347,46 @@
       }
     },
     {
+      "id": "dl.scoreBadFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-bad-fallback",
+      "classic": "unset",
+      "designLanguage": "#f44034",
+      "dark": "#ff5242",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-bad-fallback:"
+      }
+    },
+    {
       "id": "dl.scoreBad",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "token",
       "var": "--dl-score-bad",
       "classic": "unset",
-      "designLanguage": "#f44034",
+      "designLanguage": "var(--score-bad, var(--dl-score-bad-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-bad:"
       },
-      "dark": "#ff5242",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreBadFgFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-bad-fg-fallback",
+      "classic": "unset",
+      "designLanguage": "#c0271c",
+      "dark": "#fe6b5e",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-bad-fg-fallback:"
+      }
     },
     {
       "id": "dl.scoreBadFg",
@@ -1372,13 +1395,26 @@
       "kind": "token",
       "var": "--dl-score-bad-fg",
       "classic": "unset",
-      "designLanguage": "#c0271c",
+      "designLanguage": "var(--score-bad-fg, var(--dl-score-bad-fg-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-bad-fg:"
       },
-      "dark": "#fe6b5e",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreUnstableFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-unstable-fallback",
+      "classic": "unset",
+      "designLanguage": "#e14d12",
+      "dark": "#f76d21",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-unstable-fallback:"
+      }
     },
     {
       "id": "dl.scoreUnstable",
@@ -1387,13 +1423,26 @@
       "kind": "token",
       "var": "--dl-score-unstable",
       "classic": "unset",
-      "designLanguage": "#e14d12",
+      "designLanguage": "var(--score-unstable, var(--dl-score-unstable-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-unstable:"
       },
-      "dark": "#f76d21",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreUnstableFgFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-unstable-fg-fallback",
+      "classic": "unset",
+      "designLanguage": "#a8380b",
+      "dark": "#f76d21",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-unstable-fg-fallback:"
+      }
     },
     {
       "id": "dl.scoreUnstableFg",
@@ -1402,13 +1451,26 @@
       "kind": "token",
       "var": "--dl-score-unstable-fg",
       "classic": "unset",
-      "designLanguage": "#a8380b",
+      "designLanguage": "var(--score-unstable-fg, var(--dl-score-unstable-fg-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-unstable-fg:"
       },
-      "dark": "#f76d21",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreStableFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-stable-fallback",
+      "classic": "unset",
+      "designLanguage": "#db7d0a",
+      "dark": "#ffcf5e",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-stable-fallback:"
+      }
     },
     {
       "id": "dl.scoreStable",
@@ -1417,13 +1479,26 @@
       "kind": "token",
       "var": "--dl-score-stable",
       "classic": "unset",
-      "designLanguage": "#db7d0a",
+      "designLanguage": "var(--score-stable, var(--dl-score-stable-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-stable:"
       },
-      "dark": "#ffcf5e",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreStableFgFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-stable-fg-fallback",
+      "classic": "unset",
+      "designLanguage": "#9a5806",
+      "dark": "#ffcf5e",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-stable-fg-fallback:"
+      }
     },
     {
       "id": "dl.scoreStableFg",
@@ -1432,13 +1507,26 @@
       "kind": "token",
       "var": "--dl-score-stable-fg",
       "classic": "unset",
-      "designLanguage": "#9a5806",
+      "designLanguage": "var(--score-stable-fg, var(--dl-score-stable-fg-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-stable-fg:"
       },
-      "dark": "#ffcf5e",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreGoodFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-good-fallback",
+      "classic": "unset",
+      "designLanguage": "#259a87",
+      "dark": "#6accb8",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-good-fallback:"
+      }
     },
     {
       "id": "dl.scoreGood",
@@ -1447,13 +1535,26 @@
       "kind": "token",
       "var": "--dl-score-good",
       "classic": "unset",
-      "designLanguage": "#259a87",
+      "designLanguage": "var(--score-good, var(--dl-score-good-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-good:"
       },
-      "dark": "#6accb8",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreGoodFgFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-good-fg-fallback",
+      "classic": "unset",
+      "designLanguage": "#17695c",
+      "dark": "#6accb8",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-good-fg-fallback:"
+      }
     },
     {
       "id": "dl.scoreGoodFg",
@@ -1462,13 +1563,26 @@
       "kind": "token",
       "var": "--dl-score-good-fg",
       "classic": "unset",
-      "designLanguage": "#17695c",
+      "designLanguage": "var(--score-good-fg, var(--dl-score-good-fg-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-good-fg:"
       },
-      "dark": "#6accb8",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreExcellentFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-excellent-fallback",
+      "classic": "unset",
+      "designLanguage": "#1ba138",
+      "dark": "#36c34f",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-excellent-fallback:"
+      }
     },
     {
       "id": "dl.scoreExcellent",
@@ -1477,13 +1591,26 @@
       "kind": "token",
       "var": "--dl-score-excellent",
       "classic": "unset",
-      "designLanguage": "#1ba138",
+      "designLanguage": "var(--score-excellent, var(--dl-score-excellent-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-excellent:"
       },
-      "dark": "#36c34f",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill."
+    },
+    {
+      "id": "dl.scoreExcellentFgFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-score-excellent-fg-fallback",
+      "classic": "unset",
+      "designLanguage": "#137a2a",
+      "dark": "#36c34f",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-score-excellent-fg-fallback:"
+      }
     },
     {
       "id": "dl.scoreExcellentFg",
@@ -1492,12 +1619,11 @@
       "kind": "token",
       "var": "--dl-score-excellent-fg",
       "classic": "unset",
-      "designLanguage": "#137a2a",
+      "designLanguage": "var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-excellent-fg:"
       },
-      "dark": "#36c34f",
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill."
     },
     {
@@ -1563,7 +1689,7 @@
       "kind": "token",
       "var": "--dl-data-third",
       "classic": "unset",
-      "designLanguage": "var(--ado-glow-accent, var(--dl-data-third-fallback))",
+      "designLanguage": "var(--agent-glow-accent, var(--dl-data-third-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-third:"
@@ -1576,13 +1702,13 @@
       "kind": "token",
       "var": "--dl-data-third-rgb",
       "classic": "unset",
-      "designLanguage": "var(--ado-glow-accent-rgb, 0, 172, 231)",
+      "designLanguage": "var(--agent-glow-accent-rgb, 0, 172, 231)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-third-rgb:"
       },
       "channels": true,
-      "dark": "var(--ado-glow-accent-rgb, 52, 223, 223)"
+      "dark": "var(--agent-glow-accent-rgb, 52, 223, 223)"
     },
     {
       "id": "dl.shadowColor",
@@ -1805,12 +1931,26 @@
       "kind": "token",
       "var": "--dl-sh-dark",
       "classic": "unset",
-      "designLanguage": "0 16px 32px -16px\n    color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent)",
+      "designLanguage": "0 16px 32px -16px\n    color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-dark:"
       },
       "darkFixed": "The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes."
+    },
+    {
+      "id": "dl.ringGapFallback",
+      "verifiedAlone": false,
+      "standaloneReason": "preset-only",
+      "kind": "token",
+      "var": "--dl-ring-gap-fallback",
+      "classic": "unset",
+      "designLanguage": "#ffffff",
+      "dark": "#f6f9fc",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-ring-gap-fallback:"
+      }
     },
     {
       "id": "dl.ringGap",
@@ -1819,8 +1959,7 @@
       "kind": "token",
       "var": "--dl-ring-gap",
       "classic": "unset",
-      "designLanguage": "#ffffff",
-      "dark": "#f6f9fc",
+      "designLanguage": "var(--fn-bg-surface, var(--dl-ring-gap-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring-gap:"
@@ -1922,7 +2061,7 @@
       "kind": "token",
       "var": "--dl-ring-dark",
       "classic": "unset",
-      "designLanguage": "0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff)",
+      "designLanguage": "0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring-dark:"
@@ -2139,7 +2278,7 @@
       "kind": "token",
       "var": "--dl-ado-strong",
       "classic": "unset",
-      "designLanguage": "var(--ado-face-gradient-start, #00495d)",
+      "designLanguage": "var(--agent-face-gradient-start, #00495d)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ado-strong:"
@@ -7686,7 +7825,7 @@
         "file": "src/core/Charts/Charts.scss"
       },
       "cobrandVar": "--sc-charts-03",
-      "default": "var(--ado-glow-accent, #155dfc)",
+      "default": "var(--agent-glow-accent, #155dfc)",
       "defaultDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
@@ -7701,7 +7840,7 @@
         "file": "src/core/Charts/Charts.scss"
       },
       "channels": true,
-      "default": "var(--ado-glow-accent-rgb, 21, 93, 252)",
+      "default": "var(--agent-glow-accent-rgb, 21, 93, 252)",
       "defaultDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {

@@ -670,7 +670,7 @@ body[data-design-language='default'] :where(.vanguard-input) {
       }
 
       &.Mui-focused {
-        box-shadow: inset 0 0 0 $x0_25 var(--ado-base, var(--dl-ring-color));
+        box-shadow: inset 0 0 0 $x0_25 var(--agent-base, var(--dl-ring-color));
       }
 
       &.Mui-error {

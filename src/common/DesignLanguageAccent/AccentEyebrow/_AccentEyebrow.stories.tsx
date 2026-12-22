@@ -26,7 +26,8 @@ const renderSamples = () => (
         gap: 4,
         padding: 12,
         borderRadius: 12,
-        background: 'var(--dl-tint)',
+        // $bg-neutral-subtle of src/styles/_surfaces.scss
+        background: 'rgba(var(--n500-rgb), 0.08)',
       }}
     >
       <AccentEyebrow />
@@ -34,7 +35,7 @@ const renderSamples = () => (
         {'Google Drive verbinden'}
       </Text>
     </div>
-    <div style={{ padding: 12, borderRadius: 12, background: 'var(--dl-hi-soft)' }}>
+    <div style={{ padding: 12, borderRadius: 12, background: 'var(--agent-accent-light, var(--dl-hi-soft-fallback))' }}>
       <AccentEyebrow />
     </div>
   </>

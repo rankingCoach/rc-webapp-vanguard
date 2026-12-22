@@ -28,12 +28,20 @@ export const PerformanceCardLinks = (props: PerformanceCardLinksProps) => {
 
   return (
     <div className={styles.links}>
-      <Text className={styles.title} translate={false} testId={'performance-card-title'}>
-        {title}
-      </Text>
+      <div className={styles.titleClamp}>
+        <Text className={styles.title} display="inline" translate={false} testId={'performance-card-title'}>
+          {title}
+        </Text>
+      </div>
       <div className={styles.field}>
         <Text className={styles.label}>{shortLinkText}</Text>
-        <Text className={styles.value} translate={false} testId={'performance-card-short-link'}>
+        <Text
+          className={styles.value}
+          translate={false}
+          ellipsis
+          textWrap="no-wrap"
+          testId={'performance-card-short-link'}
+        >
           {shortLink}
         </Text>
       </div>
@@ -55,7 +63,7 @@ export const PerformanceCardLinks = (props: PerformanceCardLinksProps) => {
               target={'_blank'}
               rel={'noreferrer'}
             >
-              <Text className={styles.linkText} translate={false}>
+              <Text className={styles.linkText} translate={false} ellipsis textWrap="no-wrap">
                 {link}
               </Text>
               <ExternalLink size={14} strokeWidth={2} aria-hidden={true} className={styles.linkIcon} />

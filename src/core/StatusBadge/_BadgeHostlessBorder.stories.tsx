@@ -409,7 +409,7 @@ export const LargeReverseBadgesKeepHostDiscPaint: Story = {
       }
     };
 
-    canvasElement.style.setProperty('--ado-base', '#005b75');
+    canvasElement.style.setProperty('--agent-base', '#005b75');
     canvasElement.style.setProperty('--s100', '#ccebdc');
     adoReference.style.backgroundColor = 'color-mix(in srgb, #005b75 12%, transparent)';
     liveReference.style.backgroundColor = '#ccebdc';
@@ -420,7 +420,7 @@ export const LargeReverseBadgesKeepHostDiscPaint: Story = {
     expectDiscs();
 
     ado.style.removeProperty('--status-badge-ado-background-color');
-    canvasElement.style.removeProperty('--ado-base');
+    canvasElement.style.removeProperty('--agent-base');
     canvasElement.style.removeProperty('--s100');
     adoReference.style.backgroundColor = 'var(--dl-tint)';
     liveReference.style.backgroundColor = 'var(--dl-ok-soft)';

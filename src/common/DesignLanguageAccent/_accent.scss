@@ -1,10 +1,12 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
 // The accent parts of the design language (knowledge/reference/design-language-accent.md, board RC GST-33), copied
-// 1:1 from ACCENT_CSS in app/design/client-area/gen_design_language.py. Roles only: --dl-hi (fill), --dl-hi-on (text or
-// glyph on the fill), --dl-hi-soft (the quiet ground of ADO's icon tile and the soft band), --dl-hi-strong (text, ring
-// and glyph on white or -soft). The roles exist only under body[data-design-language]; every part renders nothing
-// without it, so the rules need no attribute scope.
+// 1:1 from ACCENT_CSS in app/design/client-area/gen_design_language.py. The parts read the theme's own variables:
+// --agent-accent (fill), --agent-accent-text (text or glyph on the fill), --agent-accent-light (the quiet ground of
+// ADO's icon tile and the soft band), --agent-accent-dark (text, ring and glyph on white or -light), each with the
+// design language's fallback (--dl-hi*-fallback) for a page without a host theme. Every part renders nothing without
+// body[data-design-language], so the rules need no attribute scope.
 
 // Vanguard's Text sets its own size, weight and colour; a part that shows text through Text overrides them here.
 @mixin accent-text($font-size, $line-height, $font-weight) {
@@ -22,9 +24,9 @@
   box-sizing: border-box;
   height: $x2_5;
   padding: 0 $x1;
-  border-radius: var(--dl-r-pill, 999px);
-  background: var(--dl-hi);
-  color: var(--dl-hi-on);
+  border-radius: $border-radius-full;
+  background: var(--agent-accent, var(--dl-hi-fallback));
+  color: var(--agent-accent-text, var(--dl-hi-on-fallback));
   white-space: nowrap;
   flex: none;
   vertical-align: middle;
@@ -44,9 +46,9 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--dl-hi);
+  background: var(--agent-accent, var(--dl-hi-fallback));
   box-shadow:
-    0 0 0 1.5px var(--dl-hi-strong),
+    0 0 0 1.5px var(--agent-accent-dark, var(--dl-hi-strong-fallback)),
     0 0 0 3.5px var(--fn-bg-surface);
   flex: none;
 }
