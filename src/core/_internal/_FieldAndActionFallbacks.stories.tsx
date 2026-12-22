@@ -3,6 +3,7 @@ import { ConfirmModal } from '@vanguard/StandardModals/ConfirmModal/ConfirmModal
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { Tag } from '@vanguard/TagList/Tag/Tag';
 import { Textarea } from '@vanguard/Textarea/Textarea';
+import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { InputBase } from './InputBase/InputBase';
@@ -33,7 +34,10 @@ const colours = (
         label="Email"
         formconfig={{ _inputRef: { current: null }, hasError: true, errors: ['Enter a valid email address'] }}
       />
-      <ConfirmModal close={() => undefined} title="Delete draft" headerType="danger" />
+      {/* the solid red confirm button is an opt-in outside the default look */}
+      <VanguardThemeProvider config={{ preset: 'designLanguage', behaviour: { 'confirmModal.dangerSolid': true } }}>
+        <ConfirmModal close={() => undefined} title="Delete draft" headerType="danger" />
+      </VanguardThemeProvider>
       <span data-testid="confirm-colour-reference" />
     </div>
   ),
