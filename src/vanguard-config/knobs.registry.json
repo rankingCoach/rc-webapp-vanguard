@@ -5257,7 +5257,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-progress-bar-track-fill",
-      "classic": "transparent",
+      "classic": "light-dark(#e6eaf0, #263349)",
       "designLanguage": "var(--dl-line)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
@@ -5270,19 +5270,19 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-progress-bar-indicator-fill",
-      "classic": "transparent",
+      "classic": "light-dark(#006a85, #358cff)",
       "designLanguage": "var(--dl-accent)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
       },
-      "cobrandVar": "--i500"
+      "cobrandVar": "--p500"
     },
     {
       "id": "progressBar.maxHeight",
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-progress-bar-max-height",
-      "classic": "none",
+      "classic": "6px",
       "designLanguage": "6px",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
@@ -5294,7 +5294,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-progress-bar-radius",
-      "classic": "88px",
+      "classic": "999px",
       "designLanguage": "var(--dl-r-pill)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
@@ -5305,7 +5305,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-progress-bar-indicator-radius",
-      "classic": "0",
+      "classic": "999px",
       "designLanguage": "var(--dl-r-pill)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"

@@ -38,18 +38,6 @@
   "alert.fill": {
     "background-color": "transparent"
   },
-  "progressBar.trackFill": {
-    "background-color": "transparent"
-  },
-  "progressBar.indicatorFill": {
-    "background-color": "transparent"
-  },
-  "progressBar.maxHeight": {
-    "max-height": "none"
-  },
-  "progressBar.indicatorRadius": {
-    "border-radius": "0"
-  },
   "skeleton.fill": {
     "background-color": "transparent",
     "background": "transparent"

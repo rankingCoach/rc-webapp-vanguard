@@ -216,7 +216,6 @@
     --vgk-alert-fill: var(--dl-notice-fill);
     --vgk-progress-bar-track-fill: var(--dl-line);
     --vgk-progress-bar-indicator-fill: var(--dl-accent);
-    --vgk-progress-bar-max-height: 6px;
     --vgk-progress-bar-radius: var(--dl-r-pill);
     --vgk-progress-bar-indicator-radius: var(--dl-r-pill);
     --vgk-skeleton-fill: var(--dl-skeleton-fill);

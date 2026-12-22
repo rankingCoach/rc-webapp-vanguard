@@ -5,9 +5,9 @@ Vanguard 5.0 has three looks: **classic** (Vanguard 4), **designLanguage** (the 
 optional `.vanguard/` folder. The co-brand theme CSS (`--fn-*`, `--button-*`, reseller definitions) keeps working
 unchanged and is not part of this engine.
 
-The modal family and the drawers are the exceptions to "classic = Vanguard 4": `Modal`, its header, body and footer, the
-confirm, accept, success and error dialogs, `Drawer` and `TextEditDrawer` carry the accepted design-language styling in
-classic too. Their knobs have that value as `classic`, and their rules use the `every-look` mixin
+The modal family, the drawers and the progress bar are the exceptions to "classic = Vanguard 4": `Modal`, its header, body
+and footer, the confirm, accept, success and error dialogs, `Drawer`, `TextEditDrawer` and `ProgressBar` carry the accepted
+design-language styling in classic too. Their knobs have that value as `classic`, and their rules use the `every-look` mixin
 (`src/styles/_design-language.scss`). The solid red confirm button and the ring loading dialog are the default look's only.
 
 Fields and buttons go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase`

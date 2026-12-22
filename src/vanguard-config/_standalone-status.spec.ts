@@ -141,8 +141,9 @@ const permissiveProperties: Record<string, (value: string) => boolean> = {
 };
 
 function acceptsWitness(id: string, property: string, value: string) {
-  // Chromium validates math functions and resolves the permitted custom-property references.
-  if (/\b(?:calc|min|max|clamp|var)\(/i.test(value)) return true;
+  // Chromium validates math functions and light-dark() (jsdom parses neither) and resolves the permitted custom-property
+  // references.
+  if (/\b(?:calc|min|max|clamp|var|light-dark)\(/i.test(value)) return true;
   if (Object.hasOwn(permissiveProperties, property)) return permissiveProperties[property](value);
   if (property === 'border-top' && value === 'none') return true;
   if (property === 'backdrop-filter') {

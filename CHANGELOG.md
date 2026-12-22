@@ -28,6 +28,9 @@ All notable changes to this project will be documented in this file. See [standa
 * **Button:** `data-design-language=""` no longer restyles the button. It is the classic one: no shadow on primary and muted
   buttons, a 32px blur behind blurred ones, and the classic focus ring. The button's shadow, blur and focus ring colour
   knobs now act in the default look only. Classic and the default look are unchanged.
+* **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
+  to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
+  The same fill applies under `data-design-language=""`. The default look is unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
