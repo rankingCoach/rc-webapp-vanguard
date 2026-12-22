@@ -11,6 +11,11 @@
     "generateDark": true
   },
   {
+    "id": "ado",
+    "title": "Ado (ado mode)",
+    "definition": "ado"
+  },
+  {
     "id": "1and1",
     "title": "IONOS (1and1)",
     "definition": "1and1"
