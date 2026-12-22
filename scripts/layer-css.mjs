@@ -78,18 +78,59 @@ export const compounds = (selector) => {
 
 /**
  * Why a selector of a rule with these declarations reaches the host's markup, or null:
- *   'host-root'  its subject (last compound) is `html`, `body` or `:root` (also inside `:where()`/`:is()`), and the
- *                rule sets anything but custom properties;
+ *   'host-root'  its subject (last compound) is `html`, `body` or `:root` (also as an alternative of a leading
+ *                `:where()`/`:is()`), and the rule sets anything but custom properties;
  *   'bare'       it has no class, id or attribute anywhere (`h3`, `video::…`, `*`).
  * The same two cases as scripts/agent-surface.mjs `hostReachingRules` (bare elements, `html`), read per subject and
  * per selector instead of from a list of element names, so `body.x`, `:root` and `video::…` are found too.
  */
 export const hostReach = (selector, props) => {
-  const subject = compounds(selector).at(-1) ?? '';
-  const unwrapped = subject.replace(/^:(?:where|is)\(\s*/, '');
-  if (/^(?:html|body|:root)(?![\w-])/.test(unwrapped)) return props.some((p) => !p.startsWith('--')) ? 'host-root' : null;
+  if (rootReach(compounds(selector).at(-1) ?? '') !== 'none') return props.some((p) => !p.startsWith('--')) ? 'host-root' : null;
   if (!/[.#[]/.test(selector)) return 'bare';
   return null;
+};
+
+/** The alternatives of a compound's leading `:where(…)` / `:is(…)`, split at its top-level commas; null without one. */
+const leadingAlternatives = (compound) => {
+  const open = /^:(?:where|is)\(/.exec(compound);
+  if (!open) return null;
+  const out = [];
+  let current = '';
+  let depth = 0;
+  let quote = null;
+  for (let i = open[0].length; i < compound.length; i++) {
+    const c = compound[i];
+    if (quote) {
+      current += c;
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') {
+      if (depth === 0) break;
+      depth--;
+    } else if (c === ',' && depth === 0) {
+      out.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += c;
+  }
+  out.push(current.trim());
+  return out.filter(Boolean);
+};
+
+/**
+ * How much of a compound is the host's root: 'all' (`html`, `body`, `:root`, or every alternative of a leading
+ * `:where()` / `:is()`), 'some' (one alternative of several, as in `:is(.widget,body)`) or 'none'.
+ */
+export const rootReach = (compound) => {
+  const alternatives = leadingAlternatives(compound);
+  if (!alternatives) return /^(?:html|body|:root)(?![\w-])/.test(compound) ? 'all' : 'none';
+  const each = alternatives.map((a) => rootReach(compounds(a).at(-1) ?? ''));
+  if (each.length && each.every((r) => r === 'all')) return 'all';
+  return each.some((r) => r !== 'none') ? 'some' : 'none';
 };
 
 const inKeyframes = (node) => {
@@ -160,9 +201,17 @@ export const layerCss = (source) => {
         keep.push(selector);
         continue;
       }
+      const anchor = REANCHORED[selector.trim()];
+      // A rule is left out whole: one on the host's root that also declares custom properties would take them along
+      // (a re-anchored rule keeps every declaration under its anchor).
+      if (reason === 'host-root' && !anchor && props.some((p) => p.startsWith('--')))
+        throw new Error(`layer-css: ${selector.trim()} sets custom properties and other declarations in one rule; split it, or the layered sheet loses the custom properties`);
+      // A selector is left out whole as well: one that is the host's root in only some of its alternatives would
+      // take the others along.
+      if (reason === 'host-root' && !anchor && rootReach(compounds(selector.trim()).at(-1) ?? '') === 'some')
+        throw new Error(`layer-css: ${selector.trim()} names the host's root as one alternative among others; split it, or the layered sheet loses the other alternatives`);
       const context = [layerOf(rule) && `@layer ${layerOf(rule)}`, contextOf(rule)].filter(Boolean).join(' > ');
       report.leftOut.push({ selector: selector.trim(), reason, context, decls: declsOf(rule) });
-      const anchor = REANCHORED[selector.trim()];
       if (anchor) {
         used.add(selector.trim());
         const clone = rule.clone({ selector: anchor });
@@ -225,10 +274,11 @@ export const layerCss = (source) => {
   postcss.parse(css).walkDecls((decl) => {
     if (!decl.important || !layerOf(decl)) return;
     report.importantInLayers++;
-    const selector = decl.parent.selector;
-    if (selector && !inKeyframes(decl.parent) && !hasVanguardAnchor(selector)) {
-      report.importantUnanchored.push(`${selector} { ${decl.prop} }`);
-    }
+    const rule = decl.parent;
+    if (!rule.selector || inKeyframes(rule)) return;
+    // Each selector of a list on its own: an anchored one does not anchor the others (`.rc-text,.rating`).
+    const unanchored = rule.selectors.filter((selector) => !hasVanguardAnchor(selector));
+    if (unanchored.length) report.importantUnanchored.push(`${unanchored.join(',')} { ${decl.prop} }`);
   });
   return { css, report };
 };

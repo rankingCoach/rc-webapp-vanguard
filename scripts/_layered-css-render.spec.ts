@@ -23,7 +23,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
  */
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
-const built = ['vanguard.css', 'vanguard.layered.css', 'subpaths/Button.js'].every((f) => fs.existsSync(path.join(dist, f)));
+// A build is there when its entry is. The files this spec reads are checked by a test of their own: a build without
+// one of them fails, it does not skip the suites that would have read it.
+const NEEDED = ['vanguard.css', 'vanguard.layered.css', 'subpaths/Button.js'];
+const built = fs.existsSync(path.join(dist, 'index.js'));
 const hasBrowser = fs.existsSync(chromium.executablePath());
 
 const VANGUARD_FONT = 'var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif))';
@@ -168,6 +171,12 @@ const compare = (flat: Row[], layered: Row[]): Diff[] => {
 };
 const show = (d: Diff) => `${d.component} ${d.name} ${d.prop}: ${d.flat} -> ${d.layered}`;
 
+describe.skipIf(!built)('the build this spec reads', () => {
+  test('has both sheets and the component entries', () => {
+    expect(NEEDED.filter((f) => !fs.existsSync(path.join(dist, f)))).toEqual([]);
+  });
+});
+
 describe.skipIf(!built || !hasBrowser)('the two sheets paint Vanguard the same (Chromium)', () => {
   beforeAll(async () => {
     workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-layered-render-'));
@@ -229,7 +238,7 @@ describe.skipIf(!built)('important declarations a host cannot override (finding 
       /\[data-(?:slot|vg-[\w-]+)\b/.test(selector) ||
       [...selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].some(([, c]) => /^[A-Za-z][\w-]*_[\w-]{2}$/.test(c) || /^(?:rc|vg|vanguard)-/.test(c));
     const list: string[] = [];
-    postcss.parse(fs.readFileSync(path.join(dist, 'vanguard.layered.css'), 'utf8')).walkDecls((decl: { important: boolean; prop: string; parent: { selector?: string; parent: unknown } }) => {
+    postcss.parse(fs.readFileSync(path.join(dist, 'vanguard.layered.css'), 'utf8')).walkDecls((decl: { important: boolean; prop: string; parent: { selector?: string; selectors?: string[]; parent: unknown } }) => {
       if (!decl.important || !decl.parent.selector) return;
       let layer: string | null = null;
       for (let node = decl.parent.parent as { type?: string; name?: string; params?: string; parent?: unknown } | undefined; node && node.type !== 'root'; node = node.parent as typeof node) {
@@ -239,7 +248,9 @@ describe.skipIf(!built)('important declarations a host cannot override (finding 
           break;
         }
       }
-      if (layer === 'vanguard.components' && !anchored(decl.parent.selector)) list.push(`${decl.parent.selector} { ${decl.prop} }`);
+      // each selector of a list on its own: an anchored one does not anchor the others
+      const unanchored = (decl.parent.selectors ?? []).filter((selector) => !anchored(selector));
+      if (layer === 'vanguard.components' && unanchored.length) list.push(`${unanchored.join(',')} { ${decl.prop} }`);
     });
     expect(list.length, list.join('\n')).toBe(IMPORTANT_UNANCHORED);
   });

@@ -24,7 +24,10 @@ import {
 const root = path.resolve(__dirname, '..');
 const flatFile = path.join(root, 'dist/vanguard.css');
 const layeredFile = path.join(root, 'dist/vanguard.layered.css');
-const built = fs.existsSync(flatFile) && fs.existsSync(layeredFile);
+// A build is there when the flat sheet is; the layered one is what this spec checks, so its absence must fail a test
+// below, not skip them.
+const built = fs.existsSync(flatFile);
+const layeredBuilt = built && fs.existsSync(layeredFile);
 const browser = fs.existsSync(chromium.executablePath());
 
 type Rule = { layer: string | null; context: string; selector: string; decls: string };
@@ -64,10 +67,43 @@ describe('layered stylesheet', () => {
     expect(() => layerCss('.a_Bc{color:red}')).toThrow(/REANCHORED selectors no longer in vanguard.css/);
   });
 
+  test('hostReach reads every alternative of a leading :is() / :where(); layerCss stops when only some are the root', () => {
+    expect(hostReach(':where(html,body)', ['margin'])).toBe('host-root');
+    expect(hostReach(':is(.widget,body)', ['margin'])).toBe('host-root');
+    expect(hostReach(':is(.widget, :where(.a, :root))', ['margin'])).toBe('host-root');
+    expect(hostReach(':is(.widget,body)', ['--a'])).toBeNull();
+    expect(hostReach(':is(.widget,.body)', ['margin'])).toBeNull();
+    expect(hostReach(':is(html .widget,[data-x="a,body"])', ['margin'])).toBeNull();
+    expect(hostReach(':is(html,body) .widget', ['margin'])).toBeNull();
+    const rest = 'h3{margin:0}video::-webkit-media-text-track-display{transform:none}';
+    expect(layerCss(`:where(html,body){margin:0}${rest}`).report.leftOut.map((r: { selector: string }) => r.selector)).toContain(':where(html,body)');
+    expect(() => layerCss(`:is(.widget,body){margin:0}${rest}`)).toThrow(/names the host's root as one alternative among others/);
+  });
+
+  test('the !important inventory reads each selector of a list on its own', () => {
+    const { report } = layerCss(
+      'h3{margin:0}video::-webkit-media-text-track-display{transform:none}.rc-text,.rating{color:red!important}.a_Bc{top:0!important}.plain,.other{left:0!important}',
+    );
+    expect(report.importantInLayers).toBe(3);
+    expect(report.importantUnanchored).toEqual(['.rating { color }', '.plain,.other { left }']);
+  });
+
+  test('layerCss stops on a host-root rule that would take custom properties out with it', () => {
+    // such a rule is left out whole, so the layered sheet would lose the custom properties without a word
+    for (const rule of [':root{--fn-x:1px;color-scheme:light}', 'body{margin:0;--fn-y:2px}', '@layer vanguard.defaults{html{--t:1;font-size:16px}}']) {
+      expect(() => layerCss(`${rule}.a_Bc{color:red}`), rule).toThrow(/sets custom properties and other declarations in one rule/);
+    }
+  });
+
   describe.skipIf(!built)('built sheets', () => {
     const flat = built ? fs.readFileSync(flatFile, 'utf8') : '';
-    const layered = built ? fs.readFileSync(layeredFile, 'utf8') : '';
-    const layeredRules: Rule[] = built ? ruleList(layered) : [];
+    const layered = layeredBuilt ? fs.readFileSync(layeredFile, 'utf8') : '';
+    const layeredRules: Rule[] = layeredBuilt ? ruleList(layered) : [];
+
+    test('the build wrote the layered sheet beside the flat one', () => {
+      expect(fs.existsSync(layeredFile), 'dist/vanguard.layered.css (scripts/layer-css.mjs, a step of pnpm run build-lib)').toBe(true);
+      expect(layeredRules.length).toBeGreaterThan(1000);
+    });
 
     test('the layer order is the first statement (after @charset, which must be the first bytes)', () => {
       expect(layered.replace(/^@charset "UTF-8";/, '').startsWith(LAYER_STATEMENT)).toBe(true);
