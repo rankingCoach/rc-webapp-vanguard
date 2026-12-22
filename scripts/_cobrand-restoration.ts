@@ -101,15 +101,15 @@ export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting
       customProperties.set(declaration.property, rules);
     }
     const witnesses = new Map<string, { winner?: (typeof declarations)[number]; scopes: Map<string, string>[] }>();
-    const witness = (target: Selector, conditions: string[]) => {
-      const key = JSON.stringify([target, conditions]);
+    const witness = (target: Selector, conditions: string[], switched = true) => {
+      const key = JSON.stringify([target, conditions, switched]);
       const previous = witnesses.get(key);
       if (previous) return previous;
-      const winner = cascadeWinner(paintRules, target, conditions, true);
+      const winner = cascadeWinner(paintRules, target, conditions, switched);
       const scopes = selectorLineage(target).map((ancestor) => {
         const values = new Map<string, string>();
         for (const [name, rules] of customProperties) {
-          const declaration = cascadeWinner(rules, ancestor, conditions, true);
+          const declaration = cascadeWinner(rules, ancestor, conditions, switched);
           if (declaration) values.set(name, declaration.value);
         }
         return values;
@@ -118,11 +118,8 @@ export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting
       witnesses.set(key, resolved);
       return resolved;
     };
-    const paint = (setting?: string, selector?: string, conditions = target.conditions, knobVar = knob) => {
-      const stateTarget = selector ? withoutSwitch(selector).target : (hit.aliasWitness ?? target.target);
-      const { winner, scopes } = witness(stateTarget, conditions);
+    const resolve = ({ winner, scopes }: ReturnType<typeof witness>, values: Map<string, string>) => {
       if (!winner) return undefined;
-      const values = inConfig(defaults, knobVar, setting);
       for (const scope of scopes) {
         const specified = new Map([...values, ...scope]);
         for (const [name, value] of scope) {
@@ -133,6 +130,22 @@ export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting
       }
       const value = substituteCssValue(winner.value, values);
       return value === undefined ? undefined : compact(value);
+    };
+    const paint = (setting?: string, selector?: string, conditions = target.conditions, knobVar = knob) => {
+      const stateTarget = selector ? withoutSwitch(selector).target : (hit.aliasWitness ?? target.target);
+      return resolve(witness(stateTarget, conditions), inConfig(defaults, knobVar, setting));
+    };
+
+    // The `every-look` mixin compiles one rule for classic and for the attribute. It overrides nothing while both resolve
+    // to the same paint. A preset that gives the attribute another value still counts as an override.
+    const repeatsClassic = () => {
+      const element = hit.aliasWitness ?? target.target;
+      const classicRule = witness(element, target.conditions, false);
+      const { winner } = classicRule;
+      if (!winner?.classicOnly || winner.file !== target.file || winner.value !== target.value) return false;
+      if (JSON.stringify(winner.target) !== JSON.stringify(target.target)) return false;
+      const classicPaint = resolve(classicRule, new Map());
+      return classicPaint !== undefined && classicPaint === paint();
     };
 
     let classic = substituteCssValue(hit.original.value, new Map()) ?? hit.original.value;
@@ -183,6 +196,6 @@ export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting
       return [`${rule.file} :: ${rule.selector} :: ${rule.property}`];
     });
 
-    return { classic: compact(classic), paint, blockedStates };
+    return { classic: compact(classic), paint, blockedStates, repeatsClassic };
   };
 };

@@ -166,8 +166,7 @@
 
 .status-tag-info {
   @include every-look {
-    --engagement-status-info-fill: rgba(var(--dl-accent-rgb), 0.1);
-    background: var(--engagement-status-info-fill, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
+    background: var(--dl-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
     color: var(--p700, var(--dl-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
   }
 }

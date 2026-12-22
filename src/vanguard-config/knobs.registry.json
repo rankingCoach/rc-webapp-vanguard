@@ -812,6 +812,13 @@
           "selector": "body[data-design-language]:where([data-design-language=default]) .tileSelected",
           "property": "background",
           "restore": "color-mix(in srgb, var(--p500) 10%, transparent)"
+        },
+        {
+          "var": "--fn-bg-var",
+          "file": "src/core/Slider/Slider.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .vng-slider-container.vng-slider-primary",
+          "property": "--vanguard-slider-rail-fill",
+          "restore": null
         }
       ],
       "default": "oklch(0.97 0 0)",
@@ -2334,7 +2341,7 @@
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
-          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
           "property": "background"
         },
         {
@@ -2367,7 +2374,7 @@
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
-          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
           "property": "background"
         }
       ]
@@ -3899,6 +3906,15 @@
         "file": "src/core/Modal/Modal.scss",
         "classicFallback": "var(--modal-focus-ring)"
       },
+      "overridesTheme": [
+        {
+          "var": "--p500",
+          "file": "src/core/Modal/Modal.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot=button]:focus-visible",
+          "property": "box-shadow",
+          "restore": null
+        }
+      ],
       "default": "0 0 0 2px var(--dl-background), 0 0 0 4px oklch(from var(--dl-ring-color) l c h / 1)"
     },
     {
@@ -8362,6 +8378,14 @@
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
+      "overridesTheme": [
+        {
+          "var": "--fn-bg-var",
+          "file": "src/core/Slider/Slider.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .vng-slider-container.vng-slider-primary",
+          "property": "--vanguard-slider-rail-fill"
+        }
+      ],
       "default": "initial"
     },
     {
@@ -9784,7 +9808,7 @@
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
-          "selector": "body[data-design-language='default'] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
           "property": "background"
         }
       ],
@@ -9805,7 +9829,7 @@
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
-          "selector": "body[data-design-language='default'] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
           "property": "background"
         }
       ],

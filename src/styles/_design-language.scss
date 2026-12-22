@@ -55,9 +55,10 @@ $dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
   --#{$name}-tint-hov: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent);
 }
 
-// Applies the content only in Vanguard's default look (`data-design-language="default"`).
+// Applies the content only in Vanguard's default look (`data-design-language="default"`). The value sits in `:where`, so
+// the selector weighs as much as the `design-language` mixin and the co-brand check (scripts/_cobrand-overrides.ts) reads it.
 @mixin default-look {
-  body[data-design-language='default'] & {
+  #{$design-language-selector}:where([data-design-language='default']) & {
     @content;
   }
 }

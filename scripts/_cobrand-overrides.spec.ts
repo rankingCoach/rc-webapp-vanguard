@@ -191,6 +191,24 @@ test.each([' !important', ''])('restoration checks a narrower state with priorit
   expect(blockedStates('var(--fn-fg-light)')).toEqual([`paint.scss :: ${active} :: color`]);
 });
 
+test.each([
+  ['the same colour', 'color-mix(in srgb, var(--fn-fg-light) 10%, transparent)', true],
+  ['a fixed colour', 'red', false],
+])('a rule shared by classic and the attribute overrides nothing only while the preset paints %s', (_, preset, same) => {
+  const ink = `--${'vgk'}-charts-axis-label-ink`;
+  const rule = `color: var(${ink}, color-mix(in srgb, var(--fn-fg-light, gray) 10%, transparent));`;
+  const sheets = [
+    {
+      file: 'shared.scss',
+      css: `body[data-design-language] { ${ink}: ${preset}; }
+      body:not([data-design-language]) .axis { ${rule} }
+      body[data-design-language] .axis { ${rule} }`,
+    },
+  ];
+  const [hit] = findCobrandOverrides(sheets);
+  expect(prepareRestorations(sheets)(hit, ink).repeatsClassic()).toBe(same);
+});
+
 test('the generator exposes an override and keeps selector quotes intact', () => {
   const override = {
     var: theme,
@@ -229,7 +247,11 @@ const prepareAudit = async () => {
   const bundles = await compileBundleStyles();
   const declarations = new Map(declared.map((entry) => [hitKey(entry), entry]));
   return Object.entries(bundles).map(([bundle, sheets]) => {
-    const hits = findCobrandOverrides(sheets);
+    const restoration = prepareRestorations(sheets);
+    const knobVars = new Map((registry.knobs as RegistryKnob[]).map(({ id, var: name }) => [id, name]));
+    const hits = findCobrandOverrides(sheets).filter(
+      (hit) => !restoration(hit, knobVars.get(hit.knob)!).repeatsClassic(),
+    );
     const stateSettings = hits.flatMap((hit) => {
       const entry = declarations.get(hitKey(hit));
       if (!entry?.knobVar || entry.restore === null) return [];
