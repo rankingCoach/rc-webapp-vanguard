@@ -25,6 +25,9 @@ All notable changes to this project will be documented in this file. See [standa
   of a `Textarea` is back on its own line under the field, and `ColorPicker` has its 48px square beside the field instead
   of a round swatch inside it. The `field.*`, `textarea.*` and `colorPicker.*` styling knobs now act in the default look
   only. Classic and the default look are unchanged.
+* **Button:** `data-design-language=""` no longer restyles the button. It is the classic one: no shadow on primary and muted
+  buttons, a 32px blur behind blurred ones, and the classic focus ring. The button's shadow, blur and focus ring colour
+  knobs now act in the default look only. Classic and the default look are unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

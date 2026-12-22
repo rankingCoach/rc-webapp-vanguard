@@ -5810,7 +5810,7 @@
       "kind": "token",
       "var": "--vgk-button-default-focus-ring-color",
       "classic": "currentColor",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "currentColor",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5824,7 +5824,7 @@
       "kind": "token",
       "var": "--vgk-button-primary-focus-ring-color",
       "classic": "currentColor",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "currentColor",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5838,7 +5838,7 @@
       "kind": "token",
       "var": "--vgk-button-secondary-focus-ring-color",
       "classic": "currentColor",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "currentColor",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5852,7 +5852,7 @@
       "kind": "token",
       "var": "--vgk-button-shimmer-focus-ring-color",
       "classic": "currentColor",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "currentColor",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5880,7 +5880,7 @@
       "kind": "token",
       "var": "--vgk-button-muted-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-control-shadow)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5893,7 +5893,7 @@
       "kind": "token",
       "var": "--vgk-button-muted-hover-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-control-shadow-hov)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5906,7 +5906,7 @@
       "kind": "token",
       "var": "--vgk-button-muted-backdrop-blur",
       "classic": "#{$x4}",
-      "designLanguage": "12px",
+      "designLanguage": "#{$x4}",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
@@ -5919,7 +5919,7 @@
       "kind": "token",
       "var": "--vgk-button-primary-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-sh-cta)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },

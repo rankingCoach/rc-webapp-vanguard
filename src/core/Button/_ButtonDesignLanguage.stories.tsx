@@ -8,9 +8,15 @@ const meta = { title: 'Vanguard/Button/Design Language', component: Button } sat
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const enableDesignLanguage = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
+const attribute = 'data-design-language';
+const setLook = (look: string | null) => {
+  if (look === null) document.body.removeAttribute(attribute);
+  else document.body.setAttribute(attribute, look);
+};
+const useLook = (look: string) => () => {
+  const previous = document.body.getAttribute(attribute);
+  setLook(look);
+  return () => setLook(previous);
 };
 
 const focusTypes = [ButtonTypes.default, ButtonTypes.primary, ButtonTypes.secondary, ButtonTypes.shimmer, ButtonTypes.muted];
@@ -18,20 +24,62 @@ const noThemeOutline = Object.fromEntries(
   focusTypes.map((type) => [`--button-${type}-focus-outline-color`, 'initial']),
 ) as CSSProperties;
 
-export const FocusAccent: Story = {
-  beforeEach: enableDesignLanguage,
+/** The empty attribute keeps the classic button: no shadow, the 32px blur and the classic focus ring. */
+export const ClassicButton: Story = {
+  beforeEach: useLook(''),
   render: () => (
     <div style={noThemeOutline}>
-      {focusTypes.map((type) => <Button key={type} type={type} translate={false}>{type}</Button>)}
-      <div style={{ '--button-shimmer-focus-outline-color': '#123456' } as CSSProperties}>
-        <Button type={ButtonTypes.shimmer}>Reseller shimmer</Button>
+      <style>{'.classic-button-story * { transition: none !important; }'}</style>
+      <div className="classic-button-story">
+        {focusTypes.map((type) =>
+          type === ButtonTypes.muted ? (
+            <Button key={type} type={ButtonTypes.muted} blurred translate={false}>{type}</Button>
+          ) : (
+            <Button key={type} type={type} translate={false}>{type}</Button>
+          ),
+        )}
       </div>
-      <span data-testid="accent" style={{ color: 'var(--dl-accent)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const accent = getComputedStyle(canvas.getByTestId('accent')).color;
+    const read = (button: HTMLElement) => {
+      const { boxShadow, outlineStyle, outlineColor, outlineWidth, outlineOffset } = getComputedStyle(button);
+      return { boxShadow, outlineStyle, outlineColor, outlineWidth, outlineOffset };
+    };
+    const muted = canvas.getByRole('button', { name: /^muted$/i });
+
+    for (const type of focusTypes) {
+      const button = canvas.getByRole('button', { name: new RegExp(`^${type}$`, 'i') });
+      await expect(getComputedStyle(button).boxShadow, type).toBe('none');
+      await userEvent.tab();
+      await expect(button).toHaveFocus();
+      const focused = read(button);
+      setLook(null);
+      const classic = read(button);
+      setLook('');
+      await expect(focused, type).toEqual(classic);
+      await expect(focused, type).toMatchObject({ boxShadow: 'none', outlineWidth: '2px', outlineOffset: '2px' });
+    }
+
+    await expect(getComputedStyle(muted, '::before').backdropFilter).toBe('blur(32px)');
+    await userEvent.hover(muted);
+    await expect(getComputedStyle(muted).boxShadow).toBe('none');
+  },
+};
+
+/** The default look draws the focus ring in its own ring colour. */
+export const FocusAccent: Story = {
+  beforeEach: useLook('default'),
+  render: () => (
+    <div style={noThemeOutline}>
+      {focusTypes.map((type) => <Button key={type} type={type} translate={false}>{type}</Button>)}
+      <span data-testid="ring" style={{ color: 'var(--dl-ring-color)' }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const ring = getComputedStyle(canvas.getByTestId('ring')).color;
     for (const type of focusTypes) {
       const button = canvas.getByRole('button', { name: new RegExp(`^${type}$`, 'i') });
       await userEvent.tab();
@@ -40,15 +88,11 @@ export const FocusAccent: Story = {
         const { outlineStyle, outlineColor, outlineWidth } = getComputedStyle(button);
         return expect({ outlineStyle, outlineColor, outlineWidth }, type).toEqual({
           outlineStyle: 'solid',
-          outlineColor: accent,
-          outlineWidth: '2px',
+          outlineColor: ring,
+          outlineWidth: '3px',
         });
       });
     }
-    await userEvent.tab();
-    const resellerShimmer = canvas.getByRole('button', { name: 'Reseller shimmer' });
-    await expect(resellerShimmer).toHaveFocus();
-    await waitFor(() => expect(getComputedStyle(resellerShimmer).outlineColor).toBe('rgb(18, 52, 86)'));
   },
 };
 
@@ -62,7 +106,6 @@ const invertedFocus = (type: ButtonTypes.primary | ButtonTypes.shimmer): Story =
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const attribute = 'data-design-language';
     const previous = document.body.getAttribute(attribute);
     const button = within(canvasElement).getByRole('button', { name: `Inverted ${type}` });
     const transition = button.style.transition;
@@ -89,27 +132,35 @@ const invertedFocus = (type: ButtonTypes.primary | ButtonTypes.shimmer): Story =
 export const InvertedPrimaryFocus: Story = invertedFocus(ButtonTypes.primary);
 export const InvertedShimmerFocus: Story = invertedFocus(ButtonTypes.shimmer);
 
+/** The shadow and blur knobs act in the default look. */
 export const SurfaceEffects: Story = {
-  beforeEach: enableDesignLanguage,
+  beforeEach: useLook('default'),
   render: () => (
-    <>
+    <div style={{
+      '--vgk-button-muted-shadow': 'rgb(1, 2, 3) 0px 1px 2px 0px',
+      '--vgk-button-muted-hover-shadow': 'rgb(4, 5, 6) 0px 2px 4px 0px',
+      '--vgk-button-muted-backdrop-blur': '12px',
+      '--vgk-button-primary-shadow': 'rgb(7, 8, 9) 0px 3px 6px 0px',
+    } as CSSProperties}>
       <Button type={ButtonTypes.muted} blurred>Muted</Button>
       <Button type={ButtonTypes.primary}>Primary</Button>
-      <span data-testid="muted-shadow" style={{ boxShadow: 'var(--dl-control-shadow)' }} />
-      <span data-testid="muted-hover-shadow" style={{ boxShadow: 'var(--dl-control-shadow-hov)' }} />
-      <span data-testid="primary-shadow" style={{ boxShadow: 'var(--dl-sh-cta)' }} />
-    </>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const muted = canvas.getByRole('button', { name: 'Muted' });
     const primary = canvas.getByRole('button', { name: 'Primary' });
-    const shadow = (element: HTMLElement) => getComputedStyle(element).boxShadow;
 
-    await expect(shadow(muted)).toBe(shadow(canvas.getByTestId('muted-shadow')));
+    await expect(getComputedStyle(muted).boxShadow).toBe('rgb(1, 2, 3) 0px 1px 2px 0px');
     await expect(getComputedStyle(muted, '::before').backdropFilter).toBe('blur(12px)');
-    await expect(shadow(primary)).toBe(shadow(canvas.getByTestId('primary-shadow')));
+    await expect(getComputedStyle(primary).boxShadow).toBe('rgb(7, 8, 9) 0px 3px 6px 0px');
     await userEvent.hover(muted);
-    await waitFor(() => expect(shadow(muted)).toBe(shadow(canvas.getByTestId('muted-hover-shadow'))));
+    await waitFor(() => expect(getComputedStyle(muted).boxShadow).toBe('rgb(4, 5, 6) 0px 2px 4px 0px'));
+
+    // the empty attribute ignores the knobs
+    setLook('');
+    await waitFor(() => expect(getComputedStyle(muted).boxShadow).toBe('none'));
+    await waitFor(() => expect(getComputedStyle(primary).boxShadow).toBe('none'));
+    await expect(getComputedStyle(muted, '::before').backdropFilter).toBe('blur(32px)');
   },
 };
