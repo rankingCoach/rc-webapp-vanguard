@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
+import { withoutStorybookTheme } from '../../test-utils/storybook-preset-styles';
 
 import { page } from '../../test-utils/storybook-browser-events';
 import { Drawer as DrawerBase } from '../../primitives/react/Drawer/Drawer';
@@ -38,11 +39,10 @@ const meta = {
       sheet.ownerNode.dataset.viteDevId?.endsWith('/.storybook/theming.css'),
     );
     if (!hostTheme) throw new Error('Storybook host theme stylesheet is missing');
-    const previouslyDisabled = hostTheme.disabled;
-    hostTheme.disabled = true;
+    const restoreTheme = withoutStorybookTheme();
     body.setAttribute('data-design-language', parameters.designLanguage ? '' : 'default');
     return () => {
-      hostTheme.disabled = previouslyDisabled;
+      restoreTheme();
       if (previousLook === null) body.removeAttribute('data-design-language');
       else body.setAttribute('data-design-language', previousLook);
     };

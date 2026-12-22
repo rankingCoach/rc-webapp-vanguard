@@ -19,12 +19,11 @@ const designLanguage = (look: "" | "default", hostless = false) => () => {
     sheet.ownerNode instanceof HTMLStyleElement &&
     sheet.ownerNode.dataset.viteDevId?.endsWith("/.storybook/theming.css"),
   );
-  const wasDisabled = theme?.disabled ?? false;
   if (hostless && !theme) throw new Error("Missing Storybook host theme");
-  if (hostless && theme) theme.disabled = true;
+  const restoreTheme = hostless ? withoutStorybookTheme() : undefined;
   document.body.setAttribute("data-design-language", look);
   return () => {
-    if (theme) theme.disabled = wasDisabled;
+    restoreTheme?.();
     if (previous === null) document.body.removeAttribute("data-design-language");
     else document.body.setAttribute("data-design-language", previous);
   };

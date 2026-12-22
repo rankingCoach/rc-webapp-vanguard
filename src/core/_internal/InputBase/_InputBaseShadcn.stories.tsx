@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { page, userEvent } from '@test-utils/storybook-browser-events';
 import { expect, waitFor } from 'storybook/test';
 import type { CSSProperties } from 'react';
@@ -165,14 +165,7 @@ const defaultLook = (theme: 'light' | 'dark'): Story => ({
 export const ShadcnLightFieldStyles = defaultLook('light');
 export const ShadcnDarkFieldStyles = defaultLook('dark');
 
-const withoutHostTheme = () => {
-  const sheets = [...document.querySelectorAll<HTMLStyleElement>('style[data-vite-dev-id]')]
-    .filter((style) => style.dataset.viteDevId?.endsWith('/.storybook/theming.css'))
-    .map((style) => style.sheet!);
-  const previous = sheets.map((sheet) => sheet.disabled);
-  for (const sheet of sheets) sheet.disabled = true;
-  return () => sheets.forEach((sheet, index) => { sheet.disabled = previous[index]; });
-};
+const withoutHostTheme = withoutStorybookTheme;
 
 const expectHostless = () => {
   const root = getComputedStyle(document.body);
