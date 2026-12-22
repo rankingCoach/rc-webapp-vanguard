@@ -23,9 +23,6 @@
       "--agent-face-gradient-start"
     ],
     "--dl-background": [],
-    "--dl-cloud-base": [
-      "--cloud-base"
-    ],
     "--dl-cloud-base-fallback": [],
     "--dl-control-blur": [],
     "--dl-control-fg": [
@@ -56,9 +53,6 @@
       "--buttons-border-radius"
     ],
     "--dl-danger-action-hover-base": [],
-    "--dl-data": [
-      "--p500"
-    ],
     "--dl-data-alt": [],
     "--dl-data-alt-rgb": [],
     "--dl-data-third": [
@@ -100,9 +94,6 @@
       "--agent-accent-text"
     ],
     "--dl-hi-on-fallback": [],
-    "--dl-hi-soft": [
-      "--agent-accent-light"
-    ],
     "--dl-hi-soft-fallback": [],
     "--dl-hi-strong": [
       "--agent-accent-dark"
@@ -113,7 +104,6 @@
     ],
     "--dl-line-fallback": [],
     "--dl-loader-overlay-color": [],
-    "--dl-loader-veil": [],
     "--dl-neutral-soft": [
       "--n500-rgb",
       "--n500"
@@ -246,32 +236,6 @@
     "--dl-shadow-theme-color": [
       "--fn-shadow-rgb"
     ],
-    "--dl-shell-fg": [
-      "--shell-fg",
-      "--fn-fg-light"
-    ],
-    "--dl-shell-item-radius": [
-      "--shell-item-radius"
-    ],
-    "--dl-shell-muted": [
-      "--shell-muted",
-      "--fn-fg-lightest"
-    ],
-    "--dl-shell-muted-fallback": [],
-    "--dl-shell-selected-bar": [
-      "--shell-selected-bar"
-    ],
-    "--dl-shell-selected-bg": [
-      "--shell-selected-bg",
-      "--p100"
-    ],
-    "--dl-shell-selected-fg": [
-      "--shell-selected-fg",
-      "--p700"
-    ],
-    "--dl-shell-selected-ring": [
-      "--shell-selected-ring"
-    ],
     "--dl-skeleton-fill": [
       "--fn-bg-surface"
     ],
@@ -319,9 +283,6 @@
           "--agent-face-gradient-start"
         ],
         "--dl-background": [],
-        "--dl-cloud-base": [
-          "--cloud-base"
-        ],
         "--dl-cloud-base-fallback": [],
         "--dl-control-blur": [],
         "--dl-control-fg": [
@@ -342,7 +303,6 @@
           "--buttons-border-radius"
         ],
         "--dl-danger-action-hover-base": [],
-        "--dl-data": [],
         "--dl-data-alt": [],
         "--dl-data-alt-rgb": [],
         "--dl-data-third": [
@@ -379,9 +339,6 @@
           "--agent-accent-text"
         ],
         "--dl-hi-on-fallback": [],
-        "--dl-hi-soft": [
-          "--agent-accent-light"
-        ],
         "--dl-hi-soft-fallback": [],
         "--dl-hi-strong": [
           "--agent-accent-dark"
@@ -392,7 +349,6 @@
         "--dl-line": [],
         "--dl-line-fallback": [],
         "--dl-loader-overlay-color": [],
-        "--dl-loader-veil": [],
         "--dl-neutral-soft": [
           "--n500-rgb",
           "--n500"
@@ -476,30 +432,6 @@
         "--dl-shadow-color": [],
         "--dl-shadow-theme-color": [
           "--fn-shadow-rgb"
-        ],
-        "--dl-shell-fg": [
-          "--shell-fg",
-          "--fn-fg-light"
-        ],
-        "--dl-shell-item-radius": [
-          "--shell-item-radius"
-        ],
-        "--dl-shell-muted": [
-          "--shell-muted",
-          "--fn-fg-lightest"
-        ],
-        "--dl-shell-muted-fallback": [],
-        "--dl-shell-selected-bar": [
-          "--shell-selected-bar"
-        ],
-        "--dl-shell-selected-bg": [
-          "--shell-selected-bg"
-        ],
-        "--dl-shell-selected-fg": [
-          "--shell-selected-fg"
-        ],
-        "--dl-shell-selected-ring": [
-          "--shell-selected-ring"
         ],
         "--dl-skeleton-fill": [],
         "--dl-skeleton-highlight": [],

@@ -90,8 +90,7 @@ const OverlayConsumers = () => {
     <div style={{ backgroundColor: 'var(--fn-bg-surface)', padding: 16 }}>
       <ToggleChip pressed onToggle={() => undefined}>Selected chip</ToggleChip>
       <WaitRing />
-      {/* The shared loader veil and skeleton highlight have no internal consumers yet. */}
-      <div data-testid="loader-veil" style={{ backgroundColor: 'var(--dl-loader-veil)' }}>Loader veil</div>
+      {/* The shared skeleton highlight has no internal consumers yet. */}
       <div data-testid="skeleton-highlight" style={{ backgroundColor: 'var(--dl-skeleton-highlight)' }}>Skeleton highlight</div>
       <button type="button" onClick={() => setOpen(true)}>Open drawer</button>
       <Drawer open={open} variant="temporary" onClose={() => setOpen(false)}>
@@ -144,10 +143,6 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
       style.setProperty('--fn-shadow-rgb', '220, 10, 20');
       await expect(getComputedStyle(disc).boxShadow).toBe(shadow('#dc0a14'));
 
-      const loaderBase = isDark ? '#18212f' : 'white';
-      await expect(getComputedStyle(canvas.getByTestId('loader-veil')).backgroundColor).toBe(
-        computedPaint('backgroundColor', `color-mix(in srgb, ${loaderBase} 45%, transparent)`),
-      );
       await expect(getComputedStyle(canvas.getByTestId('skeleton-highlight')).backgroundColor).toBe(
         isDark ? 'rgb(185, 197, 216)' : 'rgb(255, 255, 255)',
       );
@@ -363,8 +358,6 @@ const shellStates = (scheme: Scheme): StoryObj => ({
   beforeEach: activateDesignLanguage,
   render: () => (
     <AccentThemeFrames width="390px">
-      <span data-testid="shell-text" style={{ color: 'var(--dl-shell-fg)' }}>Shell text</span>
-      <span data-testid="shell-muted" style={{ color: 'var(--dl-shell-muted)' }}>Muted shell text</span>
       <ConnectionChip testId="accent-chip" tone="accent" text="Primary account" translate={false} />
       <StatusBadge status="neutral" text="Idle" translate={false} />
     </AccentThemeFrames>
@@ -378,7 +371,7 @@ const shellStates = (scheme: Scheme): StoryObj => ({
     const isDark = scheme === 'dark';
     const { style } = document.body;
     const properties = [
-      '--shell-fg', '--shell-muted', '--fn-fg-light', '--fn-fg-lightest', '--p700', '--cloud-base',
+      '--p700', '--cloud-base',
       '--n500', '--n500-rgb', '--fn-bg',
     ];
     const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
@@ -386,12 +379,8 @@ const shellStates = (scheme: Scheme): StoryObj => ({
 
     try {
       const color = (value: string) => computedPaint('color', value);
-      const shellText = sample.getByTestId('shell-text');
-      const muted = sample.getByTestId('shell-muted');
       const chip = sample.getByTestId('accent-chip');
       const badge = sample.getByText('Idle').closest('[data-slot="status-badge"]')!;
-      await expect(getComputedStyle(shellText).color).toBe(color(isDark ? '#b9c5d8' : '#506586'));
-      await expect(getComputedStyle(muted).color).toBe(color(isDark ? '#b9c5d8' : '#869cc0'));
       await expect(getComputedStyle(chip).color).toBe(color(isDark ? '#6db3ff' : '#00495d'));
       await expect(getComputedStyle(page).backgroundColor).toBe(
         computedPaint('backgroundColor', isDark ? '#090d17' : '#f5fcff'),
@@ -402,12 +391,8 @@ const shellStates = (scheme: Scheme): StoryObj => ({
       );
       await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill(isDark ? '#b9c5d8' : '#506586'));
 
-      style.setProperty('--shell-fg', '#123456');
-      style.setProperty('--fn-fg-lightest', '#556677');
       style.setProperty('--p700', '#445566');
       style.setProperty('--n500', '#667788');
-      await expect(getComputedStyle(shellText).color).toBe(color('#123456'));
-      await expect(getComputedStyle(muted).color).toBe(color('#556677'));
       await expect(getComputedStyle(chip).color).toBe(color('#445566'));
       await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill('#667788'));
       style.setProperty('--n500-rgb', '220, 10, 20');

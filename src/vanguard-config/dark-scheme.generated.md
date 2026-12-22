@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (79)
+## Pairs (78)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -52,7 +52,6 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.loaderOverlayColor` | `--dl-loader-overlay-color` | `#ffffff` | `#18212f` | light-dark() |
 | `dl.skeletonHighlight` | `--dl-skeleton-highlight` | `#ffffff` | `#b9c5d8` | light-dark() |
 | `dl.ringGapFallback` | `--dl-ring-gap-fallback` | `#ffffff` | `#f6f9fc` | light-dark() |
-| `dl.shellMutedFallback` | `--dl-shell-muted-fallback` | `#869cc0` | `#b9c5d8` | light-dark() |
 | `dl.cloudBaseFallback` | `--dl-cloud-base-fallback` | `#f5fcff` | `#090d17` | light-dark() |
 | `modal.fullscreenFill` | `--vgk-modal-fullscreen-fill` | `#ffffff` | `#18212f` | light-dark() |
 | `modal.headerTitleInk` | `--vgk-modal-header-title-ink` | `#263349` | `#f6f9fc` | light-dark() |
@@ -124,7 +123,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `radioButton.checkedInk` | classic radio colour, one value in both schemes; only default-look rules read the knob |
 | `radioButton.checkedHoverInk` | classic radio colour, one value in both schemes; only default-look rules read the knob |
 
-## Host readers (11)
+## Host readers (10)
 
 | Knob | Read by |
 | --- | --- |
@@ -138,7 +137,6 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.scoreGoodFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill. |
 | `dl.scoreExcellent` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill. |
 | `dl.scoreExcellentFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill. |
-| `dl.shellMutedFallback` | rc-webapp html/react/src/components/layout/SideBar/SideBarCollapseControl/SideBarCollapseControl.module.scss:14 reads --dl-shell-muted, which uses this role as its Vanguard fallback. |
 
 ## Fixed by design: Sass rows (0)
 

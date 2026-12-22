@@ -73,7 +73,6 @@ export type VanguardKnobId =
   | 'dl.hiOnFallback'
   | 'dl.hiOn'
   | 'dl.hiSoftFallback'
-  | 'dl.hiSoft'
   | 'dl.hiStrongFallback'
   | 'dl.hiStrong'
   | 'dl.warnFg'
@@ -112,7 +111,6 @@ export type VanguardKnobId =
   | 'dl.scoreExcellent'
   | 'dl.scoreExcellentFgFallback'
   | 'dl.scoreExcellentFg'
-  | 'dl.data'
   | 'dl.dataAlt'
   | 'dl.dataAltRgb'
   | 'dl.dataThirdFallback'
@@ -130,7 +128,6 @@ export type VanguardKnobId =
   | 'dl.overlayColor'
   | 'dl.veil'
   | 'dl.loaderOverlayColor'
-  | 'dl.loaderVeil'
   | 'dl.skeletonHighlight'
   | 'dl.shDark'
   | 'dl.ringGapFallback'
@@ -149,17 +146,8 @@ export type VanguardKnobId =
   | 'dl.rXl'
   | 'dl.r2xl'
   | 'dl.rPill'
-  | 'dl.shellFg'
-  | 'dl.shellMutedFallback'
-  | 'dl.shellMuted'
-  | 'dl.shellSelectedBg'
-  | 'dl.shellSelectedFg'
-  | 'dl.shellSelectedBar'
-  | 'dl.shellSelectedRing'
-  | 'dl.shellItemRadius'
   | 'dl.adoStrong'
   | 'dl.cloudBaseFallback'
-  | 'dl.cloudBase'
   | 'dl.controlFill'
   | 'dl.controlFillHov'
   | 'dl.controlShadow'
@@ -890,7 +878,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.hiOnFallback': '--dl-hi-on-fallback',
   'dl.hiOn': '--dl-hi-on',
   'dl.hiSoftFallback': '--dl-hi-soft-fallback',
-  'dl.hiSoft': '--dl-hi-soft',
   'dl.hiStrongFallback': '--dl-hi-strong-fallback',
   'dl.hiStrong': '--dl-hi-strong',
   'dl.warnFg': '--dl-warn-fg',
@@ -929,7 +916,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.scoreExcellent': '--dl-score-excellent',
   'dl.scoreExcellentFgFallback': '--dl-score-excellent-fg-fallback',
   'dl.scoreExcellentFg': '--dl-score-excellent-fg',
-  'dl.data': '--dl-data',
   'dl.dataAlt': '--dl-data-alt',
   'dl.dataAltRgb': '--dl-data-alt-rgb',
   'dl.dataThirdFallback': '--dl-data-third-fallback',
@@ -947,7 +933,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.overlayColor': '--dl-overlay-color',
   'dl.veil': '--dl-veil',
   'dl.loaderOverlayColor': '--dl-loader-overlay-color',
-  'dl.loaderVeil': '--dl-loader-veil',
   'dl.skeletonHighlight': '--dl-skeleton-highlight',
   'dl.shDark': '--dl-sh-dark',
   'dl.ringGapFallback': '--dl-ring-gap-fallback',
@@ -966,17 +951,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.rXl': '--dl-r-xl',
   'dl.r2xl': '--dl-r-2xl',
   'dl.rPill': '--dl-r-pill',
-  'dl.shellFg': '--dl-shell-fg',
-  'dl.shellMutedFallback': '--dl-shell-muted-fallback',
-  'dl.shellMuted': '--dl-shell-muted',
-  'dl.shellSelectedBg': '--dl-shell-selected-bg',
-  'dl.shellSelectedFg': '--dl-shell-selected-fg',
-  'dl.shellSelectedBar': '--dl-shell-selected-bar',
-  'dl.shellSelectedRing': '--dl-shell-selected-ring',
-  'dl.shellItemRadius': '--dl-shell-item-radius',
   'dl.adoStrong': '--dl-ado-strong',
   'dl.cloudBaseFallback': '--dl-cloud-base-fallback',
-  'dl.cloudBase': '--dl-cloud-base',
   'dl.controlFill': '--dl-control-fill',
   'dl.controlFillHov': '--dl-control-fill-hov',
   'dl.controlShadow': '--dl-control-shadow',

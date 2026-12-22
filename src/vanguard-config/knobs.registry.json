@@ -1079,19 +1079,6 @@
       }
     },
     {
-      "id": "dl.hiSoft",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-hi-soft",
-      "classic": "unset",
-      "designLanguage": "var(--agent-accent-light, var(--dl-hi-soft-fallback))",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-soft:"
-      }
-    },
-    {
       "id": "dl.hiStrongFallback",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -1634,19 +1621,6 @@
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill."
     },
     {
-      "id": "dl.data",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-data",
-      "classic": "unset",
-      "designLanguage": "var(--dl-accent)",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data:"
-      }
-    },
-    {
       "id": "dl.dataAlt",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -1905,20 +1879,6 @@
       "defaultDark": "oklch(0.145 0 0)"
     },
     {
-      "id": "dl.loaderVeil",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-loader-veil",
-      "classic": "unset",
-      "designLanguage": "color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent)",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-loader-veil:"
-      },
-      "default": "color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent)"
-    },
-    {
       "id": "dl.skeletonHighlight",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -2174,112 +2134,6 @@
       }
     },
     {
-      "id": "dl.shellFg",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-fg",
-      "classic": "unset",
-      "designLanguage": "var(--shell-fg, var(--fn-fg-light, var(--dl-fg-muted)))",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-fg:"
-      }
-    },
-    {
-      "id": "dl.shellMutedFallback",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-muted-fallback",
-      "classic": "unset",
-      "designLanguage": "#869cc0",
-      "dark": "#b9c5d8",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-muted-fallback:"
-      },
-      "hostReaders": "rc-webapp html/react/src/components/layout/SideBar/SideBarCollapseControl/SideBarCollapseControl.module.scss:14 reads --dl-shell-muted, which uses this role as its Vanguard fallback."
-    },
-    {
-      "id": "dl.shellMuted",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-muted",
-      "classic": "unset",
-      "designLanguage": "var(--shell-muted, var(--fn-fg-lightest, var(--dl-shell-muted-fallback)))",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-muted:"
-      }
-    },
-    {
-      "id": "dl.shellSelectedBg",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-selected-bg",
-      "classic": "unset",
-      "designLanguage": "var(--shell-selected-bg, var(--dl-selected))",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-selected-bg:"
-      }
-    },
-    {
-      "id": "dl.shellSelectedFg",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-selected-fg",
-      "classic": "unset",
-      "designLanguage": "var(--shell-selected-fg, var(--dl-selected-fg))",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-selected-fg:"
-      }
-    },
-    {
-      "id": "dl.shellSelectedBar",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-selected-bar",
-      "classic": "unset",
-      "designLanguage": "var(--shell-selected-bar, transparent)",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-selected-bar:"
-      }
-    },
-    {
-      "id": "dl.shellSelectedRing",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-selected-ring",
-      "classic": "unset",
-      "designLanguage": "var(--shell-selected-ring, transparent)",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-selected-ring:"
-      }
-    },
-    {
-      "id": "dl.shellItemRadius",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-shell-item-radius",
-      "classic": "unset",
-      "designLanguage": "var(--shell-item-radius, 12px)",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shell-item-radius:"
-      }
-    },
-    {
       "id": "dl.adoStrong",
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
@@ -2305,19 +2159,6 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-cloud-base-fallback:"
-      }
-    },
-    {
-      "id": "dl.cloudBase",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--dl-cloud-base",
-      "classic": "unset",
-      "designLanguage": "var(--cloud-base, var(--dl-cloud-base-fallback))",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-cloud-base:"
       }
     },
     {

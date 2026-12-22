@@ -831,5 +831,18 @@
     "trendDelta.radius",
     "verificationCodeInput.layout"
   ],
-  "removed": {}
+  "removed": {
+    "dl.cloudBase": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.data": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.hiSoft": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellItemRadius": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellSelectedBar": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellSelectedBg": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellSelectedFg": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellSelectedRing": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.loaderVeil": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellFg": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellMuted": "deleted: never read; owner D-TASK-1, 2026-12-22",
+    "dl.shellMutedFallback": "deleted: never read; owner D-TASK-1, 2026-12-22"
+  }
 }

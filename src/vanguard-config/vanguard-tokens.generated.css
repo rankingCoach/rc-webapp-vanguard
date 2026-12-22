@@ -36,7 +36,6 @@
     --dl-hi-on-fallback: light-dark(#2b1d00, #090d17);
     --dl-hi-on: var(--agent-accent-text, var(--dl-hi-on-fallback));
     --dl-hi-soft-fallback: light-dark(#fff1cc, #464438);
-    --dl-hi-soft: var(--agent-accent-light, var(--dl-hi-soft-fallback));
     --dl-hi-strong-fallback: light-dark(#8c6500, #ffe7ab);
     --dl-hi-strong: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
     --dl-warn-fg: light-dark(#9a5806, #ef8700);
@@ -75,7 +74,6 @@
     --dl-score-excellent: var(--score-excellent, var(--dl-score-excellent-fallback));
     --dl-score-excellent-fg-fallback: light-dark(#137a2a, #36c34f);
     --dl-score-excellent-fg: var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback));
-    --dl-data: var(--dl-accent);
     --dl-data-alt: light-dark(#7b4fd6, #93a1ff);
     --dl-data-alt-rgb: 123, 79, 214;
     --dl-data-third-fallback: light-dark(#00ace7, #34dfdf);
@@ -93,7 +91,6 @@
     --dl-overlay-color: light-dark(#263349, #090d17);
     --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 38%, transparent);
     --dl-loader-overlay-color: light-dark(#ffffff, #18212f);
-    --dl-loader-veil: color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent);
     --dl-skeleton-highlight: light-dark(#ffffff, #b9c5d8);
     --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent);
@@ -109,17 +106,8 @@
     --dl-r-xl: 1.25rem;
     --dl-r-2xl: 1.5rem;
     --dl-r-pill: 999px;
-    --dl-shell-fg: var(--shell-fg, var(--fn-fg-light, var(--dl-fg-muted)));
-    --dl-shell-muted-fallback: light-dark(#869cc0, #b9c5d8);
-    --dl-shell-muted: var(--shell-muted, var(--fn-fg-lightest, var(--dl-shell-muted-fallback)));
-    --dl-shell-selected-bg: var(--shell-selected-bg, var(--dl-selected));
-    --dl-shell-selected-fg: var(--shell-selected-fg, var(--dl-selected-fg));
-    --dl-shell-selected-bar: var(--shell-selected-bar, transparent);
-    --dl-shell-selected-ring: var(--shell-selected-ring, transparent);
-    --dl-shell-item-radius: var(--shell-item-radius, 12px);
     --dl-ado-strong: var(--agent-face-gradient-start, #00495d);
     --dl-cloud-base-fallback: light-dark(#f5fcff, #090d17);
-    --dl-cloud-base: var(--cloud-base, var(--dl-cloud-base-fallback));
     --dl-control-fill: var(--dl-glass);
     --dl-control-fill-hov: var(--dl-glass-hov);
     --dl-control-shadow: var(--dl-sh-ctl);
@@ -294,7 +282,6 @@
     --dl-overlay-color: oklch(0 0 0);
     --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 50%, transparent);
     --dl-loader-overlay-color: light-dark(oklch(0 0 0), oklch(0.145 0 0));
-    --dl-loader-veil: color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent);
     --dl-ring-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
     --dl-accent-on: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
     --dl-tint-on: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
