@@ -1,7 +1,15 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { ActionBar } from "./ActionBar";
 import { Story } from "./stories/_ActionBar.default";
-import { DesignLanguageDesktop as _DesignLanguageDesktop, DesignLanguagePhone as _DesignLanguagePhone } from "./stories/DesignLanguage.story";
+import {
+  ClassicDesktop as _ClassicDesktop,
+  ClassicDesktopDark as _ClassicDesktopDark,
+  ClassicPhone as _ClassicPhone,
+  ClassicPhoneWithoutTitle as _ClassicPhoneWithoutTitle,
+  DefaultLook as _DefaultLook,
+  DesignLanguageDesktop as _DesignLanguageDesktop,
+  DesignLanguagePhone as _DesignLanguagePhone,
+} from "./stories/DesignLanguage.story";
 import { Default as _Default } from "./stories/Default.story";
 import { MessageTemplate as _MessageTemplate } from "./stories/MessageTemplate.story";
 import { FooterTemplate as _FooterTemplate } from "./stories/FooterTemplate.story";
@@ -30,6 +38,11 @@ export const FooterMultipleButtons: Story = { ..._FooterMultipleButtons };
 export const FooterButtonHeights: Story = { ..._FooterButtonHeights };
 export const ServiceUseCase: Story = { ..._ServiceUseCase };
 
+export const ClassicDesktop: Story = { ..._ClassicDesktop };
+export const ClassicDesktopDark: Story = { ..._ClassicDesktopDark };
+export const ClassicPhone: Story = { ..._ClassicPhone };
+export const ClassicPhoneWithoutTitle: Story = { ..._ClassicPhoneWithoutTitle };
+export const DefaultLook: Story = { ..._DefaultLook };
 export const DesignLanguageDesktop: Story = { ..._DesignLanguageDesktop };
 export const DesignLanguagePhone: Story = { ..._DesignLanguagePhone };
 

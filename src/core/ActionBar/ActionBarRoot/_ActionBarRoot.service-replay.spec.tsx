@@ -44,7 +44,7 @@ it('replays a footer published while detached and still handles hide on the next
     expect(second).not.toBe(first);
     await waitFor(() => {
       expect(canvas.getByRole('button', { name })).toBeVisible();
-      expect(second?.style.transform).toBe('translateY(0)');
+      expect(second?.getAttribute('data-open')).toBe('');
     });
     expect(events[channel]).toBe(footerSubject);
     expect(footerSubject?.observers).toHaveLength(1);
@@ -54,7 +54,7 @@ it('replays a footer published while detached and still handles hide on the next
     });
     await waitFor(() => {
       expect(canvas.queryByRole('button', { name })).toBeNull();
-      expect(second?.style.transform).toBe('translateY(100%)');
+      expect(second?.hasAttribute('data-open')).toBe(false);
     });
     view.rerender(fixture());
     expect(second?.isConnected).toBe(false);

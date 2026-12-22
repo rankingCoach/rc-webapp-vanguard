@@ -63,6 +63,13 @@ All notable changes to this project will be documented in this file. See [standa
   `borderRadius` you pass stay. The fill stays the theme's grey `--fn-bg-hov-n-gl` in classic and under
   `data-design-language=""`, with no shadow. Without a theme it is the same grey instead of transparent. The default look is
   unchanged.
+* **ActionBar:** the classic look now has the design-language bar: it floats 24px above the bottom edge (16px on phones),
+  at most 880px wide with 24px corners and a pop shadow, centred on `.react-container`, or on the column in
+  `--dl-content-left` / `--dl-content-width` when the layout publishes one. The message has a 20px icon without a disc,
+  a 14px / 600 title, a 13px description and a 40px button; on phones a description under a title is for screen readers
+  only and the button is full width. The bar fills with `--fn-bg-surface` instead of `--fn-bg`, and the page's bottom margin also clears
+  the gap under the bar. Under `data-design-language=""` it no longer covers a menu beside the page. The default look is
+  unchanged.
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.

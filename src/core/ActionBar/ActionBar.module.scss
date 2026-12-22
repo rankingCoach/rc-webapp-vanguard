@@ -1,49 +1,42 @@
-@import '@styles/color-functions';
-@import 'src/styles/spacings';
-@import 'src/styles/media-mixins';
 @import '@styles/design-language';
 
+// The accepted design-language bar (review point "Page-bottom action bar") in every look: it floats above the bottom edge,
+// centred on the page's content column, and moves fully out while closed.
 .container {
   z-index: 9;
   position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-
-  background: var(--fn-bg);
-  box-shadow: 0px -8px 24px rc_transparent(--fn-shadow, 0.08), 0px -4px 8px rc_transparent(--fn-shadow, 0.05), 0px -2px 2px rc_transparent(--fn-shadow, 0.03);
-  padding: 16px 24px;
-  border-radius: 8px 8px 0 0;
-
-  transform: translateY(100%); // hidden outside of the screen by default
   transition: transform 500ms ease-in-out;
 }
 
-// CustomerLayout publishes live column measurements on the document element.
-// These defaults let an ActionBar outside that layout use the entire viewport.
+// The default look's bar, outside a layout that publishes the content column, uses the entire viewport.
 @layer vanguard.defaults {
-  :global(:where(html):has(> body[data-design-language])) {
+  :global(:where(html):has(> body[data-design-language='default'])) {
     --dl-content-left: 0px;
     --dl-content-width: 100vw;
   }
 }
 
 .container {
-  @include design-language {
-    --vanguard-action-bar-inset: var(--vgk-action-bar-bottom-inset, 0px);
+  @include every-look {
+    @include every-look-values(vanguard-action-bar);
+    // CustomerLayout publishes live column measurements on the document element. Without them the bar follows the
+    // .react-container that ActionBar.tsx measures, so it never covers a menu beside it.
+    --vanguard-action-bar-column-left: var(--dl-content-left, var(--vanguard-action-bar-page-left, 0px));
+    --vanguard-action-bar-column-width: var(--dl-content-width, var(--vanguard-action-bar-page-width, 100vw));
+    --vanguard-action-bar-inset: var(--vgk-action-bar-bottom-inset, 24px);
     --dl-action-bar-width: min(
-      var(--vgk-action-bar-max-width, 100vw),
-      calc(var(--dl-content-width) - 2 * var(--vgk-action-bar-gutter, 0px))
+      var(--vgk-action-bar-max-width, 880px),
+      calc(var(--vanguard-action-bar-column-width) - 2 * var(--vgk-action-bar-gutter, 16px))
     );
     bottom: var(--vanguard-action-bar-inset);
-    left: calc(var(--dl-content-left) + (var(--dl-content-width) - var(--dl-action-bar-width)) / 2);
+    left: calc(var(--vanguard-action-bar-column-left) + (var(--vanguard-action-bar-column-width) - var(--dl-action-bar-width)) / 2);
     width: var(--dl-action-bar-width);
     box-sizing: border-box;
-    padding: var(--vgk-action-bar-padding, 16px 24px);
-    border-radius: var(--vgk-action-bar-radius, 8px 8px 0 0);
+    padding: var(--vgk-action-bar-padding, 14px 16px 14px 20px);
+    border-radius: var(--vgk-action-bar-radius, 24px);
     border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-action-bar-border-color, currentColor);
-    background: var(--fn-bg-surface, var(--vgk-action-bar-fill, #ffffff));
-    box-shadow: var(--vgk-action-bar-shadow, none);
+    background: var(--fn-bg-surface, var(--vgk-action-bar-fill, light-dark(#ffffff, #18212f)));
+    box-shadow: var(--vgk-action-bar-shadow, var(--vanguard-action-bar-panel-shadow));
     transform: translateY(0);
 
     &:not([data-open]) {
@@ -51,13 +44,12 @@
     }
 
     @media (max-width: 767px) {
-      --vanguard-action-bar-inset: var(--vgk-action-bar-phone-inset, 0px);
+      --vanguard-action-bar-inset: var(--vgk-action-bar-phone-inset, 16px);
       --dl-action-bar-width: calc(100vw - 2 * var(--vanguard-action-bar-inset));
       left: var(--vanguard-action-bar-inset);
     }
   }
 }
-
 
 body[data-design-language]:where([data-design-language='default']) .container {
   color: var(--fn-fg, var(--dl-fg));

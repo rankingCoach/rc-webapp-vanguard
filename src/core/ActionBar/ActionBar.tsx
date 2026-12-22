@@ -1,5 +1,5 @@
 import { dataFlag } from '@helpers/data-attributes';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { calculateMarginForReactContainer } from '@vanguard/ActionBar/ActionBar.helpers';
 import { ActionBarTemplateType } from '@vanguard/ActionBar/ActionBarRoot/ActionBarRoot';
 import { ActionBarFooter } from '@vanguard/ActionBar/ActionBarTemplates/ActionBarFooter/ActionBarFooter';
@@ -36,7 +36,7 @@ export type ActionBarProps = {
 
 export const ActionBar = (props: ActionBarProps) => {
   const { show, templateProps } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
+  const isDefaultLook = useIsDefaultVanguardLook();
   const actionBarRef = useRef<HTMLDivElement | null>(null);
 
   /**
@@ -52,8 +52,11 @@ export const ActionBar = (props: ActionBarProps) => {
     if (reactContainer !== undefined) {
       setPageDOMRect(reactContainer.getBoundingClientRect());
 
-      const actionBarHeight = actionBarRef?.current?.clientHeight ?? 0;
-      reactContainer.style.marginBottom = calculateMarginForReactContainer(actionBarHeight);
+      const actionBar = actionBarRef.current;
+      const actionBarHeight = actionBar?.clientHeight ?? 0;
+      // The bar floats above the bottom edge, so the end of the page has to clear that gap too
+      const gap = actionBar && !isDefaultLook ? parseFloat(getComputedStyle(actionBar).bottom) || 0 : 0;
+      reactContainer.style.marginBottom = calculateMarginForReactContainer(actionBarHeight && actionBarHeight + gap);
     } else {
       console.error('ERROR | ActionBar | React container not found on the page');
     }
@@ -63,17 +66,21 @@ export const ActionBar = (props: ActionBarProps) => {
     updateSize();
     window.addEventListener('resize', updateSize);
     return () => window.removeEventListener('resize', updateSize);
-  }, []);
+  }, [isDefaultLook]);
 
   useEffect(() => {
     if (show && actionBarRef && actionBarRef.current) {
       updateSize();
     }
-  }, [actionBarRef, designLanguage, show]);
+  }, [actionBarRef, isDefaultLook, show]);
 
-  const getPositionStyles = (): React.CSSProperties => {
-    return { left: pageDOMRect?.left, width: pageDOMRect?.width };
-  };
+  // The content column the bar is centred on, unless the layout publishes its own (see ActionBar.module.scss)
+  const pageColumn = pageDOMRect
+    ? ({
+        '--vanguard-action-bar-page-left': `${pageDOMRect.left}px`,
+        '--vanguard-action-bar-page-width': `${pageDOMRect.width}px`,
+      } as React.CSSProperties)
+    : undefined;
 
   /**
    * Get Children
@@ -91,10 +98,7 @@ export const ActionBar = (props: ActionBarProps) => {
       innerRef={actionBarRef}
       testId={'ActionBar_Container'}
       className={styles.container}
-      style={designLanguage ? undefined : {
-        transform: show ? 'translateY(0)' : 'translateY(100%)',
-        ...getPositionStyles(),
-      }}
+      style={pageColumn}
     >
       {<Children />}
     </ComponentContainer>

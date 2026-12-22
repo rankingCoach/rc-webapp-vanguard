@@ -7,7 +7,7 @@ unchanged and is not part of this engine.
 
 The modal family, the drawers, the progress bar, the status badge and the chip are the exceptions to
 "classic = Vanguard 4": `Modal`, its header, body and footer, the confirm, accept, success and error dialogs, `Drawer`,
-`TextEditDrawer`, `ProgressBar`, `StatusBadge` and `Chip` carry the accepted design-language styling in classic too.
+`TextEditDrawer`, `ProgressBar`, `StatusBadge`, `Chip` and `ActionBar` carry the accepted design-language styling in classic too.
 Their knobs have that value as `classic`, and their rules use the `every-look` mixin
 (`src/styles/_design-language.scss`). The solid red confirm button and the ring loading dialog are the default look's only.
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per

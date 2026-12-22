@@ -1,38 +1,17 @@
-@import 'src/styles/spacings';
-@import 'src/styles/media-mixins';
 @import '@styles/design-language';
 
-.container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 45px;
-
-  @include media('<tablet') {
-    text-align: center;
-    flex-direction: column;
-    gap: 16px;
-  }
-}
-
+// The accepted design-language message (review point "Page-bottom action bar") in every look.
+.container,
 .infoBox {
   display: flex;
-  gap: 8px;
-
-  @include media('<tablet') {
-    text-align: center;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-  }
 }
 
 .container {
-  @include design-language {
+  @include every-look {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: var(--vgk-action-bar-message-gap, 45px);
+    gap: var(--vgk-action-bar-message-gap, 16px);
     text-align: left;
 
     > span:has(> [data-slot="button"]) {
@@ -40,17 +19,17 @@
     }
 
     [data-slot="button"] {
-      --padding-y: var(--vgk-action-bar-button-padding-y, 1rem);
-      --padding-x: var(--vgk-action-bar-button-padding-x, 1.25rem);
-      --text-size: var(--vgk-action-bar-button-label-size, 1rem);
+      --padding-y: var(--vgk-action-bar-button-padding-y, 0.75rem);
+      --padding-x: var(--vgk-action-bar-button-padding-x, 1rem);
+      --text-size: var(--vgk-action-bar-button-label-size, 0.875rem);
       --border-radius: var(--buttons-border-radius, var(--vgk-action-bar-button-radius, 4px));
-      min-height: var(--vgk-action-bar-button-height, 0px);
+      min-height: var(--vgk-action-bar-button-height, 40px);
     }
 
     @media (max-width: 767px) {
       flex-direction: column;
       align-items: stretch;
-      gap: var(--vgk-action-bar-phone-message-gap, 16px);
+      gap: var(--vgk-action-bar-phone-message-gap, 12px);
 
       > span:has(> [data-slot="button"]),
       [data-slot="button"] {
@@ -58,43 +37,61 @@
       }
 
       [data-slot="button"] {
-        --padding-y: var(--vgk-action-bar-phone-button-padding-y, 0.75rem);
-        min-height: var(--vgk-action-bar-phone-button-height, 0px);
+        --padding-y: var(--vgk-action-bar-phone-button-padding-y, 1rem);
+        min-height: var(--vgk-action-bar-phone-button-height, 48px);
       }
     }
   }
 }
 
 .infoBox {
-  @include design-language {
+  @include every-look {
     flex-direction: row;
     align-items: flex-start;
     justify-content: flex-start;
-    gap: var(--vgk-action-bar-icon-gap, 8px);
+    gap: var(--vgk-action-bar-icon-gap, 12px);
     text-align: left;
 
     [data-slot="icon"] svg {
-      width: var(--vgk-action-bar-icon-size, 16px);
-      height: var(--vgk-action-bar-icon-size, 16px);
+      width: var(--vgk-action-bar-icon-size, 20px);
+      height: var(--vgk-action-bar-icon-size, 20px);
     }
 
     > :last-child > [data-slot="text"] {
-      --vanguard-action-bar-title-weight: var(--vgk-action-bar-title-weight, 500);
-      font-size: var(--vgk-action-bar-title-size, 16px);
-      line-height: var(--vgk-action-bar-title-line-height, 28px);
-      color: var(--fn-fg, var(--dl-fg));
+      --vanguard-action-bar-title-weight: var(--vgk-action-bar-title-weight, 600);
+      font-size: var(--vgk-action-bar-title-size, 14px);
+      line-height: var(--vgk-action-bar-title-line-height, 21px);
+      color: var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)));
     }
 
     .description [data-slot="text"] {
-      font-size: var(--vgk-action-bar-description-size, 14px);
-      line-height: var(--vgk-action-bar-description-line-height, 24px);
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      font-size: var(--vgk-action-bar-description-size, 13px);
+      line-height: var(--vgk-action-bar-description-line-height, 19px);
+      color: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
     }
 
     @media (max-width: 767px) {
       align-items: center;
 
-      .description {
+      // Only for screen readers, unless there is no title: then it is the whole message
+      .description:not(:first-child) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+// The default look hides the description on phones also without a title.
+.infoBox {
+  @include default-look {
+    @media (max-width: 767px) {
+      .description:first-child {
         position: absolute;
         width: 1px;
         height: 1px;

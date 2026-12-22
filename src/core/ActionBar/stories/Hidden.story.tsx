@@ -1,5 +1,5 @@
 import React from "react";
-import { within, expect } from "storybook/test";
+import { within, expect, waitFor } from "storybook/test";
 import { Story, selectors } from "./_ActionBar.default";
 
 export const Hidden: Story = {
@@ -15,7 +15,8 @@ export const Hidden: Story = {
     const canvas = within(canvasElement);
     const container = canvas.getByTestId(selectors.container);
     await expect(container).toBeInTheDocument();
-    // Check if the component has the hidden transform style
-    await expect(container.style.transform).toBe("translateY(100%)");
+    await expect(container).not.toHaveAttribute("data-open");
+    // The whole bar, with the gap under it, is below the bottom edge of the window
+    await waitFor(() => expect(container.getBoundingClientRect().top).toBeGreaterThanOrEqual(innerHeight - 0.1));
   },
 };

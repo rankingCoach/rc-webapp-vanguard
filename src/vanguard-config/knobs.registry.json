@@ -6641,7 +6641,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-bottom-inset",
-      "classic": "0px",
+      "classic": "24px",
       "designLanguage": "24px",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
@@ -6653,7 +6653,7 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-action-bar-max-width",
-      "classic": "100vw",
+      "classic": "880px",
       "designLanguage": "880px",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
@@ -6665,7 +6665,7 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-action-bar-gutter",
-      "classic": "0px",
+      "classic": "16px",
       "designLanguage": "16px",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
@@ -6676,7 +6676,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-padding",
-      "classic": "16px 24px",
+      "classic": "14px 16px 14px 20px",
       "designLanguage": "14px 16px 14px 20px",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
@@ -6687,7 +6687,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-radius",
-      "classic": "8px 8px 0 0",
+      "classic": "24px",
       "designLanguage": "var(--dl-r-2xl)",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
@@ -6700,7 +6700,7 @@
       "standaloneReason": "failed-unclassified",
       "kind": "token",
       "var": "--vgk-action-bar-fill",
-      "classic": "#ffffff",
+      "classic": "light-dark(#ffffff, #18212f)",
       "designLanguage": "#ffffff",
       "dark": "#18212f",
       "source": {
@@ -6714,20 +6714,12 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-shadow",
-      "classic": "none",
+      "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
       "designLanguage": "var(--dl-sh-pop)",
       "source": {
-        "file": "src/core/ActionBar/ActionBar.module.scss"
+        "file": "src/core/ActionBar/ActionBar.module.scss",
+        "classicFallback": "var(--vanguard-action-bar-panel-shadow)"
       },
-      "overridesTheme": [
-        {
-          "var": "--fn-shadow",
-          "file": "src/core/ActionBar/ActionBar.module.scss",
-          "selector": "body[data-design-language] .container",
-          "property": "box-shadow",
-          "restore": "0px -8px 24px color-mix(in srgb, var(--fn-shadow) 8%, transparent), 0px -4px 8px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px -2px 2px color-mix(in srgb, var(--fn-shadow) 3%, transparent)"
-        }
-      ],
       "default": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
@@ -6786,7 +6778,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-phone-inset",
-      "classic": "0px",
+      "classic": "16px",
       "designLanguage": "16px",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
@@ -6797,7 +6789,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-message-gap",
-      "classic": "45px",
+      "classic": "16px",
       "designLanguage": "16px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6809,7 +6801,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-button-padding-y",
-      "classic": "1rem",
+      "classic": "0.75rem",
       "designLanguage": "0.75rem",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6822,7 +6814,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-button-padding-x",
-      "classic": "1.25rem",
+      "classic": "1rem",
       "designLanguage": "1rem",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6834,7 +6826,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-button-label-size",
-      "classic": "1rem",
+      "classic": "0.875rem",
       "designLanguage": "0.875rem",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6846,18 +6838,19 @@
       "kind": "token",
       "var": "--vgk-action-bar-button-radius",
       "classic": "4px",
-      "designLanguage": "var(--dl-ctl-radius)",
+      "designLanguage": "4px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "default": "var(--dl-ctl-radius)"
     },
     {
       "id": "actionBar.buttonHeight",
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-button-height",
-      "classic": "0px",
+      "classic": "40px",
       "designLanguage": "40px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6870,7 +6863,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-phone-message-gap",
-      "classic": "16px",
+      "classic": "12px",
       "designLanguage": "12px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6882,7 +6875,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-phone-button-padding-y",
-      "classic": "0.75rem",
+      "classic": "1rem",
       "designLanguage": "1rem",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6894,7 +6887,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-phone-button-height",
-      "classic": "0px",
+      "classic": "48px",
       "designLanguage": "48px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6905,7 +6898,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-icon-gap",
-      "classic": "8px",
+      "classic": "12px",
       "designLanguage": "12px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6918,7 +6911,7 @@
       "standaloneNote": "Multiple classic sizes.",
       "kind": "token",
       "var": "--vgk-action-bar-icon-size",
-      "classic": "16px",
+      "classic": "20px",
       "designLanguage": "20px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6930,7 +6923,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-title-weight",
-      "classic": "500",
+      "classic": "600",
       "designLanguage": "600",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6943,7 +6936,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-title-size",
-      "classic": "16px",
+      "classic": "14px",
       "designLanguage": "14px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6955,7 +6948,7 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-action-bar-title-line-height",
-      "classic": "28px",
+      "classic": "21px",
       "designLanguage": "21px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6966,7 +6959,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-description-size",
-      "classic": "14px",
+      "classic": "13px",
       "designLanguage": "13px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
@@ -6977,7 +6970,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-action-bar-description-line-height",
-      "classic": "24px",
+      "classic": "19px",
       "designLanguage": "19px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"

@@ -77,14 +77,8 @@
   "button.linkInk": {
     "color": "currentColor"
   },
-  "actionBar.shadow": {
-    "box-shadow": "none"
-  },
   "actionCard.shadow": {
     "box-shadow": "none"
-  },
-  "actionBar.buttonHeight": {
-    "min-height": "0px"
   },
   "loadingModal.bodyAlign": {
     "text-align": "start"

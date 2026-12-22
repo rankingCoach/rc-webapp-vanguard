@@ -1,4 +1,3 @@
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -25,20 +24,20 @@ export type ActionBarMessageProps = {
  */
 export const ActionBarMessage = (props: ActionBarMessageProps) => {
   const { type, title, description, button } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
-  const titleStyle = designLanguage
-    ? { style: { display: 'block', fontWeight: 'var(--vanguard-action-bar-title-weight, 500)' } }
-    : {};
   return (
     <ComponentContainer data-slot={'action-bar-message'} testId={'ActionBarMessage_Container'} className={styles.container}>
       <div data-slot={'action-bar-message-info'} className={styles.infoBox}>
         <div>
-          <ActionBarMessageIcon type={type} hasCircle={!designLanguage} />
+          <ActionBarMessageIcon type={type} />
         </div>
 
         <div>
           <Render if={!!title}>
-            <Text type={TextTypes.text} fontWeight={FontWeights.medium} {...titleStyle}>
+            <Text
+              type={TextTypes.text}
+              fontWeight={FontWeights.medium}
+              style={{ display: 'block', fontWeight: 'var(--vanguard-action-bar-title-weight, 600)' }}
+            >
               {title}
             </Text>
           </Render>
@@ -68,11 +67,10 @@ export const ActionBarMessage = (props: ActionBarMessageProps) => {
 /**
  * Icon Component
  */
-const ActionBarMessageIcon = ({ type, hasCircle }: Pick<ActionBarMessageProps, 'type'> & { hasCircle: boolean }) => {
-
+const ActionBarMessageIcon = ({ type }: Pick<ActionBarMessageProps, 'type'>) => {
   if (type === 'info') {
     return (
-      <Icon type={IconSize.small} hasCircle={hasCircle} fillColor={'--p100'} color={'--p500'}>
+      <Icon type={IconSize.small} hasCircle={false} color={'--p500'}>
         {IconNames.info}
       </Icon>
     );
@@ -80,7 +78,7 @@ const ActionBarMessageIcon = ({ type, hasCircle }: Pick<ActionBarMessageProps, '
 
   if (type === 'success') {
     return (
-      <Icon type={IconSize.small} hasCircle={hasCircle} fillColor={'--s100'} color={'--s500'}>
+      <Icon type={IconSize.small} hasCircle={false} color={'--s500'}>
         {IconNames.check}
       </Icon>
     );
@@ -88,7 +86,7 @@ const ActionBarMessageIcon = ({ type, hasCircle }: Pick<ActionBarMessageProps, '
 
   if (type === 'warning') {
     return (
-      <Icon type={IconSize.large} hasCircle={false} fillColor={'--w100'} color={'--w500'}>
+      <Icon type={IconSize.large} hasCircle={false} color={'--w500'}>
         {IconNames.warning}
       </Icon>
     );
@@ -96,7 +94,7 @@ const ActionBarMessageIcon = ({ type, hasCircle }: Pick<ActionBarMessageProps, '
 
   if (type === 'error') {
     return (
-      <Icon type={IconSize.small} hasCircle={hasCircle} fillColor={'--e100'} color={'--e500'}>
+      <Icon type={IconSize.small} hasCircle={false} color={'--e500'}>
         {IconNames.exclamation}
       </Icon>
     );
