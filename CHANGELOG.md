@@ -66,6 +66,11 @@ All notable changes to this project will be documented in this file. See [standa
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.
+* **Loader:** the classic full-screen loader now has the design-language look: a white veil at 45% with a 2px blur instead of
+  the theme's shadow colour at 50% (dark slate `#18212f` in dark mode), and a 28px accent ring on a 64px disc instead of the
+  160px white arc. The veil fades in after 0.15s but blocks clicks at once, and with reduced motion one turn takes 2s. Under
+  `data-design-language=""` the veil is white too: it no longer follows `--fn-shadow`. An app that restyles `.uil-ring-css`
+  or its ring should check its sizes. The default look is unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
