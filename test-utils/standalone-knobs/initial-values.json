@@ -120,13 +120,6 @@
   "slider.thumbShadow": {
     "box-shadow": "none"
   },
-  "chip.filledFill": {
-    "background-color": "transparent",
-    "background": "transparent"
-  },
-  "chip.focusRing": {
-    "box-shadow": "none"
-  },
   "toggleButtonGroup.trackShadow": {
     "box-shadow": "none"
   },
