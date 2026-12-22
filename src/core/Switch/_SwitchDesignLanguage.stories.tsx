@@ -2,18 +2,98 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { Switch } from './Switch';
+import {
+  expectClassicPaint,
+  readPresetStyles,
+  useLook,
+  withoutStorybookTheme,
+} from '@test-utils/storybook-preset-styles';
+import { Switch, type SwitchProps } from './Switch';
 
 const meta = { title: 'Vanguard/Switch/Design Language', component: Switch } satisfies Meta<typeof Switch>;
 export default meta;
 type Story = StoryObj<typeof Switch>;
 
-export const AccentAndFocus: Story = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
+const modes: Record<string, Partial<SwitchProps>> = {
+  available: {},
+  disabled: { disabled: true },
+  'read-only': { readOnly: true },
+  loading: { loading: true },
+};
+const variants = Object.entries(modes).flatMap(([mode, props]) =>
+  (['small', 'big'] as const).flatMap((size) =>
+    [false, true].map((on) => ({
+      name: `${size} ${on ? 'on' : 'off'} ${mode}`,
+      props: { ...props, size, defaultChecked: on } satisfies Partial<SwitchProps>,
+    })),
+  ),
+);
+
+/** The empty attribute keeps the classic switch: track, thumb and label, at rest, hovered and focused. */
+export const ClassicSwitch: Story = {
+  beforeEach: useLook(''),
+  render: () => (
+    <div className="classic-switch-story">
+      <style>
+        {`.classic-switch-story *, .classic-switch-story *::before, .classic-switch-story *::after {
+          transition: none !important;
+          animation: none !important;
+        }`}
+      </style>
+      {variants.map(({ name, props }) => (
+        <div key={name} data-testid={name} style={{ margin: 12 }}>
+          <Switch {...props}>{name}</Switch>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const { name, props } of variants) {
+      const scope = canvas.getByTestId(name);
+      await expectClassicPaint(scope, `${name} at rest`);
+      if (props.loading) continue;
+
+      const input = within(scope).getByRole('checkbox');
+      const [width, height] = props.size === 'small' ? ['38px', '20px'] : ['64px', '33px'];
+      await expect(input, name).toHaveStyle({ width, height });
+      // A read-only switch takes no pointer events.
+      if (!props.readOnly) {
+        await userEvent.hover(input);
+        await expect(input.matches(':hover'), name).toBe(true);
+        await expectClassicPaint(scope, `${name} hovered`);
+        await userEvent.unhover(input);
+      }
+      if (props.disabled) continue;
+      await userEvent.tab();
+      await expect(input, name).toHaveFocus();
+      await expect(input.matches(':focus-visible'), name).toBe(true);
+      await expect(input, name).toHaveStyle({ boxShadow: 'none', outlineStyle: 'none' });
+      await expectClassicPaint(scope, `${name} focused`);
+    }
   },
+};
+
+export const ClassicSwitchDark: Story = { ...ClassicSwitch, globals: { theme: 'dark' } };
+
+/** Without a host theme the design-language accent showed most: Classic has no fill of its own. */
+export const ClassicSwitchHostless: Story = {
+  ...ClassicSwitch,
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const restoreLook = useLook('')();
+    return () => {
+      restoreLook();
+      restoreTheme();
+    };
+  },
+};
+
+export const ClassicSwitchHostlessDark: Story = { ...ClassicSwitchHostless, globals: { theme: 'dark' } };
+
+/** The default look has the accent when on and a focus ring. */
+export const AccentAndFocus: Story = {
+  beforeEach: useLook('default'),
   render: () => (
     <>
       <div style={{ '--button-primary-background-color': 'initial', '--fn-bg-cta': 'initial' } as CSSProperties}>
@@ -22,7 +102,10 @@ export const AccentAndFocus: Story = {
       <div style={{ '--button-primary-background-color': '#123456' } as CSSProperties}>
         <Switch testId="themed-switch" defaultChecked>Updates</Switch>
       </div>
-      <span data-testid="accent" style={{ color: 'var(--dl-accent)', boxShadow: 'var(--dl-ring)' }} />
+      <span
+        data-testid="accent"
+        style={{ color: 'var(--dl-accent)', borderColor: 'var(--dl-ring-color)', boxShadow: 'var(--dl-ring)' }}
+      />
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -36,7 +119,7 @@ export const AccentAndFocus: Story = {
     await expect(input).toHaveFocus();
     await waitFor(() => {
       const current = getComputedStyle(input);
-      expect(current.borderTopColor).toBe(accent.color);
+      expect(current.borderTopColor).toBe(accent.borderTopColor);
       expect(current.boxShadow).toBe(accent.boxShadow);
       expect(current.outlineStyle).toBe('solid');
     });

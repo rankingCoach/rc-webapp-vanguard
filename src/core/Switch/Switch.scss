@@ -166,8 +166,10 @@
   }
 }
 
+// The design-language switch (its accent and focus ring) is the default look's only: the empty attribute keeps the classic
+// switch (review point 24 "Switch and radio", rejected).
 .vanguard-switch .vanguard-switch-input {
-  @include design-language {
+  @include default-look {
     --vanguard-switch-checked-color: var(--button-primary-background-color, var(--vgk-switch-checked-fill, #006a85));
 
     &:not(:checked):not(:disabled) {

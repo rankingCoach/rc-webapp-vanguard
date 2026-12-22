@@ -7983,12 +7983,13 @@
       "kind": "token",
       "var": "--vgk-switch-checked-fill",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/Switch/Switch.scss"
       },
       "cobrandVar": "--button-primary-background-color",
-      "default": "var(--dl-accent)"
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic switch colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "switch.focusRingColor",
@@ -7997,12 +7998,13 @@
       "kind": "token",
       "var": "--vgk-switch-focus-ring-color",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/Switch/Switch.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--dl-ring-color)",
+      "darkFixed": "classic switch colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "switch.focusRing",
@@ -8011,10 +8013,11 @@
       "kind": "token",
       "var": "--vgk-switch-focus-ring",
       "classic": "none",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Switch/Switch.scss"
-      }
+      },
+      "default": "var(--dl-ring)"
     },
     {
       "id": "switch.smallHeight",
@@ -10374,7 +10377,7 @@
       "kind": "token",
       "var": "--vgk-radio-button-outline-size",
       "classic": "#{$x2 + $x0_25}",
-      "designLanguage": "1.125rem",
+      "designLanguage": "#{$x2 + $x0_25}",
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
@@ -10439,12 +10442,13 @@
       "kind": "token",
       "var": "--vgk-radio-button-checked-ink",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "default": "var(--dl-accent)"
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic radio colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "radioButton.checkedHoverInk",
@@ -10453,12 +10457,13 @@
       "kind": "token",
       "var": "--vgk-radio-button-checked-hover-ink",
       "classic": "#006a85",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#006a85",
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
       "cobrandVar": "--fn-bg-cta-hov",
-      "default": "var(--dl-accent)"
+      "default": "var(--dl-accent)",
+      "darkFixed": "classic radio colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "radioButton.optionLabelWeight",
@@ -10482,10 +10487,11 @@
       "kind": "token",
       "var": "--vgk-radio-button-focus-ring",
       "classic": "none",
-      "designLanguage": "var(--dl-ring)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
-      }
+      },
+      "default": "var(--dl-ring)"
     },
     {
       "id": "overlaySurfaces.borderColor",
