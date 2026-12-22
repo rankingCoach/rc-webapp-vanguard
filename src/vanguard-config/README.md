@@ -13,12 +13,13 @@ accepted design-language styling in classic too. Their knobs have that value as 
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
 ground (`dl.skeletonFill`, `dl.skeletonShadow`) is the default look's.
 
-Fields, buttons, the slider, the checkbox, the switch, the radio, the alert, the notice and tags go the other way: `Input`,
-`Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field, `Button`, `Slider`, `CheckBox`, `Switch`,
-`RadioButton`, `Alert`, `InfoBox` and `TagList` look classic under **designLanguage** too, so the `field.*`, `textarea.*`,
-`colorPicker.*`, `button.*`, `slider.*`, `checkBox.*`, `switch.*`, `radioButton.*`, `alert.*`, `infoBox.*` and `tagList.*`
-knobs have the classic value there and their rules use the `default-look` mixin. `switch.smallHeight` and
-`switch.smallWidth` are read in every look.
+Fields, buttons, the slider, the checkbox, the switch, the radio, the alert, the notice, tags and floating tabs go the other
+way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field, `Button`, `Slider`,
+`CheckBox`, `Switch`, `RadioButton`, `Alert`, `InfoBox`, `TagList` and `Tabs` with `theme="floating"` look classic under
+**designLanguage** too, so the `field.*`, `textarea.*`, `colorPicker.*`, `button.*`, `slider.*`, `checkBox.*`, `switch.*`,
+`radioButton.*`, `alert.*`, `infoBox.*`, `tagList.*` and `tabs.*` knobs have the classic value there and their rules use the
+`default-look` mixin. `switch.smallHeight`, `switch.smallWidth`, `tabs.trackPadding`, `tabs.trackRadius`,
+`tabs.triggerMinHeight`, `tabs.triggerPadding` and `tabs.triggerRadius` are read in every look.
 `button.mutedFocusRingColor` keeps its design-language value: other components read it for their focus ring through
 `interactive-focus`.
 

@@ -8994,13 +8994,14 @@
       "kind": "token",
       "var": "--vgk-tabs-selected-fill",
       "classic": "rgba(255, 255, 255, 0.6)",
-      "designLanguage": "var(--dl-selected)",
+      "designLanguage": "rgba(255, 255, 255, 0.6)",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-background-color",
       "default": "oklch(1 0 0)",
-      "defaultDark": "oklch(1 0 0 / 4.5%)"
+      "defaultDark": "oklch(1 0 0 / 4.5%)",
+      "darkFixed": "classic tabs colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "tabs.selectedInk",
@@ -9009,12 +9010,13 @@
       "kind": "token",
       "var": "--vgk-tabs-selected-ink",
       "classic": "#263349",
-      "designLanguage": "var(--dl-selected-fg)",
+      "designLanguage": "#263349",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-text-color",
-      "default": "var(--dl-fg)"
+      "default": "var(--dl-fg)",
+      "darkFixed": "classic tabs colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "tabs.selectedBlend",
@@ -9023,7 +9025,7 @@
       "kind": "token",
       "var": "--vgk-tabs-selected-blend",
       "classic": "plus-lighter",
-      "designLanguage": "normal",
+      "designLanguage": "plus-lighter",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
@@ -9036,7 +9038,7 @@
       "kind": "token",
       "var": "--vgk-tabs-track-fill",
       "classic": "transparent",
-      "designLanguage": "var(--dl-control-fill)",
+      "designLanguage": "transparent",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
@@ -9049,7 +9051,7 @@
       "kind": "token",
       "var": "--vgk-tabs-track-shadow",
       "classic": "none",
-      "designLanguage": "var(--dl-control-shadow)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
@@ -9062,7 +9064,7 @@
       "kind": "token",
       "var": "--vgk-tabs-track-blur",
       "classic": "none",
-      "designLanguage": "var(--dl-control-blur)",
+      "designLanguage": "none",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
@@ -9075,7 +9077,7 @@
       "kind": "token",
       "var": "--vgk-tabs-selected-weight",
       "classic": "500",
-      "designLanguage": "600",
+      "designLanguage": "500",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
@@ -9088,12 +9090,13 @@
       "kind": "token",
       "var": "--vgk-tabs-selected-focus-ring-color",
       "classic": "#0062ff",
-      "designLanguage": "var(--dl-accent)",
+      "designLanguage": "#0062ff",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color",
-      "default": "var(--dl-ring-color)"
+      "default": "var(--dl-ring-color)",
+      "darkFixed": "classic tabs colour, one value in both schemes; only default-look rules read the knob"
     },
     {
       "id": "tabs.trackPadding",
@@ -9179,7 +9182,7 @@
       "kind": "token",
       "var": "--vgk-tabs-label-size",
       "classic": "#{$x2}",
-      "designLanguage": "1rem",
+      "designLanguage": "#{$x2}",
       "source": {
         "file": "src/core/Tabs/Tab/Tab.module.scss"
       },
@@ -9192,7 +9195,7 @@
       "kind": "token",
       "var": "--vgk-tabs-label-line-height",
       "classic": "#{$x4 - $x0_5}",
-      "designLanguage": "1.75rem",
+      "designLanguage": "#{$x4 - $x0_5}",
       "source": {
         "file": "src/core/Tabs/Tab/Tab.module.scss"
       },

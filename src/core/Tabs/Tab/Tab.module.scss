@@ -112,7 +112,8 @@
     flex-grow: 0;
     color: var(--button-muted-text-color, #263349);
 
-    @include design-language {
+    // The empty attribute keeps the classic label (review point 22 "Floating tabs", rejected).
+    @include default-look {
       [data-tab-label] {
         font-size: var(--vgk-tabs-label-size, #{$x2});
         line-height: var(--vgk-tabs-label-line-height, #{$x4 - $x0_5});

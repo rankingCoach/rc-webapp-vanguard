@@ -1,6 +1,6 @@
 import { dataFlag } from '@helpers/data-attributes';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ValueOfAvatarIconMap } from '@vanguard/Avatar/Avatar.enum';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -111,8 +111,8 @@ export const Tab = (props: TabProps & InternalTabProps) => {
     tabGrow,
   } = tabConfig || {};
   const isFloating = theme === 'floating';
-  const designLanguage = useHasDesignLanguageAttribute();
-  const nativeDisabled = useIsDefaultVanguardLook() && disabled;
+  const defaultLook = useIsDefaultVanguardLook();
+  const nativeDisabled = defaultLook && disabled;
   // Floating: the selected tab is a muted inverted + onDark button, the others plain muted buttons
   const floatingLabelColor = selected
     ? 'var(--button-muted-inverted-on-dark-text-color, #263349)'
@@ -121,7 +121,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
     ? 'var(--fn-fg-cta, var(--vanguard-tabs-accent-ink))'
     : 'var(--fn-fg, var(--vanguard-tabs-muted-ink))';
   const labelColor = isFloating ? floatingLabelColor : defaultLabelColor;
-  const selectedLabelStyle = isFloating && selected && designLanguage ? {
+  const selectedLabelStyle = isFloating && selected && defaultLook ? {
     style: {
       display: 'block',
       color: 'var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink, #263349))',

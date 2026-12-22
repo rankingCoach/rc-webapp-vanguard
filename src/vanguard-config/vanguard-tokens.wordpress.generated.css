@@ -253,20 +253,10 @@
     --vgk-toggle-button-group-focus-ring: var(--dl-ring);
     --vgk-toggle-button-group-track-radius: var(--dl-ctl-radius);
     --vgk-toggle-button-group-item-radius: var(--dl-ctl-radius);
-    --vgk-tabs-selected-fill: var(--dl-selected);
-    --vgk-tabs-selected-ink: var(--dl-selected-fg);
-    --vgk-tabs-selected-blend: normal;
-    --vgk-tabs-track-fill: var(--dl-control-fill);
-    --vgk-tabs-track-shadow: var(--dl-control-shadow);
-    --vgk-tabs-track-blur: var(--dl-control-blur);
-    --vgk-tabs-selected-weight: 600;
-    --vgk-tabs-selected-focus-ring-color: var(--dl-accent);
     --vgk-tabs-track-padding: 0.125rem;
     --vgk-tabs-track-radius: 1.625rem;
     --vgk-tabs-trigger-padding: 0.5rem 1rem;
     --vgk-tabs-trigger-radius: 1.5rem;
-    --vgk-tabs-label-size: 1rem;
-    --vgk-tabs-label-line-height: 1.75rem;
   }
   :root[data-color-scheme='dark'] body[data-design-language] {
     --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
