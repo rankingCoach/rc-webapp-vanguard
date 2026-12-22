@@ -1722,7 +1722,7 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
   },
   default: {
     components: { Textarea: { minRows: 1 } },
@@ -1730,6 +1730,6 @@ export const VANGUARD_PRESETS = {
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
   },
 } as const;

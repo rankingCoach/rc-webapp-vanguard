@@ -9,7 +9,8 @@ import { SuccessModal } from './SuccessModal/SuccessModal';
 
 /**
  * Default look (shadcn new-york-v4): Dialog and AlertDialog content are `sm:max-w-lg` = 512px (shadcn-preset.md §1.2
- * item 4). The confirm and loading dialogs cap there; the design-language look keeps its 480px / 360px cards.
+ * item 4). The confirm and loading dialogs cap there; every other look has the 480px card and
+ * the full-width loading dialog.
  */
 export default { title: 'Vanguard/Standard modals/Shadcn width', component: ConfirmModal };
 
@@ -46,10 +47,9 @@ export const DialogWidths: StoryObj<typeof ConfirmModal> = {
     const loading = canvasElement.querySelector<HTMLElement>('[data-testid="loading"] .rc-modal .modal-content')!;
     await expect.soft(getComputedStyle(confirm).maxWidth).toBe('512px');
     await expect.soft(getComputedStyle(loading).maxWidth).toBe('512px');
-    // the design-language look keeps its cards
     document.body.setAttribute('data-design-language', '');
     await waitFor(() => expect(getComputedStyle(confirm).maxWidth).toBe('480px'));
-    await expect(getComputedStyle(loading).maxWidth).toBe('360px');
+    await waitFor(() => expect(loading.offsetWidth).toBe(672));
   },
 };
 
@@ -119,7 +119,7 @@ const resultDialogs = (scheme: 'light' | 'dark'): StoryObj<typeof ConfirmModal> 
           expect(description).toHaveClass('text-intro');
           expect(description.style.color).toBe('');
           expect(getComputedStyle(description).textAlign).toBe('center');
-          expect(getComputedStyle(title).textAlign).toBe(look === null ? 'center' : 'left');
+          expect(getComputedStyle(title).textAlign).toBe('left');
         });
       }
     } finally {

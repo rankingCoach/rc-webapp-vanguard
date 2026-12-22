@@ -13,6 +13,8 @@
  * ---------------------------------------------------------------------------------------------------------------------
  */
 .modalRoot {
+  --modal-veil-color: light-dark(#263349, #090d17);
+
   position: fixed;
   top: 0;
   left: 0;
@@ -36,8 +38,8 @@
 }
 
 .modalRoot:not(.modalRoot-compact):not(:has(.modal-backdrop-immersive)) {
-  @include design-language {
-    background-color: color-mix(in srgb, var(--fn-shadow, var(--dl-overlay-color)) var(--vgk-modal-veil, 40%), transparent);
+  @include every-look {
+    background-color: color-mix(in srgb, var(--fn-shadow, var(--dl-overlay-color, var(--modal-veil-color))) var(--vgk-modal-veil, 38%), transparent);
   }
 }
 

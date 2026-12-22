@@ -18,8 +18,8 @@
 }
 
 .modal:not(:global(.modal-fullscreen)) .body > div {
-  @include design-language {
-    padding: var(--vgk-edit-modal-body-child-inset, 16px 32px);
+  @include every-look {
+    padding: var(--vgk-edit-modal-body-child-inset, 0);
   }
 }
 

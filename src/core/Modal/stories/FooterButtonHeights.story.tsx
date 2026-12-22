@@ -20,8 +20,8 @@ const COMBOS: FooterCombo[] = [
 const label = (type?: ButtonTypes) => type ?? "default type";
 
 /**
- * Every button in a ModalFooter renders at the same height whatever its type: the footer sizes every action
- * `extraLarge`, 48px on desktop and 40px on mobile.
+ * Every button in a ModalFooter renders at the same height whatever its type: the footer sets the action height:
+ * 40px on desktop and 48px on mobile.
  */
 export const FooterButtonHeights: Story = {
   args: {},
@@ -41,7 +41,7 @@ export const FooterButtonHeights: Story = {
   ),
   play: async ({ canvasElement }) => {
     // Row height for the current breakpoint (mobile is 767px and below)
-    const expectedHeight = window.innerWidth > 767 ? 48 : 40;
+    const expectedHeight = window.innerWidth > 767 ? 40 : 48;
     const getFooterButtons = (idx: number) =>
       Array.from(canvasElement.querySelectorAll<HTMLButtonElement>(`[data-testid="footer-combo-${idx}"] button`));
 

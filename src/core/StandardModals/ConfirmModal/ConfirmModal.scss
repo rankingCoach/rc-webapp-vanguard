@@ -65,7 +65,7 @@
 }
 
 .modal-footer.design-language-danger-confirm {
-  @include design-language {
+  @include default-look {
     @include confirm-danger-action;
   }
 }

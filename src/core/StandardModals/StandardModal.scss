@@ -1,14 +1,14 @@
 @import '@styles/design-language';
 
 .rc-modal:is(.confirm-modal, .accept-modal) .modal-body .rc-text {
-  @include design-language {
-    font-size: var(--vgk-standard-modal-message-size, 1rem);
-    line-height: var(--vgk-standard-modal-message-line-height, 1.75rem);
-    color: var(--fn-fg, var(--vgk-standard-modal-message-ink, #263349));
-    text-align: var(--vgk-standard-modal-message-align, center);
+  @include every-look {
+    font-size: var(--vgk-standard-modal-message-size, 14px);
+    line-height: var(--vgk-standard-modal-message-line-height, 21px);
+    color: var(--fn-fg, var(--vgk-standard-modal-message-ink, light-dark(#263349, #f6f9fc)));
+    text-align: var(--vgk-standard-modal-message-align, left);
   }
 }
 
 body[data-design-language='default'] .success-modal .success-modal-message {
-  text-align: var(--vgk-modal-header-text-align, center);
+  text-align: var(--vgk-modal-header-text-align, left);
 }

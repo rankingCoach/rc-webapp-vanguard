@@ -119,7 +119,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
       data-slot={'modal-header'}
       data-type={type}
       className={classNames('modal-header', className)}
-      style={{ borderTop: `var(--vgk-modal-header-border-width, 2px) solid ${color}`, borderRadius }}
+      style={{ borderTop: `var(--vgk-modal-header-border-width, 0) solid ${color}`, borderRadius }}
     >
       <div data-slot={'modal-header-title'} className={'modal-header-title-container'}>
         <AnimatedConditional condition={type !== 'default' && !hideTypeIcon}>

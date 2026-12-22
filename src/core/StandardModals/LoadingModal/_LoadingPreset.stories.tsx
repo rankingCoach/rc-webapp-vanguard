@@ -53,9 +53,16 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(veil.getAnimations()).toHaveLength(1);
       await expect(getComputedStyle(veil).position).toBe("fixed");
       await expect(getComputedStyle(veil).pointerEvents).toBe("auto");
-      await waitFor(() => expect(panel.getBoundingClientRect().width).toBe(360));
-      await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
+      // the dialog keeps its animated picture outside the default look
+      await expect(getComputedStyle(gif).display).not.toBe("none");
+      await expect(getComputedStyle(dialogRing).borderTopWidth).toBe("0px");
+      await expect(panel.getBoundingClientRect().width).toBe(Math.min(672, window.innerWidth));
+
       await expect(aiPanel.getBoundingClientRect().width).toBe(320);
+
+      document.body.setAttribute(attribute, "default");
+      await waitFor(() => expect(getComputedStyle(panel).maxWidth).toBe("512px"));
+      await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
       await expect(getComputedStyle(body).padding).toBe("32px 24px");
       await expect(getComputedStyle(body).gap).toBe("12px");
       await expect(getComputedStyle(gif).display).toBe("none");

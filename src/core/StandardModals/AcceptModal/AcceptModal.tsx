@@ -42,7 +42,7 @@ export const AcceptModal = (props: Props) => {
         <ModalBody>
           <div className={styles.message}>
             {typeof message === 'string' ? (
-              <Text textAlign={card ? undefined : 'center'} type={TextTypes.text} replacements={replacements}>
+              <Text type={TextTypes.text} replacements={replacements}>
                 {message}
               </Text>
             ) : (

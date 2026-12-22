@@ -8,6 +8,14 @@ All notable changes to this project will be documented in this file. See [standa
 ### ⚠ BREAKING CHANGES
 
 * **Default look switch:** set `body[data-design-language="default"]` for hosts that opt in through the DOM. A leftover raw `shadcn` value silently selects Design Language with no error. A raw `default` value that previously selected Design Language now selects the new default look. Use an empty attribute for Design Language and omit it for Classic. The typed preset `'default'` stays the same.
+* **Modal family:** the classic look (no `data-design-language` attribute) now has the design-language dialog: 24px
+  corners, left-aligned title with a tinted icon disc, no coloured top line, 32px close button, right-aligned actions,
+  16px phone insets and a full-width action stack. Confirm, accept and success dialogs are centred cards on phones, and
+  confirm, accept and error dialogs are at most 480px wide. `ModalFooter` `buttonsPosition` no longer moves the actions.
+  Under `data-design-language=""` the confirm button is no longer solid red and `LoadingModal` shows its animated picture
+  again; both stay in the default look.
+* **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
+  sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
 * **exports:** the `./dist/*` wildcard export is removed (G5). The resolvable paths are now the root, the named subpaths
 (`@rankingcoach/vanguard/<Dir>`, `/common/<Name>`, `/helpers`, `/hooks`, `/config`, `/_internal`), the shipped CSS

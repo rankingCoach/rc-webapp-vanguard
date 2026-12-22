@@ -4,7 +4,7 @@
 @import '../../styles/media-mixins';
 
 @mixin modal-header-close-inset {
-  padding-right: var(--vgk-modal-header-close-inset, 18px);
+  padding-right: var(--vgk-modal-header-close-inset, 64px);
 }
 /**
  * Variables
@@ -16,6 +16,14 @@
 }
 
 
+// The host theme's colour first, then a light and dark pair: what the knobs below fall back to without a look attribute.
+.rc-modal,
+.modal-header {
+  --modal-panel-shadow: 0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent);
+  --modal-line: var(--fn-divider-gl, light-dark(#e6eaf0, #263349));
+  --modal-focus-ring: 0 0 0 2px light-dark(#ffffff, #f6f9fc), 0 0 0 4px var(--p500, light-dark(#006a85, #358cff)), 0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent);
+}
+
 /**
  * Modal container
  * ---------------------------------------------------------------------------------------------------------------------
@@ -25,6 +33,9 @@
   top: 0;
   left: 0;
 
+  // The padding counts inside the viewport size, also for hosts without a global border-box rule: outside it, dialogs sit
+  // off-centre and the end of a tall one cannot be scrolled to.
+  box-sizing: border-box;
   height: 100vh;
   width: 100vw;
   overflow-y: auto;
@@ -169,13 +180,13 @@
 
 
 .modal-body {
-  @include design-language {
+  @include every-look {
     --modal-body-legacy-padding: initial;
   }
 }
 
 .modal-footer {
-  @include design-language {
+  @include every-look {
     --modal-footer-fullscreen-padding: initial;
   }
 }
@@ -206,16 +217,16 @@
     }
   }
 
-  @include design-language {
+  @include every-look {
     > .modal-content,
     > .modal-content-wrapper > .modal-content {
       &:not(:has(.SplitView-left-component)) {
-        border: var(--vgk-modal-border, none);
-        border-radius: var(--vgk-modal-radius, 8px);
-        box-shadow: var(--modal-content-shadow, var(--vgk-modal-shadow, var(--shadow-large)));
+        border: var(--vgk-modal-border, 0);
+        border-radius: var(--vgk-modal-radius, 1.5rem);
+        box-shadow: var(--modal-content-shadow, var(--vgk-modal-shadow, var(--modal-panel-shadow)));
 
         > .modal-header {
-          padding: var(--vgk-modal-header-padding, 32px 18px 0 18px);
+          padding: var(--vgk-modal-header-padding, 24px 24px 0);
 
           &:is(:has(.modal-header-close-btn), .modal-content:has(> .modal-close-btn) > .modal-header) {
             @include modal-header-close-inset;
@@ -223,8 +234,8 @@
         }
 
         > .modal-body {
-          padding: var(--vgk-modal-body-padding, 0 32px);
-          --modal-body-legacy-padding: var(--vgk-modal-body-legacy-inset, 24px);
+          padding: var(--vgk-modal-body-padding, 0 24px);
+          --modal-body-legacy-padding: var(--vgk-modal-body-legacy-inset, 0 24px);
         }
       }
     }
@@ -246,14 +257,14 @@
   .success-modal,
   :is([data-slot="confirm-modal"], [data-slot="accept-modal"]) *
 ) {
-  @include design-language {
+  @include every-look {
     > .modal-content,
     > .modal-content-wrapper > .modal-content {
       &:not(:has(.SplitView-left-component)) {
-        background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-fill, transparent));
+        background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-fill, light-dark(#ffffff, #18212f)));
 
         > .modal-header {
-          padding: var(--vgk-modal-fullscreen-header-padding, 32px 18px 0 18px);
+          padding: var(--vgk-modal-fullscreen-header-padding, calc(24px + env(safe-area-inset-top, 0px)) 16px 0);
 
           &:is(:has(.modal-header-close-btn), .modal-content:has(> .modal-close-btn) > .modal-header) {
             @include modal-header-close-inset;
@@ -261,36 +272,36 @@
         }
 
         > .modal-body {
-          padding: var(--vgk-modal-fullscreen-body-padding, 0 24px 150px);
-          --modal-body-legacy-padding: var(--vgk-modal-fullscreen-body-padding, 24px);
+          padding: var(--vgk-modal-fullscreen-body-padding, 0 16px 160px);
+          --modal-body-legacy-padding: var(--vgk-modal-fullscreen-body-padding, 0 16px 160px);
         }
 
         > .modal-footer {
-          padding: var(--vgk-modal-fullscreen-footer-padding, 22px 32px);
-          --modal-footer-fullscreen-padding: var(--vgk-modal-fullscreen-footer-padding, 16px 32px 32px 32px);
-          background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-fill, transparent));
-          border-top: var(--vgk-modal-fullscreen-footer-border-width, 0) solid
-            var(--vgk-modal-fullscreen-footer-border-color, transparent);
-          backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, blur(5px));
-          -webkit-backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, blur(5px));
+          padding: var(--vgk-modal-fullscreen-footer-padding, 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)));
+          --modal-footer-fullscreen-padding: var(--vgk-modal-fullscreen-footer-padding, 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)));
+          background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-fill, light-dark(#ffffff, #18212f)));
+          border-top: var(--vgk-modal-fullscreen-footer-border-width, 1px) solid
+            var(--vgk-modal-fullscreen-footer-border-color, var(--modal-line));
+          backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, none);
+          -webkit-backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, none);
 
           > .modal-footer-buttons {
-            flex-direction: var(--vgk-modal-fullscreen-footer-direction, row);
+            flex-direction: var(--vgk-modal-fullscreen-footer-direction, column-reverse);
 
             .modal-footer-group {
-              flex-direction: var(--vgk-modal-fullscreen-footer-direction, row);
+              flex-direction: var(--vgk-modal-fullscreen-footer-direction, column-reverse);
             }
 
             > :has(> button[data-slot="button"]),
             .modal-footer-group,
             .modal-footer-group > *,
             button[data-slot="button"] {
-              width: var(--vgk-modal-fullscreen-footer-action-width, auto);
+              width: var(--vgk-modal-fullscreen-footer-action-width, 100%);
             }
 
             button[data-slot="button"] {
               --padding-y: var(--vgk-modal-fullscreen-footer-action-padding-y, 1rem);
-              min-height: var(--vgk-modal-fullscreen-footer-action-min-height, auto);
+              min-height: var(--vgk-modal-fullscreen-footer-action-min-height, 48px);
             }
           }
         }
@@ -301,21 +312,21 @@
 
 .modal-header:has(.modal-header-close-btn),
 .modal-content:has(> .modal-close-btn) > .modal-header {
-  @include design-language {
+  @include every-look {
     @include modal-header-close-inset;
   }
 }
 
 .rc-modal:not(.modal-fullscreen, .modal-position-bottom, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
-  @include design-language {
+  @include every-look {
     @media (max-width: 767px) {
-      padding: var(--vgk-modal-mobile-inset, 100px 16px);
+      padding: var(--vgk-modal-mobile-inset, 16px);
 
       > .modal-content,
       > .modal-content-wrapper {
-        width: var(--vgk-modal-mobile-panel-width, auto);
-        margin-top: var(--vgk-modal-mobile-panel-margin, 0);
-        margin-bottom: var(--vgk-modal-mobile-panel-margin, 0);
+        width: var(--vgk-modal-mobile-panel-width, 100%);
+        margin-top: var(--vgk-modal-mobile-panel-margin, auto);
+        margin-bottom: var(--vgk-modal-mobile-panel-margin, auto);
       }
     }
   }
@@ -323,21 +334,21 @@
 
 .modal-header .modal-header-close-btn,
 .rc-modal .modal-content > .modal-close-btn {
-  @include design-language {
-    top: var(--vgk-modal-close-top, 8px);
-    right: var(--vgk-modal-close-right, 8px);
+  @include every-look {
+    top: var(--vgk-modal-close-top, 16px);
+    right: var(--vgk-modal-close-right, 16px);
   }
 }
 
 .modal-header .modal-header-close-btn,
 .rc-modal .modal-content > .modal-close-btn button[data-slot="button"] {
-  @include design-language {
-    width: var(--vgk-modal-close-button-size, 40px);
-    min-width: var(--vgk-modal-close-button-size, 40px);
-    height: var(--vgk-modal-close-button-size, 40px);
-    padding: var(--vgk-modal-close-button-padding, 0.75rem);
+  @include every-look {
+    width: var(--vgk-modal-close-button-size, 32px);
+    min-width: var(--vgk-modal-close-button-size, 32px);
+    height: var(--vgk-modal-close-button-size, 32px);
+    padding: var(--vgk-modal-close-button-padding, 0);
     border-radius: var(--vgk-modal-close-button-radius, 50%);
-    border-width: var(--vgk-modal-close-button-border-width, 1px);
+    border-width: var(--vgk-modal-close-button-border-width, 0);
 
     &:not(:disabled, .disabled) {
       opacity: var(--vgk-modal-close-button-opacity, 1);
@@ -348,32 +359,32 @@
     }
 
     svg {
-      width: var(--vgk-modal-close-glyph-size, 24px);
-      height: var(--vgk-modal-close-glyph-size, 24px);
+      width: var(--vgk-modal-close-glyph-size, 18px);
+      height: var(--vgk-modal-close-glyph-size, 18px);
     }
 
     &:focus-visible {
       outline: 2px solid transparent;
-      box-shadow: var(--vgk-modal-close-focus-ring, 0 0 0 2px currentColor);
+      box-shadow: var(--vgk-modal-close-focus-ring, var(--modal-focus-ring));
     }
   }
 }
 
 .modal-header .modal-header-close-btn {
-  @include design-language {
-    background-color: var(--button-default-background-color, var(--vgk-modal-header-close-fill, transparent));
+  @include every-look {
+    background-color: var(--button-default-background-color, var(--vgk-modal-header-close-fill, light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08))));
 
     &:is(:hover, :active):not(:disabled):not(.disabled) {
-      background-color: var(--button-default-hover-background-color, var(--vgk-modal-header-close-hover-fill, transparent));
-      border-width: var(--vgk-modal-close-button-border-width, 1px);
+      background-color: var(--button-default-hover-background-color, var(--vgk-modal-header-close-hover-fill, light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14))));
+      border-width: var(--vgk-modal-close-button-border-width, 0);
     }
   }
 }
 
 .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
-  @include design-language {
-    --muted-fill: var(--button-muted-background-color, var(--vgk-modal-close-fill, rgba(185, 197, 216, 0.25)));
-    --muted-fill-hover: var(--button-muted-hover-background-color, var(--vgk-modal-close-hover-fill, rgba(185, 197, 216, 0.16)));
+  @include every-look {
+    --muted-fill: var(--button-muted-background-color, var(--vgk-modal-close-fill, light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08))));
+    --muted-fill-hover: var(--button-muted-hover-background-color, var(--vgk-modal-close-hover-fill, light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14))));
   }
 }
 
@@ -392,7 +403,7 @@
       --modal-close-reseller-ring:
         0 0 0 2px var(--fn-bg-surface, var(--dl-background)),
         0 0 0 4px var(--button-muted-focus-outline-color);
-      box-shadow: var(--modal-close-reseller-ring, var(--vgk-modal-close-focus-ring, 0 0 0 2px currentColor));
+      box-shadow: var(--modal-close-reseller-ring, var(--vgk-modal-close-focus-ring, var(--modal-focus-ring)));
 
       &::after {
         box-shadow: none;

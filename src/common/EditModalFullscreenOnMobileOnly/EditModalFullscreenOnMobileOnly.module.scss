@@ -28,7 +28,7 @@
 
     // Design language (P24, SWP-26): the panel's 24 px are the whole margin; head, body and actions are 16 px apart
     // through the panel's gap, so neither the body's own top and side padding nor the second inset stays
-    @include design-language {
+    @include every-look {
       padding-top: 0;
       padding-left: $x3;
       padding-right: $x3;
@@ -41,7 +41,7 @@
 
   // Design language (P25): the title at the left like every dialog head
   .headerText {
-    @include design-language {
+    @include every-look {
       text-align: left;
     }
   }

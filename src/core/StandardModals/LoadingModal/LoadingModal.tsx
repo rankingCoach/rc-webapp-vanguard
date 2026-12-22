@@ -1,6 +1,6 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AIOrb, AIOrbSize, AIOrbStatus } from '@vanguard/AIOrb/AIOrb';
 import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { Render } from '@vanguard/Render/Render';
@@ -19,7 +19,8 @@ type Props = StandardModalProps<null> & ModalProps & {
 
 export const LoadingModal = (props: Props) => {
   const { title, message = 'Loading...', loadingAnimation = 'default', headerTitle } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
+  // the ring dialog is the default look's only; every other look keeps the animated picture
+  const defaultLook = useIsDefaultVanguardLook();
 
   let svgIconSrc = '';
   if (loadingAnimation === 'default') {
@@ -33,13 +34,13 @@ export const LoadingModal = (props: Props) => {
     <Modal
       width={'672px'}
       {...props}
-      maxWidth={props.maxWidth ?? (designLanguage ? 'var(--vgk-loading-modal-max-width, 100vw)' : undefined)}
+      maxWidth={props.maxWidth ?? (defaultLook ? 'var(--vgk-loading-modal-max-width, 100vw)' : undefined)}
     >
       {headerTitle && <ModalHeader title={headerTitle} />}
 
       <ModalBody
         className={styles.modal}
-        padding={designLanguage ? 'var(--vgk-loading-modal-body-padding, 32px)' : undefined}
+        padding={defaultLook ? 'var(--vgk-loading-modal-body-padding, 32px)' : 'var(--loading-modal-padding)'}
       >
         <div className={classNames(styles.imgContainer, loadingAnimation !== 'ai' ? styles.ring : '')}>
           <Render if={loadingAnimation !== 'ai'}>

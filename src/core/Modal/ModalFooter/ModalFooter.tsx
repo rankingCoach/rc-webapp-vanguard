@@ -33,6 +33,7 @@ export type SubButtonProps = Pick<ButtonProps, 'isLoading' | 'disabled'>;
  */
 export interface ModalFooterProps {
   children?: React.ReactNode;
+  /** No visual effect since 5.0: the actions sit at the end in every look. Still written to `data-position`. */
   buttonsPosition?: 'start' | 'end' | 'between' | 'center';
   className?: string;
   positive?: (ModalFooterAction & SubButtonProps & { popoverMessage?: string }) | null;

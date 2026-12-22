@@ -46,7 +46,8 @@ export const DesignLanguage: Story = {
     await expect(within(panel).getByText(args.message)).toBeVisible();
     const ring = within(panel).getByAltText('loading...').parentElement!;
     expect(ring).toBeVisible();
-    expect(ring.getBoundingClientRect().width).toBe(40);
+    // the shared loading dialog keeps its animated picture outside the default look
+    expect(getComputedStyle(ring).borderTopWidth).toBe('0px');
     expect(within(panel).queryByRole('button')).not.toBeInTheDocument();
   },
 };
