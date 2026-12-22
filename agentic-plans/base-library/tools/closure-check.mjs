@@ -41,8 +41,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, usageExit, sha256, writeJson } from './lib/tool-common.mjs';
-import { readAtRef, realPathOf, tieredFolders } from './tier-boundary.mjs';
+import { parseArgs, sameFile, usageExit, sha256, writeJson } from './lib/tool-common.mjs';
+import { readAtRef, tieredFolders } from './tier-boundary.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../../..');
@@ -391,7 +391,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (opts._.length) usageExit(USAGE, `unexpected argument ${opts._[0]}`);
   const ref = opts['check-against-ref'];
   if (ref && !opts.check) usageExit(USAGE, '--check-against-ref needs --check <baseline.json> (the path it reads at the ref)');
-  if (opts.out && opts.check && realPathOf(opts.out) === realPathOf(opts.check)) {
+  // the same file under any name: another spelling, a symlink, a hard link (a real-path comparison misses the last)
+  if (opts.out && opts.check && sameFile(opts.out, opts.check)) {
     usageExit(USAGE, `--out and --check are the same file (${opts.check}): a check cannot write its own baseline`);
   }
   const root = path.resolve(opts.root ?? REPO);

@@ -5,7 +5,8 @@
 //   node <tool> --from <result.json> --check <baseline.json>       (check an existing result, measure nothing)
 // It prints a table, writes JSON, and with --check exits 1 when a value is worse than the baseline by more than
 // its tolerance, or an item (sheet, case, folder) exists on one side only, printing a table of what got worse.
-// Usage errors and unusable evidence (a baseline of another tool, an empty one, --out naming the baseline) exit 2.
+// Usage errors and unusable evidence (a baseline of another tool, an empty one, --out naming the baseline or the
+// archive) exit 2.
 // The baseline is read before anything is written; the check outcome is recorded in the result (`check`).
 //
 // The tools never take the heavy lock themselves (the lock is not re-entrant and the caller may already hold it).
@@ -191,8 +192,9 @@ export const kb = (n) => +(n / 1024).toFixed(1);
 //
 // A gate built on these tools must not pass on missing, empty, stale or mismatched evidence, and must not bless its
 // own baseline. The size tools therefore:
-//   - refuse an --out that names the --check (or --from) file, also through a symlink, a hard link or another spelling
-//     (guardPaths), and read the baseline before anything is written (readEvidence at start-up);
+//   - refuse an --out, or any other file they write (guardOutput), that names a file they read (--check, --from,
+//     --archive), also through a symlink, a hard link or another spelling (guardPaths), and read the baseline before
+//     anything is written (readEvidence at start-up);
 //   - refuse a baseline of another tool, an empty one, or one whose case or sheet inventory differs from the current
 //     one (inventoryRows: missing on either side is worse);
 //   - record a fingerprint of their own code and of every file it imports (toolFingerprint), so that a caller can tell
@@ -224,13 +226,25 @@ export function sameFile(a, b) {
   return (x.key && x.key === y.key) || x.real === y.real;
 }
 
-/** --out may not be the file read as --check or --from. Call before measuring or writing anything. */
-export function guardPaths(opts) {
-  for (const input of ['check', 'from']) {
-    if (opts.out && opts[input] && sameFile(opts.out, opts[input])) {
-      refuse(`--out ${opts.out} and --${input} ${opts[input]} name the same file; a run must not overwrite the evidence it is checked against`);
+/** The options that name a file a run reads: the baseline, a stored result, the archive it measures. */
+const INPUT_OPTIONS = ['check', 'from', 'archive'];
+
+/**
+ * A file a run writes may not be a file it reads (--check, --from, --archive), also through a symlink, a hard link or
+ * another spelling. `what` names the output in the message. Call it for every file a tool writes outside --out (a copy
+ * in --work), before that file is written.
+ */
+export function guardOutput(file, opts, what) {
+  for (const input of INPUT_OPTIONS) {
+    if (opts[input] && sameFile(file, opts[input])) {
+      refuse(`${what} ${file} and --${input} ${opts[input]} name the same file; a run must not overwrite a file it reads`);
     }
   }
+}
+
+/** --out may not be a file the run reads (--check, --from, --archive). Call before measuring or writing anything. */
+export function guardPaths(opts) {
+  if (opts.out) guardOutput(opts.out, opts, '--out');
   if (opts.from && opts.out) refuse('--from checks an existing result and measures nothing; it takes no --out');
   if (opts.from && !opts.check) refuse('--from needs --check <baseline.json>');
 }

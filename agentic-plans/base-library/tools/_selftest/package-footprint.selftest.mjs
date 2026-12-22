@@ -1,5 +1,6 @@
 // package-footprint.mjs self-test (review m0-part1 finding 4, size-tool part): `node _selftest/package-footprint.selftest.mjs`.
 // No install: the checks run on fixture results through --from; the path guards run before the archive is read.
+import { linkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, expectTrue, finish, runTool, scratch, sha256File, writeJson } from './lib.mjs';
 
@@ -26,6 +27,13 @@ expect('a removed top folder is not worse', runTool(T, ['--from', writeJson(p('r
 const before = sha256File(base);
 expect('--out equal to --check is refused', runTool(T, ['--archive', p('none.tgz'), '--out', base, '--check', base]), 2, 'name the same file');
 expectTrue('the baseline is untouched', sha256File(base) === before);
+// PR review of the tools, finding 2 (fixed 2026-12-22): the archive is a file the run reads; --out may not name it either.
+writeFileSync(p('pkg.tgz'), 'stands for an archive: the guard runs before it is read');
+linkSync(p('pkg.tgz'), p('pkg-link.tgz'));
+const archiveBefore = sha256File(p('pkg.tgz'));
+expect('--out equal to --archive is refused', runTool(T, ['--archive', p('pkg.tgz'), '--out', p('pkg.tgz')]), 2, 'name the same file');
+expect('--out through a hard link to the archive is refused', runTool(T, ['--archive', p('pkg.tgz'), '--out', p('pkg-link.tgz')]), 2, 'name the same file');
+expectTrue('the archive is untouched', sha256File(p('pkg.tgz')) === archiveBefore);
 
 // Missing, empty and mismatched evidence.
 expect('an empty baseline is refused', runTool(T, ['--from', base, '--check', writeJson(p('empty.json'), { tool: 'package-footprint' })]), 2, 'not usable evidence');

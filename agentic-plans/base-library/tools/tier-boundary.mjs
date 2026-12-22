@@ -67,8 +67,8 @@
  *     repository that holds the file) and exits 1 on any entry that is not in it, whatever the working tree's copy says:
  *     a baseline regenerated in the same change cannot absorb a new violation. The loop passes the commit of the last
  *     accepted milestone. A baseline missing at <ref> is a failure.
- *     --out and the baseline must be different files (exit 2 otherwise); every baseline is read before anything is
- *     written.
+ *     --out and the baseline must be different files, under any spelling, symlink or hard link (exit 2 otherwise);
+ *     every baseline is read before anything is written.
  *   Regenerate the baseline: node agentic-plans/base-library/tools/tier-boundary.mjs --out agentic-plans/base-library/baseline/tier-boundary.json
  * The spec (scripts/_tier-boundary.spec.ts) holds the manifest complete and the baseline exactly reproducible.
  */
@@ -79,6 +79,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { pathsOf } from '../../../scripts/common-boundary.mjs';
 import { commonEntries } from '../../../scripts/common-subpaths.mjs';
+import { sameFile } from './lib/tool-common.mjs';
 
 const ts = createRequire(import.meta.url)('typescript5');
 
@@ -187,12 +188,18 @@ export const packageOf = (specifier) => {
 };
 
 /**
- * Where a specifier points: `{ file }` (absolute) for a code module, `{ asset: true }`, `{ unresolved: true }`, or
- * `{ package }` for a third-party import.
+ * Where a specifier points: `{ file }` (absolute) for a code module, `{ asset: true }`, `{ unresolved: true }`,
+ * `{ package }` for a third-party import, or `{ builtin: true }` for a `node:` built-in. A specifier that starts with
+ * `/` is internal, never a package: the bundler (Vite) resolves it against the project root, then as a path of the
+ * file system; one that points at nothing is judged like a relative one that points at nothing.
  */
 const resolveSpecifier = (root, paths, fromFile, specifier) => {
   const bare = specifier.replace(/\?.*$/, '');
-  const bases = bare.startsWith('.') ? [path.resolve(path.dirname(fromFile), bare)] : aliasBases(root, paths, bare);
+  const bases = bare.startsWith('.')
+    ? [path.resolve(path.dirname(fromFile), bare)]
+    : bare.startsWith('/')
+      ? [path.join(root, bare), path.resolve(bare)]
+      : aliasBases(root, paths, bare);
   if (!bases) {
     const name = packageOf(bare);
     return name ? { package: name } : { builtin: true };
@@ -419,10 +426,12 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
     if (better) folderEdges.set(key, { file, typeOnly });
   };
 
-  // third-party packages a shared file reaches through value imports of shared files (a full walk per file, cached)
+  // third-party packages a shared file reaches through imports of shared files: through value imports only, or
+  // (withTypes) through type-only imports as well (a full walk per file and kind, cached)
   const packageMemo = new Map();
-  const packagesOf = (start) => {
-    if (packageMemo.has(start)) return packageMemo.get(start);
+  const packagesOf = (start, withTypes) => {
+    const memoKey = `${withTypes ? 'all' : 'value'}\u0000${start}`;
+    if (packageMemo.has(memoKey)) return packageMemo.get(memoKey);
     const out = new Set();
     const seen = new Set();
     const stack = [start];
@@ -431,10 +440,10 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
       if (seen.has(srcRel)) continue;
       seen.add(srcRel);
       const node = graph.get(srcRel);
-      for (const p of node?.packages ?? []) if (!p.typeOnly) out.add(p.name);
-      for (const edge of node?.internal ?? []) if (!edge.typeOnly && shared[edge.target]) stack.push(edge.target);
+      for (const p of node?.packages ?? []) if (withTypes || !p.typeOnly) out.add(p.name);
+      for (const edge of node?.internal ?? []) if ((withTypes || !edge.typeOnly) && shared[edge.target]) stack.push(edge.target);
     }
-    packageMemo.set(start, out);
+    packageMemo.set(memoKey, out);
     return out;
   };
   const viaPackages = new Map();
@@ -469,15 +478,22 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
       for (const { name, typeOnly } of node.packages) {
         if (!allowed.has(name)) entries.add(`third-party ${unit} (${tier}): ${name}${suffix(typeOnly)}`);
       }
-      // packages a shared file brings in (value imports through shared files): one entry per folder and package,
-      // naming the first shared file (in sort order) that the folder imports and that reaches it
+      // packages a shared file brings in (imports through shared files): one entry per folder and package, naming the
+      // first shared file (in sort order) that the folder imports and that reaches it. A package reached only through
+      // a chain with a type-only import in it (the folder's, a shared file's, or the package import itself) still
+      // counts and is marked ` (type)`; a chain of value imports wins over it.
       for (const edge of node.internal) {
-        if (edge.typeOnly || !shared[edge.target]) continue;
-        for (const name of packagesOf(edge.target)) {
+        if (!shared[edge.target]) continue;
+        const byValue = edge.typeOnly ? null : packagesOf(edge.target, false);
+        for (const name of packagesOf(edge.target, true)) {
           if (allowed.has(name)) continue;
+          const typeOnly = !byValue?.has(name);
           const key = `${unit}\u0000${name}`;
           const via = `src/${edge.target}`;
-          if (!viaPackages.has(key) || via < viaPackages.get(key).via) viaPackages.set(key, { unit, tier, name, via });
+          const previous = viaPackages.get(key);
+          const better =
+            !previous || (previous.typeOnly && !typeOnly) || (previous.typeOnly === typeOnly && via < previous.via);
+          if (better) viaPackages.set(key, { unit, tier, name, via, typeOnly });
         }
       }
     }
@@ -501,7 +517,9 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
     }
   }
 
-  for (const { unit, tier, name, via } of viaPackages.values()) entries.add(`third-party ${unit} (${tier}): ${name} via ${via}`);
+  for (const { unit, tier, name, via, typeOnly } of viaPackages.values()) {
+    entries.add(`third-party ${unit} (${tier}): ${name} via ${via}${suffix(typeOnly)}`);
+  }
 
   // below-common: folder-level summary (one entry per folder below common that imports a common folder)
   const belowCommon = new Map();
@@ -647,7 +665,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       ? path.join(here, '../baseline/tier-boundary.json')
       : path.resolve(args.check)
     : null;
-  if (args.out && baselineFile && realPathOf(args.out) === realPathOf(baselineFile)) {
+  // the same file under any name: another spelling, a symlink, a hard link (a real-path comparison misses the last)
+  if (args.out && baselineFile && sameFile(args.out, baselineFile)) {
     usage(`--out and the baseline are the same file (${baselineFile}): a check cannot write its own baseline`);
   }
   // Read every baseline before anything is written.

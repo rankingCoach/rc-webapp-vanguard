@@ -24,14 +24,15 @@ Reads the archive in memory (nothing is installed, not a heavy run). For every *
 collidingClassTokens of a sheet is above the baseline (tolerance 0), a sheet exists on one side only (a new sheet
 gets its budget by re-recording the baseline, plan 02 §3), or the measurement definitions differ.
 rules, selectors and layers are reported but not gated (new layers are an intended change in plan 05).
---from checks an existing result without measuring. A baseline of another tool, one without sheets, or an --out
-naming the baseline: exit 2 (the baseline is read before anything is written).
+--from checks an existing result without measuring. A baseline of another tool, one without sheets, or an output
+naming the baseline or the archive: exit 2 (the baseline is read before anything is written). The outputs are --out
+and a copy of the result, <work>/css-stats.json.
 `;
 import postcss from 'postcss';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import {
-  archiveInfo, checkRecord, compareMetrics, guardPaths, inventoryRows, parseArgs, readEvidence, readTarGz, reportCheck,
-  selfFingerprint, sha256, usageExit, workDir, writeJson,
+  archiveInfo, checkRecord, compareMetrics, guardOutput, guardPaths, inventoryRows, parseArgs, readEvidence, readTarGz,
+  reportCheck, selfFingerprint, sha256, usageExit, workDir, writeJson,
 } from './lib/tool-common.mjs';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -79,6 +80,10 @@ if (opts.from) {
 
 const entries = readTarGz(opts.archive);
 const work = workDir('css-stats', opts.work);
+// The copy kept in the work directory is an output like --out: it may not name a file this run reads (a baseline kept
+// as <work>/css-stats.json would be replaced by the failing measurement and pass the next time).
+const workCopy = path.join(work, 'css-stats.json');
+guardOutput(workCopy, opts, 'the copy in --work');
 const pkgJson = JSON.parse(entries.find((e) => e.path === 'package.json').data.toString('utf8'));
 
 // Export keys that point at a stylesheet, so the table can say `style.css` for dist/vanguard.css.
@@ -212,7 +217,7 @@ if (!sheets.length) { console.error(`no stylesheet in ${opts.archive}: nothing t
 const worse = baseline ? check(result) : null;
 if (worse) result.check = checkRecord(baseline, worse);
 writeJson(opts.out, result);
-writeFileSync(path.join(work, 'css-stats.json'), JSON.stringify(result, null, 2));
+writeFileSync(workCopy, JSON.stringify(result, null, 2));
 
 console.table(sheets.map((x) => ({
   sheet: x.export ? `${x.path} (${x.export})` : x.path, bytes: x.bytes, gzip: x.gzip, brotli: x.brotli, rules: x.rules,

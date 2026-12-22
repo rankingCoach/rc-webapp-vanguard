@@ -49,11 +49,16 @@ const manifest = {
     'core/Pb': { tier: 'primitives' },
     'core/Pc': { tier: 'primitives' },
     'core/Pd': { tier: 'primitives' },
+    // PR review of the tools, finding 4: imports by a path from the project root
+    'core/Abs': { tier: 'primitives' },
+    // PR review of the tools, finding 5: packages reached through shared files by type-only imports
+    'core/Ty': { tier: 'primitives' },
     'common/Block': { tier: 'common' },
   },
   shared: {
     'helpers/out.ts': 'pure',
     'helpers/pure.ts': 'pure',
+    'helpers/typed.ts': 'pure',
     'helpers/up.ts': 'pure',
     'services/host.service.ts': 'host',
   },
@@ -69,6 +74,8 @@ write(
     "export * from './primitives/core/engine';",
     "export * from './core/Pa/Pa';",
     "export * from './core/Pd/Pd';",
+    "export * from './core/Abs/Abs';",
+    "export * from './core/Ty/Ty';",
   ].join('\n'),
 );
 write('src/primitives/core/engine.ts', "import { Btn } from '../../core/Btn/Btn';\nexport const engine = Btn;\n");
@@ -120,6 +127,28 @@ write('src/core/Pa/Pa.tsx', "import { Pb } from '../Pb/Pb';\nimport type { Pd } 
 write('src/core/Pb/Pb.tsx', "import { Pc } from '../Pc/Pc';\nexport const Pb = () => Pc;\n");
 write('src/core/Pc/Pc.tsx', "import { Pa } from '../Pa/Pa';\nexport const Pc = () => Pa;\n");
 write('src/core/Pd/Pd.tsx', "import { Pa } from '../Pa/Pa';\nexport type Pd = string;\nexport const PdValue = Pa;\n");
+// specifiers that start with `/`: Vite resolves them against the project root. A host file, a module that does not
+// exist, a file outside src/ and config/
+write(
+  'src/core/Abs/Abs.tsx',
+  [
+    "import { host } from '/src/services/host.service';",
+    "import { missing } from '/src/services/missing';",
+    "import { tool } from '/tools/tool';",
+    'export const Abs = { host, missing, tool };',
+  ].join('\n'),
+);
+// a shared file that imports a package for its types only, and a folder that imports another shared file for its
+// types only: both chains reach a package the tier may not import
+write('src/helpers/typed.ts', "import type { ZodType } from 'zod';\nexport const typed = null as unknown as ZodType;\n");
+write(
+  'src/core/Ty/Ty.tsx',
+  [
+    "import { typed } from '@helpers/typed';",
+    "import type { pure } from '@helpers/pure';",
+    'export const Ty = typed as unknown as typeof pure;',
+  ].join('\n'),
+);
 // a shared file with an import outside the model and a non-literal require
 write(
   'src/helpers/out.ts',
@@ -152,6 +181,9 @@ describe('tier boundary scanner', () => {
     'third-party core/Btn (primitives): react-spring',
     'third-party core/Btn (primitives): lodash (type)',
     'third-party core/Btn (primitives): rxjs via src/helpers/pure.ts',
+    // a chain with a type-only import in it still counts (it was dropped); a chain of value imports wins (Btn above)
+    'third-party core/Ty (primitives): zod via src/helpers/typed.ts (type)',
+    'third-party core/Ty (primitives): rxjs via src/helpers/pure.ts (type)',
     'host src/core/Btn/Btn.tsx -> src/services/host.service.ts',
     'shared-up src/helpers/up.ts -> src/core/Comp/Comp.tsx',
     'outside src/core/Rte/Rte.tsx -> src/test-utils/timings.ts',
@@ -161,6 +193,10 @@ describe('tier boundary scanner', () => {
     'unresolved src/core/Dyn/Dyn.tsx -> import(name)',
     'unresolved src/helpers/out.ts -> require(name)',
     'unresolved src/helpers/out.ts -> ./gone-file',
+    // a root-relative import is an import like any other (it was classified as a built-in and dropped)
+    'host src/core/Abs/Abs.tsx -> src/services/host.service.ts',
+    'unresolved src/core/Abs/Abs.tsx -> /src/services/missing',
+    'outside src/core/Abs/Abs.tsx -> src/../tools/tool.ts',
   ])('finds %s', (entry) => {
     expect(found).toContain(entry);
   });

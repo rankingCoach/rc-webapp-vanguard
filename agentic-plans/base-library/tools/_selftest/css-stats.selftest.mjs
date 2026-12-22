@@ -1,6 +1,6 @@
 // css-stats.mjs self-test (review m0-part1 finding 4, size-tool part): `node _selftest/css-stats.selftest.mjs`.
 // No build, no network: two tiny archives made with tar.
-import { copyFileSync, readFileSync, symlinkSync } from 'node:fs';
+import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
 import { expect, expectTrue, finish, makeArchive, runTool, scratch, sha256File, writeJson } from './lib.mjs';
 
@@ -28,6 +28,35 @@ expect('--out through a symlink to the baseline is refused', runTool(T, ['--arch
 expect('--out as another spelling of the baseline is refused', runTool(T, ['--archive', a1, '--out', path.join(dir, 'w', '..', 'smaller.json'), '--check', p('smaller.json'), '--work', p('w')]), 2, 'name the same file');
 expect('a measurement worse than the baseline fails (exit 1, written to a separate --out)', runTool(T, ['--archive', a1, '--out', p('cur.json'), '--check', p('smaller.json'), '--work', p('w')]), 1, 'WORSE THAN BASELINE');
 expectTrue('the result records the failed check', JSON.parse(readFileSync(p('cur.json'), 'utf8')).check?.verdict === 'worse');
+
+// PR review of the tools, finding 1 (fixed 2026-12-22): the copy the tool keeps in --work is an output too. A baseline that lies where
+// that copy goes (also behind a hard link or a symlink) was replaced by the failing measurement, and the same run then
+// passed.
+const a3 = makeArchive(p('worse.tgz'), { 'package.json': pkg, 'dist/vanguard.css': '.vg-a{color:red}\n.b{color:blue!important}\n.c{color:green!important}\n' });
+const baseBefore = sha256File(p('base.json'));
+mkdirSync(p('kept'));
+copyFileSync(p('base.json'), p('kept/css-stats.json'));
+const kept = ['--archive', a3, '--out', p('kept-out.json'), '--check', p('kept/css-stats.json'), '--work', p('kept')];
+expect('a baseline that lies where the --work copy goes is refused', runTool(T, kept), 2, 'name the same file');
+expectTrue('that baseline is untouched and no result was written', sha256File(p('kept/css-stats.json')) === baseBefore && !existsSync(p('kept-out.json')));
+expect('the same run again is refused again (it passed before)', runTool(T, kept), 2, 'name the same file');
+mkdirSync(p('hard'));
+linkSync(p('base.json'), p('hard/css-stats.json'));
+expect('a --work copy that is a hard link to the baseline is refused', runTool(T, ['--archive', a3, '--out', p('hard-out.json'), '--check', p('base.json'), '--work', p('hard')]), 2, 'name the same file');
+mkdirSync(p('soft'));
+symlinkSync(p('base.json'), p('soft/css-stats.json'));
+expect('a --work copy that is a symlink to the baseline is refused', runTool(T, ['--archive', a3, '--out', p('soft-out.json'), '--check', p('base.json'), '--work', p('soft')]), 2, 'name the same file');
+expectTrue('the baseline behind the links is untouched', sha256File(p('base.json')) === baseBefore);
+expect('the worse archive fails against that baseline when the copy goes elsewhere', runTool(T, ['--archive', a3, '--out', p('worse.json'), '--check', p('base.json'), '--work', p('w')]), 1, 'WORSE THAN BASELINE');
+expectTrue('and the copy in --work is still written', JSON.parse(readFileSync(p('w/css-stats.json'), 'utf8')).check?.verdict === 'worse');
+
+// PR review of the tools, finding 2 (fixed 2026-12-22): the archive is a file the run reads; --out naming it replaced it with JSON.
+copyFileSync(a1, p('copy.tgz'));
+linkSync(p('copy.tgz'), p('copy-link.tgz'));
+const archiveBefore = sha256File(p('copy.tgz'));
+expect('--out equal to --archive is refused', runTool(T, ['--archive', p('copy.tgz'), '--out', p('copy.tgz'), '--work', p('w')]), 2, 'name the same file');
+expect('--out through a hard link to the archive is refused', runTool(T, ['--archive', p('copy.tgz'), '--out', p('copy-link.tgz'), '--work', p('w')]), 2, 'name the same file');
+expectTrue('the archive is untouched', sha256File(p('copy.tgz')) === archiveBefore);
 
 // Missing, empty and mismatched evidence.
 writeJson(p('empty.json'), { tool: 'css-stats', sheets: [] });

@@ -2,7 +2,7 @@
 // `node _selftest/treeshake-probe.selftest.mjs`. No install, no build: the checks run on fixture results through
 // --from, the case list is generated from the repository's package.json and src/tiers.json, and the repository-mode
 // output guard runs on scratch directories before anything is bundled.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildCases, CASE_TIERS, fixedCases, subpathOfFolder, TIERS_FILE } from '../probe-cases.mjs';
 import { REPO, expect, expectTrue, finish, runTool, scratch, sha256File, writeJson } from './lib.mjs';
@@ -50,6 +50,13 @@ const before = sha256File(base);
 expect('--out equal to --check is refused (archive mode)', runTool(T, ['--archive', p('none.tgz'), '--out', base, '--check', base]), 2, 'name the same file');
 expect('--json equal to --check is refused (repository mode)', runTool(T, [p('root'), p('o'), '--json', base, '--check', base]), 2, 'name the same file');
 expectTrue('the baseline is untouched', sha256File(base) === before);
+// PR review of the tools, finding 2 (fixed 2026-12-22): the archive is a file the run reads; --out (and --json) may not name it either.
+writeFileSync(p('pkg.tgz'), 'stands for an archive: the guard runs before it is read');
+linkSync(p('pkg.tgz'), p('pkg-link.tgz'));
+const archiveBefore = sha256File(p('pkg.tgz'));
+expect('--out equal to --archive is refused', runTool(T, ['--archive', p('pkg.tgz'), '--out', p('pkg.tgz')]), 2, 'name the same file');
+expect('--json through a hard link to the archive is refused', runTool(T, ['--archive', p('pkg.tgz'), '--json', p('pkg-link.tgz')]), 2, 'name the same file');
+expectTrue('the archive is untouched', sha256File(p('pkg.tgz')) === archiveBefore);
 expect('an empty baseline is refused', runTool(T, ['--from', base, '--check', writeJson(p('empty.json'), { tool: 'treeshake-probe', cases: [] })]), 2, 'no cases');
 expect('a baseline in rounded KB only (older tool) is refused', runTool(T, ['--from', base, '--check', writeJson(p('kb.json'), result((d) => { for (const c of d.cases) delete c.eagerGzipBytes; }))]), 2, 'no integer eagerGzipBytes');
 expect('a baseline of another tool is refused', runTool(T, ['--from', base, '--check', writeJson(p('other.json'), result((d) => { d.tool = 'vite-probe'; }))]), 2, 'not of treeshake-probe');

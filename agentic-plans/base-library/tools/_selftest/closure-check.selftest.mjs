@@ -5,7 +5,7 @@
 //
 //   node agentic-plans/base-library/tools/_selftest/closure-check.selftest.mjs
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -203,6 +203,15 @@ try {
     check('4: and the baseline is left as it was', readFileSync(same, 'utf8') === before);
     const r2 = cli([...base, '--out', path.join(root, 'other.json'), '--check', same]);
     check('4: --check against the thinned baseline fails', r2.status === 1, `status ${r2.status}`);
+    // PR review of the tools, finding 3 (fixed 2026-12-22): a hard link to the baseline has another real path, so a
+    // comparison of real paths let the failed check write its result into the baseline
+    const alias = path.join(root, 'same-hard-link.json');
+    linkSync(same, alias);
+    const r3 = cli([...base, '--out', alias, '--check', same]);
+    check('--out as a hard link to the --check file is refused (exit 2)', r3.status === 2, `status ${r3.status}`);
+    check('and the baseline behind the hard link is left as it was', readFileSync(same, 'utf8') === before);
+    const r4 = cli([...base, '--out', path.join(root, 'other.json'), '--check', same]);
+    check('and the check against it still fails', r4.status === 1, `status ${r4.status}`);
   }
   {
     // --check-against-ref: the committed baseline lacks a hit that the working-tree copy has absorbed
