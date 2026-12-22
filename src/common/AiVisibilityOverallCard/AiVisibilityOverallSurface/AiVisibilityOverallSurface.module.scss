@@ -6,7 +6,7 @@
 }
 
 // GST-24A: the overall card on ADO's surface, the dark recommended card of /ado (GST-15): the gradient
-// `--ado-surface-start` → `-end` at 135°, text `--ado-surface-text`, the dark shadow, radius 24 like the page cards. The
+// `--agent-surface-start` → `-end` at 135°, text `--agent-surface-text`, the dark shadow, radius 24 like the page cards. The
 // surface is the theme's and never changes with the score. Rendered only under the design language.
 .surface {
   @include dark-ground;
@@ -17,11 +17,11 @@
   border-radius: $card-radius-page;
   background: linear-gradient(
     135deg,
-    var(--ado-surface-start, var(--dl-ado-strong)) 0%,
-    var(--ado-surface-end, var(--fn-bg-dark)) 100%
+    var(--agent-surface-start, var(--dl-ado-strong)) 0%,
+    var(--agent-surface-end, var(--fn-bg-dark)) 100%
   );
   box-shadow: var(--dl-sh-dark);
-  color: var(--ado-surface-text, var(--fn-fg-on-dark));
+  color: var(--agent-surface-text, var(--fn-fg-on-dark));
 }
 
 // The text column: eyebrow, title, verdict, basis, and the action row at its foot.
@@ -38,7 +38,7 @@
   align-items: center;
   gap: 0.75 * $x1;
   min-height: $x2;
-  color: var(--ado-accent-on-dark, var(--fn-fg-on-dark));
+  color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark));
 }
 
 .eyebrowText {
@@ -74,7 +74,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--ado-surface-secondary, var(--dl-on-dark-sec));
+  background: var(--agent-surface-secondary, var(--dl-on-dark-sec));
   color: inherit;
   cursor: pointer;
 
@@ -97,7 +97,7 @@
   margin-top: 1.25 * $x1;
   font-size: 13px !important;
   line-height: 20px !important;
-  @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark)));
+  @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark)));
 }
 
 // The score column: the score with its level pill above the two count tiles.
@@ -136,7 +136,7 @@
 
 // No overall score yet: the dash in the quiet text colour.
 .scoreMissing {
-  @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark)));
+  @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark)));
 }
 
 .scoreMax {
@@ -146,7 +146,7 @@
   line-height: 1 !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
-  @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark)));
+  @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark)));
 }
 
 .pillSlot {
@@ -164,19 +164,19 @@ body[data-design-language]:where([data-design-language='default']) {
   .surface {
     background: linear-gradient(
       135deg,
-      var(--ado-surface-start, var(--dl-ado-strong)) 0%,
-      var(--ado-surface-end, var(--fn-bg-dark, light-dark(var(--dl-fg), var(--dl-background)))) 100%
+      var(--agent-surface-start, var(--dl-ado-strong)) 0%,
+      var(--agent-surface-end, var(--fn-bg-dark, light-dark(var(--dl-fg), var(--dl-background)))) 100%
     );
-    color: var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
+    color: var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
   }
 
   .eyebrow {
-    color: var(--ado-accent-on-dark, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
+    color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
   }
 
   .basis,
   .scoreMissing,
   .scoreMax {
-    @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))));
+    @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))));
   }
 }

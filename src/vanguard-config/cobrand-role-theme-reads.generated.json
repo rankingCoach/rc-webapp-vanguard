@@ -20,7 +20,7 @@
       "--p500-rgb"
     ],
     "--dl-ado-strong": [
-      "--ado-face-gradient-start"
+      "--agent-face-gradient-start"
     ],
     "--dl-background": [],
     "--dl-cloud-base": [
@@ -31,8 +31,12 @@
     "--dl-control-fg": [
       "--fn-fg"
     ],
-    "--dl-control-fill": [],
-    "--dl-control-fill-hov": [],
+    "--dl-control-fill": [
+      "--fn-bg-surface"
+    ],
+    "--dl-control-fill-hov": [
+      "--fn-bg-surface"
+    ],
     "--dl-control-shadow": [
       "--fn-shadow-rgb",
       "--fn-shadow",
@@ -58,11 +62,11 @@
     "--dl-data-alt": [],
     "--dl-data-alt-rgb": [],
     "--dl-data-third": [
-      "--ado-glow-accent"
+      "--agent-glow-accent"
     ],
     "--dl-data-third-fallback": [],
     "--dl-data-third-rgb": [
-      "--ado-glow-accent-rgb"
+      "--agent-glow-accent-rgb"
     ],
     "--dl-err-fg": [],
     "--dl-err-soft": [
@@ -82,22 +86,26 @@
       "--fn-shadow"
     ],
     "--dl-font-sans": [],
-    "--dl-glass": [],
-    "--dl-glass-hov": [],
+    "--dl-glass": [
+      "--fn-bg-surface"
+    ],
+    "--dl-glass-hov": [
+      "--fn-bg-surface"
+    ],
     "--dl-hi": [
-      "--ado-highlight"
+      "--agent-accent"
     ],
     "--dl-hi-fallback": [],
     "--dl-hi-on": [
-      "--ado-highlight-on"
+      "--agent-accent-text"
     ],
     "--dl-hi-on-fallback": [],
     "--dl-hi-soft": [
-      "--ado-highlight-soft"
+      "--agent-accent-light"
     ],
     "--dl-hi-soft-fallback": [],
     "--dl-hi-strong": [
-      "--ado-highlight-strong"
+      "--agent-accent-dark"
     ],
     "--dl-hi-strong-fallback": [],
     "--dl-line": [
@@ -114,7 +122,9 @@
       "--n500-rgb"
     ],
     "--dl-notice-blur": [],
-    "--dl-notice-fill": [],
+    "--dl-notice-fill": [
+      "--fn-bg-surface"
+    ],
     "--dl-notice-radius": [],
     "--dl-notice-shadow": [
       "--fn-shadow-rgb",
@@ -132,7 +142,7 @@
       "--s500-rgb"
     ],
     "--dl-on-dark-sec": [
-      "--ado-surface-secondary"
+      "--agent-surface-secondary"
     ],
     "--dl-on-dark-sec-hov": [],
     "--dl-overlay-color": [],
@@ -145,6 +155,7 @@
     "--dl-r-xl": [],
     "--dl-r-xs": [],
     "--dl-ring": [
+      "--fn-bg-surface",
       "--p500",
       "--p500-rgb",
       "--p500"
@@ -153,20 +164,34 @@
       "--p500"
     ],
     "--dl-ring-dark": [
-      "--ado-face-gradient-start",
-      "--ado-accent-on-dark"
+      "--agent-surface-start",
+      "--agent-face-gradient-start",
+      "--agent-base-accent-on-dark"
     ],
-    "--dl-ring-gap": [],
+    "--dl-ring-gap": [
+      "--fn-bg-surface"
+    ],
+    "--dl-ring-gap-fallback": [],
     "--dl-score-bad": [],
+    "--dl-score-bad-fallback": [],
     "--dl-score-bad-fg": [],
+    "--dl-score-bad-fg-fallback": [],
     "--dl-score-excellent": [],
+    "--dl-score-excellent-fallback": [],
     "--dl-score-excellent-fg": [],
+    "--dl-score-excellent-fg-fallback": [],
     "--dl-score-good": [],
+    "--dl-score-good-fallback": [],
     "--dl-score-good-fg": [],
+    "--dl-score-good-fg-fallback": [],
     "--dl-score-stable": [],
+    "--dl-score-stable-fallback": [],
     "--dl-score-stable-fg": [],
+    "--dl-score-stable-fg-fallback": [],
     "--dl-score-unstable": [],
+    "--dl-score-unstable-fallback": [],
     "--dl-score-unstable-fg": [],
+    "--dl-score-unstable-fg-fallback": [],
     "--dl-selected": [
       "--p100"
     ],
@@ -202,8 +227,8 @@
       "--fn-shadow"
     ],
     "--dl-sh-dark": [
-      "--ado-surface-start",
-      "--ado-face-gradient-start"
+      "--agent-surface-start",
+      "--agent-face-gradient-start"
     ],
     "--dl-sh-field": [
       "--fn-shadow-rgb",
@@ -247,7 +272,9 @@
     "--dl-shell-selected-ring": [
       "--shell-selected-ring"
     ],
-    "--dl-skeleton-fill": [],
+    "--dl-skeleton-fill": [
+      "--fn-bg-surface"
+    ],
     "--dl-skeleton-highlight": [],
     "--dl-skeleton-shadow": [
       "--fn-shadow-rgb",
@@ -257,8 +284,14 @@
     ],
     "--dl-surface": [],
     "--dl-surface-variant": [],
-    "--dl-tint": [],
-    "--dl-tint-hov": [],
+    "--dl-tint": [
+      "--n500-rgb",
+      "--n500"
+    ],
+    "--dl-tint-hov": [
+      "--n500-rgb",
+      "--n500"
+    ],
     "--dl-veil": [],
     "--dl-warn-fg": [],
     "--dl-warn-soft": [
@@ -283,7 +316,7 @@
         "--dl-accent-strong-fallback": [],
         "--dl-accent-theme-color": [],
         "--dl-ado-strong": [
-          "--ado-face-gradient-start"
+          "--agent-face-gradient-start"
         ],
         "--dl-background": [],
         "--dl-cloud-base": [
@@ -294,8 +327,12 @@
         "--dl-control-fg": [
           "--fn-fg"
         ],
-        "--dl-control-fill": [],
-        "--dl-control-fill-hov": [],
+        "--dl-control-fill": [
+          "--fn-bg-surface"
+        ],
+        "--dl-control-fill-hov": [
+          "--fn-bg-surface"
+        ],
         "--dl-control-shadow": [],
         "--dl-control-shadow-hov": [],
         "--dl-ctl-corner": [
@@ -309,11 +346,11 @@
         "--dl-data-alt": [],
         "--dl-data-alt-rgb": [],
         "--dl-data-third": [
-          "--ado-glow-accent"
+          "--agent-glow-accent"
         ],
         "--dl-data-third-fallback": [],
         "--dl-data-third-rgb": [
-          "--ado-glow-accent-rgb"
+          "--agent-glow-accent-rgb"
         ],
         "--dl-err-fg": [],
         "--dl-err-soft": [
@@ -328,22 +365,26 @@
         "--dl-fg-muted": [],
         "--dl-field-shadow": [],
         "--dl-font-sans": [],
-        "--dl-glass": [],
-        "--dl-glass-hov": [],
+        "--dl-glass": [
+          "--fn-bg-surface"
+        ],
+        "--dl-glass-hov": [
+          "--fn-bg-surface"
+        ],
         "--dl-hi": [
-          "--ado-highlight"
+          "--agent-accent"
         ],
         "--dl-hi-fallback": [],
         "--dl-hi-on": [
-          "--ado-highlight-on"
+          "--agent-accent-text"
         ],
         "--dl-hi-on-fallback": [],
         "--dl-hi-soft": [
-          "--ado-highlight-soft"
+          "--agent-accent-light"
         ],
         "--dl-hi-soft-fallback": [],
         "--dl-hi-strong": [
-          "--ado-highlight-strong"
+          "--agent-accent-dark"
         ],
         "--dl-hi-strong-fallback": [],
         "--dl-input": [],
@@ -373,7 +414,7 @@
           "--s500-rgb"
         ],
         "--dl-on-dark-sec": [
-          "--ado-surface-secondary"
+          "--agent-surface-secondary"
         ],
         "--dl-on-dark-sec-hov": [],
         "--dl-overlay-color": [],
@@ -388,20 +429,34 @@
         "--dl-ring": [],
         "--dl-ring-color": [],
         "--dl-ring-dark": [
-          "--ado-face-gradient-start",
-          "--ado-accent-on-dark"
+          "--agent-surface-start",
+          "--agent-face-gradient-start",
+          "--agent-base-accent-on-dark"
         ],
-        "--dl-ring-gap": [],
+        "--dl-ring-gap": [
+          "--fn-bg-surface"
+        ],
+        "--dl-ring-gap-fallback": [],
         "--dl-score-bad": [],
+        "--dl-score-bad-fallback": [],
         "--dl-score-bad-fg": [],
+        "--dl-score-bad-fg-fallback": [],
         "--dl-score-excellent": [],
+        "--dl-score-excellent-fallback": [],
         "--dl-score-excellent-fg": [],
+        "--dl-score-excellent-fg-fallback": [],
         "--dl-score-good": [],
+        "--dl-score-good-fallback": [],
         "--dl-score-good-fg": [],
+        "--dl-score-good-fg-fallback": [],
         "--dl-score-stable": [],
+        "--dl-score-stable-fallback": [],
         "--dl-score-stable-fg": [],
+        "--dl-score-stable-fg-fallback": [],
         "--dl-score-unstable": [],
+        "--dl-score-unstable-fallback": [],
         "--dl-score-unstable-fg": [],
+        "--dl-score-unstable-fg-fallback": [],
         "--dl-selected": [],
         "--dl-selected-fg": [],
         "--dl-selected-press": [],
@@ -413,8 +468,8 @@
         "--dl-sh-ctl": [],
         "--dl-sh-ctl-hov": [],
         "--dl-sh-dark": [
-          "--ado-surface-start",
-          "--ado-face-gradient-start"
+          "--agent-surface-start",
+          "--agent-face-gradient-start"
         ],
         "--dl-sh-field": [],
         "--dl-sh-pop": [],

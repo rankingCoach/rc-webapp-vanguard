@@ -469,10 +469,10 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
     const isDark = scheme === 'dark';
     const { style } = document.body;
     const overrides = {
-      '--ado-highlight': '#11c7e6',
-      '--ado-highlight-on': '#00272f',
-      '--ado-highlight-soft': '#e1f8fe',
-      '--ado-highlight-strong': '#047689',
+      '--agent-accent': '#11c7e6',
+      '--agent-accent-text': '#00272f',
+      '--agent-accent-light': '#e1f8fe',
+      '--agent-accent-dark': '#047689',
       '--fn-shadow': '#123456',
     };
     const properties = [...Object.keys(overrides), '--fn-shadow-rgb'];

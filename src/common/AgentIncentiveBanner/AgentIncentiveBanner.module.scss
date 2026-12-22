@@ -33,7 +33,7 @@
   clip-path: inset(-200px 0 0 0 round $x3);
   // Verbatim from the design export: an inline SVG for the radial highlight (the form the design tool emits) over two
   // flat layers. Re-export rather than hand-edit. The colours are hardcoded on purpose, not taken from the shared
-  // `--ado-face-*` tokens — the banner keeps this exact dark teal on every surface it is placed on, so a re-themed
+  // `--agent-face-*` tokens — the banner keeps this exact dark teal on every surface it is placed on, so a re-themed
   // surface cannot reach into it (same reason as `.cta`'s colours). `.slim` restates the stack mirrored.
   background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 949 260' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.9'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-61.166 2.9637e-13 -0.00010378 -338.45 949 139.38)'><stop stop-color='rgba(0,27,38,1)' offset='0'/><stop stop-color='rgba(0,50,66,1)' offset='0.5'/><stop stop-color='rgba(0,73,93,1)' offset='1'/></radialGradient></defs></svg>"),
     linear-gradient(90deg, rgb(12, 45, 59) 0%, rgb(12, 45, 59) 100%),
@@ -138,7 +138,7 @@ $ado-face-rotation: 15deg;
     --button-secondary-hover-background-color: var(--dl-on-dark-sec-hov);
     --button-secondary-border-color: transparent;
     --button-secondary-hover-border-color: transparent;
-    --button-secondary-focus-outline-color: var(--ado-accent-on-dark, var(--fn-fg-on-dark));
+    --button-secondary-focus-outline-color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark));
   }
 
   // Mobile only — the design shows a normal-width button, not a stretched one. Must stay scoped, or it would also
@@ -228,10 +228,10 @@ $ado-face-rotation: 15deg;
 
 body[data-design-language]:where([data-design-language='default']) {
   .content {
-    --agent-incentive-host-title-ink: var(--ado-face-feature);
+    --agent-incentive-host-title-ink: var(--agent-face-feature);
   }
 
   .copy {
-    --ado-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--dl-background), var(--dl-fg)));
+    --agent-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--dl-background), var(--dl-fg)));
   }
 }

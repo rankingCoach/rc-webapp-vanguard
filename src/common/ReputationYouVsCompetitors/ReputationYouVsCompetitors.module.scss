@@ -131,7 +131,7 @@
 
       &::after {
         border-color: transparent;
-        background: var(--dl-accent);
+        background: var(--p500, var(--dl-accent-fallback));
       }
 
       &::before {

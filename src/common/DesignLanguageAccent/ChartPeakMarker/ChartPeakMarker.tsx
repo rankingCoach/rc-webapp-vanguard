@@ -16,11 +16,11 @@ export interface ChartPeakMarkerProps {
 }
 
 /**
- * The one annotated point of a chart (board GST-33 `.hi-peak`): a 10 px `--dl-hi` dot with a `--dl-hi-strong` ring,
- * centred on the point, and the accent pill 4 px above it. For a chart drawn by RC itself (SVG, d3, canvas) that knows
- * the pixel position of its point; an ApexCharts chart (LineChart, Vanguard's charts, the agents kit's ApexChart) takes
- * `useChartPeakApexAnnotations` instead. One per chart; the series stay petrol, violet and cyan. Renders nothing while
- * the design language is off.
+ * The one annotated point of a chart (board GST-33 `.hi-peak`): a 10 px `--agent-accent` dot with a
+ * `--agent-accent-dark` ring, centred on the point, and the accent pill 4 px above it. For a chart drawn by RC
+ * itself (SVG, d3, canvas) that knows the pixel position of its point; an ApexCharts chart (LineChart, Vanguard's
+ * charts, the agents kit's ApexChart) takes `useChartPeakApexAnnotations` instead. One per chart; the series stay
+ * petrol, violet and cyan. Renders nothing while the design language is off.
  */
 export const ChartPeakMarker = (props: ChartPeakMarkerProps) => {
   const { left, top, kind = 'bestResult', className, testId } = props;

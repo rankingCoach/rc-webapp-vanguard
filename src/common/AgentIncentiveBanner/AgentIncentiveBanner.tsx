@@ -26,7 +26,7 @@ export type AgentIncentiveBannerVariant = "slim" | "large";
  * scoped to `.cta` would not reach it.
  */
 const ADO_CTA_LABEL_COLOR = "#0c2d3b";
-const ADO_CTA_LABEL_COLOR_ON_DARK = "var(--ado-surface-text, var(--fn-fg-on-dark))";
+const ADO_CTA_LABEL_COLOR_ON_DARK = "var(--agent-surface-text, var(--fn-fg-on-dark))";
 const ADO_DESCRIPTION_COLOR = "#c6d8e2";
 
 export interface AgentIncentiveBannerProps {
@@ -87,7 +87,7 @@ export const AgentIncentiveBanner = (props: AgentIncentiveBannerProps) => {
           <Text
             type={isSlim ? TextTypes.textIntro : TextTypes.heading4}
             fontWeight={FontWeights.bold}
-            color="--ado-face-feature"
+            color="--agent-face-feature"
           >
             {title}
           </Text>

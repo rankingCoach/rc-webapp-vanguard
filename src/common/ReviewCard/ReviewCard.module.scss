@@ -28,7 +28,7 @@
   @include design-language {
     border-radius: var(--vgk-review-card-radius, 8px);
     border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-review-card-border-color, currentColor);
-    box-shadow: var(--dl-sh-card);
+    box-shadow: $card-shadow;
 
     // the status line follows the card's corners
     > .cardContainer {

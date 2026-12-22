@@ -67,6 +67,10 @@ describe("TopTasks", () => {
       const container = screen.getByTestId(`ado-top-tasks-action-${task.id}-${task.action?.kind}`);
       return container.querySelector("button") ?? container;
     };
+    const notNowButtonOf = (task: TopTask) => {
+      const container = screen.getByTestId(`ado-top-tasks-not-now-${task.id}`);
+      return container.querySelector("button") ?? container;
+    };
 
     afterEach(() => {
       document.body.removeAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
@@ -86,13 +90,37 @@ describe("TopTasks", () => {
       expect(actionButtonOf(whiteCardTask)).toHaveClass(buttonStyles.buttonPrimary);
     });
 
-    test("the recommended tile keeps its shimmer action under the design language", () => {
+    test("the recommended tile's action is the accent shimmer under the design language", () => {
       const recommended = first;
       expect(recommended).toBeDefined();
       document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, "");
       render(<TopTasks labels={labels} tasks={[first, second, third]} onAction={vi.fn()} onNotNow={vi.fn()} />);
 
-      expect(actionButtonOf(recommended)).toHaveClass(buttonStyles.buttonShimmer);
+      const action = actionButtonOf(recommended);
+      expect(action).toHaveClass(buttonStyles.buttonShimmer);
+      expect(action).toHaveClass(buttonStyles.accent);
+      expect(action).not.toHaveClass(buttonStyles.inverted);
+    });
+
+    test("the recommended tile's action stays the inverted shimmer while the design language is off", () => {
+      const recommended = first;
+      render(<TopTasks labels={labels} tasks={[first, second, third]} onAction={vi.fn()} onNotNow={vi.fn()} />);
+
+      const action = actionButtonOf(recommended);
+      expect(action).toHaveClass(buttonStyles.buttonShimmer);
+      expect(action).toHaveClass(buttonStyles.inverted);
+      expect(action).not.toHaveClass(buttonStyles.accent);
+    });
+
+    test('"Not now" on the recommended tile stays muted and inverted', () => {
+      const recommended = first;
+      document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, "");
+      render(<TopTasks labels={labels} tasks={[first, second, third]} onAction={vi.fn()} onNotNow={vi.fn()} />);
+
+      const notNow = notNowButtonOf(recommended);
+      expect(notNow).toHaveClass(buttonStyles.buttonMuted);
+      expect(notNow).toHaveClass(buttonStyles.inverted);
+      expect(notNow).not.toHaveClass(buttonStyles.accent);
     });
   });
 });

@@ -1,5 +1,6 @@
 @import "@styles/media-mixins";
 @import "@styles/spacings";
+@import "@styles/surfaces";
 @import "@styles/design-language";
 
 .container {
@@ -144,7 +145,7 @@
     box-sizing: border-box;
     height: 22px;
     padding: 0 9px;
-    border-radius: var(--dl-r-pill);
+    border-radius: $border-radius-full;
     white-space: nowrap;
 
     span {
@@ -165,7 +166,7 @@
 .status-tag-info {
   @include design-language {
     background: rgba(var(--dl-accent-rgb), 0.1);
-    color: var(--dl-accent-strong);
+    color: var(--p700, var(--dl-accent-strong-fallback));
   }
 }
 
@@ -193,10 +194,12 @@
 .container {
   @include design-language {
     // the card's menu: a round tinted icon button, 32 (was a 40 px default button)
+    // no padding: Vanguard's 8 px left a 16 px box for the 24 px glyph, which overflowed 4 px off centre
     :global([data-slot="action-card-header-menu"] [data-slot="button"]) {
       width: $x4;
       height: $x4;
-      border-radius: var(--dl-r-pill);
+      padding: 0;
+      border-radius: $border-radius-full;
       background: var(--dl-control-fill);
 
       &:hover {
@@ -223,7 +226,7 @@
       padding: 0 $x1_5;
       border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
       background: transparent;
-      color: var(--dl-accent);
+      color: var(--p500, var(--dl-accent-fallback));
 
       span {
         color: inherit;
@@ -236,7 +239,7 @@
     }
 
     .bodyInnerImage {
-      border-radius: var(--dl-r-md);
+      border-radius: $border-radius-x1_5;
     }
 
     // phone (GST-81): the picture full width on top, the footer actions 48 high (phones use L controls, GST-10)

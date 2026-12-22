@@ -42,24 +42,23 @@ $tray-glow: $x4;
 
 // The recommended step in Ado's own colours, light text in both schemes.
 .recommended {
-  --top-task-ado-fill: var(--ado-face-gradient-start, var(--dl-ado-strong, #00495d));
-  --top-task-ado-ink: var(--ado-face-feature, white);
-  --top-task-ado-control-ink: var(--ado-surface-text, white);
-  --top-task-ado-shadow: 0 #{$x2} #{$x4} #{-$x2} rgba(var(--ado-face-gradient-start-rgb, 0, 73, 93), 0.7);
-  --top-task-shimmer-mix: white;
-  background: linear-gradient(135deg, var(--top-task-ado-fill), var(--ado-base, #006a85));
+  --top-task-ado-fill: var(--agent-face-gradient-start, var(--dl-ado-strong, #00495d));
+  --top-task-ado-ink: var(--agent-face-feature, white);
+  --top-task-ado-control-ink: var(--agent-surface-text, white);
+  --top-task-ado-shadow: 0 #{$x2} #{$x4} #{-$x2} rgba(var(--agent-face-gradient-start-rgb, 0, 73, 93), 0.7);
+  background: linear-gradient(135deg, var(--top-task-ado-fill), var(--agent-base, #006a85));
   box-shadow: var(--top-task-ado-shadow);
   color: var(--top-task-ado-ink);
 }
 
 // Under the design language: the one card shadow on the cloud, the page-card radius, tinted controls inside; the
-// recommended tile is the ADO dark surface, where its eyebrow pill and main action take the yellow highlight
-// (GEN HI_ROLES "Eyebrow on the dark ADO tile", "Main action on the dark ADO tile").
+// recommended tile is Ado's surface (--agent-surface-*), where its eyebrow pill and main action take the yellow highlight
+// (GEN HI_ROLES "Eyebrow on the dark ADO tile", "Main action on the dark ADO tile"; the action through Button `accent`).
 // The offer cards are compact cards (radius 16, GST-20 `.offer`), not page cards.
 .card {
   @include design-language {
     border-radius: $card-radius;
-    box-shadow: var(--dl-sh-card);
+    box-shadow: $card-shadow;
     @include card-ground($switch-scoped: true);
   }
 }
@@ -69,8 +68,8 @@ $tray-glow: $x4;
 .card:not(.recommended) .notNow {
   @include design-language {
     --button-muted-background-color: transparent;
-    --button-muted-hover-background-color: var(--dl-selected);
-    --button-muted-text-color: var(--dl-accent);
+    --button-muted-hover-background-color: var(--p100, var(--dl-selection-surface));
+    --button-muted-text-color: var(--p500, var(--dl-accent-fallback));
   }
 }
 
@@ -82,10 +81,6 @@ $tray-glow: $x4;
     --button-muted-hover-background-color: var(--dl-on-dark-sec-hov);
     --button-muted-blend-mode: normal;
     --button-muted-text-color: var(--top-task-ado-control-ink);
-    --button-shimmer-inverted-background-color: var(--dl-hi);
-    --button-shimmer-inverted-hover-background-color: color-mix(in srgb, var(--dl-hi) 88%, var(--top-task-shimmer-mix));
-    --button-shimmer-inverted-text-color: var(--dl-hi-on);
-    --button-shimmer-inverted-sweep-color: color-mix(in srgb, var(--dl-hi) 80%, var(--top-task-shimmer-mix));
   }
 }
 
@@ -100,7 +95,7 @@ $tray-glow: $x4;
 }
 
 .recommended .eyebrow {
-  color: color-mix(in oklch, var(--ado-face-gradient-end, var(--top-task-ado-ink)), var(--top-task-ado-ink) 35%);
+  color: color-mix(in oklch, var(--agent-face-gradient-end, var(--top-task-ado-ink)), var(--top-task-ado-ink) 35%);
 }
 
 .recommends {
@@ -115,9 +110,9 @@ $tray-glow: $x4;
 .recommended .recommends {
   @include design-language {
     padding: ($x0_25 + $x0_125) ($x1 + $x0_25);
-    border-radius: 999px;
-    background: var(--dl-hi);
-    color: var(--dl-hi-on);
+    border-radius: $border-radius-full;
+    background: var(--agent-accent, var(--dl-hi-fallback));
+    color: var(--agent-accent-text, var(--dl-hi-on-fallback));
   }
 }
 
@@ -155,11 +150,11 @@ $tray-glow: $x4;
 }
 
 .recommended .unlocks {
-  color: rgba(var(--ado-face-feature-rgb, 255, 255, 255), 0.8);
+  color: rgba(var(--agent-face-feature-rgb, 255, 255, 255), 0.8);
 }
 
 .recommended .detail {
-  color: rgba(var(--ado-face-feature-rgb, 255, 255, 255), 0.8);
+  color: rgba(var(--agent-face-feature-rgb, 255, 255, 255), 0.8);
 }
 
 .foot {

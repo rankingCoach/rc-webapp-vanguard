@@ -166,8 +166,8 @@ export const HostlessPaint: Story = {
     }
 
     for (const [name, value] of Object.entries({
-      '--ado-face-gradient-start': '#123456', '--ado-face-gradient-end': '#234567', '--ado-face-feature': '#345678',
-      '--ado-face-gradient-start-rgb': '22, 33, 44', '--ado-face-gradient-end-rgb': '55, 66, 77',
+      '--agent-face-gradient-start': '#123456', '--agent-face-gradient-end': '#234567', '--agent-face-feature': '#345678',
+      '--agent-face-gradient-start-rgb': '22, 33, 44', '--agent-face-gradient-end-rgb': '55, 66, 77',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
     expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);

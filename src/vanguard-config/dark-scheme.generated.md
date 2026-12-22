@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (81)
+## Pairs (77)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -18,10 +18,6 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.dangerActionHoverBase` | `--dl-danger-action-hover-base` | `#5c0a05` | `#ffece6` | light-dark() |
 | `dl.accentRgb` | `--dl-accent-rgb` | `var(--p500-rgb, 0, 106, 133)` | `var(--p500-rgb, 53, 140, 255)` | scheme-scoped channels |
 | `dl.accentStrongFallback` | `--dl-accent-strong-fallback` | `#00495d` | `#6db3ff` | light-dark() |
-| `dl.glass` | `--dl-glass` | `rgba(255, 255, 255, 0.72)` | `rgba(24, 33, 47, 0.72)` | light-dark() |
-| `dl.glassHov` | `--dl-glass-hov` | `rgba(255, 255, 255, 0.94)` | `rgba(24, 33, 47, 0.94)` | light-dark() |
-| `dl.tint` | `--dl-tint` | `rgba(80, 101, 134, 0.08)` | `rgba(185, 197, 216, 0.08)` | light-dark() |
-| `dl.tintHov` | `--dl-tint-hov` | `rgba(80, 101, 134, 0.14)` | `rgba(185, 197, 216, 0.14)` | light-dark() |
 | `dl.selectionSurface` | `--dl-selection-surface` | `#ddf0f5` | `#263349` | light-dark() |
 | `dl.selectionInk` | `--dl-selection-ink` | `#00495d` | `#6db3ff` | light-dark() |
 | `dl.selectionPressed` | `--dl-selection-pressed` | `#c8e6ee` | `#00369e` | light-dark() |
@@ -36,26 +32,26 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.okSoftBase` | `--dl-ok-soft-base` | `#1ba138` | `#36c34f` | light-dark() |
 | `dl.errFg` | `--dl-err-fg` | `#c0271c` | `#fe6b5e` | light-dark() |
 | `dl.errSoftBase` | `--dl-err-soft-base` | `#f44034` | `#ff5242` | light-dark() |
-| `dl.scoreBad` | `--dl-score-bad` | `#f44034` | `#ff5242` | light-dark() |
-| `dl.scoreBadFg` | `--dl-score-bad-fg` | `#c0271c` | `#fe6b5e` | light-dark() |
-| `dl.scoreUnstable` | `--dl-score-unstable` | `#e14d12` | `#f76d21` | light-dark() |
-| `dl.scoreUnstableFg` | `--dl-score-unstable-fg` | `#a8380b` | `#f76d21` | light-dark() |
-| `dl.scoreStable` | `--dl-score-stable` | `#db7d0a` | `#ffcf5e` | light-dark() |
-| `dl.scoreStableFg` | `--dl-score-stable-fg` | `#9a5806` | `#ffcf5e` | light-dark() |
-| `dl.scoreGood` | `--dl-score-good` | `#259a87` | `#6accb8` | light-dark() |
-| `dl.scoreGoodFg` | `--dl-score-good-fg` | `#17695c` | `#6accb8` | light-dark() |
-| `dl.scoreExcellent` | `--dl-score-excellent` | `#1ba138` | `#36c34f` | light-dark() |
-| `dl.scoreExcellentFg` | `--dl-score-excellent-fg` | `#137a2a` | `#36c34f` | light-dark() |
+| `dl.scoreBadFallback` | `--dl-score-bad-fallback` | `#f44034` | `#ff5242` | light-dark() |
+| `dl.scoreBadFgFallback` | `--dl-score-bad-fg-fallback` | `#c0271c` | `#fe6b5e` | light-dark() |
+| `dl.scoreUnstableFallback` | `--dl-score-unstable-fallback` | `#e14d12` | `#f76d21` | light-dark() |
+| `dl.scoreUnstableFgFallback` | `--dl-score-unstable-fg-fallback` | `#a8380b` | `#f76d21` | light-dark() |
+| `dl.scoreStableFallback` | `--dl-score-stable-fallback` | `#db7d0a` | `#ffcf5e` | light-dark() |
+| `dl.scoreStableFgFallback` | `--dl-score-stable-fg-fallback` | `#9a5806` | `#ffcf5e` | light-dark() |
+| `dl.scoreGoodFallback` | `--dl-score-good-fallback` | `#259a87` | `#6accb8` | light-dark() |
+| `dl.scoreGoodFgFallback` | `--dl-score-good-fg-fallback` | `#17695c` | `#6accb8` | light-dark() |
+| `dl.scoreExcellentFallback` | `--dl-score-excellent-fallback` | `#1ba138` | `#36c34f` | light-dark() |
+| `dl.scoreExcellentFgFallback` | `--dl-score-excellent-fg-fallback` | `#137a2a` | `#36c34f` | light-dark() |
 | `dl.dataAlt` | `--dl-data-alt` | `#7b4fd6` | `#93a1ff` | light-dark() |
 | `dl.dataAltRgb` | `--dl-data-alt-rgb` | `123, 79, 214` | `147, 161, 255` | scheme-scoped channels |
 | `dl.dataThirdFallback` | `--dl-data-third-fallback` | `#00ace7` | `#34dfdf` | light-dark() |
-| `dl.dataThirdRgb` | `--dl-data-third-rgb` | `var(--ado-glow-accent-rgb, 0, 172, 231)` | `var(--ado-glow-accent-rgb, 52, 223, 223)` | scheme-scoped channels |
+| `dl.dataThirdRgb` | `--dl-data-third-rgb` | `var(--agent-glow-accent-rgb, 0, 172, 231)` | `var(--agent-glow-accent-rgb, 52, 223, 223)` | scheme-scoped channels |
 | `dl.shadowColor` | `--dl-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
 | `dl.popShadowColor` | `--dl-pop-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
 | `dl.overlayColor` | `--dl-overlay-color` | `#263349` | `#090d17` | light-dark() |
 | `dl.loaderOverlayColor` | `--dl-loader-overlay-color` | `#ffffff` | `#18212f` | light-dark() |
 | `dl.skeletonHighlight` | `--dl-skeleton-highlight` | `#ffffff` | `#b9c5d8` | light-dark() |
-| `dl.ringGap` | `--dl-ring-gap` | `#ffffff` | `#f6f9fc` | light-dark() |
+| `dl.ringGapFallback` | `--dl-ring-gap-fallback` | `#ffffff` | `#f6f9fc` | light-dark() |
 | `dl.shellMutedFallback` | `--dl-shell-muted-fallback` | `#869cc0` | `#b9c5d8` | light-dark() |
 | `dl.cloudBaseFallback` | `--dl-cloud-base-fallback` | `#f5fcff` | `#090d17` | light-dark() |
 | `modal.fullscreenFill` | `--vgk-modal-fullscreen-fill` | `#ffffff` | `#18212f` | light-dark() |

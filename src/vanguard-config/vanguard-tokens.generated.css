@@ -17,11 +17,11 @@
     --dl-accent-strong: var(--p700, var(--dl-accent-strong-fallback));
     --dl-ctl-radius: var(--buttons-border-radius, 999px);
     --dl-ctl-corner: var(--button-corner-shape, round);
-    --dl-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(24, 33, 47, 0.72));
-    --dl-glass-hov: light-dark(rgba(255, 255, 255, 0.94), rgba(24, 33, 47, 0.94));
-    --dl-tint: light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08));
-    --dl-tint-hov: light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14));
-    --dl-on-dark-sec: var(--ado-surface-secondary, rgba(255, 255, 255, 0.16));
+    --dl-glass: color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 72%, transparent);
+    --dl-glass-hov: color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 94%, transparent);
+    --dl-tint: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 8%, transparent);
+    --dl-tint-hov: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 14%, transparent);
+    --dl-on-dark-sec: var(--agent-surface-secondary, rgba(255, 255, 255, 0.16));
     --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
     --dl-selection-surface: light-dark(#ddf0f5, #263349);
     --dl-selected: var(--p100, var(--dl-selection-surface));
@@ -32,13 +32,13 @@
     --dl-line-fallback: light-dark(#e6eaf0, #263349);
     --dl-line: var(--fn-divider-gl, var(--dl-line-fallback));
     --dl-hi-fallback: light-dark(#ffb800, #ffcf5e);
-    --dl-hi: var(--ado-highlight, var(--dl-hi-fallback));
+    --dl-hi: var(--agent-accent, var(--dl-hi-fallback));
     --dl-hi-on-fallback: light-dark(#2b1d00, #090d17);
-    --dl-hi-on: var(--ado-highlight-on, var(--dl-hi-on-fallback));
+    --dl-hi-on: var(--agent-accent-text, var(--dl-hi-on-fallback));
     --dl-hi-soft-fallback: light-dark(#fff1cc, #464438);
-    --dl-hi-soft: var(--ado-highlight-soft, var(--dl-hi-soft-fallback));
+    --dl-hi-soft: var(--agent-accent-light, var(--dl-hi-soft-fallback));
     --dl-hi-strong-fallback: light-dark(#8c6500, #ffe7ab);
-    --dl-hi-strong: var(--ado-highlight-strong, var(--dl-hi-strong-fallback));
+    --dl-hi-strong: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
     --dl-warn-fg: light-dark(#9a5806, #ef8700);
     --dl-warn-soft-base: light-dark(#db7d0a, #ef8700);
     --dl-warn-theme-color: rgb(var(--w500-rgb));
@@ -55,22 +55,32 @@
     --dl-err-soft: color-mix(in srgb, var(--dl-err-theme-color, var(--e500, var(--dl-err-soft-base))) 12%, transparent);
     --dl-accent-theme-color: rgb(var(--p500-rgb));
     --dl-accent-soft: color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 10%, transparent);
-    --dl-score-bad: light-dark(#f44034, #ff5242);
-    --dl-score-bad-fg: light-dark(#c0271c, #fe6b5e);
-    --dl-score-unstable: light-dark(#e14d12, #f76d21);
-    --dl-score-unstable-fg: light-dark(#a8380b, #f76d21);
-    --dl-score-stable: light-dark(#db7d0a, #ffcf5e);
-    --dl-score-stable-fg: light-dark(#9a5806, #ffcf5e);
-    --dl-score-good: light-dark(#259a87, #6accb8);
-    --dl-score-good-fg: light-dark(#17695c, #6accb8);
-    --dl-score-excellent: light-dark(#1ba138, #36c34f);
-    --dl-score-excellent-fg: light-dark(#137a2a, #36c34f);
+    --dl-score-bad-fallback: light-dark(#f44034, #ff5242);
+    --dl-score-bad: var(--score-bad, var(--dl-score-bad-fallback));
+    --dl-score-bad-fg-fallback: light-dark(#c0271c, #fe6b5e);
+    --dl-score-bad-fg: var(--score-bad-fg, var(--dl-score-bad-fg-fallback));
+    --dl-score-unstable-fallback: light-dark(#e14d12, #f76d21);
+    --dl-score-unstable: var(--score-unstable, var(--dl-score-unstable-fallback));
+    --dl-score-unstable-fg-fallback: light-dark(#a8380b, #f76d21);
+    --dl-score-unstable-fg: var(--score-unstable-fg, var(--dl-score-unstable-fg-fallback));
+    --dl-score-stable-fallback: light-dark(#db7d0a, #ffcf5e);
+    --dl-score-stable: var(--score-stable, var(--dl-score-stable-fallback));
+    --dl-score-stable-fg-fallback: light-dark(#9a5806, #ffcf5e);
+    --dl-score-stable-fg: var(--score-stable-fg, var(--dl-score-stable-fg-fallback));
+    --dl-score-good-fallback: light-dark(#259a87, #6accb8);
+    --dl-score-good: var(--score-good, var(--dl-score-good-fallback));
+    --dl-score-good-fg-fallback: light-dark(#17695c, #6accb8);
+    --dl-score-good-fg: var(--score-good-fg, var(--dl-score-good-fg-fallback));
+    --dl-score-excellent-fallback: light-dark(#1ba138, #36c34f);
+    --dl-score-excellent: var(--score-excellent, var(--dl-score-excellent-fallback));
+    --dl-score-excellent-fg-fallback: light-dark(#137a2a, #36c34f);
+    --dl-score-excellent-fg: var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback));
     --dl-data: var(--dl-accent);
     --dl-data-alt: light-dark(#7b4fd6, #93a1ff);
     --dl-data-alt-rgb: 123, 79, 214;
     --dl-data-third-fallback: light-dark(#00ace7, #34dfdf);
-    --dl-data-third: var(--ado-glow-accent, var(--dl-data-third-fallback));
-    --dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
+    --dl-data-third: var(--agent-glow-accent, var(--dl-data-third-fallback));
+    --dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
     --dl-shadow-color: light-dark(#01040b, #ffffff);
     --dl-shadow-theme-color: rgb(var(--fn-shadow-rgb));
     --dl-sh-card: 0 4px 12px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent);
@@ -86,11 +96,12 @@
     --dl-loader-veil: color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent);
     --dl-skeleton-highlight: light-dark(#ffffff, #b9c5d8);
     --dl-sh-dark: 0 16px 32px -16px
-    color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
-    --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
+    color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent);
+    --dl-ring-gap-fallback: light-dark(#ffffff, #f6f9fc);
+    --dl-ring-gap: var(--fn-bg-surface, var(--dl-ring-gap-fallback));
     --dl-ring-color: var(--dl-accent);
     --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
-    --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
+    --dl-ring-dark: 0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff);
     --dl-r-xs: 6px;
     --dl-r-sm: 0.5rem;
     --dl-r-md: 0.75rem;
@@ -106,7 +117,7 @@
     --dl-shell-selected-bar: var(--shell-selected-bar, transparent);
     --dl-shell-selected-ring: var(--shell-selected-ring, transparent);
     --dl-shell-item-radius: var(--shell-item-radius, 12px);
-    --dl-ado-strong: var(--ado-face-gradient-start, #00495d);
+    --dl-ado-strong: var(--agent-face-gradient-start, #00495d);
     --dl-cloud-base-fallback: light-dark(#f5fcff, #090d17);
     --dl-cloud-base: var(--cloud-base, var(--dl-cloud-base-fallback));
     --dl-control-fill: var(--dl-glass);
@@ -513,13 +524,13 @@
   :root[data-color-scheme='dark'] body[data-design-language] {
     --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
     --dl-data-alt-rgb: 147, 161, 255;
-    --dl-data-third-rgb: var(--ado-glow-accent-rgb, 52, 223, 223);
+    --dl-data-third-rgb: var(--agent-glow-accent-rgb, 52, 223, 223);
   }
   @media (prefers-color-scheme: dark) {
     :root[data-color-scheme='system'] body[data-design-language] {
       --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
       --dl-data-alt-rgb: 147, 161, 255;
-      --dl-data-third-rgb: var(--ado-glow-accent-rgb, 52, 223, 223);
+      --dl-data-third-rgb: var(--agent-glow-accent-rgb, 52, 223, 223);
     }
   }
   body[data-design-language='default'] {
@@ -783,8 +794,8 @@
     --vgk-charts-series-one-rgb: 142, 197, 255;
     --vgk-charts-series-two-color: #2b7fff;
     --vgk-charts-series-two-rgb: 43, 127, 255;
-    --vgk-charts-series-three-color: var(--ado-glow-accent, #155dfc);
-    --vgk-charts-series-three-rgb: var(--ado-glow-accent-rgb, 21, 93, 252);
+    --vgk-charts-series-three-color: var(--agent-glow-accent, #155dfc);
+    --vgk-charts-series-three-rgb: var(--agent-glow-accent-rgb, 21, 93, 252);
     --vgk-charts-series-four-color: #1447e6;
     --vgk-charts-series-five-color: #193cb8;
     --vgk-charts-axis-label-ink: var(--dl-fg-muted);

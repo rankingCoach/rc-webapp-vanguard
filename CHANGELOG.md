@@ -20,6 +20,13 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 (`component="div"`) on an element without a spread and reports any other value.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`. `vanguard-codemod mui-class-selectors` lists every read of
   them (`removed-token`).
+* **Agent theme variables:** Vanguard reads the agent theme variables under the names rc-webapp's theme now declares
+  (`--agent-*`, renamed there from `--ado-*`). Whole-name renames: `--ado-<name>` → `--agent-<name>`, except
+  `--ado-highlight` → `--agent-accent`, `--ado-highlight-on` → `--agent-accent-text`, `--ado-highlight-soft` →
+  `--agent-accent-light`, `--ado-highlight-strong` → `--agent-accent-dark` and `--ado-accent-on-dark` →
+  `--agent-base-accent-on-dark` (each with its `-rgb` twin). A host theme that still declares only `--ado-*` loses those
+  colours and gets the fallbacks. The runtime values the app sets, `--ado-chat-background`, `--ado-shader-fade-bg-rgb`
+  and `--ado-page-composer-lift`, keep their names.
 * **Pre-release config:** 64 knob IDs and their CSS custom-property names were renamed before 5.0.0-rc.1. Use the
   [knob ID migration table](codemods/knob-id-migration.md) to update unpublished 5.0 overrides.
 

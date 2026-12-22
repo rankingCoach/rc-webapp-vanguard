@@ -44,7 +44,7 @@ export interface TopTasksProps<Task extends TopTask = TopTask> {
 export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
   const { tasks, labels, onAction, onNotNow } = props;
   // Under the design language a white card's action is the one main action in the theme colour (GEN rule 7, GST-20);
-  // the dark recommended tile keeps its shimmer, which takes the yellow highlight there (TopTasks.module.scss).
+  // the dark recommended tile keeps its shimmer, which takes the theme's accent there (Vanguard `accent`).
   const designLanguage = useHasDesignLanguageAttribute();
   // GST-10: a card's buttons are the 40px default size of the design language.
   const buttonSize = designLanguage ? ButtonSizes.large : ButtonSizes.medium;
@@ -140,7 +140,8 @@ export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
                         : ButtonTypes.muted
                   }
                   size={buttonSize}
-                  inverted={task.isRecommended}
+                  inverted={task.isRecommended && !designLanguage}
+                  accent={task.isRecommended && designLanguage}
                   translate={false}
                   onClick={() => onAction(task)}
                   testId={`ado-top-tasks-action-${task.id}-${task.action.kind}`}

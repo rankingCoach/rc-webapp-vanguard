@@ -8,12 +8,15 @@
   bottom: 0;
   z-index: 5;
   display: flex;
+  // a narrow form pane (768 px to about 1100 px) cannot hold all buttons in one row: they wrap instead of running
+  // under the preview, the actions to the right
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: $x1;
   width: 100%;
   padding: $x2_5 $x5;
-  border-top: 1px solid var(--dl-line, var(--fn-divider-gl));
+  border-top: 1px solid var(--fn-divider-gl, var(--dl-line-fallback));
   background: var(--fn-bg-surface, #ffffff);
 
   :global(button.material-ripple) {
@@ -27,6 +30,7 @@
 .start,
 .end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: $x1;
 }
@@ -36,6 +40,7 @@
 }
 
 .end {
+  justify-content: flex-end;
   margin-left: auto;
 }
 

@@ -7,8 +7,13 @@
   overflow: hidden;
   border-radius: $x2;
   background: var(--fn-bg-surface);
-  box-shadow: 0 2px 2px 0 rgba(var(--fn-shadow-rgb), 0.05), 0 4px 8px 0 rgba(var(--fn-shadow-rgb), 0.03),
-    0 8px 24px 0 rgba(var(--fn-shadow-rgb), 0.02);
+  // A page can set --surface-card-shadow to give all its cards another shadow
+  box-shadow: var(
+    --surface-card-shadow,
+    0 2px 2px 0 rgba(var(--fn-shadow-rgb), 0.05),
+    0 4px 8px 0 rgba(var(--fn-shadow-rgb), 0.03),
+    0 8px 24px 0 rgba(var(--fn-shadow-rgb), 0.02)
+  );
   // a page that rounds its cards on purpose (--surface-card-radius, SurfaceCard) keeps its radius
   @include card-surface(var(--surface-card-radius, #{$card-radius-page}));
 }

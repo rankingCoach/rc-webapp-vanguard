@@ -51,9 +51,9 @@
   // from the muted inverted on-dark variables, so they are re-pointed for this bar only.
   @include design-language {
     background-color: var(--dl-control-fill);
-    --button-muted-inverted-on-dark-background-color: var(--dl-selected);
-    --button-muted-inverted-on-dark-text-color: var(--dl-selected-fg);
-    --button-muted-inverted-on-dark-focus-outline-color: var(--dl-accent);
+    --button-muted-inverted-on-dark-background-color: var(--p100, var(--dl-selection-surface));
+    --button-muted-inverted-on-dark-text-color: var(--p700, var(--dl-selection-ink));
+    --button-muted-inverted-on-dark-focus-outline-color: var(--p500, var(--dl-accent-fallback));
     --button-muted-inverted-blend-mode: normal;
 
     [role="tab"][aria-selected="true"] {

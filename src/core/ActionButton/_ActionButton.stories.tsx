@@ -95,7 +95,7 @@ export const OppositeSurfaceContrast: Story = {
 export const ExplicitAdoInk: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => (
-    <div style={{ '--ado-base': '#793d98' } as React.CSSProperties}>
+    <div style={{ '--agent-base': '#793d98' } as React.CSSProperties}>
       <ActionButton textColor={ButtonTextColors.ado}>Ado action</ActionButton>
       <Button type={ButtonTypes.default} textColor={ButtonTextColors.ado}>Reference Ado action</Button>
     </div>

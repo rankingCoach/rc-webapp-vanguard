@@ -1,5 +1,6 @@
 @import '@styles/color-functions';
 @import '@styles/spacings';
+@import '@styles/surfaces';
 @import '@styles/media-mixins';
 @import '@styles/design-language';
 
@@ -212,7 +213,7 @@
   @include design-language {
     @include media('>=tablet') {
       background: var(--fn-bg-surface, var(--dl-surface));
-      border-radius: var(--dl-r-lg);
+      border-radius: $card-radius;
       box-shadow: var(--dl-sh-pop);
     }
   }
@@ -226,8 +227,8 @@
     .own:hover,
     .own-stuck-top:hover,
     .own-stuck-bottom:hover {
-      border-radius: var(--dl-r-md);
-      background: var(--dl-selected);
+      border-radius: $card-radius-compact;
+      background: var(--p100, var(--dl-selection-surface));
       -webkit-mask: none;
       mask: none;
     }
@@ -277,17 +278,17 @@
 .card-rows.card-rows {
   @include design-language {
     li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom) {
-      border-radius: var(--dl-r-md);
+      border-radius: $card-radius-compact;
       background-color: var(--fn-bg-var, var(--dl-surface-variant));
 
       &:hover {
-        border-radius: var(--dl-r-md);
+        border-radius: $card-radius-compact;
         background-color: var(--dl-tint-hov);
       }
 
       &[class*="clicked_"],
       &[class*="clicked_"]:hover {
-        background-color: var(--dl-selected);
+        background-color: var(--p100, var(--dl-selection-surface));
       }
     }
   }
@@ -449,8 +450,8 @@
   align-items: center;
   height: $x2_5;
   padding: 0 $x1;
-  border-radius: var(--dl-r-pill, 999px);
+  border-radius: $border-radius-full;
   background: var(--fn-bg-surface, #ffffff);
-  color: var(--dl-selected-fg);
+  color: var(--p700, var(--dl-selection-ink));
   white-space: nowrap;
 }

@@ -136,7 +136,7 @@ export const ClassicUnlocksDirectChannel: Story = {
   },
   render: (args) => (
     <Surface>
-      <style>{`:root { --fn-fg: #263349; --fn-fg-light: #506586; --ado-face-feature: white; --ado-face-feature-rgb: 255, 255, 255; --theme-typeface: 'Inter', sans-serif; } body { font-family: var(--theme-typeface); }`}</style>
+      <style>{`:root { --fn-fg: #263349; --fn-fg-light: #506586; --agent-face-feature: white; --agent-face-feature-rgb: 255, 255, 255; --theme-typeface: 'Inter', sans-serif; } body { font-family: var(--theme-typeface); }`}</style>
       <TopTasks {...args} />
     </Surface>
   ),

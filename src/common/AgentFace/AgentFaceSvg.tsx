@@ -54,7 +54,7 @@ export const AgentFaceSvg = (props: AgentFaceSvgProps) => {
     >
       <defs>
         {/* Radial gradient — stops themed via .gradStart / .gradEnd CSS classes
-           reading --ado-face-gradient-start / --ado-face-gradient-end. */}
+           reading --agent-face-gradient-start / --agent-face-gradient-end. */}
         <radialGradient
           id={gradId}
           cx="0.8078"

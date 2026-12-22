@@ -16,8 +16,8 @@ export const HostlessStepsPaint = {
     expect(paint.defaultLookDark[0]).not.toBe('rgba(0, 0, 0, 0)');
     expect(paint.defaultLookLight[1]).toBe('rgb(0, 73, 93)');
     expect(paint.defaultLookDark[1]).toBe('rgb(52, 223, 223)');
-    wrapper.style.setProperty('--ado-shader-light-end-col2-rgb', '12, 34, 56');
-    wrapper.style.setProperty('--ado-shader-light-end-col2', '#234567');
+    wrapper.style.setProperty('--agent-shader-light-end-col2-rgb', '12, 34, 56');
+    wrapper.style.setProperty('--agent-shader-light-end-col2', '#234567');
     const hosted = readPresetStyles(read);
     expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
     expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);

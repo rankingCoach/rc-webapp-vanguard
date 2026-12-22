@@ -14,9 +14,9 @@ export interface AccentEyebrowProps {
 }
 
 /**
- * Rare: "ADO schlägt vor" as 12 / 600 text in `--dl-hi-strong` (board GST-33 `.hi-eyebrow`), for a compact row where a
- * pill is too heavy (a widget in the chat, a table cell). On white, glass, the tint or `--dl-hi-soft` only. Renders
- * nothing while the design language is off.
+ * Rare: "ADO schlägt vor" as 12 / 600 text in `--agent-accent-dark` (board GST-33 `.hi-eyebrow`), for a compact row
+ * where a pill is too heavy (a widget in the chat, a table cell). On white, glass, the tint or
+ * `--agent-accent-light` only. Renders nothing while the design language is off.
  */
 export const AccentEyebrow = (props: AccentEyebrowProps) => {
   const { label = 'ADO suggests', withSparkle = false, className, testId } = props;

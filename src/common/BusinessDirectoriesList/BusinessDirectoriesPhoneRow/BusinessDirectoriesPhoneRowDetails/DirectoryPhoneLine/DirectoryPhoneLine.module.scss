@@ -19,22 +19,22 @@
 
 .ok {
   @include design-language {
-    background: var(--dl-ok-soft);
-    color: var(--dl-ok-fg);
+    background: var(--s100, var(--dl-ok-soft));
+    color: var(--s500, var(--dl-ok-soft-base));
   }
 }
 
 .warn {
   @include design-language {
-    background: var(--dl-warn-soft);
-    color: var(--dl-warn-fg);
+    background: var(--w100, var(--dl-warn-soft));
+    color: var(--w500, var(--dl-warn-soft-base));
   }
 }
 
 .err {
   @include design-language {
-    background: var(--dl-err-soft);
-    color: var(--dl-err-fg);
+    background: var(--e100, var(--dl-err-soft));
+    color: var(--e500, var(--dl-err-soft-base));
   }
 }
 

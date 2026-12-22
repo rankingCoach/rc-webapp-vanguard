@@ -644,7 +644,7 @@
      }
    }
 
-   @each $name, $ink in (ado: var(--ado-base, var(--dl-accent)), neutral: var(--fn-fg, var(--dl-fg))) {
+   @each $name, $ink in (ado: var(--agent-base, var(--dl-accent)), neutral: var(--fn-fg, var(--dl-fg))) {
      &.button-default.text-color-#{$name}:not(:disabled):not(.disabled) {
        --default-text-color: #{$ink};
        --default-text-hover-color: color-mix(in oklch, var(--default-text-color), var(--dl-pop-shadow-color) 25%);
@@ -785,7 +785,7 @@
      --vanguard-button-light-surface-ink: var(--vgk-button-inverted-ink, currentColor);
 
      &:is(.button-primary, .button-shimmer) {
-       --inverted-base: var(--ado-base, var(--vanguard-button-light-surface-ink));
+       --inverted-base: var(--agent-base, var(--vanguard-button-light-surface-ink));
      }
 
      &.button-muted.on-dark {

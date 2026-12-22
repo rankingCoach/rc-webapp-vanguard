@@ -4,24 +4,26 @@ import type { CSSProperties } from 'react';
 export interface AccentStoryTheme {
   id: string;
   name: string;
-  /** The accent roles re-declared on the frame; empty for the app's own theme (the body's roles apply). */
+  /** The accent variables re-declared on the frame; empty for the app's own theme (the body's values apply). */
   roleStyle: CSSProperties;
 }
 
-// rc-webapp's compiled partner themes are not in Vanguard: the --ado-highlight family of
-// html/theming/definitions/1and1/1and1.scss and uniteddomains/uniteddomains.scss.
+// rc-webapp's compiled partner themes are not in Vanguard: the --agent-accent family of
+// html/theming/definitions/1and1/1and1.scss and uniteddomains/uniteddomains.scss. The accent parts read the theme's
+// --agent-accent family directly: a frame re-declares the four variables with the partner's values, so its parts
+// take them instead of the body's.
 const IONOS_ROLES = {
-  '--dl-hi': '#11c7e6',
-  '--dl-hi-on': '#00272f',
-  '--dl-hi-soft': '#e1f8fe',
-  '--dl-hi-strong': '#047689',
+  '--agent-accent': '#11c7e6',
+  '--agent-accent-text': '#00272f',
+  '--agent-accent-light': '#e1f8fe',
+  '--agent-accent-dark': '#047689',
 } as CSSProperties;
 
 const UNITED_DOMAINS_ROLES = {
-  '--dl-hi': '#cc4344',
-  '--dl-hi-on': '#ffffff',
-  '--dl-hi-soft': '#fef0ee',
-  '--dl-hi-strong': '#ab413f',
+  '--agent-accent': '#cc4344',
+  '--agent-accent-text': '#ffffff',
+  '--agent-accent-light': '#fef0ee',
+  '--agent-accent-dark': '#ab413f',
 } as CSSProperties;
 
 /** Vanguard's Storybook has no rcDesignLanguage toolbar yet: a story sets the body attribute itself. */
