@@ -143,58 +143,6 @@ $field-radius-multiline: $x2_5;
   }
 }
 
-// A native data table inside a card (sweep P28; SWP-42 and the Agentic Ads lists): light head cells without a fill,
-// hairlines above the body rows (none under the last), figures right-aligned in tabular digits. Include it on the
-// `<table>`; mark figure cells with the class `num` and a second line in a cell with `sub`. The scroller around the
-// table keeps `overflow-x: auto`.
-@mixin design-language-data-table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 11px $x1_5;
-    border: 0;
-    text-align: left;
-    vertical-align: top;
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--fn-fg);
-  }
-
-  thead th {
-    padding: 0 $x1_5 10px;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--fn-fg-light);
-    background: none;
-    white-space: nowrap;
-  }
-
-  tbody tr > * {
-    border-top: 1px solid var(--vgk-role-line);
-  }
-
-  tbody tr > :first-child {
-    font-weight: 600;
-  }
-
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .sub {
-    display: block;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 400;
-    color: var(--fn-fg-light);
-  }
-}
-
 // Controls on the ADO dark surface: white 16 % with white text (GEN rule 5).
 @mixin dark-ground {
   --vgk-ground-control-fill: var(--vgk-role-on-dark-sec);
@@ -288,25 +236,6 @@ $field-radius-multiline: $x2_5;
   }
 }
 
-// The solid red confirm of a destructive step (GEN `.ui-btn.danger-solid`, GST-10; P27, SWP-09, 27, 28): Vanguard has no
-// danger button type, so a primary button paints from these variables; the accent shadow the shared layer gives a
-// primary button goes. Apply it to the button or to an element around it (the variables inherit); callers wrap it in
-// `design-language`.
-@mixin danger-solid-button {
-  --button-primary-background-color: var(--e500, #f44034);
-  --button-primary-border-color: var(--e500, #f44034);
-  --button-primary-hover-background-color: color-mix(in srgb, var(--e500, #f44034) 88%, var(--e900, #5c0a05));
-  --button-primary-hover-border-color: color-mix(in srgb, var(--e500, #f44034) 88%, var(--e900, #5c0a05));
-  --button-primary-text-color: #ffffff;
-  --button-primary-hover-text-color: #ffffff;
-  --button-primary-focus-outline-color: var(--e500, #f44034);
-
-  &:is(button),
-  button {
-    box-shadow: none !important;
-  }
-}
-
 // The empty and error block (SWP-08 notes 3 and 6): a 64 px disc with the icon, the title 18 / 24 / 700, one sentence
 // of at most 440 px in the light text colour, the action below. Unscoped: callers render it only under the design
 // language or wrap it in `design-language`.
@@ -394,14 +323,5 @@ $field-radius-multiline: $x2_5;
       outline: none;
       box-shadow: var(--vgk-role-ring);
     }
-  }
-}
-
-// The highlight: a yellow fill with dark text, for counts, pills and badges that need the owner (GEN rule 13).
-// Never next to review stars, never for errors, never the main action on white.
-@mixin highlight-fill {
-  @include design-language {
-    background: var(--agent-accent, var(--vgk-role-hi-fallback));
-    color: var(--agent-accent-text, var(--vgk-role-hi-on-fallback));
   }
 }

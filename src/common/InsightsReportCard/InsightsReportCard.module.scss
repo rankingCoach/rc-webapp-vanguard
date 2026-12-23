@@ -31,7 +31,7 @@
   color: var(--fn-fg) !important;
 }
 
-// The data table of P28 (`design-language-data-table`) on Vanguard's Table, which renders a native table with hashed
+// The data table of P28 on Vanguard's Table, which renders a native table with hashed
 // classes: the rule reaches it through the elements and the two stable classes Vanguard keeps (`vanguard-table-head`,
 // `vanguard-table-cell`). Head cells 12 / 600 light without a line under them, body cells 14 / 20 with a 1 px hairline
 // above each row, the first column 600, the figures right-aligned in tabular digits. The table keeps its scroller.
