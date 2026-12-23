@@ -11,15 +11,15 @@ export interface BusinessDirectoriesFilterChipProps {
   isSelected: boolean;
   onToggle: () => void;
   /**
-   * `warning`: the count counts directories in a warning state (incomplete, action required). The design language
-   * shows that count in the warning tone, never in the highlight yellow (GST-42 note 7); without it the chip is unchanged.
+   * `warning`: the count counts directories in a warning state (incomplete, action required). That count
+   * shows in the warning tone, never in the highlight yellow (GST-42 note 7).
    */
   countTone?: 'neutral' | 'warning';
   testId?: string;
 }
 
 /**
- * One directory status filter as a chip, like the AI Visibility category filter: muted grey, darker while selected.
+ * One directory status filter as a chip, like the AI Visibility category filter: muted grey, light blue while selected.
  * Several filters can be on at once, so this is a native toggle button: Vanguard's Button does not pass aria-pressed
  * on to the DOM.
  */

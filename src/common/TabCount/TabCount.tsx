@@ -19,8 +19,7 @@ export interface TabCountProps {
 
 /**
  * A count inside a tab label or beside a label (P14; SWP-09, 18, 22): an 18 px pill, 11 / 700, in the warning or the
- * neutral tone. It is no focus stop (the tab is); a count of 0 renders nothing. Styled for the design language: render
- * it only while the design language is on.
+ * neutral tone. It is no focus stop (the tab is); a count of 0 renders nothing.
  */
 export const TabCount = (props: TabCountProps) => {
   const { count, tone = 'neutral', accessibleText, className, testId } = props;

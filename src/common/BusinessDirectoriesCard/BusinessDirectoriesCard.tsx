@@ -81,8 +81,8 @@ export const BusinessDirectoriesCard = (props: BusinessDirectoriesCardProps) => 
 
           <DirectoriesCardStatus {...directory} layout={'cards'} onOpenDetails={() => setIsOpen(true)} />
 
-          {/* Open: the panel layout's divider between the status row and the details. */}
-          {isOpen && <div className={styles.detailsDivider} />}
+          {/* Open: one more gap between the status row and the details, no line. */}
+          {isOpen && <div className={styles.detailsSpacer} />}
 
           {/* Collapsed: the key fields only. Open: the status text above every checked field, the details below. Shown
               or hidden outright rather than through Collapse: a closed Collapse still takes a gap in the card. */}

@@ -171,6 +171,25 @@ All notable changes to this project will be documented in this file. See [standa
   `status.hideClassicIcon` and `showEndOfListMessage` no longer have an effect and are deprecated.
 * **BudgetUsageSlider:** the classic look shows the amount dark and 32px, and the marks below the track.
 * **PerformanceCard:** with `designLanguageLook`, the tile of a broken link has the same grey tint in classic.
+* **PhoneNumbers:** classic shows a small label with each number, as the design language did. In classic and with the
+  empty attribute a long label wraps before the number does.
+* **ServiceAreas:** classic shows `designLanguageSubtitle` above the areas. `subtitle` has no effect any more, is optional
+  and deprecated.
+* **BusinessDirectoriesCard:** classic takes the soft shadow. In the `cards` layout "View listing" is a text button in the
+  accent colour and the line above the open details is gone. In dark mode the button is light blue, also with the empty
+  attribute, where it was dark blue on dark.
+* **BusinessDirectoriesList:** classic takes the filter chips with a round count, the small upper-case group titles and, with
+  `phoneLayout`, the filter track and the lines between the rows. Two parts of the design language are gone, also with the
+  empty attribute: the blue ring on a row (keyboard focus shows a grey tint and an underlined name) and the line below the
+  last row. In dark mode a selected filter is a dark blue tint with light text, instead of white.
+* **CompetitorsMap:** classic takes the white list card with 16px corners and the flat, light highlight of the own row,
+  without the wave edge. With `cardRows` a clicked row has that highlight too. On phones the list is as high as its rows and
+  the own row says "You" instead of showing its picture. In dark mode the highlight is a dark blue tint, also with the empty
+  attribute, where the text on it was unreadable.
+* **VerificationPinInput:** classic has no grey box around the digits, and a wrong PIN turns the outline of the field red.
+* **TabCount:** it can be used in every look.
+* **ReputationTopicCard, PerformanceCard:** in dark mode "Show more" and the links are light blue instead of dark blue, in
+  classic and with the empty attribute.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

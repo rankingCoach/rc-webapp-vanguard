@@ -1628,7 +1628,6 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill","restore":null},
   ],
   'role.tintHov': [
-    {"var":"--fn-bg-var","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color"},
     {"var":"--fn-bg","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
     {"var":"--fn-bg-hov-n-gl","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color","restore":"color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"},
     {"var":"--fn-bg-var","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},

@@ -1,5 +1,6 @@
 @import "@styles/spacings";
 @import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 // Rendered only with `designLanguageLook`.
 .links {
@@ -51,9 +52,13 @@
   gap: $x1;
   min-width: 0;
   max-width: 100%;
-  color: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
+  color: $text-accent;
   text-decoration: none;
   border-radius: $border-radius-x0_75;
+
+  @include default-look {
+    color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  }
 
   &:hover .link-text {
     text-decoration: underline !important;

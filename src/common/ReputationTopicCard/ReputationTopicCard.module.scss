@@ -1,8 +1,7 @@
 @use "@styles/spacings" as *;
 @use "@styles/surfaces";
+@use "@styles/shared-mixins";
 @use "@styles/media-mixins" as *;
-
-$accent-text: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
 
 // An icon tile and the topic's name on the left, the gauge beside the summary, the three example blocks as flat tiles in
 // one row, the subtopics as flat tiles, "Show more" a quiet text button.
@@ -114,11 +113,15 @@ $accent-text: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#004
                     border: 0;
                     border-radius: surfaces.$border-radius-full;
                     background: none;
-                    color: $accent-text;
+                    color: surfaces.$text-accent;
                     font: inherit;
                     line-height: inherit;
                     cursor: pointer;
                     user-select: none;
+
+                    @include shared-mixins.default-look {
+                        color: var(--p700, var(--vgk-role-accent-strong-fallback));
+                    }
 
                     &:hover {
                         background: surfaces.$bg-tint;
@@ -134,7 +137,7 @@ $accent-text: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#004
                     }
 
                     span:global(.rc-text) {
-                        color: $accent-text !important;
+                        color: inherit !important;
                         font-weight: 600 !important;
                     }
                 }

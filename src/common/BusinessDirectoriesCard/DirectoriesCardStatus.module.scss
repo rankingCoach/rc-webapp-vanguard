@@ -1,6 +1,7 @@
 @import '@styles/spacings';
 @import '@styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/surfaces';
+@import '@styles/shared-mixins';
 
 .container {
   display: flex;
@@ -42,11 +43,12 @@
   display: flex;
   justify-content: flex-start;
 
-  // Design language (GST-42 note 4, GST-14B text link): a quiet text button in the accent instead of a muted button;
-  // the tint only on hover. It keeps Vanguard's muted button, so only its variables change.
-  @include design-language {
-    --button-muted-background-color: transparent;
-    --button-muted-hover-background-color: var(--vgk-role-tint);
+  // A quiet text button in the accent, tinted only on hover. The label takes its colour from the variable.
+  --button-muted-background-color: transparent;
+  --button-muted-hover-background-color: #{$bg-tint};
+  --button-muted-text-color: #{$text-accent};
+
+  @include default-look {
     --button-muted-text-color: var(--p700, var(--vgk-role-accent-strong-fallback));
     --vgk-ground-control-shadow: none;
     --vgk-ground-control-shadow-hov: none;

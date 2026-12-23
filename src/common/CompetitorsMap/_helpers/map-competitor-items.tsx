@@ -89,7 +89,7 @@ export const mapCompetitorsEntityAsListItems = (
       right: (
         <div className={styles.rightContent}>
           {item.imageUrl ? <img src={item.imageUrl} alt={''} /> : null}
-          {/* Shown only on phones under the design language (SWP-96): the own row says "You" there. */}
+          {/* Shown only on phones (SWP-96): the own row says "You" there. */}
           {item.isOwnLocation && (
             <span className={styles.ownTag} data-testid={'competitors-map-own-tag'}>
               <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={'inherit'}>

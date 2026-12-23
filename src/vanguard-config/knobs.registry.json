@@ -809,12 +809,6 @@
       },
       "overridesTheme": [
         {
-          "var": "--fn-bg-var",
-          "file": "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss",
-          "selector": "body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover",
-          "property": "background-color"
-        },
-        {
           "var": "--fn-bg",
           "file": "src/common/HoverableCard/HoverableCard.module.scss",
           "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",

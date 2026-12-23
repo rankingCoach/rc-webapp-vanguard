@@ -1,7 +1,7 @@
 @import "@styles/spacings";
 @import "@styles/surfaces";
 
-// P14 (GEN `.cnt`): rendered only under the design language (see TabCount.tsx), so the rules need no attribute scope.
+// P14 (GEN `.cnt`).
 .count {
   display: inline-flex;
   align-items: center;
@@ -25,12 +25,12 @@
 }
 
 .warn {
-  background: var(--w100, var(--vgk-role-warn-soft));
-  color: var(--w500, var(--vgk-role-warn-soft-base));
+  background: var(--w100, #{$bg-warning-tint});
+  color: var(--w500, var(--vgk-role-warn-soft-base, light-dark(#db7d0a, #ef8700)));
 }
 
 .neutral {
-  background: var(--vgk-role-tint);
+  background: $bg-tint;
   color: var(--fn-fg-light, #506586);
 }
 

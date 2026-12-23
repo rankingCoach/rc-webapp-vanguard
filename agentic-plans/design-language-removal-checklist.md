@@ -54,14 +54,14 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 28 BudgetUsageSlider: accept
 - [x] 32 PerformanceCard: accept
 
-## F. Business profile
+## F. Business profile (committed)
 
-- [ ] 19 PhoneNumbers: accept
-- [ ] 20 ServiceAreas: accept
-- [ ] 25 BusinessDirectoriesList: without the blue outline and the bottom divider
-- [ ] 27 CompetitorsMap: accept
-- [ ] 37 VerificationPinInput: accept
-- [ ] 55 BusinessDirectoriesCard: accept
+- [x] 19 PhoneNumbers: accept
+- [x] 20 ServiceAreas: accept
+- [x] 25 BusinessDirectoriesList: without the blue outline and the bottom divider
+- [x] 27 CompetitorsMap: accept
+- [x] 37 VerificationPinInput: accept
+- [x] 55 BusinessDirectoriesCard: accept
 
 ## G. AI visibility
 

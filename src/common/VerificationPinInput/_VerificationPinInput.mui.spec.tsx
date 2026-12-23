@@ -68,13 +68,12 @@ describe('VerificationPinInput', () => {
     expect(events.onBlur).toHaveBeenCalled();
   });
 
-  test('pinIsIncorrect adds the error class to the InputBase wrapper', () => {
+  test('pinIsIncorrect puts the field itself in its error state', () => {
     const { container, rerender } = render(<VerificationPinInput pinMask="00000" adornment={null} />);
-    const wrapper = container.querySelector('.vanguard-input') as HTMLElement;
-    const before = wrapper.className.split(/\s+/).filter(Boolean).length;
+    const root = container.querySelector('.MuiOutlinedInput-root') as HTMLElement;
+    expect(root).not.toHaveClass('Mui-error');
     rerender(<VerificationPinInput pinMask="00000" adornment={null} pinIsIncorrect />);
-    expect(wrapper.className.split(/\s+/).filter(Boolean).length).toBe(before + 1);
-    expect(wrapper.className).toMatch(/error/);
+    expect(root).toHaveClass('Mui-error');
   });
 
   test('formConfig ref receives the IMask native input', () => {

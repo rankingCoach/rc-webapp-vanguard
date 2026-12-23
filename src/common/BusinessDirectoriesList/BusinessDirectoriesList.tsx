@@ -39,7 +39,7 @@ export interface BusinessDirectoriesListProps {
   loading?: boolean;
   hideFilters?: boolean;
   layout?: 'panel' | 'cards';
-  /** Whether the host uses the design-language phone composition. */
+  /** The phone composition: a filter segment and compact rows, in every look. */
   phoneLayout?: boolean;
   filters?: readonly BusinessDirectoriesFilter[];
   directoriesCount?: number;

@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 .phone-fields {
   display: flex;
@@ -26,9 +26,7 @@
   display: grid;
   place-items: center;
   height: 18px;
-  @include design-language {
-    color: var(--vgk-role-ok-fg);
-  }
+  color: $text-success;
 }
 
 .phone-field .phone-field-name:global(.rc-text) {
@@ -43,15 +41,11 @@
 // a differing or missing value: the cross and the value in the warning text colour, the value 600
 .phone-field-differs {
   .phone-mark {
-    @include design-language {
-      color: var(--vgk-role-warn-fg);
-    }
+    color: $text-warning;
   }
 
   .phone-value :global(.rc-text) {
     font-weight: 600 !important;
-    @include design-language {
-      color: var(--vgk-role-warn-fg) !important;
-    }
+    color: $text-warning !important;
   }
 }
