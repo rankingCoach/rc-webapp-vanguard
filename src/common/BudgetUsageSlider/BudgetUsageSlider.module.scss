@@ -1,18 +1,12 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 .amount:global(.rc-text) {
-  margin-bottom: $x5;
-  color: var(--p500, var(--vgk-role-accent, #006a85));
-
-  @include design-language {
-    margin-bottom: $x2;
-    font-size: 32px;
-    line-height: 38px;
-    font-weight: 700;
-    text-align: left;
-    color: var(--fn-fg, var(--vgk-role-fg));
-  }
+  margin-bottom: $x2;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 700;
+  color: $text-default;
 }
 
 .message:global(.rc-text) {
@@ -25,23 +19,22 @@
   width: 100%;
   height: 100%;
 
-  @include design-language {
-    :global(.MuiSlider-markLabel) {
-      top: 28px;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
-    }
+  // doubled: Slider places its labels above the track with a heavier selector
+  &.track :global(.MuiSlider-markLabel) {
+    top: 28px;
+    font-size: 12px;
+    line-height: 16px;
+    color: $text-light;
+  }
 
-    :global(.MuiSlider-root) {
-      margin-bottom: $x3;
-    }
+  :global(.MuiSlider-root) {
+    margin-bottom: $x3;
   }
 }
 
 .range {
-  --budget-range-fill: var(--n100, var(--vgk-role-neutral-soft, #e6ecf4));
-  --budget-range-line: var(--n400, var(--vgk-role-fg-muted, #506586));
+  --budget-range-fill: var(--n100, #{$bg-neutral-tint});
+  --budget-range-line: var(--n400, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
 
   position: absolute;
   top: 50%;
@@ -51,18 +44,18 @@
   background-color: var(--budget-range-fill);
 
   &[data-budget-range='tooLow'] {
-    --budget-range-fill: var(--w100, var(--vgk-role-warn-soft, #fff1cc));
-    --budget-range-line: var(--w400, var(--vgk-role-warn-fg, #9a5806));
+    --budget-range-fill: var(--w100, var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent)));
+    --budget-range-line: var(--w400, #{$text-warning});
   }
 
   &[data-budget-range='popular'] {
-    --budget-range-fill: var(--s100, var(--vgk-role-ok-soft, #d6f5dc));
-    --budget-range-line: var(--s400, var(--vgk-role-ok-fg, #137a2a));
+    --budget-range-fill: var(--s100, #{$bg-success-tint});
+    --budget-range-line: var(--s400, #{$text-success});
   }
 
   &[data-budget-range='upgrade_limit'] {
-    --budget-range-fill: var(--e100, var(--vgk-role-err-soft, #ffece6));
-    --budget-range-line: var(--e400, var(--vgk-role-err-fg, #c0271c));
+    --budget-range-fill: var(--e100, #{$bg-danger-tint});
+    --budget-range-line: var(--e400, #{$text-danger});
   }
 }
 

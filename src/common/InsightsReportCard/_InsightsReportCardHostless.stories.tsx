@@ -1,5 +1,5 @@
 import type { StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Text } from '@vanguard/Text/Text';
 import { expect, within } from 'storybook/test';
 
@@ -48,3 +48,30 @@ export const ReportInk: StoryObj = {
     expect(reads.defaultLookDark).toEqual(wanted);
   },
 };
+
+export const ReportTable: StoryObj = {
+  render: () => (
+    <InsightsReportCard title="Keyword trends">
+      <table>
+        <thead>
+          <tr>
+            <th className="vanguard-table-cell"><div><Text>Keyword</Text></div></th>
+            <th className="vanguard-table-cell"><div><Text>Clicks</Text></div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><Text>Local bakery</Text></td><td><div><Text>1,284</Text></div></td></tr>
+          <tr><td><Text>Cake to order</Text></td><td><div><Text>96</Text></div></td></tr>
+        </tbody>
+      </table>
+    </InsightsReportCard>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Keyword')).toHaveStyle({ fontSize: '12px', fontWeight: '600' });
+    await expect(canvas.getByText('Local bakery')).toHaveStyle({ fontSize: '14px', fontWeight: '600' });
+    await expectClassicPaint(canvasElement, 'report table');
+  },
+};
+
+export const ReportTableDark: StoryObj = { ...ReportTable, globals: { theme: 'dark' } };

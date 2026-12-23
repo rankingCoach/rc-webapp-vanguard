@@ -45,14 +45,14 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 31 ReviewWidget: opacity percentage only, Classic Save button
 - [x] 58 ReputationReviewSourcesList: accept
 
-## E. Insights and lists
+## E. Insights and lists (committed)
 
-- [ ] 16 AccountOverviewInsights: accept
-- [ ] 17 InsightsReportCard: accept
-- [ ] 18 EngagementPostsList: back to Classic
-- [ ] 24 CustomerListTable: accept
-- [ ] 28 BudgetUsageSlider: accept
-- [ ] 32 PerformanceCard: accept
+- [x] 16 AccountOverviewInsights: accept
+- [x] 17 InsightsReportCard: accept
+- [x] 18 EngagementPostsList: back to Classic
+- [x] 24 CustomerListTable: accept
+- [x] 28 BudgetUsageSlider: accept
+- [x] 32 PerformanceCard: accept
 
 ## F. Business profile
 

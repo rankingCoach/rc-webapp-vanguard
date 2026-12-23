@@ -1,6 +1,6 @@
 @import "@styles/spacings";
 
-// Rendered only under the design language (designLanguageLook).
+// Rendered only with `designLanguageLook`.
 .card {
   container-type: inline-size;
   display: flex;

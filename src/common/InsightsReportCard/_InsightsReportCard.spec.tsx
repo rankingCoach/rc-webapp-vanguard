@@ -24,11 +24,7 @@ it.each([
   expect(title).toHaveAttribute('data-type', 'heading-4');
   if (card) {
     expect(surface).toContainElement(contents);
-    if (designLanguage) {
-      expect(surface).toContainElement(title);
-    } else {
-      expect(title.parentElement).toBe(report);
-    }
+    expect(surface).toContainElement(title);
   } else {
     expect(surface).not.toBeInTheDocument();
     expect(title.parentElement).toBe(report);

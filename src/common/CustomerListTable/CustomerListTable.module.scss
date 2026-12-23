@@ -1,49 +1,11 @@
 @import '@styles/spacings';
 @import '@styles/surfaces';
+@import '@styles/shared-mixins';
 @import '@styles/media-mixins';
-@import '@styles/design-language';
 
-// SWP-24: no outer frame (the table sits in the white card); the count and the status filter on one line.
-.table-container {
-  --customer-list-ink: var(--fn-fg, currentColor);
-  --customer-list-muted: var(--fn-fg-light, currentColor);
-  --customer-list-divider: var(--fn-divider-gl, currentColor);
-  --customer-list-surface: var(--fn-bg, transparent);
-  --customer-list-accent: currentColor;
-  --customer-list-hover: color-mix(in srgb, rgb(var(--fn-bg-hov-n-gl-rgb, from var(--customer-list-muted) r g b)) 15%, transparent);
-  --customer-list-selected: color-mix(in srgb, rgb(var(--fn-bg-cta-rgb, from var(--customer-list-accent) r g b)) 5%, transparent);
+$row-line: 1px solid var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));
 
-  @include design-language {
-    --customer-list-ink: var(--fn-fg, var(--vgk-role-fg));
-    --customer-list-muted: var(--fn-fg-light, var(--vgk-role-fg-muted));
-    --customer-list-divider: var(--fn-divider-gl, var(--vgk-role-line));
-    --customer-list-surface: var(--fn-bg, var(--vgk-role-surface));
-    --customer-list-accent: var(--vgk-role-accent);
-
-    border: 0;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-
-    .top {
-      align-items: center;
-      padding-top: 0;
-      padding-bottom: $x2;
-
-      @include media('<mobile') {
-        align-items: stretch;
-        gap: $x1_5;
-      }
-    }
-
-    .customers-table {
-      @include media('<mobile') {
-        overflow-x: visible;
-      }
-    }
-  }
-}
-
+// No outer frame: the table sits in the page's white card. The count and the status filter share one line.
 .table-container {
   @include media('<tablet') {
     width: 100%;
@@ -52,12 +14,14 @@
   .top {
     display: flex;
     justify-content: space-between;
-    padding-top: $x1;
-    padding-bottom: $x3;
+    align-items: center;
+    padding-bottom: $x2;
     gap: $x4;
 
     @include media('<mobile') {
       flex-direction: column;
+      align-items: stretch;
+      gap: $x1_5;
     }
 
     .loadingCustomersCount {
@@ -74,139 +38,18 @@
     border-collapse: collapse;
     overflow-x: auto;
 
+    @include media('<mobile') {
+      overflow-x: visible;
+    }
+
     .overflow {
       overflow: unset !important;
     }
   }
-
-  .endText {
-    padding-top: $x2;
-    text-align: center;
-  }
 }
 
-// SWP-24: the header in 12 / 600 light text over a 1 px hairline (today a 2 px rule); "Status" right aligned, without
-// the sticky strip. On the phone only the e-mail and the status columns stay.
-.customers-header {
-  @include design-language {
-    height: $x5;
-    padding: 0 $x1_5;
-    border-bottom: 1px solid var(--customer-list-divider);
-
-    // Vanguard's Text sets its size, weight and colour inline
-    :global([data-slot="text"]) {
-      font-size: 12px !important;
-      line-height: 16px !important;
-      font-weight: 600 !important;
-      color: var(--customer-list-muted) !important;
-    }
-
-    .status-header {
-      position: static;
-      background-color: transparent;
-
-      :global([data-slot="text"]) {
-        text-align: right !important;
-      }
-    }
-
-    @include media('<mobile') {
-      grid-template-columns: minmax(0, 1fr) auto;
-      min-width: 0;
-
-      .name-header,
-      .date-header {
-        display: none !important;
-      }
-    }
-  }
-}
-
-.customers-header {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns:
-      minmax(200px, 4fr)
-      minmax(200px, 3fr)
-      minmax(200px, 2fr)
-      minmax(100px, 1fr);
-  height: $x6;
-  align-items: center;
-  border-bottom: $x0_25 solid var(--customer-list-divider);
-  grid-gap: $x2;
-  min-width: min-content;
-
-  &.two-columns {
-    grid-template-columns: minmax(400px, 1fr) minmax(400px, 1fr);
-
-    @include media('<=mobile') {
-      grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr);
-    }
-  }
-  .status-header {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    background-color: var(--customer-list-surface);
-  }
-}
-
-// SWP-24: 1 px hairline rows, "Status" last and right aligned without the sticky grey strip, the selected row in the
-// light accent step, hover the tint. On the phone the row keeps the e-mail and the status; name and date move under
-// the e-mail (the phone line).
-.customer-item {
-  @include design-language {
-    height: auto;
-    min-height: $x6;
-    padding: 0 $x1_5;
-    border-bottom: 1px solid var(--customer-list-divider);
-    border-radius: $border-radius-x1_5;
-    transition: background-color 0.15s ease;
-
-    &:hover {
-      background: var(--vgk-role-tint);
-    }
-
-    &.customer-selected,
-    &.customer-selected:hover {
-      background: var(--p100, var(--vgk-role-selection-surface));
-    }
-
-    .status-item,
-    &:hover .status-item,
-    &.customer-selected .status-item {
-      position: static;
-      justify-content: flex-end;
-      background-color: transparent;
-    }
-
-    @include media('<mobile') {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        'email status'
-        'meta status';
-      row-gap: 2px;
-      min-width: 0;
-      padding: $x1_5;
-
-      .email-cell {
-        grid-area: email;
-        min-width: 0;
-      }
-
-      .name-cell,
-      .date-cell {
-        display: none !important;
-      }
-
-      .status-item {
-        grid-area: status;
-        align-self: center;
-      }
-    }
-  }
-}
-
+// The header and the rows share their columns. On the phone only the e-mail and the status columns stay.
+.customers-header,
 .customer-item {
   box-sizing: border-box;
   display: grid;
@@ -215,11 +58,11 @@
       minmax(200px, 3fr)
       minmax(200px, 2fr)
       minmax(100px, 1fr);
-  height: $x6;
-  border-bottom: $x0_125 solid var(--customer-list-divider);
+  align-items: center;
   grid-gap: $x2;
   min-width: min-content;
-  align-items: center;
+  padding: 0 $x1_5;
+  border-bottom: $row-line;
 
   &.two-columns {
     grid-template-columns: minmax(400px, 1fr) minmax(400px, 1fr);
@@ -228,70 +71,135 @@
       grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr);
     }
   }
+
+  @include media('<mobile') {
+    min-width: 0;
+
+    &,
+    &.two-columns {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+}
+
+.customers-header {
+  height: $x5;
+
+  // Vanguard's Text sets its size, weight and colour inline
+  :global([data-slot='text']) {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
+    color: $text-light !important;
+  }
+
+  .status-header :global([data-slot='text']) {
+    text-align: right !important;
+  }
+
+  @include media('<mobile') {
+    .name-header,
+    .date-header {
+      display: none !important;
+    }
+  }
+}
+
+.customer-item {
+  min-height: $x6;
+  border-radius: $border-radius-x1_5;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    background: var(--customer-list-hover);
-    transition: background-color 0.4s ease-in-out;
+    background: $bg-tint;
   }
 
-  &.customer-selected {
-    background: var(--customer-list-selected);
-    transition: background-color 0.4s ease-in-out;
+  &.customer-selected,
+  &.customer-selected:hover {
+    // `--p100` stays light in a dark theme, where the row's light text would vanish on it.
+    background: light-dark(
+      var(--p100, var(--vgk-role-selection-surface, #ddf0f5)),
+      color-mix(in srgb, var(--p500, #358cff) 14%, transparent)
+    );
+
+    @include default-look {
+      background: var(--p100, var(--vgk-role-selection-surface));
+    }
+  }
+
+  .name-cell,
+  .date-cell {
+    display: flex;
+    align-items: center;
+    gap: $x1;
   }
 
   .status-item {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    background-color: var(--customer-list-surface);
-  }
-
-  &:hover .status-item {
-    background-color: var(--customer-list-hover);
-    transition: background-color 0.4s ease-in-out;
-  }
-
-  &.customer-selected .status-item {
-    background-color: transparent;
-    transition: background-color 0.4s ease-in-out;
+    display: flex;
+    justify-content: flex-end;
   }
 
   .checkbox-overflow {
     overflow-x: hidden;
   }
+
+  // Name and date move into the line under the e-mail.
+  @include media('<mobile') {
+    grid-template-areas:
+      'email status'
+      'meta status';
+    row-gap: 2px;
+    padding: $x1_5;
+
+    .email-cell {
+      grid-area: email;
+      min-width: 0;
+    }
+
+    // A long e-mail ends in an ellipsis. The default look cuts it.
+    body:not([data-design-language='default']) & .email-cell {
+      &:global([data-slot='text']),
+      :global(:is(.vanguard-checkbox-label, .vanguard-checkbox-label > span, [data-slot='text'])) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .name-cell,
+    .date-cell {
+      display: none;
+    }
+
+    .status-item {
+      grid-area: status;
+      align-self: center;
+    }
+  }
 }
 
-
-// Rendered only under the design language (SWP-24); a grid area of the phone row.
+// Name and date on the phone, in one line under the e-mail.
 .phone-line {
   display: none !important;
   grid-area: meta;
   min-width: 0;
   overflow: hidden;
-  color: var(--customer-list-muted) !important;
+  color: $text-light !important;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 
-  @include media("<mobile") {
+  @include default-look {
+    overflow-wrap: normal;
+  }
+
+  @include media('<mobile') {
     display: block !important;
   }
 }
 
-// under the e-mail of a row with a checkbox: the 18 px box (P19) and the label's gap
+// under the e-mail of a row with a checkbox: the 18px box and the label's gap
 .indented {
   padding-left: calc(18px + #{$x1_5});
-}
-
-.name-cell,
-.date-cell {
-  display: flex;
-  align-items: center;
-  gap: $x1;
-}
-
-.status-item {
-  display: flex;
-  justify-content: center;
 }
 
 .placeholder-row {

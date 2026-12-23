@@ -159,6 +159,18 @@ All notable changes to this project will be documented in this file. See [standa
   slider takes the whole row, and `ReviewWidget` stacks its settings cards beside the preview. Under the empty attribute the
   Save button is classic's 48px button again.
 * **ReputationReviewSourcesList:** in the cards layout the classic look has cards as tall as their content, 16px apart.
+* **AccountOverviewInsights:** in the cards layout, the performance report has no card of its own in the classic look, because
+  its chart card brings one. A page that passes a chart without a card must wrap it in a `SurfaceCard`.
+* **InsightsReportCard:** the classic look is one white card with an 18px title inside it. A report with `card={false}` has a
+  20px title. Vanguard's tables in the card take the quiet data-table look.
+* **EngagementPostsList:** under the empty attribute the refresh is classic's centred link above the list again;
+  `headerRefreshAction` is passed only in the default look.
+* **CustomerListTable:** the classic look has small grey column titles, 1px lines, a rounded selected row and no frame of its own.
+  On phones, name and date move under the e-mail, and a long e-mail ends in an ellipsis. `status.designLanguage`
+  sets the badge in every look. `status.classic`,
+  `status.hideClassicIcon` and `showEndOfListMessage` no longer have an effect and are deprecated.
+* **BudgetUsageSlider:** the classic look shows the amount dark and 32px, and the marks below the track.
+* **PerformanceCard:** with `designLanguageLook`, the tile of a broken link has the same grey tint in classic.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

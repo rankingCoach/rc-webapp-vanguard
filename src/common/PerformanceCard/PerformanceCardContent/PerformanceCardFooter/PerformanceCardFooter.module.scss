@@ -2,7 +2,7 @@
 @import "@styles/surfaces";
 @import "@styles/media-mixins";
 
-// Rendered only under the design language.
+// Rendered only with `designLanguageLook`.
 .footer {
   display: flex;
   align-items: center;
@@ -23,16 +23,16 @@
   border: 0;
   border-radius: $border-radius-x1;
   background: transparent;
-  color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  color: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
   cursor: pointer;
 
   &:hover {
-    background: var(--vgk-role-tint);
+    background: $bg-tint;
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--vgk-role-ring);
+    box-shadow: $control-focus-ring;
   }
 
   @include media("<=mobile") {

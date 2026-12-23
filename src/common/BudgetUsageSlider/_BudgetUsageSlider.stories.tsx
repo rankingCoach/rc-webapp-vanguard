@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -39,9 +39,15 @@ export const Budget: Story = {
     const slider = canvas.getByRole('slider');
     slider.focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect(canvas.getByText('EUR 11')).toBeInTheDocument();
+    const amount = canvas.getByText('EUR 11');
+    await expect(amount).toHaveStyle({ fontSize: '32px', lineHeight: '38px', marginBottom: '16px' });
+    slider.blur();
+    await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+    await expectClassicPaint(canvasElement, 'budget');
   },
 };
+
+export const BudgetDark: Story = { ...Budget, globals: { theme: 'dark' } };
 
 const hostless = (theme: 'light' | 'dark'): Story => ({
   globals: { theme },

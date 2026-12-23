@@ -31,3 +31,9 @@ test('wraps card reports and removes the upsell for an exported report', () => {
   expect(within(screen.getByTestId('ga-report-taxes')).getByText('Taxes totals')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Upgrade' })).not.toBeInTheDocument();
 });
+
+test('leaves the performance report without a card of its own: the chart brings one', () => {
+  render(<AccountOverviewInsights {...slots} layout="cards" />);
+  expect(screen.getByTestId('ga-report-performance').querySelector('[data-slot="surface-card"]')).toBeNull();
+  expect(screen.getByTestId('ga-report-budget').querySelector('[data-slot="surface-card"]')).not.toBeNull();
+});
