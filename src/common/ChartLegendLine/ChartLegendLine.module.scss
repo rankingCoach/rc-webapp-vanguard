@@ -1,6 +1,5 @@
 @import "@styles/spacings";
 
-// Rendered only under the design language (see ChartLegendLine.tsx), so the rules need no attribute scope.
 // Vanguard's Text sets its weight and size inline: the type roles need `!important`.
 
 .lines {

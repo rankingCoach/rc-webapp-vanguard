@@ -131,6 +131,12 @@ $control-shadow-soft-hover: var(
   0 2px 4px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent),
   0 10px 24px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 9%, transparent)
 );
+// The faint shadow of a notice strip.
+$field-shadow-soft: var(
+  --vgk-role-sh-field,
+  0 1px 2px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 4%, transparent),
+  0 3px 10px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 4.5%, transparent)
+);
 // The soft shadow of a bar or panel that floats above the page (`$overlay-shadow` keeps the host theme's one).
 $overlay-shadow-soft: var(
   --vgk-role-sh-pop,

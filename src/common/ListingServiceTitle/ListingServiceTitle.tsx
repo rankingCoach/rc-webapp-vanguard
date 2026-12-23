@@ -29,8 +29,8 @@ export type ListingServiceTitleProps = {
   /** False for a title that is a name, not a translation key (X (Twitter), LinkedIn). */
   translateTitle?: boolean;
   /**
-   * The platform card of the design language (ListingServiceCardRow): the title block on the card ground, and the
-   * Disconnect button left to the card row, which places it itself.
+   * Inside a platform card (ListingServiceCardRow): the compact title block, with the Disconnect button left to the
+   * card row, which places it itself.
    */
   insideSurfaceCard?: boolean;
 };
@@ -63,7 +63,7 @@ export const ListingServiceTitle = (props: ListingServiceTitleProps) => {
       testId={'ListingService_Title'}
     >
       <div className={styles.avatar}>
-        {/* the design language's platform card: the 48 px logo with a 24 px badge logo (SWP-05) */}
+        {/* the platform card: the 48 px logo with a 24 px badge logo (SWP-05) */}
         <Avatar icon={avatarIcon} size={insideSurfaceCard ? 'medium-large' : 'large'} />
         <Render if={!!smallAvatarIcon}>
           <div className={styles.smallAvatar}>
@@ -107,7 +107,7 @@ export const ListingServiceTitle = (props: ListingServiceTitleProps) => {
             <Text type={TextTypes.textCaption} color="--fn-fg-light">
               Published as
             </Text>
-            <Text type={TextTypes.textCaption} color="var(--p500, var(--listing-service-account-ink))" testId={'ListingService_TitlePublishedAs'}>
+            <Text type={TextTypes.textCaption} color="var(--listing-service-account-ink)" testId={'ListingService_TitlePublishedAs'}>
               {publishedAs}
             </Text>
           </div>
@@ -118,7 +118,7 @@ export const ListingServiceTitle = (props: ListingServiceTitleProps) => {
             <Text type={TextTypes.textCaption} color="--fn-fg-light">
               Publishing as
             </Text>
-            <Text type={TextTypes.textCaption} color="var(--p500, var(--listing-service-account-ink))" testId={'ListingService_TitlePublishedAs'}>
+            <Text type={TextTypes.textCaption} color="var(--listing-service-account-ink)" testId={'ListingService_TitlePublishedAs'}>
               {publishingAs}
             </Text>
           </div>

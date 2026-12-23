@@ -1,5 +1,6 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .controls {
   display: flex;
@@ -82,9 +83,10 @@
   background-size: $x1 $x1;
 }
 
-// Design language: Vanguard's LineAlert (left bar, drop shadow, text in the tone) as the flat notice tile of a dialog
+// Vanguard's LineAlert (left bar, drop shadow, text in the tone) as a borderless strip with a faint shadow. Its own
+// rules weigh more than a class, hence `every-look`.
 .notice {
-  @include design-language {
+  @include every-look {
     width: 100%;
 
     > * {
@@ -94,9 +96,6 @@
       min-height: 0;
       padding: $x1_5 $x2;
       border: 0;
-      border-radius: var(--vgk-ground-notice-radius);
-      background: var(--vgk-ground-notice-fill);
-      box-shadow: var(--vgk-ground-notice-shadow);
       align-items: flex-start;
       gap: $x1_5;
     }
@@ -104,7 +103,23 @@
     :global(.rc-text) {
       font-size: 14px !important;
       line-height: 21px !important;
-      color: var(--fn-fg, var(--vgk-role-fg)) !important;
+      color: $text-default !important;
+    }
+  }
+
+  // Not in the default look: LineAlert's own default rules have the same weight there, so the order of the
+  // stylesheets decides.
+  body:not([data-design-language='default']) & > * {
+    border-radius: $border-radius-x3;
+    background: $bg-control;
+    box-shadow: $field-shadow-soft;
+  }
+
+  @include default-look {
+    > * {
+      border-radius: var(--vgk-ground-notice-radius);
+      background: var(--vgk-ground-notice-fill);
+      box-shadow: var(--vgk-ground-notice-shadow);
     }
   }
 }

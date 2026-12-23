@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { PlacePermissionSelect, type PlacePermissionSelectProps } from './PlacePermissionSelect';
@@ -22,6 +23,7 @@ export const Rest: Story = {
   play: async ({ args, canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', { name: args.label, expanded: false });
     await expect(trigger).toHaveAccessibleDescription(args.valueLabel);
+    await expectClassicPaint(trigger, 'rest');
   },
 };
 
@@ -38,6 +40,7 @@ export const Saved: Story = {
   args: { status: 'saved' },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByTestId('place-9-level-saved')).toBeInTheDocument();
+    await expectClassicPaint(within(canvasElement).getByRole('button'), 'saved');
   },
 };
 
@@ -56,15 +59,6 @@ const ControlledTrigger = (args: PlacePermissionSelectProps) => {
 export const DarkDialogTrigger: Story = {
   args: { popup: 'dialog' },
   globals: { theme: 'dark' },
-  beforeEach: () => {
-    const body = document.body;
-    const previous = body.getAttribute('data-design-language');
-    body.setAttribute('data-design-language', '');
-    return () => {
-      if (previous === null) body.removeAttribute('data-design-language');
-      else body.setAttribute('data-design-language', previous);
-    };
-  },
   render: (args) => <ControlledTrigger {...args} />,
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', { name: 'ADO may do here' });
@@ -74,33 +68,26 @@ export const DarkDialogTrigger: Story = {
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expectClassicPaint(trigger, 'focused and open, dark');
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
 };
 
+/** The corners follow the host theme's buttons, also in Classic; without a theme value the role decides. */
 export const ResellerRadius: Story = {
   play: async ({ canvasElement, args }) => {
     const trigger = within(canvasElement).getByRole('button', { name: args.label });
-    const attribute = 'data-design-language';
-    const body = document.body;
-    const previous = body.getAttribute(attribute);
-
     trigger.style.setProperty('--buttons-border-radius', '60px');
     trigger.style.setProperty('--vgk-role-ctl-radius', '6px');
 
     try {
-      body.removeAttribute(attribute);
-      await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe('6px');
-
-      body.setAttribute(attribute, '');
       await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe('60px');
+      await expectClassicPaint(trigger, 'theme corners');
 
       trigger.style.setProperty('--buttons-border-radius', 'initial');
       await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe('6px');
     } finally {
-      if (previous === null) body.removeAttribute(attribute);
-      else body.setAttribute(attribute, previous);
       trigger.style.removeProperty('--buttons-border-radius');
       trigger.style.removeProperty('--vgk-role-ctl-radius');
     }

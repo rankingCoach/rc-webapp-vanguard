@@ -87,15 +87,15 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 59 EngagementCard: accept
 - [x] 60 SelectionPill: accept
 
-## J. Answered after the list was written: all "accept"
+## J. Answered after the list was written: all "accept" (committed)
 
-- [ ] 61 PlacePermissionSelect
-- [ ] 62 ChartLegendLine
-- [ ] 63 ListingServiceConnectionDetails
-- [ ] 64 PublishingBoardPublishingModal
-- [ ] 65 EditOpeningTimes
-- [ ] 66 BusinessLogoSquareEditor
-- [ ] 67 ListingServiceTitle
+- [x] 61 PlacePermissionSelect
+- [x] 62 ChartLegendLine
+- [x] 63 ListingServiceConnectionDetails
+- [x] 64 PublishingBoardPublishingModal
+- [x] 65 EditOpeningTimes
+- [x] 66 BusinessLogoSquareEditor
+- [x] 67 ListingServiceTitle
 
 ## Changed from "Discuss" on 2026-12-23, no batch yet
 
@@ -103,7 +103,9 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [ ] 34 FlatPage: accept
 - [ ] 35 ListPage: accept
 - [ ] 36 PageSection: accept
+- [ ] 10 SplitDialog: accept
+- [ ] 50 DrawerLayout: back to Classic, with the muted button
 
 ## Discuss: not to be changed
 
-10 SplitDialog, 42 ToggleChip, 50 DrawerLayout.
+42 ToggleChip.

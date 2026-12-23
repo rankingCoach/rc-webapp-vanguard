@@ -225,6 +225,22 @@ All notable changes to this project will be documented in this file. See [standa
 * **SelectionPill:** the classic look now has the soft shadow. Under `data-design-language=""` muted buttons inside the pill are
   the classic ones. Outside the default look the clear button is readable in dark mode, and on phones buttons that do not fit
   side by side go to a second line. The default look is unchanged.
+* **ListingServiceConnectionDetails, ListingServiceTitle:** with `insideSurfaceCard` the classic look now has the compact
+  platform card: the logo stays beside the name, "Connect" is 40px and "Disconnect" 32px tall (48px on phones), and page
+  links are 13px and semi-bold. Outside the default look the links and the published account name are readable in dark mode,
+  a long account name wraps instead of being cut off, and a long link takes at most half of the row. The default look and
+  the layout without `insideSurfaceCard` are otherwise unchanged.
+* **PublishingBoardPublishingModal:** the classic look now shows the standard `LoadingModal`: at most 650px wide, no header,
+  the title below the picture. `title` and `message` go through `Text` like in the other looks: a translation key is
+  translated and simple markup is rendered (both were shown literally). `loadingLabel` no longer has an effect and is
+  deprecated.
+* **BusinessLogoSquareEditor:** the classic look now has the dialog title in sentence case, 24px below the last row, and the
+  notice as a borderless strip over the full width in the normal text colour. The hint over the crop reads `--fn-bg-dark`
+  instead of `--fn-bg-dark-rgb` in every look. The default look is unchanged.
+* **PlacePermissionSelect:** the classic look now takes the corners of the host theme's buttons (it was 16px), a darker green
+  check and the design-language focus ring. The default look is unchanged.
+* **ChartLegendLine, EditOpeningTimes:** they look the same in every look. Without a host theme, `EditOpeningTimes` now has
+  its line, accent and text colours in classic too. The default look is unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
