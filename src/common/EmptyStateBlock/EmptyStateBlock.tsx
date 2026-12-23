@@ -8,7 +8,7 @@ import React from 'react';
 import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 
 export interface EmptyStateBlockProps {
-  /** The glyph in the disc (lucide, as the design language's set). */
+  /** The glyph in the disc (lucide). */
   icon: LucideIcon;
   /** `neutral`: an empty list or search (the tint). `danger`: a failed load or a crash (the red tint). */
   tone?: 'neutral' | 'danger';
@@ -21,21 +21,22 @@ export interface EmptyStateBlockProps {
   actions?: React.ReactNode;
   className?: string;
   testId?: string;
+  /** The slot of the piece that is this block, e.g. `section-missing`. */
+  'data-slot'?: string;
 }
 
 /**
- * The design language's one empty and error block (SWP-08 notes 3 and 6): an icon backing, the title, one
- * sentence of at most 440 px, the action below. Render it only while the design language is on; with the switch off
- * each list keeps its own picture.
+ * The one empty and error block (SWP-08 notes 3 and 6): an icon backing, the title, one sentence of at most 440 px, the
+ * action below. It looks the same with and without the design language.
  */
 export const EmptyStateBlock = (props: EmptyStateBlockProps) => {
-  const { icon: IconComponent, tone = 'neutral', title, text, replacements, actions, className, testId } = props;
+  const { icon: IconComponent, tone = 'neutral', title, text, replacements, actions, className, testId, 'data-slot': slot = 'empty-state-block' } = props;
   const defaultLook = useIsDefaultVanguardLook();
   const layout = useVanguardBehaviour('emptyStateBlock.layout');
   const modern = defaultLook && layout === 'modern';
 
   return (
-    <div data-testid={testId} data-slot={'empty-state-block'} className={classNames(styles.block, modern && styles.modern, className)}>
+    <div data-testid={testId} data-slot={slot} className={classNames(styles.block, modern && styles.modern, className)}>
       <span data-testid={testId ? `${testId}-icon` : undefined} className={classNames(styles.disc, styles[tone])}>
         <IconComponent size={24} strokeWidth={1.75} aria-hidden={true} />
       </span>

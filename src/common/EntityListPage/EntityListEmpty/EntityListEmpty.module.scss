@@ -1,5 +1,6 @@
 @import "@styles/spacings";
 @import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .root {
   display: flex;
@@ -8,7 +9,7 @@
   text-align: center;
   padding: $x8 $x2;
 
-  // Design language: the one empty block (SWP-08 note 3, src/styles/_design-language.scss `empty-block`)
+  // Design language: the one empty block (SWP-08 note 3, src/styles/_shared-mixins.scss)
   @include design-language {
     @include empty-block;
   }

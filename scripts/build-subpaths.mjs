@@ -110,7 +110,7 @@ export const writeCommonSubpaths = (root) => {
   return plan.length;
 };
 
-const VANGUARD_STYLES = ['_spacings.scss', '_surfaces.scss', '_design-language.scss'];
+const VANGUARD_STYLES = ['_spacings.scss', '_surfaces.scss', '_shared-mixins.scss', '_design-language.scss'];
 
 /**
  * A mixin partial for consumers that `@import` it (SurfaceCard): its `@import "@styles/…"` lines become one namespaced

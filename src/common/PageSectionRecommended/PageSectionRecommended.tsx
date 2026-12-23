@@ -1,7 +1,6 @@
 import styles from './PageSectionRecommended.module.scss';
 import { PageSection, PageSectionBackground } from '@common/PageSection/PageSection';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { LottieAnimationLoader, LottieAnimationType } from '@vanguard/LottieAnimationLoader/LottieAnimationLoader';
@@ -12,7 +11,9 @@ import React from 'react';
 import { useComponentDefaults } from '../../vanguard-config/vanguard-config-context';
 import { RecommendationBadge } from './RecommendationBadge/RecommendationBadge';
 
-type PageSectionLayoutProps = Partial<Omit<PageSectionWithoutTitle, 'title' | 'description' | 'replacements'>>;
+type PageSectionLayoutProps = Partial<
+  Omit<PageSectionWithoutTitle, 'title' | 'description' | 'replacements' | 'background' | 'noDefaultPadding'>
+>;
 
 export type RecommendationCardProps = {
   title?: string | string[];
@@ -20,15 +21,22 @@ export type RecommendationCardProps = {
   imageUrl?: LottieAnimationType | string;
   hasBadge?: boolean;
   badgeText?: string;
-  /** The tag's tone under the design language: a recommendation (default) or something that needs attention. */
+  /** The label's tone: a recommendation (default, the pill "Recommended") or something that needs attention. */
   badgeTone?: 'recommendation' | 'attention';
   buttonText?: string;
-  /** Rounded (pill) CTA, as on the card-layout pages; the square button stays the default. */
+  /** @deprecated No effect: the button is always a pill. */
   buttonRounded?: boolean;
   onClick?: () => void;
   replacements?: TextReplacements;
-  /** The picture column's width in px. Knob `pageSectionRecommended.pictureWidth`: classic 204, default look 132. */
+  /** The picture column's width in px. Knob `pageSectionRecommended.pictureWidth`: 132. */
   pictureWidth?: number;
+  /**
+   * `transparent`: the caller's own card is the surface, so the block has no fill, shadow or corners, only its padding.
+   * Every other value gives the white card.
+   */
+  background?: PageSectionBackground;
+  /** @deprecated No effect: the block always has its own padding, so a card around it should have none. */
+  noDefaultPadding?: boolean;
 } & PageSectionLayoutProps;
 
 export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
@@ -42,7 +50,7 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
     imageUrl,
     description,
     buttonText,
-    buttonRounded,
+    buttonRounded: _buttonRounded,
     title,
     replacements,
     children,
@@ -52,47 +60,36 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
   // An empty `imageUrl` has nothing to draw, so it gets no picture column: Vanguard's `lottieAnimation` (the listings
   // promo's picture) is an empty string.
   const hasPicture = !!imageUrl;
-  // Design language (SWP-08 note 7): a white card in place of the frosted section, the ribbon a flat warning tag above
-  // the title, the button round. With the switch off the section renders as before.
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-  // A caller that sets a transparent background wraps the block in its own card (SurfaceCard): under the design
-  // language that card is the one surface, the block adds none of its own (P36, SWP-35)
+  // A caller that sets a transparent background wraps the block in its own card (SurfaceCard): that card is the one
+  // surface, the block adds none of its own (P36, SWP-35)
   const callerProvidesSurface = pageSectionProps.background === PageSectionBackground.transparent;
 
   return (
     <PageSection
       testId={testId}
-      background={PageSectionBackground.frostedGlass}
       {...pageSectionProps}
+      background={PageSectionBackground.transparent}
+      noDefaultPadding
       className={classNames(
         pageSectionProps.className,
-        hasDesignLanguage && (callerProvidesSurface ? styles.inCallerSurface : styles.cardSurface),
+        callerProvidesSurface ? styles.inCallerSurface : styles.cardSurface,
       )}
     >
-      {hasBadge && !hasDesignLanguage && <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} />}
-
-      <div
-        data-slot={'page-section-recommended'}
-        className={classNames(
-          styles.container,
-          hasBadge && !hasDesignLanguage ? styles.withLegacyBadge : undefined,
-          hasBadge && !hasPicture && !hasDesignLanguage && styles.textClearOfBadge,
-        )}
-      >
+      <div data-slot={'page-section-recommended'} className={styles.container}>
         {hasPicture && (
           <div
             data-slot={'page-section-recommended-image'}
-            className={classNames(styles.pictureContent, hasDesignLanguage && styles.picture)}
+            className={styles.picture}
             style={{ maxWidth: pictureWidth, minWidth: pictureWidth }}
           >
             {typeof imageUrl === 'string' ? <StyledSVG src={imageUrl} /> : <LottieAnimationLoader src={imageUrl} />}
           </div>
         )}
 
-        <div data-slot={'page-section-recommended-content'}>
-          {hasBadge && hasDesignLanguage && (
+        <div data-slot={'page-section-recommended-content'} className={styles.content}>
+          {hasBadge && (
             <div className={styles.tagRow}>
-              <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} variant={'tag'} tone={badgeTone} />
+              <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} tone={badgeTone} />
             </div>
           )}
           {title && (
@@ -143,7 +140,8 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
               testId={`${testId}_Button`}
               type={ButtonTypes.primary}
               iconRight={IconNames.arrowRight}
-              rounded={buttonRounded || hasDesignLanguage}
+              rounded
+              textWrap="wrap"
               onClick={onClick}
               replacements={replacements}
             >

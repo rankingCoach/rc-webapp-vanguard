@@ -1,6 +1,6 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { ListingUpsellDashboardCard } from './ListingUpsellDashboardCard/ListingUpsellDashboardCard';
@@ -31,20 +31,10 @@ export const PageSection: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    await expect(await within(canvasElement).findByText(/not found in 22 directories/)).toBeInTheDocument();
-  },
-};
-
-export const PageSectionDesignLanguage: Story = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
-  },
-  render: PageSection.render,
-  play: async ({ canvasElement }) => {
-    await expect(await within(canvasElement).findByTestId('PageSectionRecommended_Badge')).toHaveTextContent(
-      'Recommended',
-    );
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/not found in 22 directories/)).toBeInTheDocument();
+    await expect(canvas.getByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Recommended');
+    await expectClassicPaint(canvas.getByTestId('PageSectionRecommended'), 'offer');
   },
 };
 

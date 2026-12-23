@@ -21,7 +21,7 @@ export default { title: 'BuildingBlocks/Common Spacing Order' };
 type Story = StoryObj;
 const noop = () => undefined;
 
-function expectBothOrders<T>(read: () => T, expected: T, classicOnly = false) {
+function expectBothOrders<T>(read: () => T, expected: T) {
   const reset = document.createElement('style');
   reset.textContent = '.rc-text { margin: 0; margin-block-start: 0; margin-block-end: 0; }';
   const previousLook = document.body.getAttribute('data-design-language');
@@ -29,10 +29,10 @@ function expectBothOrders<T>(read: () => T, expected: T, classicOnly = false) {
     document.head[place](reset);
     document.body.removeAttribute('data-design-language');
     const classic = read();
-    return classicOnly ? { classic } : { classic, ...readPresetStyles(read) };
+    return { classic, ...readPresetStyles(read) };
   };
   try {
-    const looks = classicOnly ? { classic: expected } : {
+    const looks = {
       classic: expected, designLanguageLight: expected, designLanguageDark: expected,
       defaultLookLight: expected, defaultLookDark: expected,
     };
@@ -166,7 +166,9 @@ export const MissingSectionTitleSpacing: Story = {
   render: () => <SectionMissing title="No opening hours yet" description="Add opening hours." buttonText="Add opening hours" buttonCallback={noop} />,
   play: ({ canvasElement }) => {
     const title = within(canvasElement).getByText('No opening hours yet');
-    expectBothOrders(() => getComputedStyle(title).marginBottom, '24px', true);
+    const text = within(canvasElement).getByText('Add opening hours.');
+    // the empty block's gap, whatever margins a host gives its texts
+    expectBothOrders(() => Math.round(text.getBoundingClientRect().top - title.getBoundingClientRect().bottom), 12);
   },
 };
 

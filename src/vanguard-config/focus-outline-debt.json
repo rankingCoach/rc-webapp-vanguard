@@ -12,7 +12,6 @@
     "src/common/InsightsPhoneRows/InsightsPhoneRows.module.scss :: .toggle.toggle:focus-visible",
     "src/common/PerformanceCard/PerformanceCardContent/PerformanceCardFooter/PerformanceCardFooter.module.scss :: .source-link:focus-visible",
     "src/common/PerformanceCard/PerformanceCardContent/PerformanceCardLinks/PerformanceCardLinks.module.scss :: .link:focus-visible",
-    "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss :: body[data-design-language] .button.button:focus-visible",
     "src/common/SplitDialog/SplitDialogHead/SplitDialogHead.module.scss :: body[data-design-language] .close:focus-visible",
     "src/common/SplitDialog/SplitDialogSegment/SplitDialogSegment.module.scss :: .option:focus-visible",
     "src/common/ToggleChip/ToggleChip.module.scss :: body[data-design-language] .chip:focus-visible",

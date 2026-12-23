@@ -15,6 +15,11 @@ describe('AccentPill', () => {
     expect(screen.queryByTestId('pill')).toBeNull();
   });
 
+  it('is there without the design language when every look asks for it', () => {
+    render(<AccentPill kind="recommended" everyLook testId="pill" />);
+    expect(screen.getByTestId('pill')).toHaveTextContent('Recommended');
+  });
+
   it.each(Object.keys(ACCENT_PILL_LABELS) as AccentPillKind[])('is named by its word: %s', (kind) => {
     document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, '');
     render(<AccentPill kind={kind} testId="pill" />);

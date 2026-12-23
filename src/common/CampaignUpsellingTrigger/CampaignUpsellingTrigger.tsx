@@ -1,7 +1,5 @@
-import styles from './CampaignUpsellingTrigger.module.scss';
 import { PageSectionRecommended } from '@common/PageSectionRecommended/PageSectionRecommended';
-import { classNames } from '@helpers/classNames';
-import { FrostedGlass } from '@vanguard/FrostedGlass/FrostedGlass';
+import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React from 'react';
 import Trigger from './images/trigger.svg';
 
@@ -14,24 +12,21 @@ export type CampaignUpsellingTriggerUpgrade = {
 
 export type CampaignUpsellingTriggerProps = {
   upgrade?: CampaignUpsellingTriggerUpgrade | null;
-  /** `cards`: rounded like the cards around it (the ribbon still reaches outside). */
+  /** @deprecated No effect: the offer is one white card in both layouts. */
   layout?: 'panel' | 'cards';
   /** "Learn more" hands the host the upgrade link (e.g. its router). Without it the trigger sets `location.href` (4.0). */
   onUpgradeNavigate?: (upgradeLink: string) => void;
 };
 
 export const CampaignUpsellingTrigger = (props: CampaignUpsellingTriggerProps) => {
-  const { upgrade, layout = 'panel', onUpgradeNavigate } = props;
+  const { upgrade, onUpgradeNavigate } = props;
 
   if (!upgrade?.available) {
     return null;
   }
 
   return (
-    <FrostedGlass
-      testId={'CampaignUpsellingTrigger_TestId'}
-      className={classNames(layout === 'cards' && styles.cardsLayout, styles.trigger)}
-    >
+    <ComponentContainer data-slot={'campaign-upselling-trigger'} testId={'CampaignUpsellingTrigger_TestId'}>
       <PageSectionRecommended
         title={['Get more engagement and increase your budget']}
         description={
@@ -50,6 +45,6 @@ export const CampaignUpsellingTrigger = (props: CampaignUpsellingTriggerProps) =
           location.href = upgradeLink;
         }}
       />
-    </FrostedGlass>
+    </ComponentContainer>
   );
 };

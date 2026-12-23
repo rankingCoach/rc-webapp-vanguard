@@ -1,41 +1,32 @@
-import { useAreRightsKnown } from '@custom-hooks/use-account-rights';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
-import { InfoBox } from '@vanguard/InfoBox/InfoBox';
+import styles from './PermissionNotice.module.scss';
+import { useAreRightsLoading } from '@custom-hooks/use-account-rights';
 import { Text } from '@vanguard/Text/Text';
 import { Lock } from 'lucide-react';
 import React from 'react';
-
-import styles from './PermissionNotice.module.scss';
 
 export type PermissionNoticeProps = {
   description?: string;
 };
 
+/**
+ * One quiet notice with a lock (P37, SWP-36). It shows nothing while the host loads the rights
+ * (`VanguardEnvironmentProvider` `rightsLoading`), so it never flashes for a user who may act. If the rights never
+ * arrive it shows, so a page that hides its button always says why.
+ */
 export const PermissionNotice = (props: PermissionNoticeProps) => {
   const {
     description = "You don't have permission to perform this action. Please ask your admin to grant access or handle it on your behalf.",
   } = props;
-  const isDesignLanguage = useHasDesignLanguageAttribute();
-  const areRightsKnown = useAreRightsKnown();
+  const areRightsLoading = useAreRightsLoading();
 
-  // Design language (P37, SWP-36): one quiet notice of the ground (a lock, the sentence), no yellow wash and no second
-  // box; nothing until the rights are known, so a sub-user never sees it flash on a page they may use
-  if (isDesignLanguage) {
-    if (!areRightsKnown) {
-      return null;
-    }
-
-    return (
-      <div data-slot={'permission-notice'} data-testid={'permission-notice'} className={styles.notice}>
-        <Lock className={styles.icon} size={18} strokeWidth={2} aria-hidden={true} />
-        <Text className={styles.text}>{description}</Text>
-      </div>
-    );
+  if (areRightsLoading) {
+    return null;
   }
 
   return (
-    <div data-slot={'permission-notice'} className={styles.permissionNoticeContainer}>
-      <InfoBox type={'warn'} description={description} className={styles.infoBox} borderRadius={12} />
+    <div data-slot={'permission-notice'} data-testid={'permission-notice'} className={styles.notice}>
+      <Lock className={styles.icon} size={18} strokeWidth={2} aria-hidden={true} />
+      <Text className={styles.text}>{description}</Text>
     </div>
   );
 };

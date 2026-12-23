@@ -96,6 +96,27 @@ All notable changes to this project will be documented in this file. See [standa
   160px white arc. The veil fades in after 0.15s but blocks clicks at once, and with reduced motion one turn takes 2s. Under
   `data-design-language=""` the veil is white too: it no longer follows `--fn-shadow`. An app that restyles `.uil-ring-css`
   or its ring should check its sizes. The default look is unchanged.
+* **ReviewCard:** the classic look now has the design-language card: 24px corners and one soft shadow, the owner's reply in a
+  tinted bubble, and Edit and Delete as 32px round icon buttons at the end of the reply's header row instead of labelled
+  buttons. On phones the header stays in one row. The loading card has the same frame in every look.
+* **SectionMissing:** every look now shows the grey empty block (icon disc, text, medium pill button) instead of the yellow
+  box. `buttonType`, `buttonSize` and `buttonRounded` are deprecated and have no effect.
+* **PermissionNotice:** every look now shows the quiet notice with a lock icon. It renders nothing while the host loads the
+  user's rights, so it no longer flashes for a user who may act. For that the host must set `rightsLoading` on
+  `VanguardEnvironmentProvider` while it fetches them: with `rights` empty and no `rightsLoading` the notice shows, also
+  under `data-design-language`, where it used to wait for the rights.
+* **PageSectionRecommended:** the classic look now has the design-language card: white, 24px corners, 32px padding (16px below
+  1025px), and the pill "Recommended" above the title instead of the ribbon. Below 1025px the content is stacked and centred
+  with a 96px picture. In every look a picture wider than its column shrinks into it (it hung out to the right), the padding
+  counts into the card's width, and the button is as wide as its text on phones and wraps a label that does not fit. Controls
+  inside the card no longer get the tinted fill of `card-ground`. `buttonRounded` and `noDefaultPadding` are deprecated
+  and have no effect: a card you put around the block should have no padding of its own. `background="transparent"` still
+  leaves the surface to your card; every other `background` now gives the white card. `ReputationUpsell` no longer has a
+  frosted panel around the card. `AdsUpsell`, `ConnectGBPUpsell`, `ReputationUpsell` and `ListingsUpsell` follow it.
+* **RecommendationBadge:** the ribbon and the `variant` prop are removed; use `tone`. The recommendation pill always says
+  "Recommended": `title`, and `badgeText` of `PageSectionRecommended`, show only with the `attention` tone.
+* **CampaignUpsellingTrigger:** every look now shows the recommendation card without the frosted glass around it. `layout` is
+  deprecated and has no effect.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

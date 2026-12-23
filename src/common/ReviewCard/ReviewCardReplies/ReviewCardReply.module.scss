@@ -1,25 +1,5 @@
 @import "@styles/spacings";
 @import "@styles/surfaces";
-@import "@styles/design-language";
-
-// Design language (GST-25, GST-80): the owner's reply is a tinted block under the reply line, without the left rule;
-// it starts at the text edge after the reply icon (32 px icon + 8 px gap).
-.replyMessage.replyMessage {
-  @include design-language {
-    border-left: 0;
-    border-radius: $border-radius-x1_5;
-    background: var(--vgk-role-tint);
-    margin: $x1 0 $x1 $x5;
-    padding: $x1_5 $x2;
-  }
-}
-
-.replyMessageCompact.replyMessageCompact {
-  @include design-language {
-    margin-left: 0;
-    padding: $x1 $x1_5;
-  }
-}
 
 .reply {
   margin-top: 4px;
@@ -27,25 +7,34 @@
 
 .replyAuthor {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
+// As wide as the name, or what the row has left. The row counts only its longest word, so on a phone the actions move to
+// a second line when even that does not fit, and never stick out of the row.
+.replyAuthorName {
+  flex-grow: 1;
+  width: min-content;
+  min-width: 0;
+  max-width: max-content;
+  overflow-wrap: break-word;
+}
+
+// The owner's reply: a tinted bubble that starts at the text edge after the reply icon (32 px icon + 8 px gap).
 .replyMessage {
-  padding: 10px 0 24px 24px;
-  border-left: 2px solid var(--fn-divider-gl);
-  margin: 4px 0 4px 15px;
+  padding: $x1_5 $x2;
+  margin: $x1 0 $x1 $x5;
+  border-radius: $border-radius-x1_5;
+  background: $bg-tint;
 }
 
 /**
  * Compact (ADO chat, owner 2026-10-26): a small icon, the label/date and the Edit/Delete icon buttons share the
- * header row (the actions pinned to its end); the message keeps a hairline but far less padding above/below.
+ * header row (the actions pinned to its end); the bubble starts at the card's edge and has less padding.
  * ---
  */
-.replyAuthorCompact {
-  flex-wrap: wrap;
-}
-
 .compactActions {
   display: flex;
   align-items: center;
@@ -54,19 +43,12 @@
 }
 
 .replyMessageCompact {
-  padding: $x0_5 0 $x1 $x2;
-  margin: $x0_5 0 $x0_5 $x1_5;
+  padding: $x1 $x1_5;
+  margin-left: 0;
 }
 
 .reply-text {
   align-items: flex-start;
   display: flex;
   flex-grow: 1;
-}
-
-.reply-controls {
-  align-items: center;
-  display: flex;
-  gap: 16px;
-  padding-left: 40px;
 }

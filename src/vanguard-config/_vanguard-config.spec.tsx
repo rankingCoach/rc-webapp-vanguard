@@ -60,8 +60,7 @@ describe('resolveVanguardConfig', () => {
     const r = resolveVanguardConfig();
     expect(r.preset).toBe('classic');
     expect(r.behaviour).toEqual(VANGUARD_PRESETS.classic.behaviour);
-    // classic fills only the props whose in-code default is the default look's
-    expect(r.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
+    expect(r.components).toEqual({});
   });
 
   test('preset classic, then single knobs override it', () => {
@@ -73,7 +72,7 @@ describe('resolveVanguardConfig', () => {
     expect(r.preset).toBe('classic');
     expect(r.behaviour['button.hoverIconGrow']).toBe(false);
     expect(r.components.Button).toEqual({ size: 'small' });
-    expect(r.components.PageSectionRecommended).toEqual({ pictureWidth: 204 });
+    expect(r.components.PageSectionRecommended).toBeUndefined();
   });
 
   test('defineVanguardConfig is a typed identity', () => {
@@ -84,7 +83,7 @@ describe('resolveVanguardConfig', () => {
   test('the TS presets expose the expected component overrides and behaviour defaults', () => {
     expect(VANGUARD_PRESETS.designLanguage.components).toEqual({});
     expect(VANGUARD_PRESETS.default.components).toEqual({ Textarea: { minRows: 1 } });
-    expect(VANGUARD_PRESETS.classic.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
+    expect(VANGUARD_PRESETS.classic.components).toEqual({});
     const behaviourKnobs = registry.knobs.filter((k) => k.kind === 'behaviour');
     expect(VANGUARD_PRESETS.classic.behaviour).toEqual(
       Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.classic])),
@@ -647,7 +646,7 @@ const W3_BEHAVIOUR = [
   'infoBox.toneGlyphOnly',
   'confirmModal.dangerSolid',
 ] as const;
-type W3Snapshot = { behaviour: Record<string, unknown>; pictureWidth: unknown };
+type W3Snapshot = { behaviour: Record<string, unknown>; minRows: unknown };
 /** What the last KnobsProbe render saw. */
 const w3Seen: { last?: W3Snapshot } = {};
 const KnobsProbe = () => {
@@ -655,7 +654,7 @@ const KnobsProbe = () => {
   const headerIconCircle = useVanguardBehaviour('modal.headerIconCircle');
   const toneGlyphOnly = useVanguardBehaviour('infoBox.toneGlyphOnly');
   const dangerSolid = useVanguardBehaviour('confirmModal.dangerSolid');
-  const { pictureWidth } = useComponentDefaults('PageSectionRecommended', {} as { pictureWidth?: number });
+  const { minRows } = useComponentDefaults('Textarea', {} as { minRows?: number });
   w3Seen.last = {
     behaviour: {
       'flatPage.backLink': backLink,
@@ -663,7 +662,7 @@ const KnobsProbe = () => {
       'infoBox.toneGlyphOnly': toneGlyphOnly,
       'confirmModal.dangerSolid': dangerSolid,
     },
-    pictureWidth,
+    minRows,
   };
   return null;
 };
@@ -676,8 +675,7 @@ describe('W3: behaviour and component-default knobs follow the host switch under
     behaviour: Object.fromEntries(
       BEHAVIOUR.map((k) => [k, VANGUARD_PRESETS[preset].behaviour[k as keyof VanguardBehaviourKnobs]]),
     ),
-    pictureWidth: (VANGUARD_PRESETS[preset].components as { PageSectionRecommended?: { pictureWidth?: number } })
-      .PageSectionRecommended?.pictureWidth,
+    minRows: (VANGUARD_PRESETS[preset].components as { Textarea?: { minRows?: number } }).Textarea?.minRows,
   });
   const mount = (config: VanguardProjectConfig) =>
     render(
@@ -686,10 +684,10 @@ describe('W3: behaviour and component-default knobs follow the host switch under
       </VanguardThemeProvider>,
     );
 
-  test('the five knobs differ between classic and designLanguage (the test can see a pin)', () => {
+  test('the knobs differ between the looks (the test can see a pin)', () => {
     expect(expected('classic')).not.toEqual(expected('designLanguage'));
-    expect(expected('classic').pictureWidth).toBe(204);
-    expect(expected('designLanguage').pictureWidth).toBeUndefined();
+    expect(expected('classic').minRows).toBeUndefined();
+    expect(expected('default').minRows).toBe(1);
     // The bare tone glyph is the default look's only: the design language keeps the classic InfoBox icon.
     expect(
       (['classic', 'designLanguage', 'default'] as const).map((p) => expected(p).behaviour['infoBox.toneGlyphOnly']),
@@ -712,6 +710,8 @@ describe('W3: behaviour and component-default knobs follow the host switch under
     expect(w3Seen.last).toEqual(expected('classic'));
     await act(async () => body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, ''));
     expect(w3Seen.last).toEqual(expected('designLanguage'));
+    await act(async () => body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default'));
+    expect(w3Seen.last).toEqual(expected('default'));
   });
 
   test('ownSwitch: the config wins over the host attribute', () => {

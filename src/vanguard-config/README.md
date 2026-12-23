@@ -17,6 +17,12 @@ controls inside a menu or a `Popover` (`card-ground`), are the default look's.
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
 ground (`ground.skeletonFill`, `ground.skeletonShadow`) is the default look's.
 
+`ReviewCard`, `SectionMissing`, `PermissionNotice`, `PageSectionRecommended` with its `RecommendationBadge`, and
+`CampaignUpsellingTrigger` have one set of plain rules for every look, without a mixin: their colours and shadows are the
+variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which read the look's role, then
+the theme's colour, then a light and dark pair. Prefer them for the next component. Shared mixins that are not tied to
+the design language (`default-look`, `card-ground`, the empty block) are in `src/styles/_shared-mixins.scss`; add new ones there.
+
 Fields, buttons, the slider, the checkbox, the switch, the radio, the alert, the notice, tags, floating tabs and the segmented
 control go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field,
 `Button`, `Slider`, `CheckBox`, `Switch`, `RadioButton`, `Alert`, `InfoBox`, `TagList`, `Tabs` with `theme="floating"` and
@@ -183,7 +189,7 @@ both read it (`VANGUARD_PRESET_SWITCH`).
    `overlays.default`: `{ "preset": "default", "value": "default" }`). Attribute absent = `classic`; present with any
    other value (rc-webapp's flag writes the empty value) = `designLanguage`; value `default` = the Default look (the shadcn-like look:
    design-language structure + the overlay token values). Same in both bundles. `DESIGN_LANGUAGE_BODY_ATTRIBUTE`
-   (`src/helpers/is-design-language.ts`) and `$design-language-selector` (`src/styles/_design-language.scss`) are gated
+   (`src/helpers/is-design-language.ts`) and `$design-language-selector` (`src/styles/_shared-mixins.scss`) are gated
    to be the same switch. Sass for the default look only: `body[data-design-language='default'] …`.
    A provider writes the switch only while it is absent or holds a provider's own write: a host-set value wins, unless
    the config says `ownSwitch: true` (then the provider claims it and restores the host value on unmount).

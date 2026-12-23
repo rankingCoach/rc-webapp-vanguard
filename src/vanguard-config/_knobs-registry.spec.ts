@@ -344,10 +344,10 @@ describe('knob registry', () => {
     }
   });
 
-  test('the switch is the design-language attribute of src/helpers/is-design-language.ts and _design-language.scss', () => {
+  test('the switch is the design-language attribute of src/helpers/is-design-language.ts and _shared-mixins.scss', () => {
     expect(registry.switch.attribute).toBe(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
     const selector = switchSelectors(registry.switch, false).defaults;
-    expect(read('src/styles/_design-language.scss')).toContain(`$design-language-selector: "${selector}";`);
+    expect(read('src/styles/_shared-mixins.scss')).toContain(`$design-language-selector: "${selector}";`);
   });
 
   test('portable classic restores do not emit an unchanged design-language fallback', () => {

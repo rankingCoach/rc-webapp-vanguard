@@ -1,25 +1,24 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
-// Rendered only under the design language (see EmptyStateBlock.tsx), so the rules need no attribute scope.
 .block {
   @include empty-block;
 }
 
 .disc {
-  @include empty-block-disc(neutral, $switch-scoped: false);
+  @include empty-block-disc(neutral);
 }
 
 .danger {
   @include empty-block-disc(danger);
 }
 
-.title {
-  @include empty-block-title($switch-scoped: false);
+.block .title {
+  @include empty-block-title;
 }
 
-.text {
-  @include empty-block-text($switch-scoped: false);
+.block .text {
+  @include empty-block-text;
 }
 
 .actions {
@@ -35,6 +34,14 @@
   gap: 16px;
   padding-block: 48px;
   padding-inline: min(48px, 15%);
+
+  .title {
+    @include empty-block-title(28px, 500);
+  }
+
+  .text {
+    @include empty-block-text(22.75px);
+  }
 }
 
 :where(body[data-design-language='default'] .modern) {
@@ -44,17 +51,8 @@
     border-radius: 10px;
   }
 
-  .title {
-    line-height: 28px !important;
-    font-weight: 500 !important;
-  }
-
   .title + .text {
     margin-block-start: -8px;
-  }
-
-  .text {
-    line-height: 22.75px !important;
   }
 
   .actions {

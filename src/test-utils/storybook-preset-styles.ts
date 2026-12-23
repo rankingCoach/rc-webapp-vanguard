@@ -115,8 +115,26 @@ const settle = async () => {
   await document.fonts.ready;
 };
 
+/** Icons and pictures load after the text and render nothing until then: wait until no element is added for 150 ms. */
+const loaded = (scope: HTMLElement) =>
+  new Promise<void>((resolve) => {
+    const finish = () => {
+      observer.disconnect();
+      clearTimeout(limit);
+      resolve();
+    };
+    let quiet = setTimeout(finish, 150);
+    const limit = setTimeout(finish, 3000);
+    const observer = new MutationObserver(() => {
+      clearTimeout(quiet);
+      quiet = setTimeout(finish, 150);
+    });
+    observer.observe(scope, { childList: true, subtree: true });
+  });
+
 /** The scope, as it is now (hovered, focused, ...), paints the same under the empty attribute as in Classic. */
 export const expectClassicPaint = async (scope: HTMLElement, state: string) => {
+  await loaded(scope);
   const previous = document.body.getAttribute(lookAttribute);
   try {
     if (previous !== '') setLook('');

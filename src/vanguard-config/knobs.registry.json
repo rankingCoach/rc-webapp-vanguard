@@ -513,7 +513,7 @@
       "kind": "prop",
       "component": "PageSectionRecommended",
       "prop": "pictureWidth",
-      "classic": 204,
+      "classic": 132,
       "designLanguage": 132,
       "source": {
         "file": "src/common/PageSectionRecommended/PageSectionRecommended.tsx",
@@ -764,18 +764,6 @@
           "var": "--fn-divider-gl",
           "file": "src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss",
           "selector": "body[data-design-language] .iconCircle",
-          "property": "background"
-        },
-        {
-          "var": "--fn-bg-hov-p-gl",
-          "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
-          "selector": "body[data-design-language] .button.button:focus-visible",
-          "property": "background"
-        },
-        {
-          "var": "--fn-bg-hov-p-gl",
-          "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
-          "selector": "body[data-design-language] .button.button:hover",
           "property": "background"
         },
         {
@@ -2168,7 +2156,15 @@
         "file": "src/styles/_design-language.scss",
         "match": "--vgk-ground-notice-fill:"
       },
-      "default": "var(--vgk-role-surface)"
+      "default": "var(--vgk-role-surface)",
+      "overridesTheme": [
+        {
+          "var": "--fn-bg-var",
+          "file": "src/common/PermissionNotice/PermissionNotice.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .notice",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "ground.noticeRadius",
@@ -6288,7 +6284,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-review-card-radius",
-      "classic": "8px",
+      "classic": "24px",
       "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/common/ReviewCard/ReviewCard.module.scss"

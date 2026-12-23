@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 // The full-screen split dialog (sweep P24, P31). The rules below reach into Vanguard's ModalSplitView, ModalStepper and
 // ModalFooter through their stable global class names (`SplitView-left-component`, `SplitView-right-component`,

@@ -1,138 +1,76 @@
-import './SectionMissing.scss';
-
+import styles from './SectionMissing.module.scss';
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
-import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import { Text } from '@vanguard/Text/Text';
 import { type LucideIcon, Plus } from 'lucide-react';
 import React from 'react';
 
-import styles from './SectionMissing.module.scss';
-
 export interface SectionMissingProps {
   title: string;
+  /** @deprecated No effect: the button is always the muted 40 px pill. */
   buttonType?: ButtonTypes;
+  /** @deprecated No effect: the button is always the muted 40 px pill. */
   buttonSize?: ButtonSizes;
   description?: string | string[];
+  /** @deprecated No effect: the button is always the muted 40 px pill. */
   buttonRounded?: boolean;
   buttonText: string;
   buttonCallback: () => void;
   className?: string;
   testId?: string;
   readOnly?: boolean;
-  /** The glyph of the empty block under the design language (lucide); default `Plus`. */
+  /** The glyph in the round disc (lucide); default `Plus`. */
   icon?: LucideIcon;
 }
 
+/**
+ * A missing part of a page (P34, SWP-32): the empty block with one action. The description is ONE paragraph: an array
+ * is joined with a space, each string translated as its own key. Read-only shows the permission notice instead of the
+ * button.
+ */
 export const SectionMissing = (props: SectionMissingProps) => {
-  const {
-    title,
-    description,
-    buttonType = ButtonTypes.muted,
-    buttonSize = ButtonSizes.medium,
-    buttonRounded,
-    buttonText,
-    buttonCallback,
-    className,
-    testId,
-    readOnly,
-    icon = Plus,
-  } = props;
-  const isDesignLanguage = useHasDesignLanguageAttribute();
-
-  // Design language (P34, SWP-32): the empty block of the design language instead of the yellow box. The description
-  // is ONE paragraph: an array is joined with a space, each string translated as its own key. The button is the muted
-  // 40 px pill whatever the caller's type, size and shape; read-only shows the permission notice in its place.
-  if (isDesignLanguage) {
-    const descriptionText = Array.isArray(description)
-      ? description.map((text) => translationService.get(text).value).join(' ')
-      : undefined;
-
-    return (
-      <EmptyStateBlock
-        testId={testId}
-        className={className}
-        icon={icon}
-        title={title}
-        text={
-          descriptionText ? (
-            <Text translate={false} textAlign="center" className={styles.text}>
-              {descriptionText}
-            </Text>
-          ) : (
-            description
-          )
-        }
-        actions={
-          readOnly ? (
-            <PermissionNotice />
-          ) : (
-            <Button
-              testId={testId ? `${testId}-button` : undefined}
-              type={ButtonTypes.muted}
-              size={ButtonSizes.large}
-              rounded
-              icon={IconNames.add}
-              iconPosition="left"
-              onClick={buttonCallback}
-            >
-              {buttonText}
-            </Button>
-          )
-        }
-      />
-    );
-  }
+  const { title, description, buttonText, buttonCallback, className, testId, readOnly, icon = Plus } = props;
+  const descriptionText = Array.isArray(description)
+    ? description.map((text) => translationService.get(text).value).join(' ')
+    : undefined;
 
   return (
-    <ComponentContainer
+    <EmptyStateBlock
       data-slot={'section-missing'}
       testId={testId}
       className={classNames('BusinessProfileSectionMissing-container', className)}
-    >
-      <Text
-        className={styles.legacyTitle}
-        type={TextTypes.textIntro}
-        color="var(--w900, var(--section-missing-heading-ink, inherit))"
-        fontWeight={FontWeights.medium}
-      >
-        {title}
-      </Text>
-
-      {description &&
-        (Array.isArray(description) ? (
-          description.map((text, index) => {
-            return (
-              <Text type={TextTypes.text} key={index}>
-                {text}
-              </Text>
-            );
-          })
+      icon={icon}
+      title={title}
+      text={
+        descriptionText ? (
+          <Text translate={false} textAlign="center" className={styles.text}>
+            {descriptionText}
+          </Text>
         ) : (
-          <Text type={TextTypes.text}>{description}</Text>
-        ))}
-
-      {readOnly ? (
-        <PermissionNotice />
-      ) : (
-        <Button
-          testId={testId ? `${testId}-button` : undefined}
-          className={styles.sectionAction}
-          type={buttonType}
-          size={buttonSize}
-          rounded={buttonRounded}
-          icon={IconNames.add}
-          iconPosition="left"
-          onClick={buttonCallback}
-        >
-          {buttonText}
-        </Button>
-      )}
-    </ComponentContainer>
+          description
+        )
+      }
+      actions={
+        readOnly ? (
+          <PermissionNotice />
+        ) : (
+          <Button
+            testId={testId ? `${testId}-button` : undefined}
+            type={ButtonTypes.muted}
+            size={ButtonSizes.large}
+            rounded
+            icon={IconNames.add}
+            iconPosition="left"
+            onClick={buttonCallback}
+          >
+            {buttonText}
+          </Button>
+        )
+      }
+    />
   );
 };

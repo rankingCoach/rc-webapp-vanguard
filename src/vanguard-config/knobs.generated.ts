@@ -1622,8 +1622,6 @@ export const VANGUARD_THEME_OVERRIDES = {
   'role.tint': [
     {"var":"--fn-bg-var","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .neutral","property":"background"},
     {"var":"--fn-divider-gl","file":"src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss","selector":"body[data-design-language] .iconCircle","property":"background"},
-    {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:focus-visible","property":"background"},
-    {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:hover","property":"background"},
     {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .selected > .content","property":"background"},
@@ -1653,6 +1651,9 @@ export const VANGUARD_THEME_OVERRIDES = {
   'ground.controlFillHov': [
     {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag:hover","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
+  ],
+  'ground.noticeFill': [
+    {"var":"--fn-bg-var","file":"src/common/PermissionNotice/PermissionNotice.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .notice","property":"background"},
   ],
   'modal.closeFocusRing': [
     {"var":"--p500","file":"src/core/Modal/Modal.scss","selector":"body[data-design-language]:where([data-design-language=default]) .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot=button]:focus-visible","property":"box-shadow","restore":null},
@@ -1718,7 +1719,7 @@ export const VANGUARD_PRESETS = {
     behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'avatarStack.layout': 'compact', 'verificationCodeInput.layout': 'segmented', 'emptyStateBlock.layout': 'modern', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.calendarSlideLayout': 'flow', 'datePicker.legacyCaptionFont': false },
   },
   classic: {
-    components: { PageSectionRecommended: { pictureWidth: 204 } },
+    components: {},
     behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
   },
 } as const;

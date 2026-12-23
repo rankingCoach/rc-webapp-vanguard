@@ -1,15 +1,6 @@
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
-// Rendered only under the design language (see SectionMissing.tsx): the description joined into one paragraph
-.text {
-  @include empty-block-text($switch-scoped: false);
-}
-
-
-.section-action {
-  margin-top: 24px;
-}
-
-[data-slot='section-missing'] > .legacy-title {
-  margin-bottom: 24px;
+// the description joined into one paragraph
+.text[data-slot='text'] {
+  @include empty-block-text;
 }

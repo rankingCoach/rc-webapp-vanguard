@@ -1,57 +1,8 @@
-@import '../../../styles/media-mixins';
-@import '../../../styles/spacings';
+@import '@styles/spacings';
 
-.container {
-  flex: none;
-  order: 1;
-  flex-grow: 0;
-  position: absolute;
-  left: -16px;
-  top: 24px;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  padding: 12px;
-  background-color: var(--s400);
-  border-radius: 0 4px 4px 0;
-  transform: matrix(1, -0.07, 0.07, 1, 0, 0);
+$tag-ink: var(--w500, var(--vgk-role-warn-soft-base, light-dark(#db7d0a, #ef8700)));
 
-  // JUMP page paddings becomes 0 on small devices
-  @media (max-width: 480px) {
-    transform: none;
-    left: 0;
-  }
-}
-
-.corner {
-  position: absolute;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 12px 12px 0;
-  border-color: transparent var(--s500) transparent transparent;
-  left: 0;
-  bottom: -11.5px;
-
-  // JUMP page paddings becomes 0 on small devices
-  @media (max-width: 480px) {
-    display: none;
-  }
-}
-
-body[data-design-language]:where([data-design-language='default']) {
-  .container {
-    background-color: var(--s400, var(--vgk-role-ok-soft-base));
-    color: var(--fn-fg-on-dark, light-dark(var(--vgk-role-fg), var(--vgk-role-background)));
-  }
-
-  .corner {
-    border-color: transparent var(--s500, var(--vgk-role-ok-fg)) transparent transparent;
-  }
-}
-
-// The `tag` variant (design language, SWP-08 note 7): a flat warning tag, 22 px, in the text column. A missing
-// connection is a warning, never the highlight (rule 13). Rendered only under the design language.
+// 22 px, the warning tint
 .tag {
   display: inline-flex;
   align-items: center;
@@ -60,51 +11,13 @@ body[data-design-language]:where([data-design-language='default']) {
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
-  background: var(--w100, var(--vgk-role-warn-soft));
-  color: var(--w500, var(--vgk-role-warn-soft-base));
+  background: var(--w100, var(--vgk-role-warn-soft, color-mix(in srgb, light-dark(#db7d0a, #ef8700) 14%, transparent)));
+  color: $tag-ink;
 }
 
 .tag-text.tag-text {
   font-size: 12px;
   line-height: 16px;
   font-weight: 600 !important;
-  color: var(--w500, var(--vgk-role-warn-soft-base)) !important;
-}
-
-.container {
-  flex: none;
-  order: 1;
-  flex-grow: 0;
-  position: absolute;
-  left: -16px;
-  top: 24px;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  padding: 12px;
-  background-color: var(--s400);
-  border-radius: 0 4px 4px 0;
-  transform: matrix(1, -0.07, 0.07, 1, 0, 0);
-
-  // JUMP page paddings becomes 0 on small devices
-  @media (max-width: 480px) {
-    transform: none;
-    left: 0;
-  }
-}
-
-.corner {
-  position: absolute;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 12px 12px 0;
-  border-color: transparent var(--s500) transparent transparent;
-  left: 0;
-  bottom: -11.5px;
-
-  // JUMP page paddings becomes 0 on small devices
-  @media (max-width: 480px) {
-    display: none;
-  }
+  color: $tag-ink !important;
 }

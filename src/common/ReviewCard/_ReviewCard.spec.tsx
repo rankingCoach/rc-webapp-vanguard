@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, renderWithDesignLanguage, screen, waitFor } from '@test-utils/test-utils';
+import { render, screen, waitFor } from '@test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
 import { ModalService } from '@vanguard/Modal/ModalService';
 import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
@@ -92,9 +92,8 @@ it.each([
   expect(Boolean(screen.queryByTestId('review-card-reply-edit-button'))).toBe(visible);
 });
 
-it.each([false, true])('preserves classic and quiet reply actions (design language %s)', (designLanguage) => {
-  renderWithDesignLanguage(
-    designLanguage,
+it('shows Edit and Delete as icon buttons in the reply header', () => {
+  render(
     <ReviewCard
       item={{ ...item, replies: [{ text: 'Thank you', canEdit: true, canDelete: true }] }}
       canReply={false}
@@ -103,14 +102,8 @@ it.each([false, true])('preserves classic and quiet reply actions (design langua
     />,
   );
   expect(screen.getByRole('button', { name: 'Edit reply' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Delete' })).toBeVisible();
-  if (designLanguage) {
-    expect(screen.getByTestId('review-card-reply-delete-button')).toBeInTheDocument();
-    expect(screen.queryByText('Edit reply')).not.toBeInTheDocument();
-  } else {
-    expect(screen.getByText('Edit reply')).toBeVisible();
-    expect(screen.getByText('Delete')).toBeVisible();
-  }
+  expect(screen.getByRole('button', { name: 'Delete' })).toBe(screen.getByTestId('review-card-reply-delete-button'));
+  expect(screen.queryByText('Edit reply')).not.toBeInTheDocument();
 });
 
 it.each([{ hideReplies: true }, { isEmailRender: true }])('skips the form slot with %j', (props) => {
@@ -196,13 +189,8 @@ it.each([false, true])('only removes a reply after accepting the host confirmati
   }
 });
 
-it.each([
-  { designLanguage: false, theme: 'default' },
-  { designLanguage: true, theme: 'default' },
-  { designLanguage: true, theme: 'compact' },
-] as const)('hides Edit without an editor in $theme (design language $designLanguage)', ({ designLanguage, theme }) => {
-  renderWithDesignLanguage(
-    designLanguage,
+it.each(['default', 'compact'] as const)('hides Edit without an editor in %s', (theme) => {
+  render(
     <ReviewCard item={{ ...item, replies: [{ text: 'Thank you', canEdit: true }] }} canReply={false} theme={theme} />,
   );
   expect(screen.getByText('Thank you')).toBeVisible();

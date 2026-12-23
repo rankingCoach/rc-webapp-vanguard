@@ -1,5 +1,6 @@
 @import "spacings";
 @import "surfaces";
+@import "shared-mixins";
 
 // The customer app's design language (plans/2026-12-08-design-language-rollout.md §2; source of truth
 // app/design/client-area/gen_design_language.py, boards GST-10 … GST-31).
@@ -14,11 +15,8 @@
 //
 // Three grounds re-point the control variables (the ground knobs and Vanguard's `--button-muted-*`):
 //   cloud (the default under the attribute): glass;
-//   card (the `card-ground` mixin: surface cards, widget frames, dialogs, menus, listboxes, tooltips): tinted;
+//   card (the `card-ground` mixin, _shared-mixins.scss: surface cards, widget frames, dialogs, menus, listboxes, tooltips): tinted;
 //   dark (the `dark-ground` mixin: the ADO dark surface): white 16 %.
-
-// The attribute selector, usable in plain SCSS and in CSS modules (modules hash classes, not attribute selectors).
-$design-language-selector: "body[data-design-language]";
 
 // Applies the content only while the design language is on: `.x { @include design-language { … } }`.
 @mixin design-language {
@@ -43,24 +41,6 @@ $design-language-selector: "body[data-design-language]";
   --#{$name}-focus-ring: 0 0 0 2px var(--fn-bg-surface, light-dark(#ffffff, #f6f9fc)), 0 0 0 4px var(--p500, light-dark(#006a85, #358cff)), 0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent);
   --#{$name}-tint: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent);
   --#{$name}-tint-hov: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent);
-}
-
-// Applies the content only in Vanguard's default look (`data-design-language="default"`). The value sits in `:where`, so
-// the selector weighs as much as the `design-language` mixin and the co-brand check (scripts/_cobrand-overrides.ts) reads it.
-@mixin default-look {
-  #{$design-language-selector}:where([data-design-language='default']) & {
-    @content;
-  }
-}
-
-// The ddd-agents package (0.33.1) reads its own variables. An alias resolves where it is declared, so every ground
-// that re-points the ground knobs re-declares these aliases on the same element. With data-agents-design-language the
-// level switch's track (Short / Normal / Verbose) takes the fill, the shadow and the blur.
-@mixin agents-ground-aliases {
-  --agents-control-fill: var(--vgk-ground-control-fill);
-  --agents-control-fill-hover: var(--vgk-ground-control-fill-hov);
-  --agents-control-shadow: var(--vgk-ground-control-shadow);
-  --agents-control-blur: var(--vgk-ground-control-blur);
 }
 
 // Controls placed straight on the cloud: glass (GEN rule 3). The glass takes no backdrop blur: behind it is only the
@@ -99,44 +79,6 @@ $design-language-selector: "body[data-design-language]";
     @include design-language {
       --vgk-ground-control-fg: var(--fn-fg, var(--vgk-role-fg));
       --button-muted-text-color: var(--fn-fg, var(--vgk-role-fg));
-    }
-  }
-}
-
-// Controls inside a white surface (card, dialog, menu, pane): flat tinted, no shadow (GEN rule 4).
-@mixin card-ground($switch-scoped: true) {
-  $foreground: var(--fn-fg, var(--vgk-role-fg));
-  $notice: var(--fn-bg-var, var(--vgk-role-surface-variant));
-  @if not $switch-scoped {
-    $foreground: var(--fn-fg, #263349);
-    $notice: var(--fn-bg-var, #f2f5f9);
-  }
-
-  --vgk-ground-control-fill: var(--vgk-role-tint);
-  --vgk-ground-control-fill-hov: var(--vgk-role-tint-hov);
-  --vgk-ground-control-shadow: none;
-  --vgk-ground-control-shadow-hov: none;
-  --vgk-ground-field-shadow: none;
-  --vgk-ground-control-blur: none;
-  --vgk-ground-control-fg: #{$foreground};
-  --button-muted-background-color: var(--vgk-role-tint);
-  --button-muted-hover-background-color: var(--vgk-role-tint-hov);
-  --button-muted-blend-mode: normal;
-  --button-muted-text-color: #{$foreground};
-  // skeletons: the hover tint, flat
-  --vgk-ground-skeleton-fill: var(--vgk-role-tint-hov);
-  --vgk-ground-skeleton-shadow: none;
-  // notices: a flat tile on the variant ground
-  --vgk-ground-notice-fill: #{$notice};
-  --vgk-ground-notice-radius: var(--vgk-role-r-md);
-  --vgk-ground-notice-shadow: none;
-  --vgk-ground-notice-blur: none;
-  @include agents-ground-aliases;
-  @if not $switch-scoped {
-    @include design-language {
-      --vgk-ground-control-fg: var(--fn-fg, var(--vgk-role-fg));
-      --button-muted-text-color: var(--fn-fg, var(--vgk-role-fg));
-      --vgk-ground-notice-fill: var(--fn-bg-var, var(--vgk-role-surface-variant));
     }
   }
 }
@@ -230,77 +172,6 @@ $design-language-selector: "body[data-design-language]";
     &:focus-visible {
       outline: none;
       box-shadow: var(--vgk-role-ring);
-    }
-  }
-}
-
-// The empty and error block (SWP-08 notes 3 and 6): a 64 px disc with the icon, the title 18 / 24 / 700, one sentence
-// of at most 440 px in the light text colour, the action below. Unscoped: callers render it only under the design
-// language or wrap it in `design-language`.
-@mixin empty-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: $x1_5;
-  padding: $x4 $x3;
-}
-
-// $tone: neutral (the tint) or danger (the red tint with the icon in the red text tone)
-// Some consumers emit these rules outside the switch. Keep their classic
-// fallback and put the scheme pair on a switch-scoped override.
-@mixin empty-block-disc($tone: neutral, $switch-scoped: true) {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: $x8;
-  height: $x8;
-  border-radius: 50%;
-
-  @if $tone == danger {
-    background: var(--vgk-role-err-soft);
-    color: var(--vgk-role-err-fg);
-  } @else {
-    background: var(--vgk-role-tint);
-    @if $switch-scoped {
-      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
-    } @else {
-      color: var(--fn-fg-light, #506586);
-
-      @include design-language {
-        color: var(--fn-fg-light, var(--vgk-role-fg-muted));
-      }
-    }
-  }
-}
-
-@mixin empty-block-title($switch-scoped: true) {
-  max-width: 440px;
-  font-size: 18px !important;
-  line-height: 24px !important;
-  font-weight: 700 !important;
-  @if $switch-scoped {
-    color: var(--fn-fg, var(--vgk-role-fg));
-  } @else {
-    color: var(--fn-fg, #263349);
-
-    @include design-language {
-      color: var(--fn-fg, var(--vgk-role-fg));
-    }
-  }
-}
-
-@mixin empty-block-text($switch-scoped: true) {
-  max-width: 440px;
-  font-size: 14px !important;
-  line-height: 21px !important;
-  @if $switch-scoped {
-    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
-  } @else {
-    color: var(--fn-fg-light, #506586) !important;
-
-    @include design-language {
-      color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
     }
   }
 }

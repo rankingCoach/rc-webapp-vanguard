@@ -35,8 +35,6 @@ export const ConnectGBPUpsell = (props: ConnectGBPUpsellProps) => {
           onConnect?.();
         }}
         background={PageSectionBackground.transparent}
-        noDefaultPadding
-        className={styles.recommendation}
       >
         <Text
           type={TextTypes.textHelp}
