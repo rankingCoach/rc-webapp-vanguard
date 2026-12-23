@@ -1,7 +1,6 @@
 import { EditableCard } from '@common/EditableCard/EditableCard';
 import { SectionMissing } from '@common/SectionMissing/SectionMissing';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { TagType } from '@vanguard/TagList/Tag/TagType.enum';
 import { TagList } from '@vanguard/TagList/TagList';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
@@ -30,7 +29,6 @@ export interface CategoriesProps {
 }
 
 export const Categories = ({ type = 'default', categories = [], labels, generated, onEdit }: CategoriesProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   const [primary, ...secondary] = categories;
   const edit = () => onEdit?.();
 
@@ -67,7 +65,7 @@ export const Categories = ({ type = 'default', categories = [], labels, generate
         <TagList className="primary-container" tags={[{ ...primary, type: TagType.primary }]} />
         <Text
           className={styles.primaryLabel}
-          type={designLanguage ? TextTypes.textHelp : undefined}
+          type={TextTypes.textHelp}
           translate={false}
           testId="categories-primary-label"
         >

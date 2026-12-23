@@ -93,6 +93,12 @@ $bg-card-tile: var(--fn-bg-var, var(--vgk-role-surface-variant, light-dark(#f2f5
 $bg-tint: var(--vgk-role-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
 $bg-tint-hover: var(--vgk-role-tint-hov, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent));
 $bg-danger-tint: var(--vgk-role-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
+// State tags and lines: the light fill, and the text on it or on a white card.
+$bg-success-tint: var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
+$bg-neutral-tint: var(--vgk-role-neutral-soft, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 10%, transparent));
+$text-success: var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f));
+$text-warning: var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700));
+$text-danger: var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e));
 // The soft shadow of a standalone card (`$card-shadow` keeps the Vanguard 4 one in classic).
 $card-shadow-soft: var(--vgk-role-sh-card, 0 $x0_5 $x1_5 color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent));
 // The focus ring of a quiet icon button. In px like `role.ring`, so that classic and the design language stay equal.

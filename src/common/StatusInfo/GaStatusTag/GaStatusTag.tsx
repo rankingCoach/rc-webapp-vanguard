@@ -18,7 +18,7 @@ const TONES: Partial<Record<StatusBadgeStatus, 'ok' | 'neutral' | 'err'>> = {
 };
 
 /**
- * The flat state tag of the Google Ads status card (SWP-56 note 3, P2; design language only): a 22 px pill with a dot,
+ * The flat state tag of the Google Ads status card (SWP-56 note 3, P2): a 22 px pill with a dot,
  * active ok, the errors, locked and disapproved err, every other state neutral (a paused campaign is no warning). A state
  * that runs by itself (publishing, creating, verifying) shows the spinner in place of the dot.
  */

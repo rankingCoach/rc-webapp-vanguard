@@ -761,12 +761,6 @@
           "property": "background"
         },
         {
-          "var": "--fn-divider-gl",
-          "file": "src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss",
-          "selector": "body[data-design-language] .iconCircle",
-          "property": "background"
-        },
-        {
           "var": "--fn-bg-surface",
           "file": "src/core/DataTable/DataTable.module.scss",
           "selector": "body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell",

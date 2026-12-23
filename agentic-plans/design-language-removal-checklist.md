@@ -12,7 +12,7 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 4 PageSectionRecommended
 - [x] 5 CampaignUpsellingTrigger
 
-## A. Shared parts (done, not committed, waiting for the OK)
+## A. Shared parts (committed)
 
 - [x] 38 InfoIcon: accept, through props
 - [x] 39 EmptyStateBlock: accept (was already done; a story check was added)
@@ -22,13 +22,13 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 54 DashboardCard: accept
 - [x] 57 HoverableCard: accept (inside a split pane it waits for 10 SplitDialog)
 
-## B. Page states and figures
+## B. Page states and figures (committed)
 
-- [ ] 6 EntityListPage: smaller error and empty states, page background stays
-- [ ] 9 StatusInfo: accept
-- [ ] 21 Categories: smaller "Primary category" text
-- [ ] 22 InsightsSummary: accept
-- [ ] 23 AccountInsightItem: accept
+- [x] 6 EntityListPage: smaller error and empty states, page background stays
+- [x] 9 StatusInfo: accept
+- [x] 21 Categories: smaller "Primary category" text
+- [x] 22 InsightsSummary: accept
+- [x] 23 AccountInsightItem: accept
 
 ## C. Dialogs
 

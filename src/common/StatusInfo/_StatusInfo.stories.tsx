@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusInfo } from './StatusInfo';
+import tagStyles from './GaStatusTag/GaStatusTag.module.scss';
 import styles from './StatusInfo.module.scss';
 
 const meta = {
@@ -23,21 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const look = (enabled: boolean) => () => {
-  const { body } = document;
-  const previous = body.getAttribute('data-design-language');
-  if (enabled) body.setAttribute('data-design-language', '');
-  else body.removeAttribute('data-design-language');
-  return () => {
-    if (previous === null) body.removeAttribute('data-design-language');
-    else body.setAttribute('data-design-language', previous);
-  };
-};
-
-const dark = { beforeEach: look(true), globals: { theme: 'dark' } };
-
-export const Classic: Story = {
-  beforeEach: look(false),
+export const BigBadge: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Budget $50.00')).toBeVisible();
@@ -46,17 +33,41 @@ export const Classic: Story = {
   },
 };
 export const StatusRow: Story = {
-  ...dark,
+  globals: { theme: 'dark' },
   args: { statusRow: true, buttonCta: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('ga-status-tag')).toHaveTextContent('Active');
     await userEvent.click(canvas.getByRole('button', { name: 'Pause campaign' }));
     await expect(args.buttonCta).toHaveBeenCalledOnce();
+    await expectClassicPaint(canvas.getByTestId('ga-status-card'), 'active, dark');
+  },
+};
+// Every state, with long German texts: nothing may leave the row, on phones either.
+export const StatusRowStates: Story = {
+  args: { statusRow: true },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 32, padding: 16 }}>
+      <StatusInfo {...args} showSecondButton secondButtonMessage="Budget bearbeiten" button="Kampagne pausieren" title="Ihre Google-Ads-Kampagne ist aktiv" description="Ihre Anzeigen werden den Kundinnen und Kunden in Ihrer Umgebung angezeigt." statusLabel="Aktiv" />
+      <StatusInfo {...args} status="PAUSED" badgeStatus="paused" statusLabel="Pausiert" button="Kampagne wieder aktivieren" title="Ihre Kampagne ist pausiert" />
+      <StatusInfo {...args} status="DISAPPROVED" badgeStatus="danger" statusLabel="Anzeige wurde nicht genehmigt" title="Unternehmensidentitätsüberprüfung fehlgeschlagen" disapprovalReasons={['Nicht unterstützte Werbebehauptung']} />
+      <StatusInfo {...args} badgeStatus="publishing" statusLabel="Wird veröffentlicht" requestedStatus="PAUSED" />
+      <StatusInfo {...args} manageRights={false} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The spinner turns between two reads.
+    const spinner = canvasElement.querySelector<SVGElement>(`.${tagStyles.spinner}`)!;
+    spinner.style.animation = 'none';
+    for (const card of canvas.getAllByTestId('ga-status-card')) {
+      await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+      await expectClassicPaint(card, card.textContent ?? '');
+    }
   },
 };
 export const RequestedPause: Story = {
-  ...dark,
+  globals: { theme: 'dark' },
   args: { statusRow: true, requestedStatus: 'PAUSED' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -68,14 +79,10 @@ export const RequestedPause: Story = {
 
 export const HostlessStatusInk: Story = {
   args: { statusRow: true },
-  beforeEach: () => {
-    const restoreTheme = withoutStorybookTheme();
-    const restoreLook = look(true)();
-    return () => { restoreLook(); restoreTheme(); };
-  },
+  beforeEach: withoutStorybookTheme,
   play: ({ canvasElement }) => {
-    const title = canvasElement.querySelector(`.${styles.dlTitle}`)!;
-    const sentence = canvasElement.querySelector(`.${styles.dlSentence}`)!;
+    const title = canvasElement.querySelector(`.${styles.rowTitle}`)!;
+    const sentence = canvasElement.querySelector(`.${styles.rowSentence}`)!;
     const paint = readPresetStyles(() => [getComputedStyle(title).color, getComputedStyle(sentence).color]);
     expect.soft(paint.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
     expect(paint.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);

@@ -17,7 +17,7 @@ export interface AccountInsightItemProps {
   titleFontWeight?: FontWeights;
   titleType?: TextTypes;
   isReport?: boolean;
-  /** One of the six figures of the Google Ads statistics: under the design language label 13 px, value 24 / 30 / 700. */
+  /** One of the six figures of the Google Ads statistics: label 13 px, value 24 / 30 / 700. */
   isSummaryFigure?: boolean;
   testId?: string;
 }

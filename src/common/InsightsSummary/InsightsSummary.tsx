@@ -1,6 +1,5 @@
 import { AccountInsightItem } from '@common/AccountInsightItem/AccountInsightItem';
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import classNames from 'classnames';
@@ -31,7 +30,6 @@ export interface InsightsSummaryProps {
 }
 
 export const InsightsSummary = ({ metrics, error, isLoading, isReport, className }: InsightsSummaryProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   return (
     <>
       <ComponentContainer className={classNames(styles.container, className)}>
@@ -39,7 +37,7 @@ export const InsightsSummary = ({ metrics, error, isLoading, isReport, className
           <AccountInsightItem key={metric.testId} {...metric} isSummaryFigure isReport={isReport} isLoading={isLoading} />
         ))}
       </ComponentContainer>
-      {designLanguage && error && (
+      {error && (
         <EmptyStateBlock
           testId="ga-insights-error"
           icon={CloudOff}

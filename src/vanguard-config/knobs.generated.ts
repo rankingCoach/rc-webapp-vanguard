@@ -1621,7 +1621,6 @@ export const VANGUARD_TOKEN_KNOBS = {
 export const VANGUARD_THEME_OVERRIDES = {
   'role.tint': [
     {"var":"--fn-bg-var","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .neutral","property":"background"},
-    {"var":"--fn-divider-gl","file":"src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss","selector":"body[data-design-language] .iconCircle","property":"background"},
     {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .selected > .content","property":"background"},

@@ -134,6 +134,15 @@ All notable changes to this project will be documented in this file. See [standa
   `useChartPeakApexAnnotations`. A host that draws its own mark beside one of them in classic should remove it, or both show.
   `FormAiAssistant`, the best result of `PerformanceCard` and `AgentIncentiveBanner` with `ctaWithSparkleDisc` follow it.
   `everyLook` of `AccentPill` is deprecated and has no effect.
+* **EntityListPage:** the classic look now has the grey empty block: a 64px disc, an 18px title and a 14px text. The error state
+  is the same block with a red disc and a 40px "Try again" instead of the picture. The page background is unchanged.
+* **StatusInfo:** `statusRow` now works in the classic look too: a small state label, the texts left-aligned and the actions at
+  the right, meant for a white card of the caller. It used to show the big badge there. Without `statusRow` nothing changes.
+* **InsightsSummary, AccountInsightItem:** the classic look now has the small figures (label 13px, value 24px; for
+  `AccountInsightItem` with `isSummaryFigure`). `InsightsSummary` has no padding of its own any more, so place it in a padded
+  card, and it shows the block with "Try again" when you pass `error`. An amount wider than its column wraps, except in the
+  default look.
+* **Categories:** the text "Primary category" is 14px in the classic look.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

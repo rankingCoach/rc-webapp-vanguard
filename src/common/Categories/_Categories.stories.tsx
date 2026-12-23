@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Categories } from './Categories';
@@ -27,6 +28,8 @@ export const WithCategories: Story = {
     await expect(canvas.getByText('Bakery')).toBeVisible();
     await expect(canvas.getByTestId('categories-primary-label')).toHaveTextContent('Primary category');
     await expect(canvas.getByText('Coffee shop')).toBeVisible();
+    await expect(getComputedStyle(canvas.getByTestId('categories-primary-label')).fontSize).toBe('14px');
+    await expectClassicPaint(canvas.getByTestId('categories'), 'with categories');
   },
 };
 
