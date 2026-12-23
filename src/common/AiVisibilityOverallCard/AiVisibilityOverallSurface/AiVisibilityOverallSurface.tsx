@@ -1,6 +1,7 @@
 import styles from './AiVisibilityOverallSurface.module.scss';
 import { AdoGlyph } from '@common/AdoGlyph/AdoGlyph';
 import { classNames } from '@helpers/classNames';
+import { translationService } from '@services/translation.service';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -33,7 +34,7 @@ export interface AiVisibilityOverallSurfaceProps {
 }
 
 /**
- * The AI visibility header under the design language (GST-24A, GST-24D): ADO's surface, built like the recommended
+ * The AI visibility header (GST-24A, GST-24D): ADO's surface, built like the recommended
  * card of /ado (GST-15). The surface never changes colour with the score; the level shows only in the white pill.
  */
 export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProps) => {
@@ -47,7 +48,7 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
     areasCount,
     singleModelName,
     lastAnalysis,
-    infoLabel = INFO_MESSAGE,
+    infoLabel = translationService.get(INFO_MESSAGE).value,
     auditState,
     isAuditingWithExistingAudit,
     isRunAuditDisabled,

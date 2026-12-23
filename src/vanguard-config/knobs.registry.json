@@ -1984,12 +1984,6 @@
       },
       "overridesTheme": [
         {
-          "var": "--a1100",
-          "file": "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss",
-          "selector": "body[data-design-language] .recommendationTag",
-          "property": "background"
-        },
-        {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
           "selector": "body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
@@ -2016,12 +2010,6 @@
         "match": "--vgk-ground-control-fill-hov:"
       },
       "overridesTheme": [
-        {
-          "var": "--a1100",
-          "file": "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss",
-          "selector": "body[data-design-language] .recommendationTag:hover",
-          "property": "background"
-        },
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",

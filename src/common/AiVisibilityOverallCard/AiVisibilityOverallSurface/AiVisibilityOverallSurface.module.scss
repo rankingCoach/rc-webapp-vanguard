@@ -1,5 +1,6 @@
 @import '@styles/spacings';
-@import '@styles/design-language';
+@import '@styles/surfaces';
+@import '@styles/shared-mixins';
 
 @mixin quiet-overall-ink($ink) {
   color: color-mix(in srgb, $ink 85%, transparent) !important;
@@ -7,9 +8,8 @@
 
 // GST-24A: the overall card on ADO's surface, the dark recommended card of /ado (GST-15): the gradient
 // `--agent-surface-start` → `-end` at 135°, text `--agent-surface-text`, the dark shadow, radius 24 like the page cards. The
-// surface is the theme's and never changes with the score. Rendered only under the design language.
+// surface is the theme's and never changes with the score.
 .surface {
-  @include dark-ground;
   display: flex;
   flex-wrap: wrap;
   gap: $x5;
@@ -17,11 +17,11 @@
   border-radius: $card-radius-page;
   background: linear-gradient(
     135deg,
-    var(--agent-surface-start, var(--vgk-role-ado-strong)) 0%,
-    var(--agent-surface-end, var(--fn-bg-dark)) 100%
+    $agent-surface-base 0%,
+    var(--agent-surface-end, var(--fn-bg-dark, #006a85)) 100%
   );
-  box-shadow: var(--vgk-role-sh-dark);
-  color: var(--agent-surface-text, var(--fn-fg-on-dark));
+  box-shadow: $agent-surface-soft-shadow;
+  color: $agent-surface-ink;
 }
 
 // The text column: eyebrow, title, verdict, basis, and the action row at its foot.
@@ -30,6 +30,11 @@
   flex: 1 1 300px;
   flex-direction: column;
   min-width: 0;
+  overflow-wrap: anywhere;
+
+  @include default-look {
+    overflow-wrap: inherit;
+  }
 }
 
 // The eyebrow with ADO's glyph, as on the recommended card.
@@ -38,7 +43,7 @@
   align-items: center;
   gap: 0.75 * $x1;
   min-height: $x2;
-  color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark));
+  color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark, #ffffff));
 }
 
 .eyebrowText {
@@ -74,13 +79,13 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--agent-surface-secondary, var(--vgk-role-on-dark-sec));
+  background: $agent-surface-tint;
   color: inherit;
   cursor: pointer;
 
   &:focus-visible {
     outline: 2px solid transparent;
-    box-shadow: var(--vgk-role-ring-dark);
+    box-shadow: $agent-surface-focus-ring;
   }
 }
 
@@ -97,7 +102,7 @@
   margin-top: 1.25 * $x1;
   font-size: 13px !important;
   line-height: 20px !important;
-  @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark)));
+  @include quiet-overall-ink($agent-surface-ink);
 }
 
 // The score column: the score with its level pill above the two count tiles.
@@ -136,7 +141,7 @@
 
 // No overall score yet: the dash in the quiet text colour.
 .scoreMissing {
-  @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark)));
+  @include quiet-overall-ink($agent-surface-ink);
 }
 
 .scoreMax {
@@ -146,7 +151,7 @@
   line-height: 1 !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
-  @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark)));
+  @include quiet-overall-ink($agent-surface-ink);
 }
 
 .pillSlot {
@@ -155,9 +160,14 @@
 }
 
 .tiles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: $x1_5;
+
+  @include default-look {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 body[data-design-language]:where([data-design-language='default']) {

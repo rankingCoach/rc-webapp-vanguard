@@ -1,4 +1,5 @@
 @import '@styles/spacings';
+@import '@styles/surfaces';
 
 // GST-24A: the row sits at the foot of the text column, the sentence next to the pill.
 .actions {
@@ -12,14 +13,14 @@
 
 // The card's main action: `--agent-surface-action-bg / -fg`, a pill in every theme (ADO's parts stay round).
 .mainAction {
-  --button-muted-inverted-background-color: var(--agent-surface-action-bg, var(--fn-fg-on-dark));
+  --button-muted-inverted-background-color: var(--agent-surface-action-bg, var(--fn-fg-on-dark, #ffffff));
   --button-muted-inverted-hover-background-color: color-mix(
     in srgb,
-    var(--agent-surface-action-bg, var(--fn-fg-on-dark)) 88%,
-    var(--fn-fg-on-dark)
+    var(--agent-surface-action-bg, var(--fn-fg-on-dark, #ffffff)) 88%,
+    var(--fn-fg-on-dark, #ffffff)
   );
   --button-muted-inverted-blend-mode: normal;
-  --button-muted-inverted-text-color: var(--agent-surface-action-fg, var(--vgk-role-ado-strong));
+  --button-muted-inverted-text-color: var(--agent-surface-action-fg, var(--agent-face-gradient-start, #00495d));
   flex: none;
   border-radius: 999px !important;
   corner-shape: round;
@@ -30,7 +31,7 @@
   flex-direction: column;
   gap: $x0_5;
   max-width: 300px;
-  color: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark)) 85%, transparent);
+  color: color-mix(in srgb, $agent-surface-ink 85%, transparent);
 }
 
 .note {
@@ -40,6 +41,16 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
+  // Without a theme the button keeps its own fill.
+  .mainAction {
+    --button-muted-inverted-background-color: var(--agent-surface-action-bg, var(--fn-fg-on-dark));
+    --button-muted-inverted-hover-background-color: color-mix(
+      in srgb,
+      var(--agent-surface-action-bg, var(--fn-fg-on-dark)) 88%,
+      var(--fn-fg-on-dark)
+    );
+  }
+
   .notes {
     color: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg)))) 85%, transparent);
   }

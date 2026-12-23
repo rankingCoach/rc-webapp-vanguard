@@ -24,8 +24,9 @@ the accent parts (`DesignLanguageAccent`), the empty and error states of `Entity
 `ShortenUrlModal`, `BusinessLogoPicker`, `ReputationTopicCard`, `ReputationAtGlanceReport`, `ReputationWidget`,
 `ReviewWidget`, `ReputationReviewSourcesList`, `AccountOverviewInsights`, `InsightsReportCard`, `EngagementPostsList`,
 `CustomerListTable`, `BudgetUsageSlider`, `PerformanceCard`, `PhoneNumbers`, `ServiceAreas`, `BusinessDirectoriesCard`,
-`BusinessDirectoriesList`, `CompetitorsMap` and `VerificationPinInput` have one set of rules for every look, without the `design-language` mixin: their
-colours and shadows are the variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which
+`BusinessDirectoriesList`, `CompetitorsMap`, `VerificationPinInput`, `AiVisibilityOverallCard`, `AiVisibilityPending`,
+`AiVisibilitySearchesAndAnswers`, `OnlineVisibilityReportRankings` and `AiVisibilityCategoriesCard` have one set of rules
+for every look, without the `design-language` mixin: their colours and shadows are the variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which
 read the look's role, then the theme's colour, then a light and dark pair. Prefer them for the next component. Shared mixins
 that are not tied to the design language (`default-look`, `every-look`, `card-ground`, `round-tinted-button`, the empty block)
 are in `src/styles/_shared-mixins.scss`; add new ones there.

@@ -1,7 +1,6 @@
 {
   "$comment": "R1-17 F2 debt, regenerated for R1-19 F4 on release 5095049d: keyboard-focus rules (compiled SCSS, both looks, plus plain src CSS) that remove the outline (`outline: none|0` as the whole value) and leave keyboard focus unpainted. Not debt: mouse-only parts (:focus:not(:focus-visible), :not(.focus-visible)); a `:focus` reset whose same selector + `-visible` paints an outline later in the cascade; a part listed exactly in a forced-colors rule with a painted outline. Only shrinks: fix a rule (transparent outline, or an outline in @media (forced-colors: active)) and delete its line.",
   "rules": [
-    "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss :: body[data-design-language] .recommendationTag:focus-visible",
     "src/common/EngagementBoxCard/EngagementBoxCard.module.scss :: body[data-design-language] .card.opens-list .link :is(a, [role=link]):focus-visible",
     "src/common/FormAiAssistant/FormAiAssistantAnswer/FormAiAssistantAnswer.module.scss :: .text:focus",
     "src/common/FormAiAssistant/FormAiAssistantCommand/FormAiAssistantCommand.module.scss :: .field:focus, .field:focus-visible",

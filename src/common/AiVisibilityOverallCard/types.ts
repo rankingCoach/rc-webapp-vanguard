@@ -14,6 +14,7 @@ export type AuditScheduleState =
   | { kind: 'available' }
   | {
       kind: 'cooldown';
-      nextAvailableAt: string;
+      /** @deprecated No longer has an effect: pass `nextAnalysis`. */
+      nextAvailableAt?: string;
       nextAnalysis?: AuditDisplayTime | null;
     };

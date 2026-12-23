@@ -1639,12 +1639,10 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--s100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .success","property":"background"},
   ],
   'ground.controlFill': [
-    {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
     {"var":"--fn-bg-surface","file":"src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]","property":"background"},
   ],
   'ground.controlFillHov': [
-    {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag:hover","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
   ],
   'ground.noticeFill': [

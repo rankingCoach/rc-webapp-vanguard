@@ -190,6 +190,19 @@ All notable changes to this project will be documented in this file. See [standa
 * **TabCount:** it can be used in every look.
 * **ReputationTopicCard, PerformanceCard:** in dark mode "Show more" and the links are light blue instead of dark blue, in
   classic and with the empty attribute.
+* **AiVisibilityOverallCard:** classic shows the design language's card: the theme's dark agent surface, the large score with
+  its level on the right, and one action, "Start analysis" instead of "Run audit". The dots chart is gone. The time of the
+  last audit comes from `lastAnalysis` and the next one from `auditState.nextAnalysis`: pass both, or the card shows neither.
+  `classicBackground`, `lastAuditedAt` and `auditState.nextAvailableAt` have no effect any more and are deprecated. In
+  classic and with the empty attribute very long words wrap, and counts too long for half a row go below each other.
+* **AiVisibilityPending:** classic has the grey placeholder and flat grey toggles, also in dark mode.
+* **AiVisibilitySearchesAndAnswers:** classic shows the selected category light blue with semi-bold text. In dark mode it is
+  a dark blue tint with light text, also with the empty attribute, where the text was unreadable.
+* **OnlineVisibilityReportRankings:** in the `tabs` layout classic takes the grey track and the light blue selected tab. In
+  classic and with the empty attribute the selected tab is a dark blue tint in dark mode, and on phones a long tab label
+  wraps and the bar grows with it, instead of cutting it off.
+* **AiVisibilityCategoriesCard:** classic takes the soft shadow and the grey recommendation button with a blue icon. In
+  classic and with the empty attribute that button goes below the score when it does not fit beside it.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

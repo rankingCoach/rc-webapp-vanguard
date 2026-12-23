@@ -110,7 +110,7 @@ export const AiVisibilityCategoriesCard = ({
             type="button"
             data-testid="ai-visibility-category-recommendations"
           >
-            <Icon type={IconSize.small} color="var(--ai-visibility-recommendation-icon-color, var(--a1-500))">
+            <Icon type={IconSize.small} color="var(--vgk-role-accent, var(--p500, light-dark(#006a85, #358cff)))">
               {IconNames.rec}
             </Icon>
             <Text

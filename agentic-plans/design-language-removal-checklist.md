@@ -63,13 +63,13 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 37 VerificationPinInput: accept
 - [x] 55 BusinessDirectoriesCard: accept
 
-## G. AI visibility
+## G. AI visibility (committed)
 
-- [ ] 8 AiVisibilityOverallCard: accept
-- [ ] 43 AiVisibilitySearchesAndAnswers: accept
-- [ ] 44 OnlineVisibilityReportRankings: accept (on phones the tab "Google Organic Search" is cut off in that look; fix it with this point)
-- [ ] 52 AiVisibilityPending: accept
-- [ ] 56 AiVisibilityCategoriesCard: accept
+- [x] 8 AiVisibilityOverallCard: accept
+- [x] 43 AiVisibilitySearchesAndAnswers: accept
+- [x] 44 OnlineVisibilityReportRankings: accept (on phones the tab "Google Organic Search" is cut off in that look; fix it with this point)
+- [x] 52 AiVisibilityPending: accept
+- [x] 56 AiVisibilityCategoriesCard: accept
 
 ## H. Charts, chips and small parts
 

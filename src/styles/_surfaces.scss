@@ -127,6 +127,16 @@ $control-shadow-soft-hover: var(
   0 2px 4px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent),
   0 10px 24px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 9%, transparent)
 );
+// Ado's dark surface: its text, the quiet white fill of tiles and small controls on it, its shadow, and its focus ring.
+$agent-surface-ink: var(--agent-surface-text, var(--fn-fg-on-dark, #ffffff));
+$agent-surface-tint: var(--agent-surface-secondary, var(--vgk-role-on-dark-sec, rgba(255, 255, 255, 0.16)));
+$agent-surface-base: var(--agent-surface-start, var(--agent-face-gradient-start, #00495d));
+$agent-surface-soft-shadow: var(--vgk-role-sh-dark, 0 16px 32px -16px color-mix(in srgb, #{$agent-surface-base} 70%, transparent));
+$agent-surface-focus-ring: var(
+  --vgk-role-ring-dark,
+  0 0 0 2px #{$agent-surface-base},
+  0 0 0 4px var(--agent-base-accent-on-dark, #7cffff)
+);
 // The focus ring of a quiet icon button. In px like `role.ring`, so that classic and the design language stay equal.
 $control-focus-ring: var(
   --vgk-role-ring,
