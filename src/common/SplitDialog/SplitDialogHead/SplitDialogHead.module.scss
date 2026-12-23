@@ -1,5 +1,6 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .head {
   box-sizing: border-box;
@@ -33,7 +34,7 @@
 }
 
 .close {
-  @include tinted-icon-button($x5);
+  @include round-tinted-button($x5);
   display: inline-flex;
   align-items: center;
   justify-content: center;

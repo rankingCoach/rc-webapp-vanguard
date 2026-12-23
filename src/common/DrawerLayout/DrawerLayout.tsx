@@ -28,10 +28,9 @@ export interface DrawerLayoutProps {
 }
 
 /**
- * The drawer of the design language (sweep P25, SWP-52): head (title 20 / 28 / 700, a light sentence, the round tinted
- * X), a body that scrolls, and a footer pinned to the bottom with a hairline above, the actions at the right. Render it
- * as the root of a `DrawerService.open` component while the design language is on; the global drawer rules
- * (design-language-global.scss, "Drawer (P25)") give the paper its radius and shadow and drop Vanguard's own close row
+ * The drawer shell (sweep P25, SWP-52): head (title 20 / 28 / 700, a light sentence, the round muted X), a body that
+ * scrolls, and a footer pinned to the bottom with a hairline above, the actions at the right. Render it as the root of a
+ * `DrawerService.open` component; Vanguard's `Drawer` gives the paper its radius and shadow and drops its own close row
  * and inset around it. Focus enters the drawer and returns to the opener through MUI's modal; Esc and the scrim close it.
  */
 export const DrawerLayout = (props: DrawerLayoutProps) => {
@@ -87,7 +86,8 @@ export const DrawerLayout = (props: DrawerLayoutProps) => {
             <Button
               testId={'drawer-close'}
               type={ButtonTypes.muted}
-              size={ButtonSizes.small}
+              size={ButtonSizes.medium}
+              rounded
               icon={IconNames.close}
               htmlType={'button'}
               ariaLabel={translationService.get('Close').value}

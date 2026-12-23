@@ -92,7 +92,7 @@ export const ReputationYouVsCompetitors = ({
   );
 
   return useDashboardCard ? (
-    <DashboardCard title={cardTitle} titleColor="--you-vs-competitors-title-color" className={styles.card}>
+    <DashboardCard title={cardTitle}>
       {content}
     </DashboardCard>
   ) : content;

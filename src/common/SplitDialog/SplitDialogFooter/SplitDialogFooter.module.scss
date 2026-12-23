@@ -1,8 +1,8 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 @import "@styles/shared-mixins";
 
 .footer {
-  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   position: sticky;
   bottom: 0;
@@ -16,8 +16,12 @@
   gap: $x1;
   width: 100%;
   padding: $x2_5 $x5;
-  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
+  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback, light-dark(#e6eaf0, #263349)));
   background: var(--fn-bg-surface, #ffffff);
+
+  @include default-look {
+    @include card-ground;
+  }
 
   :global(button.material-ripple) {
     --padding-y: 0.75rem;

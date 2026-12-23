@@ -417,7 +417,7 @@
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "behaviour",
-      "classic": false,
+      "classic": true,
       "designLanguage": true,
       "source": {
         "file": "src/common/FlatPage/FlatPage.tsx",
@@ -801,27 +801,6 @@
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "overridesTheme": [
-        {
-          "var": "--fn-bg",
-          "file": "src/common/HoverableCard/HoverableCard.module.scss",
-          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
-          "property": "background-color"
-        },
-        {
-          "var": "--fn-bg-hov-n-gl",
-          "file": "src/common/HoverableCard/HoverableCard.module.scss",
-          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
-          "property": "background-color",
-          "restore": "color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"
-        },
-        {
-          "var": "--fn-bg-var",
-          "file": "src/common/HoverableCard/HoverableCard.module.scss",
-          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
-          "property": "background-color"
-        }
-      ],
       "default": "oklch(0.97 0 0 / 80%)",
       "defaultDark": "oklch(0.269 0 0 / 80%)"
     },

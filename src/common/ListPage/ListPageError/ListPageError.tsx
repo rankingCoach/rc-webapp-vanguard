@@ -1,4 +1,3 @@
-import cardStyles from '../ListPageCard.module.scss';
 import { EntityListError } from '@common/EntityListPage/EntityListError/EntityListError';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import React from 'react';
@@ -10,14 +9,13 @@ export interface ListPageErrorProps {
 
 /**
  * A failed list request (P13, SWP-13, 16, 23): the list error of P8 (the empty block with the red disc and "Try again")
- * in a white card, in place of the loader that would turn forever. Rendered by ListPage only under the design
- * language.
+ * in a white card, in place of the loader that would turn forever.
  */
 export const ListPageError = (props: ListPageErrorProps) => {
   const { onRetry } = props;
 
   return (
-    <SurfaceCard padded className={cardStyles.card} testId={'list-page-error'}>
+    <SurfaceCard padded testId={'list-page-error'}>
       <EntityListError onRetry={onRetry} />
     </SurfaceCard>
   );

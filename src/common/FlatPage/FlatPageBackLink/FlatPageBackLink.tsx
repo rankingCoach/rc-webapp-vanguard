@@ -16,7 +16,7 @@ export interface FlatPageBackLinkProps {
 
 /**
  * The back button of a sub-page (P21, SWP-24, 25; question S13): a quiet text button with a chevron above the page
- * title, on the title's left edge. Rendered by FlatPage only under the design language.
+ * title, on the title's left edge.
  */
 export const FlatPageBackLink = (props: FlatPageBackLinkProps) => {
   const { label, to, onNavigate, onClick, testId } = props;

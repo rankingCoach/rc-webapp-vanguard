@@ -1,15 +1,11 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { expectClassicPaint, useLook } from '@test-utils/storybook-preset-styles';
 import { Text } from '@vanguard/Text/Text';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { ToggleChip } from './ToggleChip';
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
 
 type Story = StoryObj<typeof ToggleChip>;
 
@@ -58,28 +54,34 @@ const ChipsInCard = () => {
   );
 };
 
-/** Design language on: tinted pills 32 px high, the pressed ones in the selected step; Space toggles a focused chip. */
-export const DesignLanguageOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** Tinted pills 32 px high, the pressed ones in the selected colours; Space toggles a focused chip. */
+export const Classic: Story = {
   render: () => <ChipsInCard />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const pressed = canvas.getByTestId('toggle-chip-robotics-course-arad');
     const third = canvas.getByTestId('toggle-chip-holiday-camp-arad');
+    for (const chip of canvas.getAllByRole('button')) chip.style.transition = 'none';
     await expect(getComputedStyle(third).height).toBe('32px');
+    await expect(getComputedStyle(pressed).backgroundColor).not.toBe(getComputedStyle(third).backgroundColor);
+    await expectClassicPaint(canvasElement, 'at rest');
+    await userEvent.hover(third);
+    await expectClassicPaint(canvasElement, 'hovered');
     await expect(third).toHaveAttribute('aria-pressed', 'false');
     third.focus();
     await userEvent.keyboard(' ');
     await expect(third).toHaveAttribute('aria-pressed', 'true');
+    await expectClassicPaint(canvasElement, 'pressed and focused');
   },
 };
 
-/** Design language off: unstyled buttons (the caller's class draws them); they still toggle. */
-export const DesignLanguageOff: Story = {
+export const ClassicDark: Story = {
+  globals: { theme: 'dark' },
   render: () => <ChipsInCard />,
-  play: async ({ canvasElement }) => {
-    const first = within(canvasElement).getByTestId('toggle-chip-robotics-course-arad');
-    await expect(first).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.click(first);
-    await expect(first).toHaveAttribute('aria-pressed', 'false');
-  },
+  play: ({ canvasElement }) => expectClassicPaint(canvasElement, 'dark'),
+};
+
+export const DefaultLook: Story = {
+  beforeEach: useLook('default'),
+  render: () => <ChipsInCard />,
 };

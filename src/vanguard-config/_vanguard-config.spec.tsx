@@ -94,8 +94,10 @@ describe('resolveVanguardConfig', () => {
     expect(VANGUARD_PRESETS.default.behaviour).toEqual(
       Object.fromEntries(behaviourKnobs.map((k) => [k.id, 'default' in k ? k.default : k.designLanguage])),
     );
-    expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(false);
+    expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(true);
     expect(VANGUARD_PRESETS.designLanguage.behaviour['flatPage.backLink']).toBe(true);
+    expect(VANGUARD_PRESETS.classic.behaviour['infoBox.toneGlyphOnly']).toBe(false);
+    expect(VANGUARD_PRESETS.default.behaviour['infoBox.toneGlyphOnly']).toBe(true);
   });
 });
 
@@ -169,17 +171,17 @@ const Counter = () => {
 
 const FlagText = () => <span>{String(useHasDesignLanguageAttribute())}</span>;
 
-const BackLinkProbe = () => {
-  seen.push(useVanguardBehaviour('flatPage.backLink'));
+const ToneGlyphProbe = () => {
+  seen.push(useVanguardBehaviour('infoBox.toneGlyphOnly'));
   return null;
 };
 
 describe('knobs whose presets differ follow the switch without a config', () => {
-  test('behaviour flatPage.backLink: no provider, the body attribute decides, live', async () => {
-    render(<BackLinkProbe />);
+  test('behaviour infoBox.toneGlyphOnly: no provider, the body attribute decides, live', async () => {
+    render(<ToneGlyphProbe />);
     expect(seen.at(-1)).toBe(false);
     await act(async () => {
-      document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+      document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default');
       await Promise.resolve();
     });
     expect(seen.at(-1)).toBe(true);
@@ -193,10 +195,10 @@ describe('knobs whose presets differ follow the switch without a config', () => 
   });
 
   test('a config still wins over the switch', () => {
-    document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default');
     render(
-      <VanguardThemeProvider config={{ behaviour: { 'flatPage.backLink': false } }}>
-        <BackLinkProbe />
+      <VanguardThemeProvider config={{ behaviour: { 'infoBox.toneGlyphOnly': false } }}>
+        <ToneGlyphProbe />
       </VanguardThemeProvider>,
     );
     expect(seen.at(-1)).toBe(false);
@@ -684,8 +686,10 @@ describe('W3: behaviour and component-default knobs follow the host switch under
       </VanguardThemeProvider>,
     );
 
+  // Classic and the design language share every value since classic took over the back link; only the default look differs.
   test('the knobs differ between the looks (the test can see a pin)', () => {
-    expect(expected('classic')).not.toEqual(expected('designLanguage'));
+    expect(expected('classic')).toEqual(expected('designLanguage'));
+    expect(expected('classic')).not.toEqual(expected('default'));
     expect(expected('classic').minRows).toBeUndefined();
     expect(expected('default').minRows).toBe(1);
     // The bare tone glyph is the default look's only: the design language keeps the classic InfoBox icon.
@@ -715,7 +719,7 @@ describe('W3: behaviour and component-default knobs follow the host switch under
   });
 
   test('ownSwitch: the config wins over the host attribute', () => {
-    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default');
     mount({ preset: 'classic', ownSwitch: true });
     expect(w3Seen.last).toEqual(expected('classic'));
     expect(body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);

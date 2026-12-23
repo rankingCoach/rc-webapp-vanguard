@@ -15,6 +15,11 @@
 .title {
   margin: 0;
 
+  body:not([data-design-language='default']) & {
+    // a long word wraps instead of widening the page on phones
+    overflow-wrap: anywhere;
+  }
+
   :global(.rc-text) {
     font-size: 24px !important;
     line-height: 32px !important;

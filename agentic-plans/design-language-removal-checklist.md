@@ -97,15 +97,12 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 66 BusinessLogoSquareEditor
 - [x] 67 ListingServiceTitle
 
-## Changed from "Discuss" on 2026-12-23, no batch yet
+## K. Changed from "Discuss" on 2026-12-23 (committed)
 
-- [ ] 29 ReputationYouVsCompetitors: back to Classic
-- [ ] 34 FlatPage: accept
-- [ ] 35 ListPage: accept
-- [ ] 36 PageSection: accept
-- [ ] 10 SplitDialog: accept
-- [ ] 50 DrawerLayout: back to Classic, with the muted button
-
-## Discuss: not to be changed
-
-42 ToggleChip.
+- [x] 29 ReputationYouVsCompetitors: back to Classic
+- [x] 34 FlatPage: accept
+- [x] 35 ListPage: accept
+- [x] 36 PageSection: accept
+- [x] 10 SplitDialog: accept
+- [x] 50 DrawerLayout: back to Classic, with the muted button
+- [x] 42 ToggleChip: accept

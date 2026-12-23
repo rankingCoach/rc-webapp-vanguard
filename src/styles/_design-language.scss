@@ -117,12 +117,6 @@
   }
 }
 
-@mixin control-corner($fallback: round) {
-  @include design-language {
-    corner-shape: var(--button-corner-shape, var(--vgk-role-ctl-corner, #{$fallback}));
-  }
-}
-
 // The single-line control shape on the current ground: chips, pills, toolbar buttons RC draws itself (GEN .ui-chip).
 @mixin control-chip {
   @include design-language {
@@ -137,32 +131,6 @@
     &:hover {
       background: var(--vgk-ground-control-fill-hov);
       box-shadow: var(--vgk-ground-control-shadow-hov);
-    }
-  }
-}
-
-// The round tinted X of DrawerLayout and SplitDialog; finished components use `round-tinted-button` (_shared-mixins.scss).
-// 32 px, `--vgk-role-tint`, hover `--vgk-role-tint-hov`, the one focus ring. Apply it to the
-// button element; it works for every Vanguard button type: the fill is set directly, and the card ground re-points the
-// variables a muted button reads (its fill and the shared layer's shadow).
-@mixin tinted-icon-button($size: $x4) {
-  @include design-language {
-    @include card-ground;
-    box-sizing: border-box;
-    width: $size;
-    min-width: $size;
-    height: $size;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--vgk-role-tint);
-
-    &:hover:not(:disabled) {
-      background: var(--vgk-role-tint-hov);
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow: var(--vgk-role-ring);
     }
   }
 }

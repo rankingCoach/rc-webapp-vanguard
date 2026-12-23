@@ -1,23 +1,6 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
-
-// This component is not decided yet: its DashboardCard keeps the old shadow and light title in classic, and the tinted
-// controls under the design language. Remove this class with the decision.
-.card {
-  --you-vs-competitors-title-color: var(--fn-fg, var(--vgk-role-fg));
-
-  body:not([data-design-language]) & {
-    --you-vs-competitors-title-color: var(--fn-fg-light);
-    box-shadow:
-      0 2px 2px 0 color-mix(in srgb, var(--fn-shadow) 5%, transparent),
-      0 4px 8px 0 color-mix(in srgb, var(--fn-shadow) 3%, transparent),
-      0 8px 24px 0 color-mix(in srgb, var(--fn-shadow) 2%, transparent);
-  }
-
-  @include design-language {
-    @include card-ground;
-  }
-}
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .container {
   display: flex;
@@ -25,7 +8,7 @@
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  color: var(--fn-fg, var(--vgk-role-fg, CanvasText));
+  color: $text-default;
   gap: $x2;
   width: 100%;
   height: 100%;
@@ -140,10 +123,10 @@
   }
 }
 
-// Design language (GST-50): the rank is the accent disc with white digits, without the ribbon tail; the card shows
+// Default look (GST-50): the rank is the accent disc with white digits, without the ribbon tail; the card shows
 // review stars, so the gold of the first place may not sit in it either (GEN rule 13).
 .rankingContainer.rankingContainer {
-  @include design-language {
+  @include default-look {
     :global(.rc-text) :global(#rank_badge) {
       color: var(--button-primary-text-color, var(--vgk-button-primary-ink, #ffffff));
 

@@ -507,10 +507,6 @@ describe('ListPage', () => {
       ...extra,
     }) as any;
 
-  afterEach(() => {
-    document.body.removeAttribute('data-design-language');
-  });
-
   it('resets filters and filtersModified on unmount', async () => {
     const { store, slice, reducer, listState } = makeListStore({ filters: { status: { published: true } } });
     const { unmount } = render(<ListPage {...listPageProps(vi.fn())} reducer={reducer} slice={slice} />, {}, store);
@@ -520,8 +516,22 @@ describe('ListPage', () => {
     expect(listState().filtersModified).toBe(false);
   });
 
-  it('design language, no match: the reset drops the narrowing filters, keeps the sort and applies', async () => {
-    document.body.setAttribute('data-design-language', '');
+  it('a failed request shows the error block, and "Try again" loads the list again', async () => {
+    const refreshFunction = vi.fn();
+    const { store, slice, reducer } = makeListStore({ itemsRequestError: true });
+    render(
+      <ListPage {...listPageProps(refreshFunction, { hasMore: true })} reducer={reducer} slice={slice} />,
+      {},
+      store,
+    );
+    const retry = await screen.findByTestId('entity-list-error-retry');
+    expect(screen.queryByTestId('list-page-no-match')).toBeNull();
+    refreshFunction.mockClear();
+    fireEvent.click(retry);
+    expect(refreshFunction).toHaveBeenCalledTimes(1);
+  });
+
+  it('no match: the reset drops the narrowing filters, keeps the sort and applies', async () => {
     const refreshFunction = vi.fn();
     const { store, slice, reducer, listState } = makeListStore({
       filters: { status: { published: true }, sort: 'newest' },
@@ -535,8 +545,7 @@ describe('ListPage', () => {
     expect(listState().filtersModified).toBe(false);
   });
 
-  it('design language, no match: onResetFilters replaces the built-in reset', async () => {
-    document.body.setAttribute('data-design-language', '');
+  it('no match: onResetFilters replaces the built-in reset', async () => {
     const onResetFilters = vi.fn();
     const refreshFunction = vi.fn();
     const { store, slice, reducer, listState } = makeListStore({ filters: { status: { published: true } } });

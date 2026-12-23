@@ -1,7 +1,7 @@
 @import "@styles/spacings";
 @import "@styles/media-mixins";
 @import "@styles/layout";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .capped {
   width: 100%;
@@ -22,9 +22,9 @@
   }
 }
 
-// Under the design language every page sits on the cloud: the section's flat ground goes away (GEN rule 1).
+// Every page sits on the host's own page background: the section's flat ground goes away.
 .cloudGround {
-  @include design-language {
+  @include every-look {
     background: transparent;
   }
 }

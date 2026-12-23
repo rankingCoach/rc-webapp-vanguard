@@ -2,7 +2,7 @@
 @import '@styles/media-mixins';
 @import '@styles/spacings';
 @import '@styles/surfaces';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .hoverable-card {
     height: 100%;
@@ -30,17 +30,17 @@
         }
     }
 
-    // Design language only, until SplitDialog is decided (P32): inside a split dialog's form pane (SplitDialogFrame: the setup flows' summaries) the card is
+    // P32: inside a split dialog's form pane (SplitDialogFrame: the setup flows' summaries) the card is
     // a flat tile on the white pane: --fn-bg-var, radius 12, padding 12 12 12 16, the label 12 light over the value
     // 14 / 600, further lines 12 light, the pencil a white round 32 px button. On the cloud the card keeps the look above.
     :global(.SplitView-left-component) &.hoverable-card {
-        @include design-language {
+        @include every-look {
             padding: $x1_5 $x1_5 $x1_5 $x2;
             border-radius: $x1_5;
-            background-color: var(--fn-bg-var);
+            background-color: $bg-card-tile;
 
             &.hover-enabled:hover {
-                background-color: var(--vgk-role-tint-hov);
+                background-color: $bg-tint-hover;
             }
 
             .title {
@@ -48,14 +48,14 @@
                 font-size: 12px !important;
                 line-height: 16px !important;
                 font-weight: 400 !important;
-                color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
+                color: $text-light !important;
             }
 
             [data-testid='subtitle'] {
                 font-size: 14px !important;
                 line-height: 20px !important;
                 font-weight: 600 !important;
-                color: var(--fn-fg, var(--vgk-role-fg)) !important;
+                color: $text-default !important;
             }
 
             .content {
@@ -64,17 +64,17 @@
                 :global(.rc-text) {
                     font-size: 12px !important;
                     line-height: 16px !important;
-                    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
+                    color: $text-light !important;
                 }
             }
 
             .edit-button {
-                background: var(--fn-bg-surface, var(--vgk-role-surface));
-                box-shadow: var(--vgk-role-sh-ctl);
+                background: $bg-card;
+                box-shadow: $control-shadow-soft;
 
                 &:hover:not(:disabled) {
-                    background: var(--fn-bg-surface, var(--vgk-role-surface));
-                    box-shadow: var(--vgk-role-sh-ctl-hov);
+                    background: $bg-card;
+                    box-shadow: $control-shadow-soft-hover;
                 }
             }
         }

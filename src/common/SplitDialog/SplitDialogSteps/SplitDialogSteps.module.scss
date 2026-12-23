@@ -1,4 +1,6 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .steps {
   min-width: 0;
@@ -26,7 +28,7 @@
     width: $x3;
     height: 1px;
     margin-right: $x0_5;
-    background: var(--fn-divider-gl, var(--vgk-role-line-fallback));
+    background: var(--fn-divider-gl, var(--vgk-role-line-fallback, light-dark(#e6eaf0, #263349)));
   }
 }
 
@@ -37,7 +39,7 @@
   width: $x3;
   height: $x3;
   border-radius: 50%;
-  background: var(--vgk-role-tint, rgba(80, 101, 134, 0.08));
+  background: $bg-tint;
   color: var(--fn-fg-light, #506586);
   font-size: 12px;
   line-height: 1;
@@ -57,7 +59,7 @@
   color: var(--fn-fg, #263349);
 
   .disc {
-    background: var(--p500, var(--vgk-role-accent-fallback, #006a85));
+    background: var(--p500, var(--vgk-role-accent-fallback, light-dark(#006a85, #358cff)));
     color: var(--fn-bg-cta-fg, #ffffff);
   }
 
@@ -67,7 +69,11 @@
 }
 
 .done .disc {
-  color: var(--p700, var(--vgk-role-accent-strong-fallback, #00495d));
+  color: $text-accent;
+
+  @include default-look {
+    color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  }
 }
 
 .phoneLine {

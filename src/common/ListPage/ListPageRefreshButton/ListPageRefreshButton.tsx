@@ -25,8 +25,7 @@ export interface ListPageRefreshButtonProps {
 }
 
 /**
- * The list's refresh as a round icon button at the end of the filter row (GST-56): a muted button, glass on the cloud
- * under the design language, with its label as tooltip and accessible name.
+ * The list's refresh as a round icon button at the end of the filter row (GST-56): a muted button with its label as tooltip and accessible name.
  */
 /** The text a markup label reads as, tags dropped and entities decoded (same result on server and client). */
 const textContent = (markup: string) => DomUtils.textContent(parseDocument(markup));

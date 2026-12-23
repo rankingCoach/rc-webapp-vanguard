@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@test-utils/test-utils';
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FlatPage } from './FlatPage';
 import { FlatPageSection } from './FlatPageSection';
 
@@ -43,11 +43,7 @@ describe('FlatPage', () => {
   });
 });
 
-describe('FlatPage back link (design language)', () => {
-  afterEach(() => {
-    document.body.removeAttribute('data-design-language');
-  });
-
+describe('FlatPage back link', () => {
   const renderWithBackLink = (onClick = vi.fn()) =>
     render(
       <FlatPage title={'Print materials'} backLink={{ label: 'Ask for reviews', onClick, testId: 'flat-page-back' }}>
@@ -55,13 +51,13 @@ describe('FlatPage back link (design language)', () => {
       </FlatPage>,
     );
 
-  it('renders no back button without the design-language attribute', () => {
-    renderWithBackLink();
+  it('renders no back button without a back link', () => {
+    render(<FlatPage title={'Print materials'} />);
     expect(screen.queryByTestId('flat-page-back')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('renders the back button first and calls onClick with the attribute', () => {
-    document.body.setAttribute('data-design-language', '');
+  it('renders the back button first and calls onClick', () => {
     const onClick = vi.fn();
     const { container } = renderWithBackLink(onClick);
     const back = screen.getByTestId('flat-page-back');

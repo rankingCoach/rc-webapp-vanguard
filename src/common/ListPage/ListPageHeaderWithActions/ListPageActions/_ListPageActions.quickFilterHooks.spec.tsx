@@ -41,16 +41,14 @@ const renderActions = () => (
   />
 );
 
-// R1-12 F2: the quick filter shows only on a phone under the design language; showing or hiding it must not change
+// R1-12 F2: the quick filter shows only on a phone; showing or hiding it must not change
 // ListPageActions' own hook list.
 describe('ListPageActions quick filter slot with hooks', () => {
   afterEach(() => {
-    document.body.removeAttribute('data-design-language');
     media.isPhone = false;
   });
 
   it('appears and disappears with the viewport without breaking the hook order', () => {
-    document.body.setAttribute('data-design-language', '');
     const { rerender } = render(renderActions());
     expect(screen.queryByText('Quick filter')).toBeNull();
 

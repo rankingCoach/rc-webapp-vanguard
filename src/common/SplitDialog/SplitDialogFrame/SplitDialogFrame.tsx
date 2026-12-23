@@ -37,16 +37,15 @@ export interface SplitDialogFrameProps {
 }
 
 /**
- * The full-screen split dialog of the design language (sweep P24, P31): one white surface; the head row (64 px) with the
+ * The full-screen split dialog (sweep P24, P31): one white surface; the head row (64 px) with the
  * title or the steps and the round tinted X; under it the two panes of Vanguard's `ModalSplitView`: the form at the left
  * (padding 28 40, the pinned footer of `ModalStepper` with a hairline, Back tinted at the left, the main action at the
  * right, 40 px) and the preview at the right as a flat tile (`--fn-bg-var`, radius 24 at its top-left corner, no line
  * between the panes). Below 850 px the preview pane is not shown (Vanguard's `autoCloseWidth`), below 768 px the steps
  * are one line and the footer buttons 48 px.
  *
- * Render it inside `<Modal fullscreen onClose={…} showCloseButton={false}>` while the design language is on
- * (`useHasDesignLanguageAttribute()`); with the switch off the flow renders as before. Vanguard's own pagination dots
- * are hidden by the caller (`ModalStepper hidePagination`).
+ * Render it inside `<Modal fullscreen onClose={…} showCloseButton={false}>`, in
+ * every look. Vanguard's own pagination dots are hidden by the caller (`ModalStepper hidePagination`).
  */
 export const SplitDialogFrame = (props: SplitDialogFrameProps) => {
   const {

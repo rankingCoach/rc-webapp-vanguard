@@ -126,8 +126,7 @@ All notable changes to this project will be documented in this file. See [standa
   under `data-design-language=""` too. A `Text` or an `EditableCard` without padding of its own, directly in a `SurfaceCard`
   that is neither `padded` nor `unclipped`, gets 24px so the corners do not cut its text; padding you set wins. The title of
   a `DashboardCard` takes `--fn-fg`. Muted buttons inside these cards are the classic ones under `data-design-language=""`.
-  The default look is unchanged, so it still cuts such text. Cards of `ListPage` and `ReputationYouVsCompetitors` keep
-  their look.
+  The default look is unchanged, so it still cuts such text.
 * **HoverableCard:** the classic look now has 20px padding on every side instead of 16px 24px, and its edit action is a round
   32px button with a grey tint, or a tinted pill when it has a label.
 * **EditableCard:** in the classic look the edit button without a text is a round 32px button with a grey tint.
@@ -139,7 +138,7 @@ All notable changes to this project will be documented in this file. See [standa
   `FormAiAssistant`, the best result of `PerformanceCard` and `AgentIncentiveBanner` with `ctaWithSparkleDisc` follow it.
   `everyLook` of `AccentPill` is deprecated and has no effect.
 * **EntityListPage:** the classic look now has the grey empty block: a 64px disc, an 18px title and a 14px text. The error state
-  is the same block with a red disc and a 40px "Try again" instead of the picture. The page background is unchanged.
+  is the same block with a red disc and a 40px "Try again" instead of the picture. The page background follows `PageSection`.
 * **StatusInfo:** `statusRow` now works in the classic look too: a small state label, the texts left-aligned and the actions at
   the right, meant for a white card of the caller. It used to show the big badge there. Without `statusRow` nothing changes.
 * **InsightsSummary, AccountInsightItem:** the classic look now has the small figures (label 13px, value 24px; for
@@ -241,6 +240,29 @@ All notable changes to this project will be documented in this file. See [standa
   check and the design-language focus ring. The default look is unchanged.
 * **ChartLegendLine, EditOpeningTimes:** they look the same in every look. Without a host theme, `EditOpeningTimes` now has
   its line, accent and text colours in classic too. The default look is unchanged.
+* **PageSection (common):** a section on the default ground (`functionalBg`) is see-through in the classic look too, so the
+  page's own background shows. Give the page a background, or pass another `background`. `FlatPage`, `ListPage` and
+  `EntityListPage` follow it. The default look is unchanged.
+* **FlatPage:** the classic look now has the 28px bold page title and shows the back button when you pass `backLink`. If
+  your page draws its own back button in classic, remove it, or turn the behaviour knob `flatPage.backLink` off. Outside
+  the default look a long word in the title wraps on phones and the button is readable in dark mode.
+* **ListPage:** the classic look now shows the error block with "Try again" when `listState.itemsRequestError` is set (the
+  loader kept turning), the no-match block with "Reset filters" when `noMatchTitle` is set, and the grey empty block in a
+  white card instead of the UFO picture; `emptySvgIcon` still shows your own picture. Below 768px the filter button reads
+  "Filter" and shares one row with the date range, and `slots.quickFilter` shows above it. `compactFilterButton` works in
+  every look. Its cards follow `SurfaceCard`. The default look is unchanged.
+* **SplitDialog:** `SplitDialogFrame` and its parts look the same in the classic look, so a flow can render them in every
+  look. Muted buttons inside are the classic ones outside the default look. A `HoverableCard` in the left pane of a
+  `ModalSplitView` is the compact grey tile in the classic look too, also without the frame. Outside the default look the
+  selected segment is readable in dark mode. The default look is unchanged.
+* **DrawerLayout:** outside the default look its buttons are the classic muted ones; the close button is a round 32px one.
+  It used to have a fill of its own. The default look is unchanged.
+* **ToggleChip:** the classic look now draws the chip itself: a grey pill, 32px high, light blue when pressed. It was an
+  unstyled button. Use `className` for layout only. `pressedClassName` is deprecated. Outside the default look a pressed
+  chip is readable in dark mode. The default look is unchanged.
+* **ReputationYouVsCompetitors:** `data-design-language=""` no longer restyles the rank badge. It is the classic one: a grey
+  disc with a ribbon, gold for the first place. The card around it follows `DashboardCard`: in classic it has the soft
+  shadow and the normal title colour. The default look is unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

@@ -136,14 +136,16 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
 
     try {
       const chip = canvas.getByRole('button', { name: 'Selected chip' });
-      await waitFor(() =>
-        expect(getComputedStyle(chip).backgroundColor).toBe(isDark ? 'rgb(38, 51, 73)' : 'rgb(221, 240, 245)'),
-      );
+      // dark: a tint of the accent, as the selected state of every part outside the default look
+      const accentTint = (share: number) =>
+        computedPaint('backgroundColor', `color-mix(in srgb, var(--p500, #358cff) ${share}%, transparent)`);
+      // read before `waitFor`: the probe changes the DOM, which would run its callback again without end
+      const selected = isDark ? accentTint(14) : 'rgb(221, 240, 245)';
+      const selectedHover = isDark ? accentTint(24) : 'rgb(200, 230, 238)';
+      await waitFor(() => expect(getComputedStyle(chip).backgroundColor).toBe(selected));
       await expect(getComputedStyle(chip).color).toBe(isDark ? 'rgb(109, 179, 255)' : 'rgb(0, 73, 93)');
       await userEvent.hover(chip);
-      await waitFor(() =>
-        expect(getComputedStyle(chip).backgroundColor).toBe(isDark ? 'rgb(0, 54, 158)' : 'rgb(200, 230, 238)'),
-      );
+      await waitFor(() => expect(getComputedStyle(chip).backgroundColor).toBe(selectedHover));
 
       const disc = canvas.getByRole('status').querySelector<HTMLElement>('[aria-hidden="true"]')!;
       const ring = disc.firstElementChild!;

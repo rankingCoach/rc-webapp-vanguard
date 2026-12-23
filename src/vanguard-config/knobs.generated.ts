@@ -1626,11 +1626,6 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--p500","file":"src/common/MediaOptionTiles/MediaOptionTiles.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .tileSelected","property":"background","restore":"color-mix(in srgb, var(--p500) 10%, transparent)"},
     {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill","restore":null},
   ],
-  'role.tintHov': [
-    {"var":"--fn-bg","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
-    {"var":"--fn-bg-hov-n-gl","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color","restore":"color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"},
-    {"var":"--fn-bg-var","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
-  ],
   'ground.controlFill': [
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
     {"var":"--fn-bg-surface","file":"src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]","property":"background"},
@@ -1708,6 +1703,6 @@ export const VANGUARD_PRESETS = {
   },
   classic: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
   },
 } as const;
