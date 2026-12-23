@@ -26,20 +26,6 @@
 
 .heading {
   margin: 0;
-
-  :global(.rc-text) {
-    font-size: 16px !important;
-    line-height: 24px !important;
-    font-weight: 700 !important;
-    color: var(--heading-color, var(--fn-fg, #263349)) !important;
-  }
-}
-
-.description :global(.rc-text) {
-  font-size: 13px !important;
-  line-height: 19px !important;
-  font-weight: 400 !important;
-  color: var(--fn-fg-light, #506586) !important;
 }
 
 .actions {

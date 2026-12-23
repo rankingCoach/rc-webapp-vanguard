@@ -420,6 +420,7 @@
     "helpers/sanitize-html.tsx": "host",
     "helpers/scroll-to-top.ts": "pure",
     "helpers/string-helpers.ts": "pure",
+    "helpers/text-ink.ts": "pure",
     "helpers/translation-helper.ts": "host",
     "helpers/update-image-url-with-base-request.ts": "host",
     "helpers/url-params.ts": "pure",

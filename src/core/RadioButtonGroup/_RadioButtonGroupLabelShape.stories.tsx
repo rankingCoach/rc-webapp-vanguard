@@ -37,16 +37,6 @@ export const MediumStandardLabels = {
     expect(styles.defaultLookLight).toEqual(standard);
     expect(styles.defaultLookDark).toEqual(standard);
 
-    canvasElement.style.setProperty('--vgk-radio-button-option-label-weight', '400');
-    try {
-      const restored = readPresetStyles(read);
-      const previous = [['14px', '20px', '400'], ...standard.slice(1)];
-      expect(restored.defaultLookLight).toEqual(previous);
-      expect(restored.defaultLookDark).toEqual(previous);
-    } finally {
-      canvasElement.style.removeProperty('--vgk-radio-button-option-label-weight');
-    }
-
     canvasElement.style.setProperty('--theme-weight-regular', '450');
     canvasElement.style.setProperty('--theme-weight-medium', '550');
     try {
@@ -54,16 +44,9 @@ export const MediumStandardLabels = {
       const hostStyles = readPresetStyles(read);
       expect(hostStyles.defaultLookLight).toEqual(hosted);
       expect(hostStyles.defaultLookDark).toEqual(hosted);
-
-      canvasElement.style.setProperty('--vgk-radio-button-option-label-weight', 'var(--theme-weight-regular)');
-      const restored = readPresetStyles(read);
-      const previous = [['14px', '20px', '450'], ...hosted.slice(1)];
-      expect(restored.defaultLookLight).toEqual(previous);
-      expect(restored.defaultLookDark).toEqual(previous);
     } finally {
       canvasElement.style.removeProperty('--theme-weight-regular');
       canvasElement.style.removeProperty('--theme-weight-medium');
-      canvasElement.style.removeProperty('--vgk-radio-button-option-label-weight');
     }
   },
 };

@@ -85,6 +85,7 @@ export const ListingServiceCardRow = (props: ListingServiceCardRowProps) => {
             className={classNames(styles.aside, styles.status)}
             badgeClassName={styles.badge}
             linksClassName={styles.links}
+            inCard
             listingUrl={listingUrl}
             viewListingUrlText={viewListingUrlText}
             viewListingUrlTextReplacements={viewListingUrlTextReplacements}

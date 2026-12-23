@@ -73,7 +73,7 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(getComputedStyle(dialogRing).borderTopWidth).toBe("4px");
       await expect(getComputedStyle(dialogRing).animationDuration).toBe("1s");
       await expect(dialogRing.getAnimations()).toHaveLength(1);
-      await expect(getComputedStyle(title).fontSize).toBe("16px");
+      await expect(getComputedStyle(title).fontSize).toBe("18px");
       await expect(getComputedStyle(title).fontWeight).toBe("600");
       await expect(getComputedStyle(message).fontSize).toBe("14px");
       await expect(getComputedStyle(orb).display).not.toBe("none");

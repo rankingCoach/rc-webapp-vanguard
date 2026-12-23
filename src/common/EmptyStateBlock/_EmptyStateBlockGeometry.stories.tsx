@@ -76,8 +76,8 @@ export const StandardAndNarrow = {
         inset: ['48px', '48px'],
         gap: '16px',
         disc: ['40px', '40px', '10px'],
-        title: ['18px', '28px', '500'],
-        description: ['14px', '22.75px'],
+        title: ['18px', '24px', '500'],
+        description: ['14px', '20px'],
         headerGap: 8,
         narrowFits: true,
       });
@@ -130,7 +130,7 @@ export const RestoreLegacyLayout = {
         gap: '12px',
         disc: ['64px', '64px', '50%'],
         title: ['24px', '700'],
-        descriptionLineHeight: '21px',
+        descriptionLineHeight: '20px',
       });
     }
   },

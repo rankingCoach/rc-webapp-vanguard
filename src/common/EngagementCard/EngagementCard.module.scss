@@ -109,7 +109,6 @@
       // Styles for the description section
       flex: 1;
     }
-
   }
 }
 
@@ -145,9 +144,8 @@
   }
 }
 
-// Status: a flat tag, 22 high, text in the tone's dark step (GEN rule 11). Inline Vanguard styles (the published fill,
-// the Text's weight) win over classes, so the weight is forced. In every look, like StatusBadge; classic has no role
-// tokens, so each falls back to that token's own value.
+// Status: a flat tag, 22 high, text in the tone's dark step (GEN rule 11). In every look, like StatusBadge; classic has
+// no role tokens, so each falls back to that token's own value.
 .status-tag {
   @include every-look {
     box-sizing: border-box;
@@ -155,12 +153,6 @@
     padding: 0 9px;
     border-radius: $border-radius-full;
     white-space: nowrap;
-
-    span {
-      font-size: 12px;
-      font-weight: 600 !important;
-      line-height: 22px;
-    }
   }
 }
 
@@ -248,11 +240,6 @@
       background: transparent;
       color: $text-link;
 
-      span {
-        color: inherit;
-        font-weight: 600 !important;
-      }
-
       &:hover {
         background: $bg-tint;
       }
@@ -279,13 +266,6 @@
   display: contents;
 }
 
-// Event cards: the title, below it one quiet date line with a clock.
-.title {
-  font-size: 16px !important;
-  line-height: 22px !important;
-  font-weight: 700 !important;
-}
-
 .dates {
   display: flex;
   align-items: center;
@@ -303,10 +283,6 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-}
-
-.muted:global(.rc-text) {
-  color: $text-light;
 }
 
 .schedule {

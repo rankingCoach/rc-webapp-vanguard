@@ -14,10 +14,3 @@ $tag-ink: var(--w500, var(--vgk-role-warn-soft-base, light-dark(#db7d0a, #ef8700
   background: var(--w100, var(--vgk-role-warn-soft, color-mix(in srgb, light-dark(#db7d0a, #ef8700) 14%, transparent)));
   color: $tag-ink;
 }
-
-.tag-text.tag-text {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600 !important;
-  color: $tag-ink !important;
-}

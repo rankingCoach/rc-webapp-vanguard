@@ -31,8 +31,8 @@
     }
 
     // P32: inside a split dialog's form pane (SplitDialogFrame: the setup flows' summaries) the card is
-    // a flat tile on the white pane: --fn-bg-var, radius 12, padding 12 12 12 16, the label 12 light over the value
-    // 14 / 600, further lines 12 light, the pencil a white round 32 px button. On the cloud the card keeps the look above.
+    // a flat tile on the white pane: --fn-bg-var, radius 12, padding 12 12 12 16, a light caption label over the
+    // bold value (Text props, from SplitViewLeftPaneContext), the pencil a white round 32 px button. On the cloud the card keeps the look above.
     :global(.SplitView-left-component) &.hoverable-card {
         @include every-look {
             padding: $x1_5 $x1_5 $x1_5 $x2;
@@ -45,27 +45,10 @@
 
             .title {
                 margin-bottom: $x0_25;
-                font-size: 12px !important;
-                line-height: 16px !important;
-                font-weight: 400 !important;
-                color: $text-light !important;
-            }
-
-            [data-testid='subtitle'] {
-                font-size: 14px !important;
-                line-height: 20px !important;
-                font-weight: 600 !important;
-                color: $text-default !important;
             }
 
             .content {
                 margin-top: $x0_25;
-
-                :global(.rc-text) {
-                    font-size: 12px !important;
-                    line-height: 16px !important;
-                    color: $text-light !important;
-                }
             }
 
             .edit-button {
@@ -126,15 +109,6 @@
         background-color: var(--fn-bg, var(--vgk-role-surface));
         color: var(--fn-fg, var(--vgk-role-fg));
         box-shadow: var(--vgk-role-sh-card);
-
-        .title {
-            font-size: var(--vgk-card-surfaces-title-size, 16px);
-            line-height: var(--vgk-card-surfaces-title-line-height, 16px);
-
-            &.default-title-weight {
-                font-weight: var(--theme-weight-bold, var(--vgk-card-surfaces-title-weight, 600)) !important;
-            }
-        }
     }
 }
 body[data-design-language]:where([data-design-language='default']) {

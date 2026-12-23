@@ -83,7 +83,7 @@
   background-size: $x1 $x1;
 }
 
-// Vanguard's LineAlert (left bar, drop shadow, text in the tone) as a borderless strip with a faint shadow. Its own
+// Vanguard's LineAlert (left bar, drop shadow) as a borderless strip with a faint shadow. Its own
 // rules weigh more than a class, hence `every-look`.
 .notice {
   @include every-look {
@@ -98,12 +98,6 @@
       border: 0;
       align-items: flex-start;
       gap: $x1_5;
-    }
-
-    :global(.rc-text) {
-      font-size: 14px !important;
-      line-height: 21px !important;
-      color: $text-default !important;
     }
   }
 

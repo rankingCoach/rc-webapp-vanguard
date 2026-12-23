@@ -108,18 +108,10 @@
     column-gap: $x1_75;
   }
 
-  // the view links: text links in the accent, 13 / 24 semibold, with the new-tab icon (Vanguard's Text sets its
-  // colour and weight inline)
+  // the view links: text links in the accent with the new-tab icon
   a {
     color: var(--listing-service-link-ink) !important;
     text-decoration: none;
-
-    span:global(.rc-text) {
-      font-size: 13px !important;
-      line-height: 24px !important;
-      font-weight: 600 !important;
-      color: var(--listing-service-link-ink) !important;
-    }
 
     &:hover span:global(.rc-text) {
       text-decoration: underline;
@@ -178,23 +170,11 @@
       width: 100%;
     }
 
-    // the board's tile type: title 14 / 20 bold, text 13 / 19 (Vanguard sets weight and colour inline)
-    [data-testid="info-box-title"] {
-      font-size: 14px !important;
-      line-height: 20px !important;
-      font-weight: 700 !important;
-    }
-
-    [data-testid="info-box-description"] {
-      font-size: 13px !important;
-      line-height: 19px !important;
-    }
-
     // the links are an <a> around an <em> that Vanguard colours itself
     [data-testid="info-box-description"] a,
     [data-testid="info-box-description"] a em {
       color: var(--listing-service-link-ink) !important;
-      font-weight: 600 !important;
+      font-weight: 700 !important;
       font-style: normal;
     }
   }

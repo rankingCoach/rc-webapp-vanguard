@@ -47,24 +47,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.label :global(.rc-text) {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 500 !important;
-  color: inherit !important;
-  white-space: nowrap;
-}
-
 .current {
   color: var(--fn-fg, #263349);
 
   .disc {
     background: var(--p500, var(--vgk-role-accent-fallback, light-dark(#006a85, #358cff)));
     color: var(--fn-bg-cta-fg, #ffffff);
-  }
-
-  .label :global(.rc-text) {
-    font-weight: 600 !important;
   }
 }
 
@@ -79,15 +67,6 @@
 .phoneLine {
   display: none;
   margin: 0;
-
-  :global(.rc-text),
-  > span {
-    display: inline !important;
-    font-size: 13px !important;
-    line-height: 18px !important;
-    font-weight: 600 !important;
-    color: var(--fn-fg, #263349) !important;
-  }
 }
 
 // Phones: one line instead of the track

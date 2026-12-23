@@ -3,6 +3,7 @@ import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { ActionCard, type ActionCardProps } from '@vanguard/ActionCard/ActionCard';
 import { ActionCardBody } from '@vanguard/ActionCard/ActionCardBody/ActionCardBody';
 import { ActionCardHeader } from '@vanguard/ActionCard/ActionCardHeader/ActionCardHeader';
@@ -120,7 +121,10 @@ export const EngagementCard = ({
   if (!item) return null;
 
   const { status, typeLabel, statusLabel, scheduledStatusLabel, createdLabel, instagramStoryLabel, event, image, kind, content } = item;
-  const cardActions = isEmailRender || simple || isSelectable ? undefined : actions;
+  const cardActions =
+    isEmailRender || simple || isSelectable
+      ? undefined
+      : actions?.map((action) => ({ labelWeight: FontWeights.bold, labelColor: 'inherit', ...action }));
   const scheduledLabel = status === 'scheduled' ? scheduledStatusLabel : undefined;
   const lineClamp = !forceMobile || kind === 'other' ? 6 : kind === 'event' ? (image ? 3 : 10) : (image ? 5 : 12);
 
@@ -173,6 +177,7 @@ export const EngagementCard = ({
                       translate={false}
                       capitalizeStatus={false}
                       hideIcon={status !== 'publishing' && status !== 'publishing_queued'}
+                      fontWeight={FontWeights.bold}
                       className={classNames(styles.statusTag, STATUS_TONE.get(status) ?? styles.statusTagNeutral)}
                     />
                   </span>
@@ -183,6 +188,7 @@ export const EngagementCard = ({
                       translate={false}
                       capitalizeStatus={false}
                       hideIcon
+                      fontWeight={FontWeights.bold}
                       className={classNames(styles.publishedStories, styles.statusTag, styles.statusTagNeutral)}
                     />
                   )}
@@ -191,7 +197,7 @@ export const EngagementCard = ({
             </div>
             <div>
               {createdLabel && (
-                <Text className={styles.muted} textTight textWrap="no-wrap" type={TextTypes.textCaption} translate={false}>
+                <Text color={TEXT_INK_LIGHT} textWrap="no-wrap" type={TextTypes.textCaption} translate={false}>
                   {createdLabel}
                 </Text>
               )}
@@ -228,16 +234,18 @@ export const EngagementCard = ({
             <div className={styles.rightBodySection}>
               {event?.title && (
                 <>
-                  <div className={styles.title}>
-                    <Text className={styles.title} translate={false} testId="engagement-card-event-title"
-                      type={forceMobile ? TextTypes.text : TextTypes.textIntro}
-                      fontWeight={FontWeights.bold} textTight allowNewLines>
-                      {escapeHtmlText(event.title)}
-                    </Text>
-                  </div>
+                  <Text
+                    type={TextTypes.text}
+                    fontWeight={FontWeights.bold}
+                    translate={false}
+                    testId="engagement-card-event-title"
+                    allowNewLines
+                  >
+                    {escapeHtmlText(event.title)}
+                  </Text>
                   <div className={styles.dates} data-testid="engagement-card-event-date">
                     <Clock size={14} strokeWidth={2} aria-hidden className={styles.datesIcon} />
-                    <Text className={styles.muted} type={TextTypes.textHelp} translate={false}>
+                    <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} translate={false}>
                       {event.designLanguageDateLine}
                     </Text>
                   </div>

@@ -7,24 +7,9 @@
   gap: $x2;
 }
 
-// The title of a report that has no card: a section title (Vanguard's Text sets its type inline).
-.title {
-  font-size: 20px !important;
-  line-height: 28px !important;
-  font-weight: 700 !important;
-  color: $text-default !important;
-}
-
 // One white card with the report's title inside, 8px above the content.
 .report-card {
   gap: $x1;
-}
-
-.card-title {
-  font-size: 18px !important;
-  line-height: 24px !important;
-  font-weight: 700 !important;
-  color: $text-default !important;
 }
 
 // The data table on Vanguard's Table, which renders a native table with hashed
@@ -43,13 +28,6 @@
     vertical-align: bottom;
     white-space: nowrap;
 
-    .rc-text {
-      font-size: 12px !important;
-      line-height: 16px !important;
-      font-weight: 600 !important;
-      color: $text-light !important;
-    }
-
     // the keyword table's head reuses the figure item, whose value line is empty here
     h3.rc-text:empty {
       display: none;
@@ -61,23 +39,12 @@
     border: 0;
     border-top: 1px solid var(--vgk-role-line, var(--fn-divider-gl, light-dark(#e6eaf0, #263349)));
     vertical-align: middle;
-
-    .rc-text {
-      font-size: 14px !important;
-      line-height: 20px !important;
-      color: $text-default !important;
-    }
   }
 
   // the first column: the name, 600, at the left (Vanguard centres a cell's text)
   thead th:first-child,
   tbody td:first-child {
     text-align: left;
-  }
-
-  tbody td:first-child .rc-text {
-    font-weight: 600 !important;
-    text-align: left !important;
   }
 
   // the figures: right-aligned in tabular digits, never wrapped (Vanguard centres them); the head's label (with its

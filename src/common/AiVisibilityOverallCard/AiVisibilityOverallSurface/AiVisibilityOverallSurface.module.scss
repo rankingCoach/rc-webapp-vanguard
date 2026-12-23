@@ -2,10 +2,6 @@
 @import '@styles/surfaces';
 @import '@styles/shared-mixins';
 
-@mixin quiet-overall-ink($ink) {
-  color: color-mix(in srgb, $ink 85%, transparent) !important;
-}
-
 // GST-24A: the overall card on ADO's surface, the dark recommended card of /ado (GST-15): the gradient
 // `--agent-surface-start` → `-end` at 135°, text `--agent-surface-text`, the dark shadow, radius 24 like the page cards. The
 // surface is the theme's and never changes with the score.
@@ -22,6 +18,7 @@
   );
   box-shadow: $agent-surface-soft-shadow;
   color: $agent-surface-ink;
+  --overall-quiet-ink: color-mix(in srgb, #{$agent-surface-ink} 85%, transparent);
 }
 
 // The text column: eyebrow, title, verdict, basis, and the action row at its foot.
@@ -43,16 +40,8 @@
   align-items: center;
   gap: 0.75 * $x1;
   min-height: $x2;
-  color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark, #ffffff));
-}
-
-.eyebrowText {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 700 !important;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: inherit !important;
+  color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark, #ffffff));
 }
 
 .titleRow {
@@ -60,14 +49,6 @@
   align-items: center;
   gap: $x1;
   margin-top: $x1;
-}
-
-.title {
-  font-family: var(--heading-typeface, var(--vgk-role-font-sans, inherit)) !important;
-  font-size: 22px !important;
-  line-height: 28px !important;
-  font-weight: 700 !important;
-  color: inherit !important;
 }
 
 .info {
@@ -89,20 +70,13 @@
   }
 }
 
-.verdict {
-  max-width: 570px;
-  margin-top: 1.25 * $x1;
-  font-size: 16px !important;
-  line-height: 24px !important;
-  color: inherit !important;
-}
-
-// The basis: one quiet line, the surface text at 85 % as the card's description.
+.verdict,
 .basis {
   margin-top: 1.25 * $x1;
-  font-size: 13px !important;
-  line-height: 20px !important;
-  @include quiet-overall-ink($agent-surface-ink);
+}
+
+.verdict {
+  max-width: 570px;
 }
 
 // The score column: the score with its level pill above the two count tiles.
@@ -125,33 +99,9 @@
 .score {
   display: inline-flex;
   align-items: baseline;
+  gap: $x0_5;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-// The largest type on the card, in the surface's text colour: no status colour.
-.scoreNumber {
-  font-family: var(--heading-typeface, var(--vgk-role-font-sans, inherit)) !important;
-  font-size: 84px !important;
-  line-height: 1 !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: inherit !important;
-}
-
-// No overall score yet: the dash in the quiet text colour.
-.scoreMissing {
-  @include quiet-overall-ink($agent-surface-ink);
-}
-
-.scoreMax {
-  margin-left: $x0_5;
-  font-family: var(--heading-typeface, var(--vgk-role-font-sans, inherit)) !important;
-  font-size: 24px !important;
-  line-height: 1 !important;
-  font-weight: 700 !important;
-  font-variant-numeric: tabular-nums;
-  @include quiet-overall-ink($agent-surface-ink);
 }
 
 .pillSlot {
@@ -178,15 +128,10 @@ body[data-design-language]:where([data-design-language='default']) {
       var(--agent-surface-end, var(--fn-bg-dark, light-dark(var(--vgk-role-fg), var(--vgk-role-background)))) 100%
     );
     color: var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg))));
+    --overall-quiet-ink: color-mix(in srgb, var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg)))) 85%, transparent);
   }
 
   .eyebrow {
     color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg))));
-  }
-
-  .basis,
-  .scoreMissing,
-  .scoreMax {
-    @include quiet-overall-ink(var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg)))));
   }
 }

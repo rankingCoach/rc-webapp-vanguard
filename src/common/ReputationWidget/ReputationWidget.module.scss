@@ -118,7 +118,6 @@
       align-items: center;
       gap: $x2;
       flex-wrap: wrap;
-
     }
 
     .center {
@@ -241,18 +240,6 @@
   justify-content: space-between;
   gap: $x2;
   margin-bottom: $x1;
-}
-
-.slider-value {
-  color: surfaces.$text-light !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-}
-
-// A field label is 14 / 700 above its control.
-.field-label {
-  font-size: 14px !important;
-  line-height: 20px !important;
 }
 
 body[data-design-language]:where([data-design-language='default']) .widget-container {

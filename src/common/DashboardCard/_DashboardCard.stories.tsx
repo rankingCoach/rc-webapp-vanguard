@@ -3,7 +3,7 @@ import React from "react";
 import type { StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { HoverableCard } from "@common/HoverableCard/HoverableCard";
-import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expectClassicPaint, readRenderedPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import { FontWeights } from "@vanguard/Text/Text";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
@@ -63,7 +63,7 @@ export const CardTitleTypography: StoryObj<typeof DashboardCard> = {
       </HoverableCard>
     </>
   ),
-  play: ({ canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const names = ['Dashboard title', 'Hoverable title', 'Medium title'];
     const read = () => names.map((name) => {
@@ -76,11 +76,11 @@ export const CardTitleTypography: StoryObj<typeof DashboardCard> = {
       ['16px', '28px', '500', null],
     ];
     const defaultLook = [
-      ['16px', '16px', '600', 'rgb(18, 52, 86)'],
-      ['16px', '16px', '600', null],
-      ['16px', '16px', '500', null],
+      ['14px', '20px', '600', 'rgb(18, 52, 86)'],
+      ['14px', '20px', '600', null],
+      ['14px', '20px', '500', null],
     ];
-    expect(readPresetStyles(read)).toEqual({
+    expect(await readRenderedPresetStyles(read)).toEqual({
       designLanguageLight: legacy, designLanguageDark: legacy,
       defaultLookLight: defaultLook, defaultLookDark: defaultLook,
     });

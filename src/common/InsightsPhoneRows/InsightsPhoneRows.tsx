@@ -1,5 +1,6 @@
 import styles from './InsightsPhoneRows.module.scss';
 import { useState } from 'react';
+import { FontWeights } from '@vanguard/Text/Text';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { InsightsPhoneRow, InsightsPhoneRowData } from './InsightsPhoneRow/InsightsPhoneRow';
 import { InsightsPhoneRowsSkeleton } from './InsightsPhoneRowsSkeleton/InsightsPhoneRowsSkeleton';
@@ -40,6 +41,7 @@ export const InsightsPhoneRows = (props: InsightsPhoneRowsProps) => {
         <Button
           type={ButtonTypes.muted}
           size={ButtonSizes.small}
+          fontWeight={FontWeights.bold}
           htmlType={'button'}
           className={styles.toggle}
           testId={`${testId}-toggle`}

@@ -29,7 +29,7 @@ export const DesignLanguage: Story = {
     const background = (element: HTMLElement) => getComputedStyle(element).backgroundColor;
 
     await expect(badge('Published')).toHaveStyle({ minHeight: '22px', borderRadius: '999px' });
-    await expect(canvas.getByText('Published')).toHaveStyle({ fontSize: '12px', lineHeight: '16px', fontWeight: '600' });
+    await expect(canvas.getByText('Published')).toHaveStyle({ fontSize: '12px', lineHeight: '16px', fontWeight: '700' });
     await expect(background(badge('Published'))).toBe(background(canvas.getByTestId('success-tone')));
     // D39.2: in the designLanguage look the tone wins over host theme tints (was: host #123456 / #654321).
     const successTone = getComputedStyle(canvas.getByTestId('success-tone'));

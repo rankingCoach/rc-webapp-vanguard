@@ -1,6 +1,6 @@
 import styles from './AccentEyebrow.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { SparkleDisc } from '../SparkleDisc/SparkleDisc';
 
 export interface AccentEyebrowProps {
@@ -23,7 +23,9 @@ export const AccentEyebrow = (props: AccentEyebrowProps) => {
   return (
     <span className={classNames(styles.eyebrow, className)} data-slot="accent-eyebrow" data-testid={testId}>
       {withSparkle && <SparkleDisc />}
-      <Text className={styles.text}>{label}</Text>
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" textWrap="no-wrap">
+        {label}
+      </Text>
     </span>
   );
 };

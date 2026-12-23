@@ -1,6 +1,7 @@
 import styles from './StatusInfo.module.scss';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { classNames } from '@helpers/classNames';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { TriangleAlert } from 'lucide-react';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -101,14 +102,15 @@ export const StatusInfo = (props: StatusInfoProps) => {
           <GaStatusTag badgeStatus={badgeStatus} text={overrideStatusText ?? statusLabel} testId={'ga-status-tag'} />
         </div>
         <div className={styles.rowTexts}>
-          <Text className={styles.rowTitle} replacements={replacements}>
+          <Text type={TextTypes.text} fontWeight={FontWeights.bold} color={TEXT_INK} replacements={replacements}>
             {title}
           </Text>
           {disapprovalReasons && disapprovalReasons.length > 0 && (
             <DisapprovalReasons disapprovalReasons={disapprovalReasons} onReadReason={onReadDisapprovalReason} />
           )}
           <Text
-            className={styles.rowSentence}
+            type={TextTypes.textHelp}
+            color={TEXT_INK_LIGHT}
             replacements={{
               amount: formattedBudgetAmount,
             }}
@@ -118,7 +120,7 @@ export const StatusInfo = (props: StatusInfoProps) => {
           {showRequestedStatusWarning && (
             <div className={styles.rowRequested}>
               <TriangleAlert size={14} strokeWidth={2} aria-hidden={true} />
-              <Text>
+              <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit">
                 {requestedStatus?.toUpperCase() === 'PAUSED'
                   ? 'You have requested to pause the campaign!'
                   : 'You have requested to activate the campaign!'}
@@ -126,7 +128,7 @@ export const StatusInfo = (props: StatusInfoProps) => {
             </div>
           )}
           {showSupportDetails && !!description2 && (
-            <Text className={styles.rowSentence} replacements={replacements} links={links}>
+            <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} replacements={replacements} links={links}>
               {description2}
             </Text>
           )}

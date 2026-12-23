@@ -35,25 +35,9 @@
   color: var(--fn-fg-light, GrayText);
 }
 
-// Vanguard's Text sets its size, weight and colour inline: the light text, lead words (a bold Text) in the text colour
 .text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding-top: 5px;
-
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    color: var(--fn-fg-light, GrayText) !important;
-  }
-
-  .lead :global(.rc-text) {
-    font-weight: 600 !important;
-    color: var(--fn-fg, CanvasText) !important;
-  }
-}
-
-.warnText .text :global(.rc-text) {
-  color: var(--fn-fg-light, #{$text-warning}) !important;
 }

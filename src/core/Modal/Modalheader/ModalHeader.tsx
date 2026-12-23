@@ -5,13 +5,14 @@ import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
-import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import { useVanguardBehaviour } from '../../../vanguard-config/vanguard-config-context';
 import React, { useCallback, useContext } from 'react';
 
 import { IconNames } from '../../Icon/IconNames';
 import { ModalCloseContext } from '../ModalCloseContext';
 import { ModalResponse } from '../ModalResponse';
+import { getModalTitleProps, withModalTitleProps } from './modal-title-props';
 
 export type ModalType = 'danger' | 'info' | 'warn' | 'success' | 'default';
 
@@ -126,13 +127,15 @@ export const ModalHeader = (props: ModalHeaderProps) => {
           <div data-slot={'modal-header-icon'} className={'modal-header-icon-container'}>{icon}</div>
         </AnimatedConditional>
         <Text
-          type={titleTextType}
+          fontWeight={FontWeights.bold}
+          // An empty title takes its display from the styles.
+          display={title ? 'block' : undefined}
           replacements={replacements}
-          style={{ fontWeight: 'var(--modal-header-title-weight, bold)', display: 'var(--modal-header-title-display, block)' }}
+          {...getModalTitleProps(titleTextType)}
         >
           {title}
         </Text>
-        {children}
+        {withModalTitleProps(children, !title)}
       </div>
 
       {!hideHeaderCloseBtn && managedClose !== 'visible' && closeFn && typeof closeFn === 'function' ? (

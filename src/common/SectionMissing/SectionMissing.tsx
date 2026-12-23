@@ -1,11 +1,11 @@
-import styles from './SectionMissing.module.scss';
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { classNames } from '@helpers/classNames';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Text } from '@vanguard/Text/Text';
+import { Text, TextTypes } from '@vanguard/Text/Text';
 import { type LucideIcon, Plus } from 'lucide-react';
 import React from 'react';
 
@@ -47,7 +47,7 @@ export const SectionMissing = (props: SectionMissingProps) => {
       title={title}
       text={
         descriptionText ? (
-          <Text translate={false} textAlign="center" className={styles.text}>
+          <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} translate={false} textAlign="center">
             {descriptionText}
           </Text>
         ) : (

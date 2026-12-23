@@ -214,10 +214,6 @@ body[data-design-language]:where([data-design-language='default'])
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .RadioButton-standard-group-label {
-    --vanguard-text-weight-regular: var(--vgk-radio-button-option-label-weight, var(--theme-weight-medium, 500));
-  }
-
   .RadioButton:is(.standard, .bordered)[data-disabled] > .RadioButton-label {
     cursor: not-allowed;
     opacity: 0.5;

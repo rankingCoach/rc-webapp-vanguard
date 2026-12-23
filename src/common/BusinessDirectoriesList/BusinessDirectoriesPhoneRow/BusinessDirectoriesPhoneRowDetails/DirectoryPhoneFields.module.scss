@@ -12,14 +12,7 @@
   grid-template-columns: 28px 96px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
-
-  // Vanguard's Text (and OpeningTimes' rows) set size and colour inline
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    color: var(--fn-fg-light, GrayText) !important;
-    overflow-wrap: anywhere;
-  }
+  overflow-wrap: anywhere;
 }
 
 .phone-mark {
@@ -29,23 +22,13 @@
   color: $text-success;
 }
 
-.phone-field .phone-field-name:global(.rc-text) {
-  font-weight: 600 !important;
-  color: var(--fn-fg, CanvasText) !important;
-}
-
 .phone-value {
   min-width: 0;
 }
 
-// a differing or missing value: the cross and the value in the warning text colour, the value 600
+// a differing or missing value: the cross in the warning text colour, like the value
 .phone-field-differs {
   .phone-mark {
     color: $text-warning;
-  }
-
-  .phone-value :global(.rc-text) {
-    font-weight: 600 !important;
-    color: $text-warning !important;
   }
 }

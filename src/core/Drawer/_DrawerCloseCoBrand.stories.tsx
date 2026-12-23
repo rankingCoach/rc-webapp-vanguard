@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, readRenderedPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import type { CSSProperties } from 'react';
@@ -100,7 +100,7 @@ export const HostlessSheetTitle: Story = {
       <Drawer open title="Sheet settings" description="Choose a preference.">Settings content</Drawer>
     </div>
   ),
-  play: ({ canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const title = canvas.getByRole('heading', { name: 'Sheet settings' });
     const description = canvas.getByText('Choose a preference.');
@@ -115,10 +115,10 @@ export const HostlessSheetTitle: Story = {
         padding: getComputedStyle(header.parentElement!.parentElement!).padding,
       };
     };
-    const observed = readPresetStyles(read);
+    const observed = await readRenderedPresetStyles(read);
     expect(observed.designLanguageDark.title).toEqual(observed.designLanguageLight.title);
     const expected = (ink: string) => ({
-      title: ['16px', '24px', '600', 'monospace'],
+      title: ['18px', '24px', '600', 'monospace'],
       description: ['14px', '20px', ink], gap: '6px', padding: '16px',
     });
     expect(observed.defaultLookLight).toEqual(expected('oklch(0.556 0 0)'));

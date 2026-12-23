@@ -177,8 +177,8 @@ export const InCardConnected: Story = {
     await expectText(canvasElement, 'Connected');
     const link = within(canvasElement).getByRole('link', { name: 'View X' });
     await expect(getComputedStyle(link.querySelector('.rc-text')!)).toMatchObject({
-      fontSize: '13px',
-      fontWeight: '600',
+      fontSize: '14px',
+      fontWeight: '700',
     });
     await expectClassicPaint(canvasElement, 'connected');
   },

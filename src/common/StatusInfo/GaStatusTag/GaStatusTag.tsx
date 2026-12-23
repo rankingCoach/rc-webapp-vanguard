@@ -2,7 +2,7 @@ import styles from './GaStatusTag.module.scss';
 import { classNames } from '@helpers/classNames';
 import { LoaderCircle } from 'lucide-react';
 import type { StatusBadgeStatus } from '@vanguard/StatusBadge/StatusBadge';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
 export interface GaStatusTagProps {
   /** The badge status `getDataFromStatus` derives from the campaign or ad state. */
@@ -34,7 +34,9 @@ export const GaStatusTag = (props: GaStatusTagProps) => {
       ) : (
         <span className={styles.dot} aria-hidden={true} />
       )}
-      <Text>{text}</Text>
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" textWrap="no-wrap" ellipsis>
+        {text}
+      </Text>
     </span>
   );
 };

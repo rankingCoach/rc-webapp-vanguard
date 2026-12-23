@@ -26,13 +26,6 @@
   background: var(--level);
 }
 
-.label {
-  font-size: 12.5px !important;
-  line-height: 16px !important;
-  font-weight: 700 !important;
-  color: inherit !important;
-}
-
 // The score scale (the score role tokens in knobs.registry.json, with their values where no look sets them), the same
 // steps as the category cards.
 .bad {

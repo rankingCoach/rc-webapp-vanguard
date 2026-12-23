@@ -44,8 +44,6 @@
 // Vanguard's Text sets its size inline
 .count {
   flex: none;
-  font-size: 14px !important;
-  white-space: nowrap;
 }
 
 // a text button in the link colour
@@ -55,11 +53,6 @@
 
   @include default-look {
     color: var(--p500, var(--vgk-role-accent-fallback)) !important;
-  }
-
-  span:global(.rc-text) {
-    color: inherit !important;
-    font-weight: 600 !important;
   }
 }
 

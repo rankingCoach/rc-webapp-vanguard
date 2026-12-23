@@ -76,9 +76,9 @@ export const ListingServiceTitle = (props: ListingServiceTitleProps) => {
         <div className={styles.title}>
           <Text
             className={styles.titleHeading}
-            type={TextTypes.textIntro}
+            type={insideSurfaceCard ? TextTypes.text : TextTypes.textIntro}
             fontWeight={FontWeights.bold}
-            textTight={true}
+            textTight={!insideSurfaceCard}
             color={'--fn-fg'}
             testId={'ListingService_TitleText'}
             textWrap={'wrap'}

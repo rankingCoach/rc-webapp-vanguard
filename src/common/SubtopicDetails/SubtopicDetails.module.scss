@@ -30,11 +30,6 @@
     transform: scale(0.4);
     transform-origin: top left;
   }
-
-  :global(.rc-text) {
-    font-size: 30px !important;
-    line-height: 36px !important;
-  }
 }
 
 .names {
@@ -51,19 +46,6 @@
   font-size: 12px;
   line-height: 16px;
   color: $text-light;
-
-  :global(.rc-text) {
-    font-size: 12px !important;
-    line-height: 16px !important;
-    color: $text-light !important;
-  }
-}
-
-.name {
-  font-size: 20px !important;
-  line-height: 28px !important;
-  font-weight: 700 !important;
-  color: var(--heading-color, #{$text-default}) !important;
 }
 
 .examples {
@@ -74,21 +56,13 @@
 }
 
 .overline {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $text-light !important;
 }
 
 .quote {
   padding-left: $x1_5;
   border-left: 3px solid var(--vgk-role-line, var(--fn-divider-gl, light-dark(#e6eaf0, #263349)));
-  font-size: 14px !important;
-  line-height: 21px !important;
   font-style: italic;
-  color: $text-default !important;
 }
 
 // The flat information tile with the bulb
@@ -111,17 +85,4 @@
   display: flex;
   flex-direction: column;
   gap: $x0_25;
-}
-
-.recommendationTitle {
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 600 !important;
-  color: $text-default !important;
-}
-
-.recommendationBody {
-  font-size: 14px !important;
-  line-height: 21px !important;
-  color: $text-default !important;
 }

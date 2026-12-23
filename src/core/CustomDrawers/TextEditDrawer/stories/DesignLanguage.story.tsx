@@ -62,7 +62,7 @@ export const DesignLanguage: Story = {
       await expect(editor.parentElement).toHaveStyle({ padding: '0px' });
       await expect(editor).toHaveStyle({ display: 'flex', flexDirection: 'column' });
       await expect(canvas.getByText('Edit text')).toHaveStyle({ fontSize: '20px', lineHeight: '28px' });
-      await expect(canvas.getByText('Keep the description concise.')).toHaveStyle({ fontSize: '14px', lineHeight: '21px' });
+      await expect(canvas.getByText('Keep the description concise.')).toHaveStyle({ fontSize: '14px', lineHeight: '24px' });
       await expect(canvas.getByRole('button', { name: 'Restore to default' })).toHaveStyle({ minHeight: '32px' });
       await expect(footer).toHaveStyle({ position: 'sticky', flexDirection: 'row-reverse', borderTopWidth: '1px' });
       await expect(save).toHaveStyle({ minHeight: '40px' });

@@ -1,8 +1,9 @@
 import styles from './GaPitchCard.module.scss';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { Target } from 'lucide-react';
 import React from 'react';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
 export interface GaPitchCardProps {
   /** The light sentence under the headline. */
@@ -31,8 +32,16 @@ export const GaPitchCard = (props: GaPitchCardProps) => {
           <span className={styles.iconTile} aria-hidden={true}>
             <Target size={20} strokeWidth={2} />
           </span>
-          <Text className={styles.headline}>{'Instantly <em>boost</em> your <em>customer inflow</em>'}</Text>
-          <div className={styles.sentence}>{sentence}</div>
+          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} color={TEXT_INK} className={styles.headline}>
+            {'Instantly <em>boost</em> your <em>customer inflow</em>'}
+          </Text>
+          {typeof sentence === 'string' ? (
+            <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} translate={false}>
+              {sentence}
+            </Text>
+          ) : (
+            sentence
+          )}
           {notice}
           {actions && <div className={styles.actions}>{actions}</div>}
         </div>

@@ -40,11 +40,3 @@
     margin-left: -$x1;
   }
 }
-
-// Vanguard's Text sets its size, weight and colour inline
-.label:global(.rc-text) {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  color: inherit !important;
-}

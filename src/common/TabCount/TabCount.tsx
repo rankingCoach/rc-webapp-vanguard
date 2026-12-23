@@ -1,7 +1,7 @@
 import styles from './TabCount.module.scss';
 import { classNames } from '@helpers/classNames';
 import { Render } from '@vanguard/Render/Render';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { ReactNode } from 'react';
 
 export interface TabCountProps {
@@ -31,7 +31,13 @@ export const TabCount = (props: TabCountProps) => {
   return (
     <span data-slot="tab-count" data-testid={testId} className={classNames(styles.count, styles[tone], className)}>
       <span aria-hidden={accessibleText ? true : undefined}>
-        <Text translate={false} className={styles.number}>
+        <Text
+          type={TextTypes.textCaption}
+          fontWeight={FontWeights.bold}
+          color="inherit"
+          translate={false}
+          className={styles.number}
+        >
           {String(count)}
         </Text>
       </span>

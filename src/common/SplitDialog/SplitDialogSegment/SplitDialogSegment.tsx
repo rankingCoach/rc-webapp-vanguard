@@ -1,6 +1,6 @@
 import styles from './SplitDialogSegment.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
 export interface SplitDialogSegmentOption<Value extends string = string> {
   value: Value;
@@ -46,7 +46,15 @@ export const SplitDialogSegment = <Value extends string = string>(props: SplitDi
           className={classNames(styles.option, option.value === value && styles.selected)}
           onClick={() => onChange(option.value)}
         >
-          <Text translate={option.translate ?? true}>{option.label}</Text>
+          <Text
+            type={TextTypes.textCaption}
+            fontWeight={option.value === value ? FontWeights.bold : FontWeights.medium}
+            color="inherit"
+            textWrap="no-wrap"
+            translate={option.translate ?? true}
+          >
+            {option.label}
+          </Text>
         </button>
       ))}
     </div>

@@ -1,8 +1,9 @@
 import styles from './EmptyStateBlock.module.scss';
 import { classNames } from '@helpers/classNames';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Render } from '@vanguard/Render/Render';
-import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import type { LucideIcon } from 'lucide-react';
 import React from 'react';
 import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
@@ -42,20 +43,33 @@ export const EmptyStateBlock = (props: EmptyStateBlockProps) => {
       </span>
       <Render if={!!title}>
         {typeof title === 'string' ? (
-          <Text className={styles.title} fontWeight={FontWeights.bold} textAlign="center" replacements={replacements}>
+          <Text
+            type={TextTypes.textIntro}
+            fontWeight={modern ? FontWeights.medium : FontWeights.bold}
+            color={TEXT_INK}
+            textAlign="center"
+            className={styles.title}
+            replacements={replacements}
+          >
             {title}
           </Text>
         ) : (
-          <div className={styles.title}>{title}</div>
+          <div className={classNames(styles.title, styles.titleNode)}>{title}</div>
         )}
       </Render>
       <Render if={!!text}>
         {typeof text === 'string' ? (
-          <Text className={styles.text} textAlign="center" replacements={replacements}>
+          <Text
+            type={TextTypes.textHelp}
+            color={TEXT_INK_LIGHT}
+            textAlign="center"
+            className={styles.text}
+            replacements={replacements}
+          >
             {text}
           </Text>
         ) : (
-          <div className={styles.text}>{text}</div>
+          <div className={classNames(styles.text, styles.textNode)}>{text}</div>
         )}
       </Render>
       <Render if={!!actions}>

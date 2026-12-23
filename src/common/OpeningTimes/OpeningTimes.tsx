@@ -1,7 +1,7 @@
 import { OpeningTimesItem } from '@common/OpeningTimes/OpeningTimesItem/OpeningTimesItem';
 import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { Text, TextTypes } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
 import { consolidateDays } from './OpeningTimes.helpers';
@@ -40,6 +40,12 @@ export type OpeningTimesProps = OpeningHoursType & {
   maxRows?: number;
   /** Shows "..." when rows are truncated (requires simplified + maxRows) */
   showMoreIndicator?: boolean;
+  /** The rows' text type; `textHelp` when omitted. */
+  textType?: TextTypes;
+  /** The rows' weight; Text's default when omitted. */
+  textWeight?: FontWeights;
+  /** The rows' colour; Text's default when omitted. */
+  textColor?: string;
 };
 
 /**
@@ -56,13 +62,18 @@ export const OpeningTimes = (props: OpeningTimesProps) => {
     simplified = false,
     maxRows,
     showMoreIndicator = true,
+    textType = TextTypes.textHelp,
+    textWeight,
+    textColor,
   } = props;
 
   if (simplified) {
     if (noHoursAvailable) {
       return (
         <ComponentContainer data-slot={'opening-times'} className={classNames(className, styles.flex)} testId={testId}>
-          <Text type={TextTypes.textHelp}>No Hours</Text>
+          <Text type={textType} fontWeight={textWeight} color={textColor}>
+            No Hours
+          </Text>
         </ComponentContainer>
       );
     }
@@ -84,15 +95,21 @@ export const OpeningTimes = (props: OpeningTimesProps) => {
           return (
             <div key={index} className={styles.simplifiedItem}>
               <div className={styles.dayRange}>
-                <Text type={TextTypes.textHelp}>{item.firstDay}</Text>
+                <Text type={textType} fontWeight={textWeight} color={textColor}>
+                  {item.firstDay}
+                </Text>
                 {item.lastDay && (
                   <div className={styles.dayRange}>
-                    <Text translate={false}>{'-'}</Text>
-                    <Text type={TextTypes.textHelp}>{item.lastDay}</Text>
+                    <Text type={textType} fontWeight={textWeight} color={textColor} translate={false}>
+                      {'-'}
+                    </Text>
+                    <Text type={textType} fontWeight={textWeight} color={textColor}>
+                      {item.lastDay}
+                    </Text>
                   </div>
                 )}
               </div>
-              <Text type={TextTypes.textHelp}>
+              <Text type={textType} fontWeight={textWeight} color={textColor}>
                 {item.hours}
                 {shouldShowIndicator && ' ...'}
               </Text>

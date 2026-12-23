@@ -32,13 +32,6 @@ body:not([data-design-language='default']) .content {
   }
 }
 
-.tone-label {
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 600 !important;
-  color: surfaces.$text-default !important;
-}
-
 .tone-select {
   width: 260px;
 
@@ -86,13 +79,6 @@ body:not([data-design-language='default']) .content {
   color: surfaces.$text-light;
   cursor: pointer;
 
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    font-weight: 600 !important;
-    color: inherit !important;
-  }
-
   &:focus-visible {
     outline: 2px solid var(--vgk-role-ring-color, var(--p500, light-dark(#006a85, #358cff)));
     outline-offset: 2px;
@@ -118,12 +104,7 @@ body:not([data-design-language='default']) .content {
 }
 
 .overline {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: surfaces.$text-light !important;
 }
 
 // The e-mail in its own look; the e-mail's own logo rule, without accepting stored style sheets

@@ -1,5 +1,6 @@
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Select, type SelectOptionProp } from '@vanguard/Select/Select';
@@ -90,11 +91,11 @@ function TableHeader({
           translate={false}
         />
       ) : title}
-      <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} className={styles.nameHeader}>Customer name</Text>
-      {displayDate && <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} className={styles.dateHeader}>Date</Text>}
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} className={styles.nameHeader}>Customer name</Text>
+      {displayDate && <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} className={styles.dateHeader}>Date</Text>}
       {displayStatus && (
-        <div className={styles.statusHeader}>
-          <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} textAlign="center">Status</Text>
+        <div>
+          <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} textAlign="right">Status</Text>
         </div>
       )}
     </div>

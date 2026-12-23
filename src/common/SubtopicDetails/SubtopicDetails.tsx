@@ -1,5 +1,6 @@
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { DrawerLayout } from '@common/DrawerLayout/DrawerLayout';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { Lightbulb } from 'lucide-react';
 import type { ReactNode } from 'react';
 import styles from './SubtopicDetails.module.scss';
@@ -40,15 +41,24 @@ export const SubtopicDetails = (props: SubtopicDetailsProps) => {
         </div>
         <div className={styles.names}>
           <div className={styles.topicLine}>
-            <Text>{'Reviews analysis'}</Text>
+            <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+              {'Reviews analysis'}
+            </Text>
             {topicName && (
               <>
                 <span aria-hidden={true}>{'·'}</span>
-                <Text>{topicName}</Text>
+                <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+                  {topicName}
+                </Text>
               </>
             )}
           </div>
-          <Text className={styles.name} translate={false}>
+          <Text
+            type={TextTypes.textIntro}
+            fontWeight={FontWeights.bold}
+            color="var(--heading-color, var(--fn-fg, #263349))"
+            translate={false}
+          >
             {subtopic.topic}
           </Text>
         </div>
@@ -56,12 +66,18 @@ export const SubtopicDetails = (props: SubtopicDetailsProps) => {
 
       {examples.length > 0 && (
         <div className={styles.examples} data-testid={'reputation-topic-examples-examples'}>
-          <Text className={styles.overline}>{'Examples from reviews'}</Text>
+          <div className={styles.overline}>
+            <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} uppercase>
+              {'Examples from reviews'}
+            </Text>
+          </div>
           {examples.map((example, index) => (
             // the quotation marks are the language's (key "“%example%”", German „%example%“)
-            <Text key={index} className={styles.quote} replacements={{ example }}>
-              {'“%example%”'}
-            </Text>
+            <div key={index} className={styles.quote}>
+              <Text type={TextTypes.textHelp} color={TEXT_INK} replacements={{ example }}>
+                {'“%example%”'}
+              </Text>
+            </div>
           ))}
         </div>
       )}
@@ -70,8 +86,10 @@ export const SubtopicDetails = (props: SubtopicDetailsProps) => {
         <div className={styles.recommendation} data-testid={'reputation-topic-examples-suggestions'}>
           <Lightbulb className={styles.bulb} size={18} strokeWidth={2} aria-hidden={true} />
           <div className={styles.recommendationText}>
-            <Text className={styles.recommendationTitle}>{'Recommendation'}</Text>
-            <Text className={styles.recommendationBody} translate={false}>
+            <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} color={TEXT_INK}>
+              {'Recommendation'}
+            </Text>
+            <Text type={TextTypes.textHelp} color={TEXT_INK} translate={false}>
               {subtopic.improvementSuggestions}
             </Text>
           </div>

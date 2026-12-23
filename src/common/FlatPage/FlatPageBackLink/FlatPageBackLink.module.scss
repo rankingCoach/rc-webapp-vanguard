@@ -2,7 +2,7 @@
 @import "@styles/surfaces";
 @import "@styles/shared-mixins";
 
-// GEN `.ui-btn.ghost.sm`: 32 px, 13 / 600, the link colour; hover the selected step. The chevron sits on the title's
+// GEN `.ui-btn.ghost.sm`: 32 px, a bold caption, the link colour; hover the selected step. The chevron sits on the title's
 // left edge (the button's own padding is pulled back), the title follows 4 px below (SWP-24, 25 `.lead-in`).
 .row {
   display: flex;
@@ -55,12 +55,4 @@
 
 .icon {
   flex: none;
-}
-
-// Vanguard's Text sets its size, weight and colour inline
-.label {
-  font-size: 13px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
-  color: inherit !important;
 }

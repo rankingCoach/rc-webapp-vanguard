@@ -39,20 +39,6 @@
 .counter {
   align-self: flex-end;
   font-variant-numeric: tabular-nums;
-
-  :global(.rc-text),
-  span {
-    font-size: 12px !important;
-    line-height: 16px !important;
-    color: var(--fn-fg-light, #506586) !important;
-  }
-}
-
-.counterOver {
-  :global(.rc-text),
-  span {
-    color: var(--vgk-role-err-fg, #c0271c) !important;
-  }
 }
 
 .actions {

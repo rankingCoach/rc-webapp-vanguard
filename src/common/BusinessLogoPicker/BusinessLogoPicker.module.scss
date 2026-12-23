@@ -3,13 +3,6 @@
 @import "@styles/media-mixins";
 @import "@styles/media-option-group";
 
-// Sentence case like every other dialog head, which sets the size and the colour. Text's caption rule sets capitals.
-.modalTitle.modalTitle {
-  text-transform: none;
-  letter-spacing: normal;
-  color: var(--fn-fg-light);
-}
-
 // The body rule of the dialog has `padding: 0 24px`, and up to 200px at the bottom in fullscreen: the last row gets the
 // panel's 24 px instead.
 :global(.rc-modal) .modalBody {
@@ -144,11 +137,6 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .modalTitle {
-    --heading-color: var(--fn-fg, var(--fn-fg-light, var(--vgk-role-fg-muted)));
-    color: var(--heading-color);
-  }
-
   .intro {
     border-bottom: $x0_125 solid var(--fn-divider-gl, var(--vgk-role-line));
   }

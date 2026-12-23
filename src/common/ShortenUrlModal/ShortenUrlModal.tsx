@@ -1,3 +1,4 @@
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Form } from '@vanguard/Form/Form';
 import { Input } from '@vanguard/Input/Input';
 import { Modal } from '@vanguard/Modal/Modal';
@@ -6,7 +7,7 @@ import { ModalFooter } from '@vanguard/Modal/ModalFooter/ModalFooter';
 import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { StandardModalProps } from '@vanguard/Modal/ModalRoot/ModalRoot';
 import { ModalService } from '@vanguard/Modal/ModalService';
-import { Text } from '@vanguard/Text/Text';
+import { Text, TextTypes } from '@vanguard/Text/Text';
 import React, { useState } from 'react';
 
 import styles from './ShortenUrlModal.module.scss';
@@ -79,9 +80,9 @@ export const ShortenUrlModal = (props: ShortenUrlModalProps) => {
       <ModalHeader title={title} closeFn={closeFn} />
       <ModalBody>
         <div className={styles.body} data-testid={'shorten-url'}>
-          <span className={styles.sentence}>
-            <Text>{message}</Text>
-          </span>
+          <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} textAlign="left">
+            {message}
+          </Text>
           <Form
             config={formConfig}
             onChange={(status) => setValid(status.isValid && status.hasChanges)}

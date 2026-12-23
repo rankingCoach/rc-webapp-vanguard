@@ -30,12 +30,6 @@
                 border-radius: surfaces.$border-radius-x1_5;
                 background: var(--vgk-role-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
             }
-
-            .topic-card-header-text {
-                color: surfaces.$text-default !important;
-                font-size: 18px !important;
-                line-height: 24px !important;
-            }
         }
 
         .topic-card-summary {
@@ -49,11 +43,6 @@
 
             .topic-card-gauge {
                 flex: none;
-            }
-
-            > span:global(.rc-text) {
-                font-size: 16px !important;
-                line-height: 24px !important;
             }
 
             .styled-summary {
@@ -80,11 +69,6 @@
             display: flex;
             flex-direction: column;
             gap: $x1;
-
-            .topic-card-subtopics-title {
-                font-size: 13px !important;
-                line-height: 18px !important;
-            }
 
             .topic-card-subtopics {
                 display: grid;
@@ -134,11 +118,6 @@
                         @media (forced-colors: active) {
                             outline-color: Highlight;
                         }
-                    }
-
-                    span:global(.rc-text) {
-                        color: inherit !important;
-                        font-weight: 600 !important;
                     }
                 }
 

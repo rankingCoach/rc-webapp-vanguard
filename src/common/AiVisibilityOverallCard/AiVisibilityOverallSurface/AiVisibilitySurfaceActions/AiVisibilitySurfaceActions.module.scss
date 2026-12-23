@@ -34,12 +34,6 @@
   color: color-mix(in srgb, $agent-surface-ink 85%, transparent);
 }
 
-.note {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  color: inherit !important;
-}
-
 body[data-design-language]:where([data-design-language='default']) {
   // Without a theme the button keeps its own fill.
   .mainAction {

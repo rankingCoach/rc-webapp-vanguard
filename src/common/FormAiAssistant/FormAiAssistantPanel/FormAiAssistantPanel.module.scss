@@ -39,17 +39,6 @@
   min-width: 0;
 }
 
-// the words only: the sparkle disc before them keeps its own colours
-.title-text {
-  :global(.rc-text),
-  span {
-    font-size: 13px !important;
-    line-height: 20px !important;
-    font-weight: 600 !important;
-    color: var(--fn-fg, #263349) !important;
-  }
-}
-
 // the round close button: white glass, 32 px
 .close {
   display: grid;
@@ -101,13 +90,6 @@
 .writingText {
   flex: 1 1 auto;
   min-width: 0;
-
-  :global(.rc-text),
-  span {
-    font-size: 13px !important;
-    line-height: 20px !important;
-    color: var(--fn-fg-light, #506586) !important;
-  }
 }
 
 // "Cancel" as a text button (GEN `.ui-btn.ghost`)
@@ -120,14 +102,6 @@
   @include control-radius;
   background: none;
   cursor: pointer;
-
-  :global(.rc-text),
-  span {
-    font-size: 13px !important;
-    line-height: 20px !important;
-    font-weight: 600 !important;
-    color: var(--vgk-role-accent-strong, #00495d) !important;
-  }
 
   &:hover {
     background: var(--vgk-role-selected);

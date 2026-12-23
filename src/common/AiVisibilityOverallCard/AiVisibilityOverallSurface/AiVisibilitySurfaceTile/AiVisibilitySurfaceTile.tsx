@@ -17,7 +17,7 @@ export const AiVisibilitySurfaceTile = (props: AiVisibilitySurfaceTileProps) => 
 
   return (
     <div className={styles.tile} data-testid={testId}>
-      <Text type={TextTypes.textCaption} color="inherit" className={styles.label}>
+      <Text type={TextTypes.textCaption} color="inherit" textWrap="no-wrap">
         {label}
       </Text>
       <span className={styles.value}>

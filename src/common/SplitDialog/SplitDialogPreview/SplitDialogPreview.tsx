@@ -1,5 +1,6 @@
 import styles from './SplitDialogPreview.module.scss';
-import { Text } from '@vanguard/Text/Text';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { type ReactNode } from 'react';
 import { SplitDialogSegment, type SplitDialogSegmentProps } from '../SplitDialogSegment/SplitDialogSegment';
 
@@ -23,7 +24,9 @@ export const SplitDialogPreview = (props: SplitDialogPreviewProps) => {
   return (
     <div data-slot="split-dialog-preview" className={styles.preview} data-testid={testId}>
       <div className={styles.overline}>
-        <Text>{label}</Text>
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} uppercase>
+          {label}
+        </Text>
       </div>
       {segment && <SplitDialogSegment {...segment} look={'glass'} />}
       <div className={styles.content}>{children}</div>

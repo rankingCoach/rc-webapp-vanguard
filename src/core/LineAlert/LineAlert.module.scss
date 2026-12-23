@@ -63,10 +63,6 @@ body[data-design-language='default'] .line-alert {
   box-shadow: var(--vanguard-line-alert-host-shadow, var(--vgk-line-alert-shadow, var(--vanguard-line-alert-legacy-shadow)));
   gap: var(--vgk-alert-gap, normal);
 
-  .text {
-    --vanguard-text-weight-default: var(--theme-weight-regular, var(--vgk-alert-text-weight, bold));
-  }
-
   &:not(.warning) > [data-slot='icon'] {
     // Keep Icon's semantic circle and 16px glyph inside the 20px text row.
     padding: var(--vgk-line-alert-circle-padding, 2px) !important;

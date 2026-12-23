@@ -40,8 +40,9 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
         style={isMobile ? undefined : { left: cardOffsetX }}
       >
         <Text
-          type={TextTypes.textIntro}
+          type={TextTypes.textCaption}
           fontWeight={FontWeights.bold}
+          color="inherit"
           className={styles.name}
           textWrap={'no-wrap'}
           translate={!isOwn}
@@ -50,7 +51,7 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
         </Text>
 
         <div className={styles.score}>
-          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} translate={false}>
+          <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" translate={false}>
             {scoreRating}
           </Text>
           <div className={classNames(styles.stars, styles[rank])}>

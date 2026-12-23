@@ -1,5 +1,6 @@
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Render } from '@vanguard/Render/Render';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
 import { PerformanceCardItem } from '../../PerformanceCard';
@@ -30,14 +31,20 @@ export const PerformanceCardFooter = (props: PerformanceCardFooterProps) => {
           className={styles.sourceLink}
           onClick={bottomPreviewLinkOnClick}
         >
-          <Text className={styles.sourceLinkText} replacements={bottomPreviewLinkTextReplacements}>
+          <Text
+            type={TextTypes.textCaption}
+            fontWeight={FontWeights.bold}
+            color="inherit"
+            replacements={bottomPreviewLinkTextReplacements}
+          >
             {bottomPreviewLinkText ?? ''}
           </Text>
         </button>
       </Render>
       <Render if={!!creationDate}>
         <Text
-          className={styles.created}
+          type={TextTypes.textCaption}
+          color={TEXT_INK_LIGHT}
           testId={'performance-card-created'}
           replacements={{
             created_on_date: creationDate ? formatDateBasedOnLocale(new Date(creationDate), 'date') : '',

@@ -1,5 +1,6 @@
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon';
 import { Modal } from '@vanguard/Modal/Modal';
@@ -81,13 +82,13 @@ export const ReputationReviewBoosterSendInvitationModal = ({
                 className={classNames(styles.option, phoneView === view && styles.selected)}
                 onClick={() => setPhoneView(view)}
               >
-                <Text translate={false}>{escapeHtmlText(view === 'message' ? messageLabel : previewLabel)}</Text>
+                <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" translate={false}>{escapeHtmlText(view === 'message' ? messageLabel : previewLabel)}</Text>
               </button>
             ))}
           </div>
           {tone && (
             <div className={classNames(styles.toneRow, phoneView === 'preview' && styles.phoneHidden)}>
-              <Text className={styles.toneLabel} translate={false}>{escapeHtmlText(tone.label)}</Text>
+              <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} color={TEXT_INK} translate={false}>{escapeHtmlText(tone.label)}</Text>
               {toneSelector}
             </div>
           )}
@@ -97,7 +98,11 @@ export const ReputationReviewBoosterSendInvitationModal = ({
               data-testid="send-invitation-preview"
               className={classNames(styles.tile, phoneView === 'message' && styles.phoneHidden)}
             >
-              <Text className={styles.overline} translate={false}>{escapeHtmlText(previewLabel)}</Text>
+              <div className={styles.overline}>
+                <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} uppercase translate={false}>
+                  {escapeHtmlText(previewLabel)}
+                </Text>
+              </div>
               <div className={classNames(styles.email, previewLoading && styles.loading)} aria-busy={previewLoading || undefined}>
                 {previewLoading ? (
                   <>

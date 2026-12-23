@@ -136,32 +136,3 @@ $design-language-selector: "body[data-design-language]";
   background: if($tone == danger, $bg-danger-tint, $bg-tint);
   color: $text-light;
 }
-
-// The title and the sentence are usually a Text, whose own rules and inline weight outweigh a class. They set the variables
-// Text reads; the plain declarations serve the looks without the text knobs and a title or sentence that is a plain node.
-// Outside the default look `.rc-text` weighs one class, so the including selector needs more than one.
-@mixin empty-block-title($line-height: 24px, $weight: 700) {
-  --vgk-text-paragraph-font-size: 18px;
-  --vgk-text-paragraph-line-height: #{$line-height};
-  --theme-weight-bold: #{$weight};
-  --text-color: #{$text-default};
-
-  max-width: 440px;
-  font-size: 18px;
-  line-height: $line-height;
-  font-weight: $weight;
-  color: $text-default;
-}
-
-@mixin empty-block-text($line-height: 21px) {
-  --vgk-text-paragraph-font-size: 14px;
-  --vgk-text-paragraph-line-height: #{$line-height};
-  --vgk-text-help-font-size: 14px;
-  --vgk-text-help-line-height: #{$line-height};
-  --text-color: #{$text-light};
-
-  max-width: 440px;
-  font-size: 14px;
-  line-height: $line-height;
-  color: $text-light;
-}

@@ -14,16 +14,6 @@
   background: var(--status-badge-fill);
   color: var(--status-badge-fg);
   white-space: nowrap;
-
-  // Vanguard's Text sets its weight and colour inline
-  :global(.rc-text) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 12px !important;
-    line-height: 16px !important;
-    font-weight: 600 !important;
-    color: inherit !important;
-  }
 }
 
 .ok {

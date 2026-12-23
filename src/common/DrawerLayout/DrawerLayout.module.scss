@@ -46,29 +46,11 @@
 
 .title {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-  color: var(--heading-color, var(--fn-fg, #263349));
 
   body:not([data-design-language='default']) & {
     // a long word wraps instead of widening the page on phones
     overflow-wrap: anywhere;
   }
-
-  // Vanguard's Text writes an inline `font-weight: normal`
-  :global(.rc-text) {
-    font-size: inherit !important;
-    line-height: inherit !important;
-    font-weight: inherit !important;
-    color: inherit !important;
-  }
-}
-
-.description :global(.rc-text) {
-  font-size: 14px !important;
-  line-height: 21px !important;
-  color: var(--fn-fg-light, #506586) !important;
 }
 
 .close {

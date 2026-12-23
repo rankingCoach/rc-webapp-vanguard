@@ -4,6 +4,7 @@ import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ColorPicker } from '@vanguard/ColorPicker/ColorPicker';
 import { IconNames, IconSize } from '@vanguard/Icon';
@@ -79,7 +80,7 @@ export const ReputationWidget = ({
             {ratings && (
               <div data-testid="reputation-widget-five-stars-only">
                 <div className={styles.reviewsRatingLabel}>
-                  <Text type={TextTypes.text} fontWeight={FontWeights.bold} className={styles.fieldLabel} translate={false}>
+                  <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} translate={false}>
                     {escapeHtmlText(ratings.title)}
                   </Text>
                   <InfoIcon message={ratings.hint} size={IconSize.small} />
@@ -110,10 +111,10 @@ export const ReputationWidget = ({
               {!simplifiedView && (
                 <div className={isCards ? styles.cardsSlider : undefined} data-testid="reputation-widget-transparency">
                   <div className={styles.sliderLabelRow}>
-                    <Text fontWeight={FontWeights.bold} className={styles.fieldLabel} translate={false}>
+                    <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} translate={false}>
                       {escapeHtmlText(opacity.label)}
                     </Text>
-                    <Text translate={false} className={styles.sliderValue}>{opacity.formatted}</Text>
+                    <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} translate={false}>{opacity.formatted}</Text>
                   </div>
                   <Slider
                     value={opacity.value ?? 0}

@@ -11,7 +11,3 @@
   background: $accent-soft;
   color: $text-default;
 }
-
-.text {
-  @include accent-text(13px, 18px, 400);
-}

@@ -1,3 +1,4 @@
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { BusinessDirectoriesCard } from '@common/BusinessDirectoriesCard/BusinessDirectoriesCard';
 import type {
   DirectoriesListCardProps,
@@ -10,7 +11,7 @@ import {
 } from '@common/BusinessDirectoriesListPlaceholder/BusinessDirectoriesListPlaceholder';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { FontWeights, Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import {
   BusinessDirectoriesFilters,
   type BusinessDirectoriesFilter,
@@ -90,10 +91,12 @@ export function BusinessDirectoriesList({
             const shownDirectories = directories.filter(({ display }) => display !== false);
             return (
               <div key={title} className={cards ? styles.group : undefined}>
-                <div className={cards ? undefined : styles.directoryGroupTitle}>
+                <div className={cards ? styles.groupTitle : styles.directoryGroupTitle}>
                   <Text
+                    type={cards ? TextTypes.textCaption : TextTypes.text}
                     fontWeight={cards ? FontWeights.bold : FontWeights.medium}
-                    className={cards ? styles.groupTitle : undefined}
+                    color={cards ? TEXT_INK_LIGHT : undefined}
+                    uppercase={cards}
                   >
                     {title.toLowerCase()}
                   </Text>

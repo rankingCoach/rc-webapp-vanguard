@@ -233,24 +233,13 @@ h3 {
       > :global([data-slot='header']) {
         gap: var(--vgk-drawer-header-gap, 6px);
 
-        > :global([data-slot='text']):first-child {
-          font-family: var(--heading-typeface, var(--text-typeface, var(--vgk-role-font-sans, system-ui)));
-          font-size: var(--vgk-drawer-title-size, 16px);
-          line-height: var(--vgk-drawer-title-line-height, 24px);
-          // Header sets its Text weight inline.
-          font-weight: var(--vgk-drawer-title-weight, 600) !important;
-          color: var(--heading-color, var(--fn-fg, var(--vgk-role-fg)));
-
-          &[data-type='text-intro'] {
-            font-family: var(--text-typeface, var(--vgk-role-font-sans, system-ui));
-            color: var(--text-color, var(--fn-fg, var(--vgk-role-fg)));
-          }
+        // Text has no typeface prop.
+        > :global([data-slot='text']) {
+          font-family: var(--text-typeface, var(--vgk-role-font-sans, system-ui));
         }
 
-        > :global([data-slot='text']):nth-child(2) {
-          font-family: var(--text-typeface, var(--vgk-role-font-sans, system-ui));
-          line-height: var(--vgk-drawer-description-line-height, 20px);
-          color: var(--text-color, var(--fn-fg-light, var(--vgk-role-fg-muted)));
+        > :global([data-slot='text'][role='heading']) {
+          font-family: var(--heading-typeface, var(--text-typeface, var(--vgk-role-font-sans, system-ui)));
         }
       }
     }

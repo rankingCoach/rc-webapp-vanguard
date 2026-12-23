@@ -16,13 +16,6 @@
   color: $agent-surface-ink;
 }
 
-.label {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  white-space: nowrap;
-  color: inherit !important;
-}
-
 .value {
   display: flex;
   align-items: center;
@@ -30,11 +23,7 @@
 }
 
 .number {
-  font-size: 22px !important;
-  line-height: 28px !important;
-  font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
-  color: inherit !important;
 
   // A count never breaks: the tile takes the width it needs.
   body:not([data-design-language='default']) & {

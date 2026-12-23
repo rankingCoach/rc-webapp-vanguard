@@ -9,6 +9,20 @@ All notable changes to this project will be documented in this file. See [standa
 
 * **Design-language tokens:** the `--dl-*` custom properties and `dl.*` knob ids are removed, no aliases. Roles are `--vgk-role-*` (ids `role.*`), grounds `--vgk-ground-*` (`ground.*`), component helpers are renamed, 5 aliases read the theme directly and 12 unused ones are deleted. Table: `codemods/dl-token-migration.md`; `vanguard-codemod mui-class-selectors <dir>` lists every old read with its successor.
 * **Default look switch:** set `body[data-design-language="default"]` for hosts that opt in through the DOM. A leftover raw `shadcn` value silently selects Design Language with no error. A raw `default` value that previously selected Design Language now selects the new default look. Use an empty attribute for Design Language and omit it for Classic. The typed preset `'default'` stays the same.
+* **Text settings:** Vanguard no longer restyles its own `Text` from a stylesheet; size, line height, weight and alignment come
+  from the props of `Text`. These knobs and their `--vgk-*` properties are removed, no aliases, and setting them has no effect:
+  `actionBar.titleWeight/titleSize/titleLineHeight/descriptionSize/descriptionLineHeight`,
+  `alert.textWeight/fontSize/lineHeight`, `avatar.initialsSize/initialsWeight`, `button.labelSize/labelLineHeight`,
+  `cardSurfaces.titleSize/titleLineHeight/titleWeight`, `drawer.titleSize/titleLineHeight/titleWeight/descriptionLineHeight`,
+  `errorModal.messageWeight/messageSize/messageLineHeight/messageAlign/codeSize/codeLineHeight`,
+  `infoBox.titleWeight/titleFontSize/titleLineHeight/descriptionFontSize/descriptionLineHeight`,
+  `loadingModal.titleWeight/titleSize/titleLineHeight/messageSize/messageLineHeight`,
+  `modal.headerTitleWeight/headerTitleSize/headerTitleLineHeight`, `radioButton.optionLabelWeight`,
+  `standardModal.messageSize/messageLineHeight/messageAlign`, `statusBadge.labelWeight/labelSize/labelLineHeight`,
+  `table.headerWeight`, `tabs.selectedWeight`, `tagList.labelWeight/labelSize/labelLineHeight`,
+  `textarea.counterFontSize/counterLineHeight` and
+  `textEditDrawer.titleFontSize/titleLineHeight/descriptionFontSize/descriptionLineHeight`. The ink knobs stay. A `Text` you
+  pass in yourself (a modal message, a notice's description, a menu label) keeps its own props.
 * **Modal family:** the classic look (no `data-design-language` attribute) now has the design-language dialog: 24px
   corners, left-aligned title with a tinted icon disc, no coloured top line, 32px close button, right-aligned actions,
   16px phone insets and a full-width action stack. Confirm, accept and success dialogs are centred cards on phones, and
@@ -19,7 +33,7 @@ All notable changes to this project will be documented in this file. See [standa
   32px close button at the top right instead of a row of its own at the top left, so content starts 40px higher. A title
   leaves room for the button. Below 768px the drawer takes the whole screen without rounded corners. Inside
   `DrawerLayout` the drawer drops its own header row and 40px 48px inset, and the footer sits at the bottom.
-* **TextEditDrawer:** the classic look now has the design-language layout: a 20px title, a small "Restore to default"
+* **TextEditDrawer:** the classic look now has the design-language layout: an 18 to 20px title, a small "Restore to default"
   button, and a footer at the bottom with Cancel left of Save (40px buttons, 48px on phones). The input is unchanged.
 * **Input, Select, Textarea, Autocomplete, DatePicker, ColorPicker:** `data-design-language=""` no longer restyles the field. It is the
   classic one: a visible outline, 4px corners, no shadow or focus ring, and a label with its own background. The counter
@@ -59,7 +73,7 @@ All notable changes to this project will be documented in this file. See [standa
   focused switch changes only its border and the halo around its thumb; a focused radio has the classic 2px outline. The
   `switch.*` and `radioButton.*` knobs now act in the default look only, except `switch.smallHeight` and
   `switch.smallWidth`, which still size the small switch in every look. Classic and the default look are unchanged.
-* **StatusBadge:** the classic look now has the design-language badge: a flat 22px pill in the tone's tint, 12px / 600 text in
+* **StatusBadge:** the classic look now has the design-language badge: a flat 22px pill in the tone's tint, bold 12px text in
   the tone's dark step, and a 6px dot instead of the round icon, also where you pass an `icon`. Badges without an icon get no
   dot. AI, Ado, scheduled and other statuses without a tone keep their colours and icon and take only the shape.
   `size="compact"` stays 18px tall, with 12px text. The big and glass variants and the default look are unchanged.
@@ -80,7 +94,7 @@ All notable changes to this project will be documented in this file. See [standa
 * **ActionBar:** the classic look now has the design-language bar: it floats 24px above the bottom edge (16px on phones),
   at most 880px wide with 24px corners and a pop shadow, centred on `.react-container`, or on the column in
   `--dl-content-left` / `--dl-content-width` when the layout publishes one. The message has a 20px icon without a disc,
-  a 14px / 600 title, a 13px description and a 40px button; on phones a description under a title is for screen readers
+  a bold 14px title, a 14px description and a 40px button; on phones a description under a title is for screen readers
   only and the button is full width. The bar fills with `--fn-bg-surface` instead of `--fn-bg`, and the page's bottom margin also clears
   the gap under the bar. Under `data-design-language=""` it no longer covers a menu beside the page. The default look is
   unchanged.
@@ -137,11 +151,11 @@ All notable changes to this project will be documented in this file. See [standa
   `useChartPeakApexAnnotations`. A host that draws its own mark beside one of them in classic should remove it, or both show.
   `FormAiAssistant`, the best result of `PerformanceCard` and `AgentIncentiveBanner` with `ctaWithSparkleDisc` follow it.
   `everyLook` of `AccentPill` is deprecated and has no effect.
-* **EntityListPage:** the classic look now has the grey empty block: a 64px disc, an 18px title and a 14px text. The error state
+* **EntityListPage:** the classic look now has the grey empty block: a 64px disc, an 18 to 20px title and a 14px text. The error state
   is the same block with a red disc and a 40px "Try again" instead of the picture. The page background follows `PageSection`.
 * **StatusInfo:** `statusRow` now works in the classic look too: a small state label, the texts left-aligned and the actions at
   the right, meant for a white card of the caller. It used to show the big badge there. Without `statusRow` nothing changes.
-* **InsightsSummary, AccountInsightItem:** the classic look now has the small figures (label 13px, value 24px; for
+* **InsightsSummary, AccountInsightItem:** the classic look now has the small figures (label 12px, value 24 to 28px; for
   `AccountInsightItem` with `isSummaryFigure`). `InsightsSummary` has no padding of its own any more, so place it in a padded
   card, and it shows the block with "Try again" when you pass `error`. An amount wider than its column wraps, except in the
   default look.
@@ -154,7 +168,7 @@ All notable changes to this project will be documented in this file. See [standa
 * **ShortenUrlModal:** 480px wide with left-aligned text in the classic look. `ctaPosition` has no effect any more and is
   deprecated.
 * **BusinessLogoPicker:** the title is in sentence case in the classic look, with 24px below the last row.
-* **ReputationTopicCard:** the classic look is left-aligned: an icon tile beside an 18px name, the gauge beside the summary, the
+* **ReputationTopicCard:** the classic look is left-aligned: an icon tile beside an 18 to 20px name, the gauge beside the summary, the
   examples in three columns. The card has no padding of its own and no blurred background picture any more.
 * **ReputationAtGlanceReport:** in the cards layout, the title of the analysis is a dark, left-aligned heading 4 in the classic
   look. The panel layout is unchanged.
@@ -164,15 +178,15 @@ All notable changes to this project will be documented in this file. See [standa
 * **ReputationReviewSourcesList:** in the cards layout the classic look has cards as tall as their content, 16px apart.
 * **AccountOverviewInsights:** in the cards layout, the performance report has no card of its own in the classic look, because
   its chart card brings one. A page that passes a chart without a card must wrap it in a `SurfaceCard`.
-* **InsightsReportCard:** the classic look is one white card with an 18px title inside it. A report with `card={false}` has a
-  20px title. Vanguard's tables in the card take the quiet data-table look.
+* **InsightsReportCard:** the classic look is one white card with an 18 to 20px title inside it. A report with `card={false}` has
+  the same title. Vanguard's tables in the card take the quiet data-table look.
 * **EngagementPostsList:** under the empty attribute the refresh is classic's centred link above the list again;
   `headerRefreshAction` is passed only in the default look.
 * **CustomerListTable:** the classic look has small grey column titles, 1px lines, a rounded selected row and no frame of its own.
   On phones, name and date move under the e-mail, and a long e-mail ends in an ellipsis. `status.designLanguage`
   sets the badge in every look. `status.classic`,
   `status.hideClassicIcon` and `showEndOfListMessage` no longer have an effect and are deprecated.
-* **BudgetUsageSlider:** the classic look shows the amount dark and 32px, and the marks below the track.
+* **BudgetUsageSlider:** the classic look shows the amount dark and 26 to 32px, and the marks below the track.
 * **PerformanceCard:** with `designLanguageLook`, the tile of a broken link has the same grey tint in classic.
 * **PhoneNumbers:** classic shows a small label with each number, as the design language did. In classic and with the
   empty attribute a long label wraps before the number does.
@@ -211,7 +225,7 @@ All notable changes to this project will be documented in this file. See [standa
   cards and the scale stay red, yellow and green, now with the empty attribute too. `businessLogo` has no effect and is deprecated. In classic
   and with the empty attribute the own card is a dark blue tint in dark mode, and on phones a long name ends in "…".
 * **ConnectionChip, CapabilityChip:** classic shows fully round chips, 22px high, in the darker accent colour. In classic
-  and with the empty attribute their text is semi-bold, and the accent chip is readable in dark mode. `isStrong` has no
+  and with the empty attribute their text is bold, and the accent chip is readable in dark mode. `isStrong` has no
   effect and is deprecated.
 * **CompetitorBusinessPicture:** classic shows the category on a light see-through pill with dark text.
 * **EngagementBoxCard:** classic shows the icon in a light blue rounded tile, and a click anywhere on the card opens its
@@ -226,7 +240,7 @@ All notable changes to this project will be documented in this file. See [standa
   side by side go to a second line. The default look is unchanged.
 * **ListingServiceConnectionDetails, ListingServiceTitle:** with `insideSurfaceCard` the classic look now has the compact
   platform card: the logo stays beside the name, "Connect" is 40px and "Disconnect" 32px tall (48px on phones), and page
-  links are 13px and semi-bold. Outside the default look the links and the published account name are readable in dark mode,
+  links are 14px and bold. Outside the default look the links and the published account name are readable in dark mode,
   a long account name wraps instead of being cut off, and a long link takes at most half of the row. The default look and
   the layout without `insideSurfaceCard` are otherwise unchanged.
 * **PublishingBoardPublishingModal:** the classic look now shows the standard `LoadingModal`: at most 650px wide, no header,

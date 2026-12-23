@@ -24,20 +24,13 @@
   padding: 10px 14px;
   border-radius: $border-radius-x1_5;
   background: $bg-card-tile;
-  --text-color: #{$text-default};
+  color: $text-default;
   position: relative;
   pointer-events: auto;
   cursor: pointer;
   transition: all 250ms;
   // Above every marker's line, whichever marker comes later in the DOM.
   z-index: 2;
-
-  // Text's own size rules weigh up to four classes.
-  .annotation &.card.card > :global(.rc-text),
-  .annotation &.card.card .score > :global(.rc-text) {
-    font-size: 13px;
-    line-height: 18px;
-  }
 
   .name {
     overflow: hidden;
@@ -49,11 +42,6 @@
 .score {
   display: flex;
   gap: 8px;
-
-  // Without a host theme the default look's bold is 600.
-  @include default-look {
-    --heading-weight-bold: 700;
-  }
 }
 
 // Red for the lowest of the three scores, yellow for the middle one, green for the best. The default look keeps them all
@@ -93,11 +81,11 @@
   .card {
     // The dark tint is see-through: the card colour below it keeps other markers' lines from showing.
     background: linear-gradient(#{$bg-selected}, #{$bg-selected}) $bg-card;
-    --text-color: #{$text-accent};
+    color: $text-accent;
 
     @include default-look {
       background: var(--p100, var(--vgk-role-selection-surface));
-      --text-color: var(--p700, var(--vgk-role-selection-ink));
+      color: var(--p700, var(--vgk-role-selection-ink));
     }
   }
 

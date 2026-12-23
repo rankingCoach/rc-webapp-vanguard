@@ -947,8 +947,6 @@ body[data-design-language='default'] [data-slot='textarea'] .vanguard-input:not(
           inset-block-end: calc(100% + var(--vgk-textarea-counter-block-inset, 0px));
           margin: 0;
           pointer-events: none;
-          font-size: var(--vgk-textarea-counter-font-size, 12px);
-          line-height: var(--vgk-textarea-counter-line-height, 14px);
           color: var(--fn-fg-light, var(--vgk-role-fg-muted));
         }
 

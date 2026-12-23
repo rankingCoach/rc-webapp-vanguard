@@ -6,7 +6,7 @@ import { ValueOfAvatarIconMap } from '@vanguard/Avatar/Avatar.enum';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Render } from '@vanguard/Render/Render';
-import { FontWeights, Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextProps } from '@vanguard/Text/Text';
 import React from 'react';
 
 import type { TabConfig } from '../Tabs';
@@ -121,13 +121,14 @@ export const Tab = (props: TabProps & InternalTabProps) => {
     ? 'var(--fn-fg-cta, var(--vanguard-tabs-accent-ink))'
     : 'var(--fn-fg, var(--vanguard-tabs-muted-ink))';
   const labelColor = isFloating ? floatingLabelColor : defaultLabelColor;
-  const selectedLabelStyle = isFloating && selected && defaultLook ? {
-    style: {
-      display: 'block',
-      color: 'var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink, #263349))',
-      fontWeight: 'var(--vanguard-tabs-selected-weight, 400)',
-    },
-  } : {};
+  const selectedLabelProps: Partial<TextProps> =
+    isFloating && selected && defaultLook
+      ? {
+          display: 'block',
+          color: 'var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink, #263349))',
+          fontWeight: FontWeights.medium,
+        }
+      : {};
 
   const renderLabel = () => {
     if (!tabIcons) {
@@ -139,7 +140,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
           color={labelColor}
           fontWeight={selected && !isFloating ? FontWeights.bold : FontWeights.regular}
           translate={translateLabel}
-          {...selectedLabelStyle}
+          {...selectedLabelProps}
         >
           {label}
         </Text>
@@ -162,7 +163,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
                 data-tab-label=""
                 color={labelColor}
                 translate={translateLabel}
-                {...selectedLabelStyle}
+                {...selectedLabelProps}
               >
                 {label}
               </Text>
@@ -189,7 +190,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
         <div data-testid={testId} className={styles.iconLabel}>
           <Avatar noHover={true} size={iconSize === 'small' ? 'xs' : 'small'} icon={tabIcons[0]} />
           {typeof label === 'string' ? (
-            <Text data-tab-label="" color={labelColor} translate={translateLabel} {...selectedLabelStyle}>
+            <Text data-tab-label="" color={labelColor} translate={translateLabel} {...selectedLabelProps}>
               {label}
             </Text>
           ) : (

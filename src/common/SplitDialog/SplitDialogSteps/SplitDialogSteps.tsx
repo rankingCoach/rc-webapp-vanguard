@@ -1,6 +1,7 @@
 import styles from './SplitDialogSteps.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { TEXT_INK } from '@helpers/text-ink';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { Check } from 'lucide-react';
 
 export interface SplitDialogStep {
@@ -19,7 +20,7 @@ export interface SplitDialogStepsProps {
 
 /**
  * The steps of the split dialog's head row (sweep P31): 24 px discs (done: tinted with the check, current: the accent
- * with its number, open: tinted with the number), the label 13 px (600 on the current step) and 24 px lines between.
+ * with its number, open: tinted with the number), the label a caption (bold on the current step) and 24 px lines between.
  * Below 768 px one line: "Step 2 of 5 · Action". An ordered list; the current item carries `aria-current="step"`.
  */
 export const SplitDialogSteps = (props: SplitDialogStepsProps) => {
@@ -43,18 +44,43 @@ export const SplitDialogSteps = (props: SplitDialogStepsProps) => {
               <span className={styles.disc} aria-hidden={true}>
                 {state === 'done' ? <Check size={14} strokeWidth={2.5} /> : index + 1}
               </span>
-              <span className={styles.label}>
-                <Text>{step.label}</Text>
-              </span>
+              <Text
+                type={TextTypes.textCaption}
+                fontWeight={state === 'current' ? FontWeights.bold : FontWeights.medium}
+                color="inherit"
+                textWrap="no-wrap"
+              >
+                {step.label}
+              </Text>
             </li>
           );
         })}
       </ol>
       {current && (
         <p className={styles.phoneLine} data-testid={`${testIdPrefix}-step-line`}>
-          <Text replacements={{ current: activeIndex + 1, total: steps.length }}>{'Step %current% of %total%'}</Text>
-          <span aria-hidden={true}>{' · '}</span>
-          <Text>{current.label}</Text>
+          <Text
+            type={TextTypes.textCaption}
+            fontWeight={FontWeights.bold}
+            color={TEXT_INK}
+            display="inline"
+            replacements={{ current: activeIndex + 1, total: steps.length }}
+          >
+            {'Step %current% of %total%'}
+          </Text>
+          <Text
+            type={TextTypes.textCaption}
+            fontWeight={FontWeights.bold}
+            color={TEXT_INK}
+            display="inline"
+            translate={false}
+            textWrap="pre-wrap"
+            aria-hidden={true}
+          >
+            {' · '}
+          </Text>
+          <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK} display="inline">
+            {current.label}
+          </Text>
         </p>
       )}
     </div>

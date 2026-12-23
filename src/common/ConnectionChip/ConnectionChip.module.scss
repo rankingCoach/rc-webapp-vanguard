@@ -12,13 +12,7 @@
   height: 22px;
   padding: 0 9px;
   border-radius: $border-radius-full;
-  font-weight: 600;
   white-space: nowrap;
-
-  // Text sets its weight inline. The default look keeps the regular one.
-  body:not([data-design-language='default']) & > :global(.rc-text) {
-    font-weight: 600 !important;
-  }
 }
 
 .success {

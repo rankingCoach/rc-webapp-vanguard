@@ -40,7 +40,8 @@ export const Budget: Story = {
     slider.focus();
     await userEvent.keyboard('{ArrowRight}');
     const amount = canvas.getByText('EUR 11');
-    await expect(amount).toHaveStyle({ fontSize: '32px', lineHeight: '38px', marginBottom: '16px' });
+    await expect(amount).toHaveAttribute('data-type', 'heading-3');
+    await expect(amount).toHaveStyle({ marginBottom: '16px' });
     slider.blur();
     await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
     await expectClassicPaint(canvasElement, 'budget');

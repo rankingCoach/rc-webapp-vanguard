@@ -1,3 +1,4 @@
+import { TEXT_INK } from '@helpers/text-ink';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Popover } from '@vanguard/Popover/Popover';
 import { Slider } from '@vanguard/Slider/Slider';
@@ -47,8 +48,9 @@ export const BudgetUsageSlider = ({
   return (
     <ComponentContainer>
       <Text
-        type={TextTypes.heading2}
+        type={TextTypes.heading3}
         fontWeight={FontWeights.bold}
+        color={TEXT_INK}
         className={styles.amount}
         testId="ga-budget-amount"
         textAlign="center"

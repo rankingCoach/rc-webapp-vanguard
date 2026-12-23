@@ -1,6 +1,6 @@
 import styles from './RecommendationBadge.module.scss';
 import { AccentPill } from '@common/DesignLanguageAccent';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { CircleAlert } from 'lucide-react';
 import React from 'react';
 
@@ -26,7 +26,7 @@ export const RecommendationBadge = (props: RecommendationBadgeProps) => {
   return (
     <span data-testid={testId} className={styles.tag}>
       <CircleAlert size={12} strokeWidth={2} aria-hidden={true} />
-      <Text className={styles.tagText} textWrap={'no-wrap'}>
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" textWrap={'no-wrap'}>
         {title}
       </Text>
     </span>

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, readRenderedPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { InfoBox } from '../InfoBox/InfoBox';
 import { Alert } from './Alert';
@@ -16,12 +16,12 @@ export const AlertText: Story = {
       <Alert type="danger">Unable to update settings</Alert>
     </>
   ),
-  play: ({ canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const info = canvas.getByText('Settings updated');
     const danger = canvas.getByText('Unable to update settings');
     expect(getComputedStyle(danger).getPropertyValue('--e900').trim()).toBe('');
-    const styles = readPresetStyles(() => {
+    const styles = await readRenderedPresetStyles(() => {
       const title = getComputedStyle(info);
       return {
         type: [title.fontSize, title.fontWeight, title.lineHeight],

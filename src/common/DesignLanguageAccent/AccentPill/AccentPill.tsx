@@ -1,6 +1,6 @@
 import styles from './AccentPill.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { ACCENT_PILL_LABELS, AccentPillKind } from './accent-pill-labels';
 
 export interface AccentPillProps {
@@ -22,7 +22,9 @@ export const AccentPill = (props: AccentPillProps) => {
 
   return (
     <span className={classNames(styles.pill, className)} data-slot="accent-pill" data-testid={testId}>
-      <Text className={styles.label}>{ACCENT_PILL_LABELS[kind]}</Text>
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" textWrap="no-wrap" uppercase>
+        {ACCENT_PILL_LABELS[kind]}
+      </Text>
     </span>
   );
 };

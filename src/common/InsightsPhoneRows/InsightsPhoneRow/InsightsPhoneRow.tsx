@@ -1,5 +1,6 @@
 import styles from './InsightsPhoneRow.module.scss';
-import { Text } from '@vanguard/Text/Text';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
 export interface InsightsPhoneFigure {
   /** Stable key of the figure, used in its test id. */
@@ -28,17 +29,31 @@ export const InsightsPhoneRow = (props: InsightsPhoneRowProps) => {
 
   return (
     <div className={styles.row} data-testid={testId}>
-      <Text translate={false} className={styles.name}>
+      <Text
+        type={TextTypes.textHelp}
+        fontWeight={FontWeights.bold}
+        color={TEXT_INK}
+        translate={false}
+        className={styles.name}
+      >
         {row.name}
       </Text>
       <dl className={styles.figures}>
         {row.figures.map((figure) => (
           <div key={figure.key} className={styles.figure} data-testid={`${testId}-${figure.key}`}>
             <dt>
-              <Text className={styles.label}>{figure.label}</Text>
+              <Text type={TextTypes.textCaption} fontWeight={FontWeights.regular} color={TEXT_INK_LIGHT}>
+                {figure.label}
+              </Text>
             </dt>
             <dd>
-              <Text translate={false} className={styles.value}>
+              <Text
+                type={TextTypes.textHelp}
+                fontWeight={FontWeights.bold}
+                color={TEXT_INK}
+                translate={false}
+                className={styles.value}
+              >
                 {figure.value === undefined || figure.value === null || figure.value === ''
                   ? '–'
                   : String(figure.value)}

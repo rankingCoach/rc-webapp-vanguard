@@ -42,7 +42,12 @@ export const AcceptModal = (props: Props) => {
         <ModalBody>
           <div className={styles.message}>
             {typeof message === 'string' ? (
-              <Text type={TextTypes.text} replacements={replacements}>
+              <Text
+                type={TextTypes.textHelp}
+                textAlign={'left'}
+                color={'var(--vanguard-standard-modal-message-ink, var(--vgk-role-fg))'}
+                replacements={replacements}
+              >
                 {message}
               </Text>
             ) : (

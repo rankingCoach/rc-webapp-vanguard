@@ -85,18 +85,6 @@ $row-line: 1px solid var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf
 .customers-header {
   height: $x5;
 
-  // Vanguard's Text sets its size, weight and colour inline
-  :global([data-slot='text']) {
-    font-size: 12px !important;
-    line-height: 16px !important;
-    font-weight: 600 !important;
-    color: $text-light !important;
-  }
-
-  .status-header :global([data-slot='text']) {
-    text-align: right !important;
-  }
-
   @include media('<mobile') {
     .name-header,
     .date-header {

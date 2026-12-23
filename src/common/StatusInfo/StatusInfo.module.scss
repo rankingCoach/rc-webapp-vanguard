@@ -114,40 +114,18 @@
   min-width: 0;
 }
 
-// Vanguard's Text sets its weight inline
-.rowTitle {
-  font-size: 16px !important;
-  line-height: 22px !important;
-  font-weight: 700 !important;
-  color: $text-default !important;
-}
-
-.rowSentence {
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 400 !important;
-  color: $text-light !important;
-}
-
 .disapprovalLink {
   @include default-look {
     --disapproval-link-ink: var(--vgk-role-accent);
   }
 }
 
-// The requested status: 13 / 600 in the warning text colour with the alert icon.
+// The requested status in the warning text colour with the alert icon.
 .rowRequested {
   display: flex;
   align-items: center;
   gap: 6px;
   color: $text-warning;
-
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    font-weight: 600 !important;
-    color: inherit !important;
-  }
 }
 
 // Two actions stack at the right, each the full width of the column; on the phone full width, 48 px.

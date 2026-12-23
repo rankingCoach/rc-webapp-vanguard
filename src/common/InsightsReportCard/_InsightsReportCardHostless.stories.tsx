@@ -1,11 +1,16 @@
 import type { StoryObj } from '@storybook/react-vite';
 import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { Text } from '@vanguard/Text/Text';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { expect, within } from 'storybook/test';
 
 import { InsightsReportCard } from './InsightsReportCard';
 
 export default { title: 'Vanguard/InsightsReportCard/Hostless' };
+
+// The card gives these props to the texts Vanguard's Table renders; a caller's own Text sets them itself.
+const column = { type: TextTypes.textCaption, fontWeight: FontWeights.bold, color: TEXT_INK_LIGHT };
+const firstCell = { type: TextTypes.textHelp, fontWeight: FontWeights.bold, color: TEXT_INK };
 
 export const ReportInk: StoryObj = {
   beforeEach: () => {
@@ -22,8 +27,8 @@ export const ReportInk: StoryObj = {
     <>
       <InsightsReportCard title="Keyword trends">
         <table>
-          <thead><tr><th className="vanguard-table-cell"><Text>Keyword</Text></th></tr></thead>
-          <tbody><tr><td><Text>Local bakery</Text></td></tr></tbody>
+          <thead><tr><th className="vanguard-table-cell"><Text {...column}>Keyword</Text></th></tr></thead>
+          <tbody><tr><td><Text {...firstCell}>Local bakery</Text></td></tr></tbody>
         </table>
       </InsightsReportCard>
       <InsightsReportCard title="Search volume" card={false}><div>Chart placeholder</div></InsightsReportCard>
@@ -55,21 +60,21 @@ export const ReportTable: StoryObj = {
       <table>
         <thead>
           <tr>
-            <th className="vanguard-table-cell"><div><Text>Keyword</Text></div></th>
-            <th className="vanguard-table-cell"><div><Text>Clicks</Text></div></th>
+            <th className="vanguard-table-cell"><div><Text {...column}>Keyword</Text></div></th>
+            <th className="vanguard-table-cell"><div><Text {...column}>Clicks</Text></div></th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><Text>Local bakery</Text></td><td><div><Text>1,284</Text></div></td></tr>
-          <tr><td><Text>Cake to order</Text></td><td><div><Text>96</Text></div></td></tr>
+          <tr><td><Text {...firstCell}>Local bakery</Text></td><td><div><Text>1,284</Text></div></td></tr>
+          <tr><td><Text {...firstCell}>Cake to order</Text></td><td><div><Text>96</Text></div></td></tr>
         </tbody>
       </table>
     </InsightsReportCard>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Keyword')).toHaveStyle({ fontSize: '12px', fontWeight: '600' });
-    await expect(canvas.getByText('Local bakery')).toHaveStyle({ fontSize: '14px', fontWeight: '600' });
+    await expect(canvas.getByText('Keyword')).toHaveStyle({ fontSize: '12px', fontWeight: '700' });
+    await expect(canvas.getByText('Local bakery')).toHaveStyle({ fontSize: '14px', fontWeight: '700' });
     await expectClassicPaint(canvasElement, 'report table');
   },
 };

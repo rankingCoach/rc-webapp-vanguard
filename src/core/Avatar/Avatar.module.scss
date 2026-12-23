@@ -81,11 +81,6 @@ body[data-design-language]:where([data-design-language='default']) {
     border-width: var(--vgk-avatar-initials-border-width, 1px);
     padding: var(--vgk-avatar-initials-padding, 8px 7.5px);
     container-name: avatar-initials;
-
-    > [data-slot='text'] {
-      // Text's proportional size is inline in every look.
-      font-size: var(--vgk-avatar-initials-size, var(--vanguard-avatar-proportional-size, 14px)) !important;
-    }
   }
 
   .no-hover {
@@ -101,7 +96,6 @@ body[data-design-language]:where([data-design-language='default']) {
 @container avatar-initials not style(--avatar-supplied-backing) {
   body[data-design-language]:where([data-design-language='default']) .rc-avatar-name.compactInitials > [data-slot='text'] {
     --n000: var(--avatar-host-initials-ink, var(--vgk-avatar-initials-ink, var(--vgk-role-fg)));
-    --vanguard-text-weight-bold: var(--vgk-avatar-initials-weight, 600);
   }
 }
 

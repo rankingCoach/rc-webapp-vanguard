@@ -110,17 +110,11 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
       align-items: center;
       column-gap: var(--vgk-info-box-body-column-gap, normal);
       row-gap: var(--vgk-info-box-body-row-gap, normal);
+      --vanguard-info-box-title-ink: var(--fn-fg, var(--vgk-info-box-title-ink, #263349));
 
       > :has(> .title) {
         flex: 0 0 100%;
         margin-bottom: var(--vgk-info-box-title-spacing, 0);
-      }
-
-      .title {
-        --vanguard-info-box-title-weight: var(--vgk-info-box-title-weight, 500);
-        font-size: var(--vgk-info-box-title-font-size, #{$x2});
-        line-height: var(--vgk-info-box-title-line-height, calc(#{$x4} - #{$x0_5}));
-        color: var(--fn-fg, var(--vgk-info-box-title-ink, #263349));
       }
 
       > :global(.MuiCollapse-root) {
@@ -131,12 +125,6 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
       .description {
         --vanguard-info-box-description-color: var(--fn-fg, var(--vgk-info-box-description-ink, #263349));
         margin-top: 0;
-
-        :global(.rc-text) {
-          font-size: var(--vgk-info-box-description-font-size, #{$x1_75});
-          line-height: var(--vgk-info-box-description-line-height, #{$x3});
-          color: var(--vanguard-info-box-description-color);
-        }
       }
 
       .actions {

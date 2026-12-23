@@ -1,5 +1,6 @@
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
@@ -61,6 +62,8 @@ export const InfoBox = (props: InfoBoxProps) => {
     width,
     borderRadius,
   } = props;
+
+  const defaultLook = useIsDefaultVanguardLook();
 
   useEffect(() => {
     if (title || description) {
@@ -155,9 +158,10 @@ export const InfoBox = (props: InfoBoxProps) => {
               <Text
                 testId={'info-box-title'}
                 className={styles.title}
-                style={{ display: 'block', fontWeight: 'var(--vanguard-info-box-title-weight, 500)' }}
                 type={TextTypes.text}
                 fontWeight={FontWeights.medium}
+                color={defaultLook ? 'var(--vanguard-info-box-title-ink, var(--vgk-role-fg))' : undefined}
+                display={'block'}
                 replacements={replacements}
                 links={links}
               >

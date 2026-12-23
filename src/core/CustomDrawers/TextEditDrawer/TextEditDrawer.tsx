@@ -38,11 +38,24 @@ export const TextEditDrawer = (props: TextEditDrawerProps) => {
 
   return (
     <div data-slot="text-edit-drawer" className={styles.textEditDrawerContainer}>
-      <Text className={styles.textEditDrawerTitle} fontWeight={FontWeights.bold} type={TextTypes.heading2}>
+      <Text
+        className={styles.textEditDrawerTitle}
+        fontWeight={FontWeights.bold}
+        type={TextTypes.textIntro}
+        color={'var(--vanguard-text-edit-drawer-title-ink)'}
+        role={'heading'}
+        aria-level={2}
+      >
         {title}
       </Text>
       <Render if={!!description}>
-        <Text className={styles.textEditDrawerDescription}>{description}</Text>
+        <Text
+          className={styles.textEditDrawerDescription}
+          type={TextTypes.textHelp}
+          color={'var(--vanguard-text-edit-drawer-description-ink)'}
+        >
+          {description}
+        </Text>
       </Render>
       <div className={styles.textBoxContainer}>
         <Render if={!!defaultValue} className={styles.restoreButtonContainer}>

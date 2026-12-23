@@ -55,10 +55,3 @@
     color: var(--p700, var(--vgk-role-selection-ink));
   }
 }
-
-// Vanguard's Text sets its colour and weight inline
-.label {
-  color: inherit !important;
-  font-weight: 600 !important;
-  white-space: nowrap;
-}

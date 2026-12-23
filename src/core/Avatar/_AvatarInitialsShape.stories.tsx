@@ -40,6 +40,8 @@ export const StandaloneInitials = {
       };
     };
     const styles = readPresetStyles(read);
+    // One and two initials share one size.
+    expect(getComputedStyle(within(singleInitial).getByText('Q')).fontSize).toBe('14px');
     const compact = { size: [32, 32], padding: '0px', border: '0px', typography: ['14px', '20px', '400'],
       retained: ['1px', '1px', '1px'] };
     expect(styles.defaultLookLight).toEqual(compact);
@@ -48,23 +50,15 @@ export const StandaloneInitials = {
     const previous = {
       '--vgk-avatar-initials-border-width': '1px',
       '--vgk-avatar-initials-padding': '8px 7.5px',
-      '--vgk-avatar-initials-size': 'initial',
-      '--vgk-avatar-initials-weight': '600',
     };
     for (const [name, value] of Object.entries(previous)) standalone.style.setProperty(name, value);
     try {
       const restored = readPresetStyles(read);
-      const old = { ...compact, padding: '8px 7.5px', border: '1px', typography: ['14.5638px', '20px', '600'] };
+      const old = { ...compact, padding: '8px 7.5px', border: '1px' };
       expect(restored.defaultLookLight).toEqual(old);
       expect(restored.defaultLookDark).toEqual(old);
-      const glyph = within(singleInitial).getByText('Q');
-      singleInitial.style.setProperty('--vgk-avatar-initials-size', 'initial');
-      const restoredSingle = readPresetStyles(() => getComputedStyle(glyph).fontSize);
-      expect(parseFloat(restoredSingle.defaultLookLight)).toBeCloseTo(32 / (2 * Math.log1p(1)), 4);
-      expect(restoredSingle.defaultLookDark).toBe(restoredSingle.defaultLookLight);
     } finally {
       for (const name of Object.keys(previous)) standalone.style.removeProperty(name);
-      singleInitial.style.removeProperty('--vgk-avatar-initials-size');
     }
   },
 };
@@ -129,15 +123,15 @@ export const InitialsContrastWithHostBacking = {
         expect.soft(contrast, `${scheme} ${cases[index]}`).toBeGreaterThanOrEqual(4.5);
       }
       expect.soft(neutral).toMatchObject({ background: neutralFill, fontWeight: '400' });
-      expect.soft(fillOnly).toMatchObject({ background: brandFill, color: legacyInk, fontWeight: '600' });
-      expect.soft(fullHost).toMatchObject({ background: brandFill, color: hostInk, fontWeight: '700' });
+      expect.soft(fillOnly).toMatchObject({ background: brandFill, color: legacyInk, fontWeight: '400' });
+      expect.soft(fullHost).toMatchObject({ background: brandFill, color: hostInk, fontWeight: '400' });
       expect.soft(explicitFill).toMatchObject({ background: brandFill, color: legacyInk, fontWeight: '600' });
       expect.soft(explicitUnset).toMatchObject({ background: neutralFill, color: legacyInk, fontWeight: '600' });
     }
   },
 };
 
-export const RestoreInitialsWeightWithHostTypography = {
+export const InitialsWeightWithHostTypography = {
   beforeEach: StandaloneInitials.beforeEach,
   render: () => (
     <div style={{ '--theme-weight-bold': '700', '--theme-weight-regular': '400' } as CSSProperties}>
@@ -146,13 +140,9 @@ export const RestoreInitialsWeightWithHostTypography = {
   ),
   play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement);
-    const avatar = canvas.getByTestId('avatar-name-test-id');
     const initials = canvas.getByText('RC');
     const readWeight = () => getComputedStyle(initials).fontWeight;
     const compact = readPresetStyles(readWeight);
     expect([compact.defaultLookLight, compact.defaultLookDark]).toEqual(['400', '400']);
-    avatar.style.setProperty('--vgk-avatar-initials-weight', '700');
-    const weights = readPresetStyles(readWeight);
-    expect([weights.defaultLookLight, weights.defaultLookDark]).toEqual(['700', '700']);
   },
 };

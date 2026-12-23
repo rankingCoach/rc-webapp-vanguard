@@ -74,8 +74,7 @@
 }
 
 // The title block of a platform card (SWP-05, SWP-21; ListingServiceCardRow): the logo stays beside the name at every
-// width, left aligned; name 16 / 24 bold, caption 13 / 18 in the light text colour with the account name in the text
-// colour. Vanguard's Text sets its weight and size inline: the type roles need `!important`.
+// width, left aligned; a bold name, a light caption with the account name in the text colour.
 .container.insideSurfaceCard {
   flex-direction: row;
   align-items: flex-start;
@@ -92,21 +91,9 @@
     min-width: 0;
   }
 
-  .titleHeading {
-    font-size: 16px !important;
-    line-height: 24px !important;
-    font-weight: 700 !important;
-  }
-
-  .info > :not(.title) span:global(.rc-text),
-  .info > span:global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-  }
-
   .connectInfo em {
     font-style: normal;
-    font-weight: 600;
+    font-weight: 700;
     color: $text-default;
   }
 }

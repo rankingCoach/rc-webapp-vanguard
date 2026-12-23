@@ -1,6 +1,6 @@
 import { Link } from '@vanguard/Link/Link';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
-import { type TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import { FontWeights, type TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
 export interface ListingServiceConnectedStatusProps {
@@ -12,6 +12,8 @@ export interface ListingServiceConnectedStatusProps {
   className?: string;
   badgeClassName?: string;
   linksClassName?: string;
+  /** Inside a platform card: the links bold in the accent. */
+  inCard?: boolean;
 }
 
 /** A connected platform's "Connected" status and the links to its page (and Instagram's, for Facebook). */
@@ -24,6 +26,7 @@ export const ListingServiceConnectedStatus = (props: ListingServiceConnectedStat
     className,
     badgeClassName,
     linksClassName,
+    inCard = false,
   } = props;
 
   return (
@@ -38,8 +41,10 @@ export const ListingServiceConnectedStatus = (props: ListingServiceConnectedStat
             href={listingUrl}
             newTabIcon={true}
             target={'_blank'}
-            textTight={true}
             type={TextTypes.textHelp}
+            fontWeight={inCard ? FontWeights.bold : undefined}
+            color={inCard ? 'var(--listing-service-link-ink)' : undefined}
+            textTight={!inCard}
             replacements={viewListingUrlTextReplacements}
             testId={'ListingService_ViewLink'}
           >
@@ -52,8 +57,10 @@ export const ListingServiceConnectedStatus = (props: ListingServiceConnectedStat
             href={instagramPageUrl}
             newTabIcon={true}
             target={'_blank'}
-            textTight={true}
             type={TextTypes.textHelp}
+            fontWeight={inCard ? FontWeights.bold : undefined}
+            color={inCard ? 'var(--listing-service-link-ink)' : undefined}
+            textTight={!inCard}
             replacements={{ platform: 'Instagram' }}
             testId={'ListingService_ViewInstagramLink'}
           >

@@ -12,11 +12,20 @@ export interface ArcGaugeProps {
   color1?: string;
   color2?: string;
   text?: string;
+  /** The type of the text in the arc; a caller that scales the gauge down picks a larger one. */
+  textType?: TextTypes;
   mask?: 'full' | 'simple';
 }
 
 export const ArcGauge = (props: ArcGaugeProps) => {
-  const { value, color1 = 'var(--n500)', color2 = 'var(--n300)', text, mask = 'full' } = props;
+  const {
+    value,
+    color1 = 'var(--n500)',
+    color2 = 'var(--n300)',
+    text,
+    textType = TextTypes.textIntro,
+    mask = 'full',
+  } = props;
   const { SvgIcon } = useDynamicImport(`reputation/rep-${mask}-gauge-mask.svg`);
 
   const parsedColor1 = parseCssVariable(color1);
@@ -85,12 +94,7 @@ export const ArcGauge = (props: ArcGaugeProps) => {
 
       <Render if={!!text}>
         <div data-slot={'arc-gauge-text'} className={classNames(styles.textContainer)}>
-          <Text
-            type={TextTypes.textIntro}
-            fontWeight={FontWeights.bold}
-            textAlign="center"
-            className={classNames(styles.text)}
-          >
+          <Text type={textType} fontWeight={FontWeights.bold} textAlign="center" className={classNames(styles.text)}>
             {text}
           </Text>
         </div>

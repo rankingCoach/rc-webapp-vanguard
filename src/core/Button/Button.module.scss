@@ -777,11 +777,6 @@
      min-height: var(--vanguard-button-default-look-height);
    }
 
-   .button-text {
-     font-size: var(--vgk-button-label-size, var(--text-size));
-     line-height: var(--vgk-button-label-line-height, calc(var(--label-height) + 7px));
-   }
-
    &:is(.button-primary, .button-shimmer, .button-muted).inverted {
      // Inverted controls keep a light fill in both schemes.
      --vanguard-button-light-surface-ink: var(--vgk-button-inverted-ink, currentColor);

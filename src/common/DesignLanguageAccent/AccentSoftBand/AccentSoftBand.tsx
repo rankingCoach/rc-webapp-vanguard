@@ -1,6 +1,6 @@
 import styles from './AccentSoftBand.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text, TextReplacements } from '@vanguard/Text/Text';
+import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import { SparkleDisc } from '../SparkleDisc/SparkleDisc';
 
 export interface AccentSoftBandProps {
@@ -28,7 +28,7 @@ export const AccentSoftBand = (props: AccentSoftBandProps) => {
   return (
     <div className={classNames(styles.band, className)} data-slot="accent-soft-band" data-testid={testId}>
       <SparkleDisc />
-      <Text className={styles.text} replacements={replacements} context={context}>
+      <Text type={TextTypes.textCaption} color="inherit" replacements={replacements} context={context}>
         {text}
       </Text>
     </div>

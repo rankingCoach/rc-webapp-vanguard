@@ -26,7 +26,7 @@ export const Dialog: Story = {
   play: async ({ canvasElement }) => {
     const dialog = canvasElement.ownerDocument.querySelector<HTMLElement>('.modal-content')!;
     await within(dialog).findByText('Generate a square version');
-    await expect(dialog.querySelector(`.${styles.modalTitle}`)).toHaveStyle({
+    await expect(dialog.querySelector('[data-type="text-caption"]')).toHaveStyle({
       textTransform: 'none',
       letterSpacing: 'normal',
     });

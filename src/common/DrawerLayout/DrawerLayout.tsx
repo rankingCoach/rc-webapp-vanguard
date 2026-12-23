@@ -1,9 +1,10 @@
 import styles from './DrawerLayout.module.scss';
 import { classNames } from '@helpers/classNames';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 
 export type DrawerLayoutWidth = 'small' | 'medium' | 'large';
@@ -73,12 +74,25 @@ export const DrawerLayout = (props: DrawerLayoutProps) => {
       <div className={classNames(styles.head, onClose && styles.headWithClose)}>
         {title && (
           <h2 id={titleId} className={styles.title}>
-            <Text translate={translateTitle}>{title}</Text>
+            <Text
+              type={TextTypes.textIntro}
+              fontWeight={FontWeights.bold}
+              color="var(--heading-color, var(--fn-fg, #263349))"
+              translate={translateTitle}
+            >
+              {title}
+            </Text>
           </h2>
         )}
         {description && (
-          <div className={styles.description}>
-            {typeof description === 'string' ? <Text>{description}</Text> : description}
+          <div>
+            {typeof description === 'string' ? (
+              <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT}>
+                {description}
+              </Text>
+            ) : (
+              description
+            )}
           </div>
         )}
         {onClose && (

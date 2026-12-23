@@ -8,8 +8,3 @@
   color: $accent-strong;
   white-space: nowrap;
 }
-
-.text {
-  @include accent-text(12px, $x2, 600);
-  white-space: nowrap;
-}

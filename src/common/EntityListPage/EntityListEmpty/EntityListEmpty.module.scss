@@ -11,12 +11,9 @@
   @include empty-block-disc(neutral);
 }
 
-.root .title {
-  @include empty-block-title;
-}
-
-.root .description {
-  @include empty-block-text;
+.title,
+.description {
+  max-width: 440px;
 }
 
 .actions {

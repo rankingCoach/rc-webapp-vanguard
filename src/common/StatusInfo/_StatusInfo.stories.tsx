@@ -4,7 +4,6 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusInfo } from './StatusInfo';
 import tagStyles from './GaStatusTag/GaStatusTag.module.scss';
-import styles from './StatusInfo.module.scss';
 
 const meta = {
   title: 'Components/StatusInfo',
@@ -81,8 +80,9 @@ export const HostlessStatusInk: Story = {
   args: { statusRow: true },
   beforeEach: withoutStorybookTheme,
   play: ({ canvasElement }) => {
-    const title = canvasElement.querySelector(`.${styles.rowTitle}`)!;
-    const sentence = canvasElement.querySelector(`.${styles.rowSentence}`)!;
+    const canvas = within(canvasElement);
+    const title = canvas.getByText('Campaign overview');
+    const sentence = canvas.getByText(/^Budget/);
     const paint = readPresetStyles(() => [getComputedStyle(title).color, getComputedStyle(sentence).color]);
     expect.soft(paint.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
     expect(paint.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);

@@ -1,6 +1,6 @@
 import styles from './ChartPeakMarker.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { ACCENT_PILL_LABELS, AccentPillKind } from '../AccentPill/accent-pill-labels';
 
 export interface ChartPeakMarkerProps {
@@ -32,7 +32,9 @@ export const ChartPeakMarker = (props: ChartPeakMarkerProps) => {
       data-testid={testId}
     >
       <span className={styles.pill}>
-        <Text className={styles.label}>{ACCENT_PILL_LABELS[kind]}</Text>
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" textWrap="no-wrap" uppercase>
+          {ACCENT_PILL_LABELS[kind]}
+        </Text>
       </span>
       <i className={styles.dot} aria-hidden="true" />
     </span>

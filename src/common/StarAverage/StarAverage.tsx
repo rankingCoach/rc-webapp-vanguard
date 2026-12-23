@@ -2,7 +2,7 @@ import styles from './StarAverage.module.scss';
 import { useFormatNumberInLocale } from '@custom-hooks/use-format-number-in-locale';
 import { classNames } from '@helpers/classNames';
 import { StarRating } from '@vanguard/StarRating/StarRating';
-import { FontWeights, Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
 /** The highest star average; a larger value is shown as five stars, as Vanguard's `Rating` clamps it. */
@@ -10,6 +10,14 @@ const MAX_STAR_AVERAGE = 5;
 
 /** Vanguard's `Rating` sizes its value at 90 % of the star size when no value size is given. */
 const VALUE_SIZE_PER_STAR_SIZE = 0.9;
+
+const getValueType = (size: number) => {
+  if (size <= 13) return TextTypes.textCaption;
+  if (size <= 15) return TextTypes.textHelp;
+  if (size <= 17) return TextTypes.text;
+  if (size <= 22) return TextTypes.textIntro;
+  return TextTypes.heading4;
+};
 
 export interface StarAverageProps {
   /** The average rating (0 … 5). */
@@ -20,7 +28,7 @@ export interface StarAverageProps {
   starColor: string;
   /** The colour of the empty stars; Vanguard's default when omitted. */
   starBackgroundColor?: string;
-  /** Font size of the value in px; 90 % of the star size when omitted, as Vanguard's `Rating`. */
+  /** The size of the value in px, shown in the closest text type; 90 % of the star size when omitted, as Vanguard's `Rating`. */
   valueSize?: number;
   /** The colour of the value. */
   valueColor?: string;
@@ -56,7 +64,7 @@ export const StarAverage = (props: StarAverageProps) => {
       <Text
         translate={false}
         fontWeight={FontWeights.bold}
-        fontSize={valueSize}
+        type={getValueType(valueSize)}
         color={valueColor}
         isBlurred={isBlurred}
         className={styles.value}

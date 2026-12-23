@@ -18,7 +18,6 @@
 }
 
 .number {
-  @include accent-text(11.5px, $x2_5, 700);
   font-variant-numeric: tabular-nums;
 }
 

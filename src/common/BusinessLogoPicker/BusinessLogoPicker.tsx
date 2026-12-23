@@ -1,3 +1,4 @@
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { hostWritingStyle, translationService } from '@services/translation.service';
@@ -100,7 +101,7 @@ export const BusinessLogoPicker = <Logo extends BusinessLogoPickerLogo>(props: B
   return (
     <Modal width={'720px'} fullscreen={isFullscreen} onClose={close}>
       <ModalHeader>
-        <Text type={TextTypes.textCaption} fontWeight={FontWeights.medium} className={styles.modalTitle}>
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.medium} color={TEXT_INK_LIGHT}>
           {'Choose from your logos'}
         </Text>
       </ModalHeader>

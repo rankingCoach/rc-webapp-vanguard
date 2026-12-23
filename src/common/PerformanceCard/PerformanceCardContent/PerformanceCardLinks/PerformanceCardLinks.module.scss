@@ -19,31 +19,11 @@
   overflow-wrap: anywhere;
 }
 
-.title {
-  font-size: 16px !important;
-  line-height: 22px !important;
-  font-weight: 700 !important;
-  color: var(--fn-fg, #263349) !important;
-}
-
 .field {
   display: flex;
   flex-direction: column;
   gap: $x0_5;
   min-width: 0;
-}
-
-.label {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
-  color: var(--fn-fg-light, #506586) !important;
-}
-
-.value {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  color: var(--fn-fg, #263349) !important;
 }
 
 .link {
@@ -72,10 +52,6 @@
 
 .link-text {
   min-width: 0;
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  color: inherit !important;
 }
 
 .link-icon {
@@ -96,11 +72,4 @@
   flex: none;
   margin-top: $x0_25;
   color: var(--e500, #f44034);
-}
-
-.error-text {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  color: var(--fn-fg, #263349) !important;
 }

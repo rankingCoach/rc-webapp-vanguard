@@ -77,8 +77,8 @@ const desktopPlay: Story['play'] = async ({ canvasElement }) => {
   await expect(bar).toHaveStyle({ bottom: '24px', padding: '14px 16px 14px 20px', borderRadius: '24px' });
   await expect(getComputedStyle(bar).boxShadow).toContain('0px 12px 40px 0px');
   await expect(message).toHaveStyle({ display: 'flex', flexDirection: 'row', gap: '16px' });
-  await expect(title).toHaveStyle({ fontSize: '14px', lineHeight: '21px', fontWeight: '600' });
-  await expect(description).toHaveStyle({ fontSize: '13px', lineHeight: '19px' });
+  await expect(title).toHaveStyle({ fontSize: '14px', lineHeight: '24px', fontWeight: '700' });
+  await expect(description).toHaveStyle({ fontSize: '14px', lineHeight: '24px' });
   const messageInfo = message.querySelector<HTMLElement>('[data-slot="action-bar-message-info"]')!;
   const icon = await within(messageInfo).findByRole('figure');
   await expect(icon).toHaveStyle({ width: '20px', height: '20px' });

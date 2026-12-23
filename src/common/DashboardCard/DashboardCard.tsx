@@ -1,4 +1,5 @@
 import { InfoIcon, InfoIconProps } from '@common/InfoIcon/InfoIcon';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconSize } from '@vanguard/Icon/Icon';
 import { FontWeights, Text } from '@vanguard/Text/Text';
@@ -22,6 +23,7 @@ export type DashboardCardProps = {
 };
 
 export const DashboardCard = (props: DashboardCardProps) => {
+  const defaultLook = useIsDefaultVanguardLook();
   const {
     children,
     title,
@@ -52,7 +54,7 @@ export const DashboardCard = (props: DashboardCardProps) => {
       <div data-slot={'dashboard-card-header'} className={styles.titleContainer}>
         {title && (
           <div data-slot={'dashboard-card-title'} className={styles.title}>
-            <Text color={titleColor ?? '--fn-fg'} fontWeight={FontWeights.medium}>
+            <Text color={titleColor ?? '--fn-fg'} fontWeight={defaultLook ? FontWeights.bold : FontWeights.medium}>
               {title}
             </Text>
             {TitleRight && <>{TitleRight}</>}

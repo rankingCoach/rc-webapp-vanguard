@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { ComponentProps } from 'react';
 import styles from './Header.module.scss';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import classNames from 'classnames';
@@ -23,8 +24,23 @@ export interface HeaderProps {
   translateTitle?: boolean;
 }
 
+/** The default look's drawer titles share one size. The large header's title stays a heading for assistive technology. */
+const defaultLookDrawerTitles: Partial<Record<HeaderTypes, Partial<ComponentProps<typeof Text>>>> = {
+  [HeaderTypes.drawerHeader]: {
+    type: TextTypes.textIntro,
+    color: 'var(--heading-color, var(--fn-fg, var(--vgk-role-fg)))',
+    role: 'heading',
+    'aria-level': 3,
+  },
+  [HeaderTypes.compactDrawerHeader]: {
+    color: 'var(--text-color, var(--fn-fg, var(--vgk-role-fg)))',
+  },
+};
+
 export const Header = (props: HeaderProps) => {
   const { title, description, type, replacements, testId, translateTitle = true } = props;
+  const defaultLook = useIsDefaultVanguardLook();
+  const drawerTitle = defaultLook ? defaultLookDrawerTitles[type] : undefined;
 
   const getTitleTextType = (): TextTypes => {
     switch (type) {
@@ -81,10 +97,24 @@ export const Header = (props: HeaderProps) => {
 
   return (
     <ComponentContainer data-slot="header" data-type={type} className={classNames(styles.header, getClassName())} testId={testId + "_Header"}>
-      <Text type={getTitleTextType()} fontWeight={FontWeights.bold} replacements={replacements} translate={translateTitle}>
+      <Text
+        type={getTitleTextType()}
+        fontWeight={FontWeights.bold}
+        replacements={replacements}
+        translate={translateTitle}
+        {...drawerTitle}
+      >
         {title}
       </Text>
-      {description ? <Text type={getDescriptionTextType()} replacements={replacements}>{description}</Text> : null}
+      {description ? (
+        <Text
+          type={getDescriptionTextType()}
+          color={drawerTitle && 'var(--text-color, var(--fn-fg-light, var(--vgk-role-fg-muted)))'}
+          replacements={replacements}
+        >
+          {description}
+        </Text>
+      ) : null}
     </ComponentContainer>
   );
 };

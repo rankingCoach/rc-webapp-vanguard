@@ -1,6 +1,0 @@
-@import "@styles/shared-mixins";
-
-// the description joined into one paragraph
-.text[data-slot='text'] {
-  @include empty-block-text;
-}

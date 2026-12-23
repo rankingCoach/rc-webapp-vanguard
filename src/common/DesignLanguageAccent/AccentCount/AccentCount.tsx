@@ -1,7 +1,7 @@
 import styles from './AccentCount.module.scss';
 import { classNames } from '@helpers/classNames';
 import { Render } from '@vanguard/Render/Render';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { ReactNode } from 'react';
 
 export interface AccentCountProps {
@@ -32,7 +32,13 @@ export const AccentCount = (props: AccentCountProps) => {
   return (
     <span className={classNames(styles.count, className)} data-slot="accent-count" data-testid={testId}>
       <span aria-hidden={accessibleText ? true : undefined}>
-        <Text translate={false} className={styles.number}>
+        <Text
+          type={TextTypes.textCaption}
+          fontWeight={FontWeights.bold}
+          color="inherit"
+          translate={false}
+          className={styles.number}
+        >
           {String(count)}
         </Text>
       </span>

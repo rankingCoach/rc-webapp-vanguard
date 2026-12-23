@@ -181,12 +181,6 @@ $status-badge-tones: (
       min-height: var(--vgk-status-badge-height, 22px);
     }
 
-    [data-slot="text"] {
-      --vanguard-status-badge-weight: var(--vgk-status-badge-label-weight, 600);
-      font-size: var(--vgk-status-badge-label-size, 12px);
-      line-height: var(--vgk-status-badge-label-line-height, 16px);
-    }
-
     &[data-tone] {
       border: 0;
 

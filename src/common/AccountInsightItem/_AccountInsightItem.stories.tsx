@@ -24,7 +24,7 @@ export const SummaryFigure: Story = {
   args: { isSummaryFigure: true },
   play: async ({ canvasElement }) => {
     const value = within(canvasElement).getByText('250');
-    await expect(getComputedStyle(value).fontSize).toBe('24px');
+    await expect(value).toHaveAttribute('data-type', 'heading-4');
     await expect(getComputedStyle(value).color).toBe('rgb(246, 249, 252)');
     await expectClassicPaint(canvasElement, 'summary figure, dark');
   },

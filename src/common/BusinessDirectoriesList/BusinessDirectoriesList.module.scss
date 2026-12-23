@@ -18,12 +18,9 @@
 }
 
 // The group label ("navigation_systems" and its translation): a small upper-case label in the secondary text colour, so
-// the lower-case key never shows as a lower-case heading. The doubled class outranks Vanguard's heading.
-.group-title.group-title {
-  color: $text-light;
-  font-size: 0.75rem;
+// the lower-case key never shows as a lower-case heading.
+.group-title {
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 // The phone's group card (SWP-22): rows with hairlines, 16 px side padding, 4 px top and bottom.

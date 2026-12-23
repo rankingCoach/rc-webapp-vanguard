@@ -78,7 +78,7 @@ export const StatusBadgeCompact: Story = {
       expect(newBadge.getBoundingClientRect().height, "New height").toBe(18);
       expect(getComputedStyle(newBadge).padding, "New padding").toBe("0px 9px");
       expect(getComputedStyle(newLabel).fontSize, "New font size").toBe("12px");
-      expect(getComputedStyle(newLabel).fontWeight, "New font weight").toBe("600");
+      expect(getComputedStyle(newLabel).fontWeight, "New font weight").toBe("700");
     });
 
     // Every compact badge, with an icon, with a number or neither, stays 18px tall; the icon fits inside it

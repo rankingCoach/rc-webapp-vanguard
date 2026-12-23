@@ -1,7 +1,8 @@
 import styles from './FormAiAssistantPanel.module.scss';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { SparkleDisc } from '@common/DesignLanguageAccent';
 import { translationService } from '@services/translation.service';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { LoaderCircle, X } from 'lucide-react';
 import { type KeyboardEvent } from 'react';
 import { FormAiAssistantAnswer } from '../FormAiAssistantAnswer/FormAiAssistantAnswer';
@@ -48,9 +49,9 @@ export const FormAiAssistantPanel = (props: FormAiAssistantPanelProps) => {
       <div className={styles.head}>
         <span className={styles.title}>
           <SparkleDisc testId={`${testId}-sparkle`} />
-          <span className={styles.titleText}>
-            <Text>{'AI Assistant'}</Text>
-          </span>
+          <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} color={TEXT_INK}>
+            {'AI Assistant'}
+          </Text>
         </span>
         <button
           type={'button'}
@@ -66,7 +67,9 @@ export const FormAiAssistantPanel = (props: FormAiAssistantPanelProps) => {
         <div className={styles.writing} role={'status'} data-testid={`${testId}-writing`}>
           <LoaderCircle className={styles.spinner} size={18} strokeWidth={2.25} aria-hidden={true} />
           <span className={styles.writingText}>
-            <Text>{'The AI assistant is writing…'}</Text>
+            <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT}>
+              {'The AI assistant is writing…'}
+            </Text>
           </span>
           <button
             type={'button'}
@@ -74,7 +77,13 @@ export const FormAiAssistantPanel = (props: FormAiAssistantPanelProps) => {
             data-testid={`${testId}-cancel`}
             onClick={assistant.cancelWriting}
           >
-            <Text>{'Cancel'}</Text>
+            <Text
+              type={TextTypes.textHelp}
+              fontWeight={FontWeights.bold}
+              color="var(--vgk-role-accent-strong, #00495d)"
+            >
+              {'Cancel'}
+            </Text>
           </button>
         </div>
       )}

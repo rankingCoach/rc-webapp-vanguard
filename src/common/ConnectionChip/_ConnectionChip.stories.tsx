@@ -60,7 +60,7 @@ const classicChips = (dark: boolean): Story => ({
     await expectClassicPaint(canvasElement, 'connection chips');
     const state = canvas.getByTestId('chip-connected');
     await expect(state).toHaveStyle({ borderRadius: '999px', height: '22px' });
-    await expect(weightOf(state)).toBe('600');
+    await expect(weightOf(state)).toBe('700');
     // Light text on the dark tint, dark text on the light one.
     await expect(getComputedStyle(canvas.getByTestId('chip-primary')).color).toBe(
       dark ? 'rgb(109, 179, 255)' : 'rgb(0, 54, 158)',

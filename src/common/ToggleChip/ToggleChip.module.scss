@@ -2,7 +2,7 @@
 @import "@styles/surfaces";
 @import "@styles/shared-mixins";
 
-// A tinted pill, 32 px, 13 / 600; pressed = the selected colours. `every-look` keeps it over the caller's class.
+// A tinted pill, 32 px, a bold caption; pressed = the selected colours. `every-look` keeps it over the caller's class.
 .chip {
   @include every-look {
     display: inline-flex;
@@ -16,9 +16,9 @@
     background: $bg-tint;
     color: $text-light;
     font-family: inherit;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
     text-align: left;
     cursor: pointer;
     transition: background-color 0.15s ease;
@@ -31,14 +31,6 @@
       // Forced colors removes the shadow and paints this outline.
       outline: 2px solid transparent;
       box-shadow: $control-focus-ring;
-    }
-
-    // Vanguard's Text sets its size, weight and colour inline
-    :global(span.rc-text) {
-      font-size: 13px !important;
-      line-height: 18px !important;
-      font-weight: 600 !important;
-      color: inherit !important;
     }
   }
 }

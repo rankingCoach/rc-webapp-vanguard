@@ -15,11 +15,6 @@
   line-height: var(--vgk-menu-item-label-line-height, 1.5);
   color: var(--fn-fg, var(--vgk-role-fg));
 
-  .rc-text.text {
-    font-size: inherit;
-    line-height: inherit;
-  }
-
   &:where(.MuiMenuItem-gutters) {
     padding-inline: var(--vgk-menu-item-inline-padding, 16px);
   }

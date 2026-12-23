@@ -2,8 +2,8 @@ import './Tag.scss';
 
 import styles from './Tag.module.scss';
 import { classNames } from '@helpers/classNames';
-import { parseCssVariable } from '@helpers/css-variables-parser';
 import { dataFlag } from '@helpers/data-attributes';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -14,7 +14,7 @@ import React from 'react';
 import { keyboardButton } from '../../../primitives/react/ButtonBase/keyboard-button';
 
 import { ComponentContainer } from '../../ComponentContainer/ComponentContainer';
-import { FontWeights, Text } from '../../Text/Text';
+import { FontWeights, Text, TextProps, TextTypes } from '../../Text/Text';
 
 export type TagVariant = 'chip' | 'tag' | 'chip-filled';
 
@@ -50,9 +50,15 @@ export const Tag = (props: TagProps) => {
     innerElement,
   } = props;
   const hasPillStyle = variant === 'tag' && !hasDeleteBtn && (type === 'tag-default' || type === 'tag-primary');
-  const labelStyle = hasPillStyle ? {
-    style: { display: 'block', fontWeight: 'var(--vanguard-tag-label-weight, normal)', color: parseCssVariable(textColor) },
-  } : {};
+  const defaultLook = useIsDefaultVanguardLook();
+  const pillLabelProps: Partial<TextProps> =
+    hasPillStyle && defaultLook
+      ? {
+          type: TextTypes.textCaption,
+          fontWeight: FontWeights.medium,
+          color: textColor || 'var(--vanguard-tag-label-ink, var(--vgk-role-fg-muted))',
+        }
+      : {};
 
   /**
    * Apply Popover
@@ -79,7 +85,8 @@ export const Tag = (props: TagProps) => {
             color={textColor}
             fontWeight={variant === 'chip-filled' ? FontWeights.medium : undefined}
             translate={false}
-            {...labelStyle}
+            display={hasPillStyle ? 'block' : undefined}
+            {...pillLabelProps}
           >
             {text}
           </Text>

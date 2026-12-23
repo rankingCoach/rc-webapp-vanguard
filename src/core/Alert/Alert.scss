@@ -54,6 +54,7 @@ $alert-tones: (
     box-shadow: var(--vgk-alert-shadow, none);
     backdrop-filter: var(--vgk-alert-blur, none);
     -webkit-backdrop-filter: var(--vgk-alert-blur, none);
+    --vanguard-alert-text-ink: var(--fn-fg, var(--vgk-alert-text-ink, #263349));
 
     &::before {
       content: '';
@@ -64,13 +65,6 @@ $alert-tones: (
       background-color: var(--vanguard-alert-tone);
       mask: var(--vanguard-alert-icon) center / contain no-repeat;
       -webkit-mask: var(--vanguard-alert-icon) center / contain no-repeat;
-    }
-
-    [data-slot="text"] {
-      --vanguard-alert-text-weight: var(--vgk-alert-text-weight, bold);
-      --vanguard-alert-text-color: var(--fn-fg, var(--vgk-alert-text-ink, #263349));
-      font-size: var(--vgk-alert-font-size, #{$x2});
-      line-height: var(--vgk-alert-line-height, calc(#{$x4} - #{$x0_5}));
     }
 
     @each $type, $tone in $alert-tones {
@@ -90,11 +84,8 @@ body[data-design-language]:where([data-design-language='default']) .Alert-contai
   }
 
   &.rc-alert-danger {
+    --vanguard-alert-text-ink: var(--e900, var(--vgk-role-err-fg));
     color: var(--e900, var(--vgk-role-err-fg));
-
-    [data-slot='text'] {
-      --vanguard-alert-text-color: var(--e900, var(--vgk-role-err-fg));
-    }
   }
 
   &.rc-alert-info {
