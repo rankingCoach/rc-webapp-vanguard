@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { screen } from '@testing-library/react';
 import { render } from '@test-utils/test-utils';
+import { screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CompetitionChartAnnotationList } from './CompetitionChartAnnotationList';
 
 const CONTAINER_WIDTH = 800;
@@ -49,7 +49,6 @@ const renderAnnotationList = (annotationsPosition: number[], scores: { industry:
       businessScore={scores.own}
       bestInClassScore={scores.best}
       businessName={'Michael Ivory Photography'}
-      businessLogo={''}
       annotationsPosition={annotationsPosition}
     />,
   );

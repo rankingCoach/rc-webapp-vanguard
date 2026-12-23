@@ -103,6 +103,8 @@ $text-danger: var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e));
 $card-shadow-soft: var(--vgk-role-sh-card, 0 $x0_5 $x1_5 color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent));
 // The orange tint of counts and icons that ask for attention.
 $bg-warning-tint: var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
+// The light accent fill of chips and icon tiles.
+$bg-accent-tint: rgba(var(--vgk-role-accent-rgb, var(--p500-rgb, 0, 106, 133)), 0.1);
 // The selected state of a filter, tab or row, and accent text. Host themes keep one light step and one dark accent for
 // both colour schemes, so dark takes a tint of the accent and the light link colour instead.
 $bg-selected: light-dark(

@@ -71,14 +71,14 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 52 AiVisibilityPending: accept
 - [x] 56 AiVisibilityCategoriesCard: accept
 
-## H. Charts, chips and small parts
+## H. Charts, chips and small parts (committed)
 
-- [ ] 7 CompetitionChart: accept, but the stars on the scale stay Classic
-- [ ] 40 CapabilityChip: accept
-- [ ] 41 ConnectionChip: accept
-- [ ] 46 CompetitorBusinessPicture: accept
-- [ ] 47 EngagementBoxCard: accept
-- [ ] 48 AdPreview: accept
+- [x] 7 CompetitionChart: accept, but the stars on the scale and in the cards stay Classic
+- [x] 40 CapabilityChip: accept
+- [x] 41 ConnectionChip: accept
+- [x] 46 CompetitorBusinessPicture: accept
+- [x] 47 EngagementBoxCard: accept
+- [x] 48 AdPreview: accept
 
 ## I. The rest
 

@@ -6,10 +6,9 @@ const meta = {
   title: 'Vanguard/CompetitionChart/Annotation',
   component: CompetitionChartAnnotation,
   args: {
-    svg: 'position_high',
-    color: 'var(--s400, currentColor)',
     companyName: 'Company Name SRL',
     scoreRating: 4.5,
+    rank: 'high',
     lineHeight: 170,
   },
 } satisfies Meta<typeof CompetitionChartAnnotation>;

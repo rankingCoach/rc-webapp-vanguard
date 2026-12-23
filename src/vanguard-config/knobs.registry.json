@@ -755,12 +755,6 @@
       },
       "overridesTheme": [
         {
-          "var": "--fn-bg-var",
-          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
-          "selector": "body[data-design-language] .neutral",
-          "property": "background"
-        },
-        {
           "var": "--fn-bg-surface",
           "file": "src/core/DataTable/DataTable.module.scss",
           "selector": "body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell",
@@ -1052,15 +1046,7 @@
       "designLanguage": "color-mix(in srgb, var(--vgk-role-warn-theme-color, var(--w500, var(--vgk-role-warn-soft-base))) 14%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
-      },
-      "overridesTheme": [
-        {
-          "var": "--w100",
-          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
-          "selector": "body[data-design-language] .warning",
-          "property": "background"
-        }
-      ]
+      }
     },
     {
       "id": "role.okFg",
@@ -1110,15 +1096,7 @@
       "designLanguage": "color-mix(in srgb, var(--vgk-role-ok-theme-color, var(--s500, var(--vgk-role-ok-soft-base))) 12%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
-      },
-      "overridesTheme": [
-        {
-          "var": "--s100",
-          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
-          "selector": "body[data-design-language] .success",
-          "property": "background"
-        }
-      ]
+      }
     },
     {
       "id": "role.neutralThemeColor",

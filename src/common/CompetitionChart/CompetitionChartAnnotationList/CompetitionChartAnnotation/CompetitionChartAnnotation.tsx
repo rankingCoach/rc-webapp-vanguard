@@ -1,21 +1,16 @@
-import { Avatar } from '@vanguard/Avatar/Avatar';
-import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';
-import { StarRating } from '@vanguard/StarRating/StarRating';
-import React from 'react';
 import styles from './CompetitionChartAnnotation.module.scss';
 import { classNames } from '@helpers/classNames';
-import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
+import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+import { StarRating } from '@vanguard/StarRating/StarRating';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import React from 'react';
+import type { ScoreRank } from '../../competition-chart-geometry';
 
 export interface CompetitionChartAnnotationProps {
-  logo?: string;
-  svg?: string;
-  color: string;
-  /** The stars' colour; defaults to the line colour (`color`). */
-  starColor?: string;
-  /** The analysed business: its card is the light accent step in the design language. */
+  /** The analysed business: its card is light blue and its line has the accent colour. Its name is not translated. */
   isOwn?: boolean;
+  /** Colours the stars: red for the lowest of the three scores, yellow for the middle one, green for the best. */
+  rank: ScoreRank;
   companyName: string;
   scoreRating: number;
   lineHeight: number;
@@ -26,86 +21,49 @@ export interface CompetitionChartAnnotationProps {
 }
 
 export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProps) => {
-  const {
-    logo,
-    svg,
-    companyName,
-    scoreRating,
-    color,
-    starColor = color,
-    isOwn = false,
-    lineHeight = 170,
-    clicked,
-    isMobile,
-    cardOffsetX = 0,
-  } = props;
-  const { SvgIcon } = useDynamicImport(`reputation/${svg}.svg`);
+  const { companyName, scoreRating, rank, isOwn = false, lineHeight = 170, clicked, isMobile, cardOffsetX = 0 } = props;
+  const lineLength = `${lineHeight + (clicked ? 10 : 0)}px`;
 
   return (
     <ComponentContainer
-      className={
-        isMobile ? styles.CompetitionChartAnnotationContainerMobile : styles.CompetitionChartAnnotationContainer
-      }
+      className={classNames(
+        styles.annotation,
+        isMobile && styles.mobile,
+        isOwn && styles.own,
+        clicked && styles.clicked,
+      )}
     >
       <div
         data-testid="competition-chart-annotation-card"
         data-marker-card={true}
-        className={classNames(
-          isMobile ? styles.CompetitionChartAnnotationContentMobile : styles.CompetitionChartAnnotationContent,
-          clicked ? (isMobile ? styles.clickedMobile : styles.clicked) : undefined,
-          isOwn && styles.own,
-        )}
+        className={styles.card}
         style={isMobile ? undefined : { left: cardOffsetX }}
       >
-        {logo && <div className={styles.logo} style={{ backgroundImage: `url(${logo})` }} />}
-        {SvgIcon && <StyledSVG src={SvgIcon} className={isMobile ? styles.svgMobile : styles.svg} />}
-        {!logo && !SvgIcon && (
-          <div className={styles.avatar}>
-            <Avatar name={companyName} size={isMobile ? 'medium' : 'large'} noHover={true} />
-          </div>
-        )}
+        <Text
+          type={TextTypes.textIntro}
+          fontWeight={FontWeights.bold}
+          className={styles.name}
+          textWrap={'no-wrap'}
+          translate={!isOwn}
+        >
+          {companyName}
+        </Text>
 
-        <div className={classNames(styles.titleContainer, isMobile ? styles.titleStart : styles.titleCenter)}>
-          <Text
-            type={TextTypes.textIntro}
-            fontWeight={FontWeights.bold}
-            color={'var(--p900, var(--vgk-role-fg))'}
-            className={styles.title}
-            textWrap={'no-wrap'}
-            translate={!!svg}
-          >
-            {companyName}
+        <div className={styles.score}>
+          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} translate={false}>
+            {scoreRating}
           </Text>
-
-          <div className={styles.score}>
-            <Text
-              type={TextTypes.textIntro}
-              fontWeight={FontWeights.medium}
-              color={'var(--p900, var(--vgk-role-fg))'}
-              translate={false}
-            >
-              {scoreRating}
-            </Text>
-            <StarRating value={scoreRating} size={20} color={starColor} />
+          <div className={classNames(styles.stars, styles[rank])}>
+            <StarRating value={scoreRating} size={20} color="currentColor" />
           </div>
         </div>
       </div>
 
       <div
         data-testid="competition-chart-annotation-line"
-        className={isMobile ? styles.lineMobile : styles.line}
-        style={
-          isMobile
-            ? { background: color, width: `${lineHeight + (clicked ? 10 : 0)}px` }
-            : { background: color, height: `${lineHeight + (clicked ? 10 : 0)}px` }
-        }
-      >
-        <div
-          className={isMobile ? styles.pointMobile : styles.point}
-          style={isMobile ? { borderLeft: `19px solid ${color}` } : { borderBottom: `19px solid ${color}` }}
-        />
-        <div className={isMobile ? styles.diamondMobile : styles.diamond} style={{ background: color }} />
-      </div>
+        className={styles.line}
+        style={isMobile ? { width: lineLength } : { height: lineLength }}
+      />
     </ComponentContainer>
   );
 };

@@ -1620,7 +1620,6 @@ export const VANGUARD_TOKEN_KNOBS = {
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */
 export const VANGUARD_THEME_OVERRIDES = {
   'role.tint': [
-    {"var":"--fn-bg-var","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .neutral","property":"background"},
     {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .selected > .content","property":"background"},
@@ -1631,12 +1630,6 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-bg","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
     {"var":"--fn-bg-hov-n-gl","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color","restore":"color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"},
     {"var":"--fn-bg-var","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
-  ],
-  'role.warnSoft': [
-    {"var":"--w100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .warning","property":"background"},
-  ],
-  'role.okSoft': [
-    {"var":"--s100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .success","property":"background"},
   ],
   'ground.controlFill': [
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},

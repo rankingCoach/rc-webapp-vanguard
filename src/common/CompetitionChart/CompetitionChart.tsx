@@ -1,16 +1,16 @@
 // The interop wrapper: the Storybook test runner and the widget preview hand `react-apexcharts` over as a module object.
-import ApexChart from 'react-apexcharts';
-import type { ApexOptions } from 'apexcharts';
-import React, { type ReactNode, useMemo, useState } from 'react';
+
 import { ChartsPlaceholder } from '@vanguard/Charts/ChartsPlaceholder/ChartsPlaceholder';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
+import type { ApexOptions } from 'apexcharts';
+import React, { type ReactNode, useMemo, useState } from 'react';
+import ApexChart from 'react-apexcharts';
 import './CompetitionChart.scss';
 import { generateGaussCurve } from '@helpers/charts/gauss-curve';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
-import { getChartLineGradient, getVirtualAxis, updateAnnotationsPosition } from './competition-chart-geometry';
 import { CompetitionChartAnnotationList } from './CompetitionChartAnnotationList/CompetitionChartAnnotationList';
 import { CompetitionChartScale } from './CompetitionChartScale/CompetitionChartScale';
+import { getChartLineGradient, getVirtualAxis, updateAnnotationsPosition } from './competition-chart-geometry';
 
 /**
  * Types
@@ -37,8 +37,12 @@ export interface CompetitionChartProps {
   industryStandardScore: number;
   businessScore: number;
   businessName: string;
-  businessLogo: string;
+  /** @deprecated No effect: the marker cards show no picture. */
+  businessLogo?: string;
 }
+
+/** The quiet grey of the area below the curve. */
+const AREA_FILL = 'var(--fn-bg-var, var(--vgk-role-surface-variant, light-dark(#f2f5f9, #01040b)))';
 
 /**
  * Component
@@ -46,9 +50,6 @@ export interface CompetitionChartProps {
  */
 export const CompetitionChart = (props: CompetitionChartProps) => {
   const { competitors, bestInClassScore, industryStandardScore, businessScore, renderBubbles } = props;
-  // Design language (SWP-17 note 9): the area in the ground tint, the curve's middle stop the warning orange.
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-  const areaFill = hasDesignLanguage ? 'var(--fn-bg-var, var(--vgk-role-surface-variant))' : 'var(--n100, Canvas)';
 
   /**
    * Function | X Axis Virtualization
@@ -131,12 +132,12 @@ export const CompetitionChart = (props: CompetitionChartProps) => {
       },
       fill: {
         opacity: 1,
-        colors: [areaFill],
+        colors: [AREA_FILL],
         type: ['solid'],
       },
       markers: {
         shape: 'circle',
-        colors: [areaFill],
+        colors: [AREA_FILL],
         fillOpacity: 1,
         size: [0],
         strokeColors: ['none'],
@@ -153,8 +154,6 @@ export const CompetitionChart = (props: CompetitionChartProps) => {
           getVirtualX(bestInClassScore) - 1,
           getVirtualX(businessScore) - 1,
           100 / (getVirtualX(5) - 1),
-          false,
-          hasDesignLanguage ? 'var(--w500, var(--vgk-role-warn-fg))' : undefined,
         ),
       },
       grid: {
@@ -208,7 +207,7 @@ export const CompetitionChart = (props: CompetitionChartProps) => {
         enabled: false,
       },
     };
-  }, [industryStandardScore, bestInClassScore, businessScore, competitors, hasDesignLanguage]);
+  }, [industryStandardScore, bestInClassScore, businessScore, competitors]);
 
   /**
    * Return view

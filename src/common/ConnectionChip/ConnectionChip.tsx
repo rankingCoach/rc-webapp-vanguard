@@ -17,16 +17,16 @@ export interface ConnectionChipProps {
   icon?: IconNames;
   /** Any other mark before the text (the Drive logo). */
   leading?: ReactNode;
-  /** The words carry weight (a state, a capability with a level above reading). */
+  /** @deprecated No effect: every chip is semi-bold. */
   isStrong?: boolean;
   testId: string;
 }
 
 /** One chip of a connection's row: its state, its visibility, the main connection, a capability with its level. */
 export const ConnectionChip = (props: ConnectionChipProps) => {
-  const { text, translate = true, replacements, tone = 'neutral', icon, leading, isStrong = false, testId } = props;
+  const { text, translate = true, replacements, tone = 'neutral', icon, leading, testId } = props;
   return (
-    <span className={classNames(styles.chip, styles[tone], isStrong && styles.strong)} data-testid={testId}>
+    <span className={classNames(styles.chip, styles[tone])} data-testid={testId}>
       {leading}
       {icon && (
         <Icon forceSize={12} color="currentColor">

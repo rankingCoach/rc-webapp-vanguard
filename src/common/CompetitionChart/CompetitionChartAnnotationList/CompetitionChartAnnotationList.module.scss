@@ -6,6 +6,11 @@
 .annotation {
   position: absolute;
   pointer-events: none;
+
+  // On phones the marker lies across the chart: a long name is shortened instead of leaving it.
+  body:not([data-design-language='default']) & {
+    max-width: 100%;
+  }
 }
 
 // Desktop: a zero-width anchor at the line's x; the marker overflows it equally on both sides, i.e. stays centred.

@@ -203,6 +203,17 @@ All notable changes to this project will be documented in this file. See [standa
   wraps and the bar grows with it, instead of cutting it off.
 * **AiVisibilityCategoriesCard:** classic takes the soft shadow and the grey recommendation button with a blue icon. In
   classic and with the empty attribute that button goes below the score when it does not fit beside it.
+* **CompetitionChart:** classic shows flat marker cards with name, score and stars on thin lines, without picture,
+  arrow or diamond; the own business has a light blue card, and the curve is orange in the middle. The stars of the
+  cards and the scale stay red, yellow and green, now with the empty attribute too. `businessLogo` has no effect and is deprecated. In classic
+  and with the empty attribute the own card is a dark blue tint in dark mode, and on phones a long name ends in "…".
+* **ConnectionChip, CapabilityChip:** classic shows fully round chips, 22px high, in the darker accent colour. In classic
+  and with the empty attribute their text is semi-bold, and the accent chip is readable in dark mode. `isStrong` has no
+  effect and is deprecated.
+* **CompetitorBusinessPicture:** classic shows the category on a light see-through pill with dark text.
+* **EngagementBoxCard:** classic shows the icon in a light blue rounded tile, and a click anywhere on the card opens its
+  list (with `linkText` and `onLinkClick`). `iconFillColor` has no effect and is deprecated.
+* **AdPreview:** classic marks the text in focus with a softer yellow with rounded corners.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

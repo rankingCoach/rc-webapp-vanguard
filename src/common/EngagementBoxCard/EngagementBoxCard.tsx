@@ -1,20 +1,20 @@
-import React from 'react';
+import styles from './EngagementBoxCard.module.scss';
+import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
+import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Link } from '@vanguard/Link/Link';
 import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
-import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
-import styles from './EngagementBoxCard.module.scss';
+import React from 'react';
 
 export interface EngagementBoxCardProps {
   name: string;
   total: number | string;
-  /** Shown in a filled circle before the count and on the create button, like the former statistics tile. */
+  /** Shown in a light blue tile before the count and on the create button. */
   iconName: IconNames;
+  /** @deprecated No effect: the tile has the accent colour. */
   iconFillColor?: string;
   description: string;
   /** The create action is rendered only with both of these (Social always passes them). */
@@ -29,23 +29,10 @@ export interface EngagementBoxCardProps {
 
 /** A dashboard Social card: name, count, description, the list link and a muted create button. */
 export const EngagementBoxCard = (props: EngagementBoxCardProps) => {
-  const {
-    name,
-    total,
-    iconName,
-    iconFillColor = '--p400',
-    description,
-    ctaText,
-    onCtaClick,
-    linkText,
-    onLinkClick,
-    className,
-    testId,
-  } = props;
+  const { name, total, iconName, description, ctaText, onCtaClick, linkText, onLinkClick, className, testId } = props;
 
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-  // Design language (GST-55): the whole card opens its list (the list link stretches over the card).
-  const opensList = hasDesignLanguage && !!linkText && !!onLinkClick;
+  // The whole card opens its list: the list link stretches over the card.
+  const opensList = !!linkText && !!onLinkClick;
 
   return (
     <SurfaceCard padded className={classNames(styles.card, opensList && styles.opensList, className)} testId={testId}>
@@ -54,18 +41,11 @@ export const EngagementBoxCard = (props: EngagementBoxCardProps) => {
           {name}
         </Text>
         <div className={styles.total}>
-          {hasDesignLanguage ? (
-            // Design language (GST-55): the count's icon in a tinted 40 px tile with the accent glyph.
-            <span className={styles.iconTile} data-testid={testId ? `${testId}_IconTile` : undefined}>
-              <Icon type={IconSize.small} color={'--vgk-role-accent'}>
-                {iconName}
-              </Icon>
-            </span>
-          ) : (
-            <Icon type={IconSize.small} color={'--n000'} fillColor={iconFillColor} hasCircle={true} circleSize={32}>
+          <span className={styles.iconTile} data-testid={testId ? `${testId}_IconTile` : undefined}>
+            <Icon type={IconSize.small} color="var(--vgk-role-accent, var(--p500, light-dark(#006a85, #358cff)))">
               {iconName}
             </Icon>
-          )}
+          </span>
           <Text type={TextTypes.heading2} fontWeight={FontWeights.bold} translate={false}>
             {total}
           </Text>
