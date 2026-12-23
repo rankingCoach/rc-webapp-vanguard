@@ -1,5 +1,5 @@
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadgeIcon } from '@vanguard/StatusBadge/StatusBadgeIcon/StatusBadgeIcon';
@@ -97,7 +97,6 @@ export const StatusBadge = (props: StatusBadgeProps) => {
     borderRadius,
   } = props;
 
-  const designLanguage = useHasDesignLanguageAttribute();
   const defaultLook = useIsDefaultVanguardLook();
   const glassInk = defaultLook
     ? 'var(--fn-fg-on-dark, var(--status-badge-glass-ink))'
@@ -199,7 +198,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-status={status}
       data-tone={tone}
       // The look from context at render, so server HTML paints before the client writes the body switch (review 64 F2).
-      data-look={defaultLook ? 'default' : designLanguage ? 'designLanguage' : 'classic'}
+      data-look={defaultLook ? 'default' : 'classic'}
       style={{
         backgroundColor: useTone ? undefined : `var(${bgColor})`,
         border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',

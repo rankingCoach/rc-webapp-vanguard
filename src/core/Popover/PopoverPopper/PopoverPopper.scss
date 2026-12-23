@@ -1,5 +1,5 @@
 @import "@styles/color-functions";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 .vanguard-popover[data-slot="popper"][role="tooltip"] {
   // The empty attribute keeps the classic controls inside a popover (review point 3 "White surfaces").
   @include default-look {
@@ -173,7 +173,7 @@
 }
 
 .vanguard-popover:is(.MuiTooltip-popper, .MuiTooltip-popper-dark) .MuiTooltip-tooltip {
-  @include design-language {
+  @include every-look {
     border-radius: var(--vgk-popover-radius, 4px);
     padding: var(--vgk-popover-padding, 8px 16px);
   }

@@ -2,7 +2,6 @@ import './Switch.scss';
 
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { type ChangeEventHandler, type KeyboardEventHandler, type MouseEventHandler, useRef, useState } from 'react';
 
@@ -115,11 +114,8 @@ export const SwitchControl = (props: SwitchControlProps) => {
     className = '',
   } = props;
 
-  const designLanguage = useHasDesignLanguageAttribute();
   const textColor = disabled
-    ? designLanguage
-      ? 'var(--button-primary-disabled-background-color, var(--switch-disabled-label-ink, inherit))'
-      : '--button-primary-disabled-background-color'
+    ? 'var(--button-primary-disabled-background-color, var(--switch-disabled-label-ink, inherit))'
     : labelColor;
 
   return (

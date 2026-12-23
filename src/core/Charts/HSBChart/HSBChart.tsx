@@ -1,4 +1,3 @@
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { withChartSeriesFallback } from '../chart-series-colors';
 import './HSBChart.scss';
 
@@ -67,15 +66,13 @@ export const HSBChart = (props: HSBChartProps) => {
     hasPercentageXaxis = false,
   } = props;
 
-  const designLanguage = useHasDesignLanguageAttribute();
-
   /**
    * Format data
    */
   const getSeries = (series: HSBChartSeries[]): HSBChartSeries[] => {
     return series.map((item) => {
       item.name = translationService.get(item.name).value;
-      return designLanguage && item.color ? { ...item, color: withChartSeriesFallback(item.color) } : item;
+      return item.color ? { ...item, color: withChartSeriesFallback(item.color) } : item;
     });
   };
 

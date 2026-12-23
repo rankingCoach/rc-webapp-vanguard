@@ -1,8 +1,7 @@
 import './BarChart.scss';
 
 import { CHART_COLORS } from '@helpers/charts/colors';
-import { resolveCssVariables } from '@helpers/resolve-css-variables';
-import { useHasDesignLanguageAttribute, useIsDarkColorScheme } from '@helpers/is-design-language';
+import { useIsDarkColorScheme } from '@helpers/is-design-language';
 import { resolveChartSeriesColor } from '../chart-series-colors';
 import { translateLabels } from '@helpers/charts/translate-labels';
 import { BigLegendItem } from '@vanguard/Charts/BigLegend/BigLegendItem/BigLegendItem';
@@ -84,12 +83,9 @@ export const BarChart = (props: BarChartProps) => {
   } = props;
 
   // Resolve CSS variables to actual color values for ApexCharts compatibility.
-  const designLanguage = useHasDesignLanguageAttribute();
-  // ApexCharts receives literal colors, so a scheme change must rerun the default-look resolver.
-  useIsDarkColorScheme(designLanguage);
-  const resolveColors = designLanguage
-    ? (values: string[]) => values.map(resolveChartSeriesColor)
-    : resolveCssVariables;
+  // ApexCharts receives literal colors, so a scheme change must rerun the resolver.
+  useIsDarkColorScheme();
+  const resolveColors = (values: string[]) => values.map(resolveChartSeriesColor);
   const resolvedColors = resolveColors(colors);
   const resolvedLegendFillColors = resolveColors(legendFillColors);
 

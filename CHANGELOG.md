@@ -106,6 +106,9 @@ All notable changes to this project will be documented in this file. See [standa
   hairline (in dark, a tenth of the text colour, because the hairline is the colour of the cards), and axis labels are 11px in
   `--fn-fg-light`, also in the line chart. The line chart keeps its dashed grid, now under `data-design-language=""` too. A
   colour or font size for axis labels passed in a chart's options has no effect. The default look is unchanged.
+* **Fallback colours:** without a host theme, the classic look now paints chart series and the `RecommendationCard` badge
+  in their fallback colours too. With a theme nothing changes. The `data-look` attribute of `StatusBadge` is `default` or
+  `classic`; it no longer says `designLanguage`.
 * **ProgressBar:** the classic look now has the design-language bar: a pill, at most 6px high (a larger `height` is capped, 3
   to 5px bars stay), filled with the theme's accent `--p500` instead of `--i500`. A `color` or `bgColor` you pass stays.
   The same fill applies under `data-design-language=""`. The default look is unchanged.
