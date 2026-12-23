@@ -80,14 +80,14 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 47 EngagementBoxCard: accept
 - [x] 48 AdPreview: accept
 
-## I. The rest
+## I. The rest (committed)
 
-- [ ] 26 TopTasks: accept, first button keeps the yellow accent
-- [ ] 45 AgentIncentiveBanner: accept
-- [ ] 59 EngagementCard: accept
-- [ ] 60 SelectionPill: accept
+- [x] 26 TopTasks: accept, first button keeps the yellow accent
+- [x] 45 AgentIncentiveBanner: accept
+- [x] 59 EngagementCard: accept
+- [x] 60 SelectionPill: accept
 
-## Answered after the list was written: all "accept", no batch yet
+## J. Answered after the list was written: all "accept"
 
 - [ ] 61 PlacePermissionSelect
 - [ ] 62 ChartLegendLine
@@ -97,6 +97,13 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [ ] 66 BusinessLogoSquareEditor
 - [ ] 67 ListingServiceTitle
 
+## Changed from "Discuss" on 2026-12-23, no batch yet
+
+- [ ] 29 ReputationYouVsCompetitors: back to Classic
+- [ ] 34 FlatPage: accept
+- [ ] 35 ListPage: accept
+- [ ] 36 PageSection: accept
+
 ## Discuss: not to be changed
 
-10 SplitDialog, 29 ReputationYouVsCompetitors, 34 FlatPage, 35 ListPage, 36 PageSection, 42 ToggleChip, 50 DrawerLayout.
+10 SplitDialog, 42 ToggleChip, 50 DrawerLayout.

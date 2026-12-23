@@ -1,11 +1,11 @@
 @import "@styles/media-mixins";
 @import "@styles/spacings";
 @import "@styles/surfaces";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .container {
   box-sizing: border-box;
-  border: 1px solid var(--n200, var(--vgk-role-line, GrayText));
+  border: 1px solid var(--n200, var(--vgk-role-line, var(--fn-divider-gl, light-dark(#e6eaf0, #263349))));
   width: 100%;
   border-radius: $x1;
   display: flex;
@@ -89,7 +89,7 @@
     max-width: $x9 * 4;
     min-width: 192px;
     min-height: $x9 * 3;
-    border-radius: $x1;
+    border-radius: $border-radius-x1_5;
     display: block;
     flex-shrink: 0.1;
     object-fit: cover;
@@ -121,7 +121,6 @@
     .bodyInnerImage {
       max-width: $x9 * 4;
       min-height: 153px;
-      border-radius: 4px;
       width: unset;
     }
   }
@@ -135,6 +134,14 @@
       max-width: 100%;
       width: unset;
     }
+  }
+}
+
+// On a phone the picture takes the full width above the text.
+@include media("<mobile") {
+  .container .body .bodyInnerImage {
+    width: 100%;
+    max-width: 100%;
   }
 }
 
@@ -193,41 +200,53 @@
 }
 
 .container {
-  @include design-language {
-    // the card's menu: a round tinted icon button, 32 (was a 40 px default button)
-    // no padding: Vanguard's 8 px left a 16 px box for the 24 px glyph, which overflowed 4 px off centre
-    :global([data-slot="action-card-header-menu"] [data-slot="button"]) {
+  // the card's menu: a round tinted icon button; no padding, so the 24px glyph stays centred
+  :global([data-slot="action-card-header-menu"] [data-slot="button"]) {
+    // The Button's own rules weigh more than a class, hence `every-look`.
+    @include every-look {
       width: $x4;
       height: $x4;
       padding: 0;
       border-radius: $border-radius-full;
+      background: $bg-tint;
+
+      &:hover {
+        background: $bg-tint-hover;
+      }
+
+      &:focus-visible {
+        outline: 2px solid transparent;
+        box-shadow: $control-focus-ring;
+      }
+    }
+
+    @include default-look {
       background: var(--vgk-ground-control-fill);
 
       &:hover {
         background: var(--vgk-ground-control-fill-hov);
       }
-
-      &:focus-visible {
-        outline: 2px solid transparent;
-        box-shadow: var(--vgk-role-ring);
-      }
     }
+  }
 
-    // footer actions: 32 text buttons on the right above a 1 px divider (were full-width grey bars)
-    :global([data-slot="action-card-actions"]) {
-      justify-content: flex-end;
-      gap: $x1;
-      padding: $x1_5 $x2;
-    }
+  // footer actions: 32px text buttons at the right; long labels go to a second line
+  :global([data-slot="action-card-actions"]) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $x1;
+    padding: $x1_5 $x2;
+  }
 
-    :global([data-slot="action-card-action"]) {
+  :global([data-slot="action-card-action"]) {
+    // ActionCard's own rules for the default look weigh more than a class, hence `every-look`.
+    @include every-look {
       flex: none;
       width: auto !important;
       height: $x4;
       padding: 0 $x1_5;
-      border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius));
+      border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, $border-radius-full));
       background: transparent;
-      color: var(--p500, var(--vgk-role-accent-fallback));
+      color: $text-link;
 
       span {
         color: inherit;
@@ -235,24 +254,22 @@
       }
 
       &:hover {
-        background: var(--vgk-role-tint);
-      }
-    }
-
-    .bodyInnerImage {
-      border-radius: $border-radius-x1_5;
-    }
-
-    // phone (GST-81): the picture full width on top, the footer actions 48 high (phones use L controls, GST-10)
-    @include media("<mobile") {
-      .body .bodyInnerImage {
-        width: 100%;
-        max-width: 100%;
+        background: $bg-tint;
       }
 
-      :global([data-slot="action-card-action"]) {
+      @include media("<mobile") {
         height: $x6;
       }
+    }
+  }
+
+  @include default-look {
+    :global([data-slot="action-card-actions"]) {
+      flex-wrap: nowrap;
+    }
+
+    :global([data-slot="action-card-action"]) {
+      color: var(--p500, var(--vgk-role-accent-fallback));
     }
   }
 }
@@ -262,28 +279,24 @@
   display: contents;
 }
 
-// Design language, event cards (SWP-13): the title 16 / 700, below it one quiet date line with a clock.
-.container {
-  @include design-language {
-    .title {
-      font-size: 16px !important;
-      line-height: 22px !important;
-      font-weight: 700 !important;
-    }
+// Event cards: the title, below it one quiet date line with a clock.
+.title {
+  font-size: 16px !important;
+  line-height: 22px !important;
+  font-weight: 700 !important;
+}
 
-    .dates {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: $x0_5;
-      margin-bottom: $x1;
-    }
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: $x0_5;
+  margin-bottom: $x1;
+}
 
-    .dates-icon {
-      flex: none;
-      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
-    }
-  }
+.dates-icon {
+  flex: none;
+  color: $text-light;
 }
 
 .shortDescription {
@@ -292,9 +305,8 @@
   -webkit-box-orient: vertical;
 }
 
-
 .muted:global(.rc-text) {
-  color: var(--fn-fg-light, var(--vgk-role-fg-muted, CanvasText));
+  color: $text-light;
 }
 
 .schedule {

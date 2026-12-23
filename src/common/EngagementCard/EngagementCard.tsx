@@ -3,7 +3,6 @@ import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { ActionCard, type ActionCardProps } from '@vanguard/ActionCard/ActionCard';
 import { ActionCardBody } from '@vanguard/ActionCard/ActionCardBody/ActionCardBody';
 import { ActionCardHeader } from '@vanguard/ActionCard/ActionCardHeader/ActionCardHeader';
@@ -25,11 +24,18 @@ export interface EngagementCardItem {
   typeLabel: string;
   status: string;
   statusLabel: string;
+  /** The status label of a scheduled post with its date, e.g. "Scheduled · May 3, 10:00". It replaces `scheduleNotice`. */
   scheduledStatusLabel?: string;
   createdLabel?: string;
   instagramStoryLabel?: string;
   content: string;
-  event?: { title: string; dateLine: string; designLanguageDateLine: string };
+  event?: {
+    title: string;
+    /** @deprecated Has no effect: every look shows `designLanguageDateLine`. */
+    dateLine?: string;
+    /** The one date line below the title. */
+    designLanguageDateLine: string;
+  };
   image?: { src: string; alt: string; kind: 'photo' | 'video'; additionalText?: string };
 }
 
@@ -42,7 +48,7 @@ export interface EngagementCardFailure {
 
 export interface EngagementCardProps {
   item?: EngagementCardItem;
-  /** Rendered as a classic scheduled line or as a draft proposal. */
+  /** A line above the content, e.g. the proposed date of a draft. Not shown on a scheduled post with `scheduledStatusLabel`. */
   scheduleNotice?: ReactNode;
   failureNotices?: readonly EngagementCardFailure[];
   actions?: ActionCardProps['actions'];
@@ -97,7 +103,6 @@ export const EngagementCard = ({
   maxContentLength,
   shortDescription,
 }: EngagementCardProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   const wide = useWindowResize(100) > breakpoints.mobile;
   const selectable = !isEmailRender && isSelectable;
   const overlayAnimation = useSpring({
@@ -116,7 +121,7 @@ export const EngagementCard = ({
 
   const { status, typeLabel, statusLabel, scheduledStatusLabel, createdLabel, instagramStoryLabel, event, image, kind, content } = item;
   const cardActions = isEmailRender || simple || isSelectable ? undefined : actions;
-  const scheduledLabel = designLanguage && status === 'scheduled' ? scheduledStatusLabel : undefined;
+  const scheduledLabel = status === 'scheduled' ? scheduledStatusLabel : undefined;
   const lineClamp = !forceMobile || kind === 'other' ? 6 : kind === 'event' ? (image ? 3 : 10) : (image ? 5 : 12);
 
   return (
@@ -231,9 +236,9 @@ export const EngagementCard = ({
                     </Text>
                   </div>
                   <div className={styles.dates} data-testid="engagement-card-event-date">
-                    {designLanguage && <Clock size={14} strokeWidth={2} aria-hidden className={styles.datesIcon} />}
-                    <Text className={styles.muted} type={designLanguage || forceMobile ? TextTypes.textHelp : TextTypes.text} translate={false}>
-                      {designLanguage ? event.designLanguageDateLine : event.dateLine}
+                    <Clock size={14} strokeWidth={2} aria-hidden className={styles.datesIcon} />
+                    <Text className={styles.muted} type={TextTypes.textHelp} translate={false}>
+                      {event.designLanguageDateLine}
                     </Text>
                   </div>
                 </>

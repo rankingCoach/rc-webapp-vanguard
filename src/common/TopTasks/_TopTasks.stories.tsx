@@ -1,4 +1,4 @@
-import { withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expectClassicPaint, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, within } from "storybook/test";
@@ -58,17 +58,57 @@ export const DayOne: Story = {
   },
 };
 
-/** GST-20 offer cards: compact radius 16, the white cards' petrol main action and quiet "Not now", 40px buttons. */
-export const DayOneDesignLanguage: Story = {
+const classicRow = (dark: boolean): Story => ({
   ...DayOne,
-  beforeEach: designLanguage(""),
+  ...(dark && { globals: { theme: "dark" } }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const whiteCard = canvas.getByTestId("ado-top-tasks-card-T02");
-    await expect(getComputedStyle(whiteCard).borderRadius).toBe("16px");
-    const mainAction = within(whiteCard).getByRole("button", { name: "Connect Google" });
+    const recommended = canvas.getByRole("button", { name: "Connect Facebook & Instagram" });
+    await expect(getComputedStyle(recommended).backgroundColor).toBe("rgb(255, 184, 0)");
+    const whiteCard = within(canvas.getByTestId("ado-top-tasks-card-T02"));
+    const mainAction = whiteCard.getByRole("button", { name: "Connect Google" });
     await expect(mainAction.className).toMatch(/button-primary/);
     await expect(mainAction.getBoundingClientRect().height).toBe(40);
+    // The link colour stays readable on the dark card.
+    await expect(getComputedStyle(whiteCard.getByText("Not now")).color).toBe(
+      dark ? "rgb(109, 179, 255)" : "rgb(0, 98, 255)",
+    );
+    // The light band of the main button never stops moving: hold it for the comparison.
+    for (const animation of canvasElement.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    await expectClassicPaint(canvas.getByTestId("ado-top-tasks"), "task cards");
+  },
+});
+
+/** The first card's main button is the yellow accent, a white card's the primary one. */
+export const Classic: Story = classicRow(false);
+export const Dark: Story = classicRow(true);
+
+/** Long labels stay inside the card on a phone. */
+export const LongLabels: Story = {
+  ...DayOne,
+  args: {
+    labels: { ...labels, recommends: "Empfehlung von Ado", notNow: "Später erinnern" },
+    tasks: dayOne.map((task) => ({
+      ...task,
+      title: "Unternehmensprofil mit Google-Unternehmensprofil verknüpfen",
+      source: "Aus deinem Google-Eintrag",
+      action: { kind: "connect", label: "Unternehmensprofil jetzt verknüpfen" },
+    })),
+    onAction: fn(),
+    onNotNow: fn(),
+  },
+  render: (args) => (
+    <div style={{ width: 328 }}>
+      <TopTasks {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const card of within(canvasElement).getAllByRole("listitem")) {
+      await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    }
   },
 };
 
@@ -142,25 +182,9 @@ export const ClassicUnlocksDirectChannel: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const paint = (node: HTMLElement) => {
-      const css = getComputedStyle(node);
-      const { width, height } = node.getBoundingClientRect();
-      return { ink: css.color, font: css.font, width, height };
-    };
-    for (const [id, ink] of [["T10", "rgb(255, 255, 255)"], ["T02", "rgb(38, 51, 73)"]]) {
-      const card = canvas.getByTestId(`ado-top-tasks-card-${id}`);
-      const unlocks = within(card).getByText(/^Unlocks:/);
-      const current = paint(unlocks);
-      const baseline = unlocks.cloneNode(true) as HTMLElement;
-      // The rc <Text color="inherit"> writes its color inline.
-      baseline.style.color = "inherit";
-      unlocks.replaceWith(baseline);
-      try {
-        expect(paint(baseline).ink).toBe(ink);
-        expect(current).toEqual(paint(baseline));
-      } finally {
-        baseline.replaceWith(unlocks);
-      }
+    for (const [id, ink] of [["T10", "rgba(255, 255, 255, 0.8)"], ["T02", "rgb(38, 51, 73)"]]) {
+      const unlocks = within(canvas.getByTestId(`ado-top-tasks-card-${id}`)).getByText(/^Unlocks:/);
+      await expect(getComputedStyle(unlocks).color).toBe(ink);
     }
   },
 };

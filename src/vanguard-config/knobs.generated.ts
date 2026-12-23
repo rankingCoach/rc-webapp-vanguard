@@ -1634,9 +1634,11 @@ export const VANGUARD_THEME_OVERRIDES = {
   'ground.controlFill': [
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
     {"var":"--fn-bg-surface","file":"src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]","property":"background"},
+    {"var":"--n500","file":"src/common/EngagementCard/EngagementCard.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .container [data-slot=\"action-card-header-menu\"] [data-slot=\"button\"]","property":"background","restore":"color-mix(in srgb, var(--n500) 8%, transparent)"},
   ],
   'ground.controlFillHov': [
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
+    {"var":"--n500","file":"src/common/EngagementCard/EngagementCard.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .container [data-slot=\"action-card-header-menu\"] [data-slot=\"button\"]:hover","property":"background","restore":"color-mix(in srgb, var(--n500) 14%, transparent)"},
   ],
   'ground.noticeFill': [
     {"var":"--fn-bg-var","file":"src/common/PermissionNotice/PermissionNotice.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .notice","property":"background"},

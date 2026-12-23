@@ -116,6 +116,8 @@ $bg-selected-hover: light-dark(
   color-mix(in srgb, var(--p500, #358cff) 24%, transparent)
 );
 $text-accent: light-dark(var(--p700, var(--vgk-role-selection-ink, #00495d)), var(--fn-fg-cta, #6db3ff));
+// A link or text button on a white card.
+$text-link: light-dark(var(--p500, var(--vgk-role-accent-fallback, #006a85)), var(--fn-fg-cta, #6db3ff));
 // Controls on the page background: the see-through white fill and the soft shadow, and both under the mouse.
 $bg-control: var(--vgk-role-glass, color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 72%, transparent));
 $bg-control-hover: var(--vgk-role-glass-hov, color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 94%, transparent));
@@ -129,9 +131,16 @@ $control-shadow-soft-hover: var(
   0 2px 4px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent),
   0 10px 24px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 9%, transparent)
 );
+// The soft shadow of a bar or panel that floats above the page (`$overlay-shadow` keeps the host theme's one).
+$overlay-shadow-soft: var(
+  --vgk-role-sh-pop,
+  0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent),
+  0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent)
+);
 // Ado's dark surface: its text, the quiet white fill of tiles and small controls on it, its shadow, and its focus ring.
 $agent-surface-ink: var(--agent-surface-text, var(--fn-fg-on-dark, #ffffff));
 $agent-surface-tint: var(--agent-surface-secondary, var(--vgk-role-on-dark-sec, rgba(255, 255, 255, 0.16)));
+$agent-surface-tint-hover: var(--vgk-role-on-dark-sec-hov, rgba(255, 255, 255, 0.26));
 $agent-surface-base: var(--agent-surface-start, var(--agent-face-gradient-start, #00495d));
 $agent-surface-soft-shadow: var(--vgk-role-sh-dark, 0 16px 32px -16px color-mix(in srgb, #{$agent-surface-base} 70%, transparent));
 $agent-surface-focus-ring: var(

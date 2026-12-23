@@ -3,8 +3,6 @@
 @import "@styles/media-mixins";
 @import "@styles/shared-mixins";
 
-// Rendered only under the design language (P20), so the rules need no attribute scope.
-
 // Sticks to the bottom of the view while the list above it is on screen; takes no room of its own beside the pill.
 .dock {
   position: sticky;
@@ -20,7 +18,6 @@
 }
 
 .pill {
-  @include card-ground($switch-scoped: false);
   pointer-events: auto;
   box-sizing: border-box;
   display: flex;
@@ -29,8 +26,12 @@
   max-width: 100%;
   padding: $x1 $x1 $x1 $x2_5;
   border-radius: $border-radius-full;
-  background: var(--fn-bg-surface, #ffffff);
-  box-shadow: var(--vgk-role-sh-pop);
+  background: $bg-card;
+  box-shadow: $overlay-shadow-soft;
+
+  @include default-look {
+    @include card-ground;
+  }
 
   @include media("<mobile") {
     flex-wrap: wrap;
@@ -47,13 +48,17 @@
   white-space: nowrap;
 }
 
-// a text button in the accent
+// a text button in the link colour
 .clear {
   flex: none;
-  color: var(--p500, var(--vgk-role-accent-fallback)) !important;
+  color: $text-link !important;
+
+  @include default-look {
+    color: var(--p500, var(--vgk-role-accent-fallback)) !important;
+  }
 
   span:global(.rc-text) {
-    color: var(--p500, var(--vgk-role-accent-fallback)) !important;
+    color: inherit !important;
     font-weight: 600 !important;
   }
 }
@@ -66,7 +71,14 @@
 
   @include media("<mobile") {
     flex: 1 1 100%;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    min-width: 0;
     margin-left: 0;
+
+    @include default-look {
+      flex-wrap: nowrap;
+      min-width: auto;
+    }
   }
 }

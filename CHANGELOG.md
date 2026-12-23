@@ -63,7 +63,11 @@ All notable changes to this project will be documented in this file. See [standa
   the tone's dark step, and a 6px dot instead of the round icon, also where you pass an `icon`. Badges without an icon get no
   dot. AI, Ado, scheduled and other statuses without a tone keep their colours and icon and take only the shape.
   `size="compact"` stays 18px tall, with 12px text. The big and glass variants and the default look are unchanged.
-* **EngagementCard:** the status badge has the same look in classic, so error, scheduled, draft and not approved get a tint.
+* **EngagementCard:** the classic look now has the design-language card. The status badge gets a tint for every status, and a
+  scheduled post shows its date there (`scheduledStatusLabel`) instead of `scheduleNotice`. Pictures have 12px corners, the
+  footer actions are blue text buttons at the right, the menu is a round 32px button with a grey tint, and an event shows
+  one quiet date line with a clock: `event.dateLine` is deprecated and has no effect. Outside the default look, long footer
+  labels go to a second line and the actions are readable in dark mode. The default look is unchanged.
 * **Chip:** the classic look now has the design-language chip: a pill with a flat tint, also when outlined. Clickable chips
   take the muted control fill, a soft shadow and the shared focus ring, and keep that shadow while pressed. The theme's
   `--fn-bg-var`, `--fn-brd-gl` and `--button-muted-*` colours still come first, so an outlined chip keeps a themed border.
@@ -214,6 +218,13 @@ All notable changes to this project will be documented in this file. See [standa
 * **EngagementBoxCard:** classic shows the icon in a light blue rounded tile, and a click anywhere on the card opens its
   list (with `linkText` and `onLinkClick`). `iconFillColor` has no effect and is deprecated.
 * **AdPreview:** classic marks the text in focus with a softer yellow with rounded corners.
+* **TopTasks:** the classic look now has the design-language cards: "Recommends" in a yellow pill, the yellow accent button on
+  the recommended card, a primary button and a "Not now" text button on the white ones, all 40px tall. Outside the default
+  look "Not now" is readable in dark mode and a long source goes below the pill. The default look is unchanged.
+* **AgentIncentiveBanner:** in the classic look the button is see-through white with a white label instead of teal.
+* **SelectionPill:** the classic look now has the soft shadow. Under `data-design-language=""` muted buttons inside the pill are
+  the classic ones. Outside the default look the clear button is readable in dark mode, and on phones buttons that do not fit
+  side by side go to a second line. The default look is unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
