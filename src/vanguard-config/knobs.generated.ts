@@ -1640,9 +1640,6 @@ export const VANGUARD_THEME_OVERRIDES = {
   'role.okSoft': [
     {"var":"--s100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .success","property":"background"},
   ],
-  'role.shCard': [
-    {"var":"--fn-shadow","file":"src/common/DashboardCard/DashboardCard.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"},
-  ],
   'ground.controlFill': [
     {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},

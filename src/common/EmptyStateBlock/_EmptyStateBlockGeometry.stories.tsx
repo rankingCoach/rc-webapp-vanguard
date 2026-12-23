@@ -1,4 +1,4 @@
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import { CloudOff } from 'lucide-react';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -86,6 +86,16 @@ export const StandardAndNarrow = {
     retry.focus();
     await userEvent.keyboard('{Enter}');
     expect(onRetry).toHaveBeenCalledOnce();
+  },
+};
+
+// Without the attribute, with the host theme.
+export const Classic = {
+  render: StandardAndNarrow.render,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    await expectClassicPaint(canvas.getByTestId('standard-empty'), 'with an action');
+    await expectClassicPaint(canvas.getByTestId('narrow-empty'), 'danger');
   },
 };
 

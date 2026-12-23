@@ -1,3 +1,4 @@
+import cardStyles from '../ListPageCard.module.scss';
 import styles from './ListPageCardsLoader.module.scss';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
@@ -18,7 +19,7 @@ export const ListPageCardsLoader = (props: ListPageCardsLoaderProps) => {
     <div className={styles.list} data-testid={'ListPageCardsLoader'}>
       {Array.from({ length: loadersCount }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
-        <SurfaceCard padded key={index}>
+        <SurfaceCard padded className={cardStyles.card} key={index}>
           <div className={styles.item}>
             <div className={styles.avatarRow}>
               <Skeleton type={SkeletonTypes.circle} width={'40px'} height={'40px'} />

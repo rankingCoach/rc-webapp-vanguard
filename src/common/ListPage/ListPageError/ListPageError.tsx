@@ -1,3 +1,4 @@
+import cardStyles from '../ListPageCard.module.scss';
 import { EntityListError } from '@common/EntityListPage/EntityListError/EntityListError';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import React from 'react';
@@ -16,7 +17,7 @@ export const ListPageError = (props: ListPageErrorProps) => {
   const { onRetry } = props;
 
   return (
-    <SurfaceCard padded testId={'list-page-error'}>
+    <SurfaceCard padded className={cardStyles.card} testId={'list-page-error'}>
       <EntityListError onRetry={onRetry} />
     </SurfaceCard>
   );

@@ -5,7 +5,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--agent-accent-dark, var(--vgk-role-hi-strong-fallback));
+  color: $accent-strong;
   white-space: nowrap;
 }
 

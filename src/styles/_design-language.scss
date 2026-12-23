@@ -25,15 +25,6 @@
   }
 }
 
-// Rules that started as design language and are now the look of every preset (the modal family and the drawers, 5.0). The selector always
-// matches and keeps the weight of the `design-language` mixin, so the default look's own rules still win over them.
-@mixin every-look {
-  body:not([data-design-language]) &,
-  #{$design-language-selector} & {
-    @content;
-  }
-}
-
 // The accepted look's theme-bound values for the components that carry it in every look: the host theme's colour first,
 // then a light and dark pair. The knobs fall back to them where no look attribute sets the role tokens.
 @mixin every-look-values($name) {
@@ -150,8 +141,8 @@
   }
 }
 
-// A round tinted icon button inside a white surface: the card pencils (EditableCard, HoverableCard) and the quiet row
-// actions (GST-23, GST-41, GST-65): 32 px, `--vgk-role-tint`, hover `--vgk-role-tint-hov`, the one focus ring. Apply it to the
+// The round tinted X of DrawerLayout and SplitDialog; finished components use `round-tinted-button` (_shared-mixins.scss).
+// 32 px, `--vgk-role-tint`, hover `--vgk-role-tint-hov`, the one focus ring. Apply it to the
 // button element; it works for every Vanguard button type: the fill is set directly, and the card ground re-points the
 // variables a muted button reads (its fill and the shared layer's shadow).
 @mixin tinted-icon-button($size: $x4) {

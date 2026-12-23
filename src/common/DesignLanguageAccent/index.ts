@@ -1,5 +1,4 @@
-// The accent parts of the design language (knowledge/reference/design-language-accent.md, board RC GST-33). Each part
-// renders nothing while the design language is off, so a screen places it without its own check.
+// The accent parts (knowledge/reference/design-language-accent.md, board RC GST-33). They show in every look.
 
 export { AccentCount, type AccentCountProps } from './AccentCount/AccentCount';
 export { AccentEyebrow, type AccentEyebrowProps } from './AccentEyebrow/AccentEyebrow';

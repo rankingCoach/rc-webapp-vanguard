@@ -6,7 +6,7 @@ export type SurfaceCardProps = {
   children: React.ReactNode;
   className?: string;
   testId?: string;
-  /** For content without its own padding; EditableCard and similar bring theirs. */
+  /** For content without its own padding. A Text or an EditableCard without padding gets the same 24px without it. */
   padded?: boolean;
   /**
    * `false` lets content reach outside the card (e.g. a logo hanging below it). The card then no longer rounds its

@@ -1,6 +1,5 @@
 import styles from './AdoIconTile.module.scss';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
 import { AccentGlyph, AccentGlyphName } from '../AccentGlyph/AccentGlyph';
 
@@ -23,15 +22,10 @@ const GLYPH_SIZE = { small: 16, medium: 20, large: 20 } as const;
 /**
  * The icon tile of a card or row that is ADO's (board GST-33 `.hi-tile`): `--agent-accent-light` ground with a
  * `--agent-accent-dark` glyph, 32 / 40 / 48 px. Only for something ADO suggests or did (an idea card, ADO's
- * chronicle entry); other icon tiles keep their tone. Renders nothing while the design language is off.
+ * chronicle entry); other icon tiles keep their tone.
  */
 export const AdoIconTile = (props: AdoIconTileProps) => {
   const { glyph = 'sparkles', size = 'medium', accessibleLabel, className, testId } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
-
-  if (!designLanguage) {
-    return null;
-  }
 
   return (
     <span

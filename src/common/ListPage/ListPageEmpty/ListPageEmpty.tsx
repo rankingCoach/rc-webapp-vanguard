@@ -1,3 +1,4 @@
+import cardStyles from '../ListPageCard.module.scss';
 import styles from './ListPageEmpty.module.scss';
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
 import { FlatPage } from '@common/FlatPage/FlatPage';
@@ -91,7 +92,9 @@ export const ListPageEmpty = <T,>(props: ListPageEmptyProps<T>) => {
     >
       {/* the empty block is a white card in both layouts: under the design language the panel section is the cloud */}
       {layout === 'cards' || showsEmptyBlock ? (
-        <SurfaceCard padded>{emptyContent}</SurfaceCard>
+        <SurfaceCard padded className={cardStyles.card}>
+          {emptyContent}
+        </SurfaceCard>
       ) : (
         <PageSection roundedEdges={PageSectionRoundedEdges.both}>{emptyContent}</PageSection>
       )}

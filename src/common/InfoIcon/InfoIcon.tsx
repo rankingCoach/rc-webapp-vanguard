@@ -10,7 +10,11 @@ import React, { useState } from 'react';
 
 import styles from './InfoIcon.module.scss';
 
+/** The light text colour, as `$text-light` in _surfaces.scss. */
+const GLYPH_COLOR = 'var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)))';
+
 export interface InfoIconProps {
+  /** Which drawing of the icon is loaded. The disc is 20px and the icon 12px in every size. */
   size?: IconSize;
   message?: string | React.ReactNode;
   replacements?: TextReplacements;
@@ -83,10 +87,11 @@ export const InfoIcon = (props: InfoIconProps) => {
       <span data-slot="info-icon" data-testid={testId} className={styles.container}>
         <Icon
           onClick={handleClick}
-          color={'--fn-fg-lightest'}
-          hoverColor={'--fn-fg-light'}
+          color={GLYPH_COLOR}
           hasCircle={true}
-          fillColor={'--fn-divider-gl'}
+          circleBorder={false}
+          circleSize={20}
+          forceSize={12}
           type={size}
           className={styles.icon}
         >

@@ -3,7 +3,7 @@ import React from "react";
 import type { StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { HoverableCard } from "@common/HoverableCard/HoverableCard";
-import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import { FontWeights } from "@vanguard/Text/Text";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
@@ -32,6 +32,24 @@ export const DashboardCardStory = (props: DashboardCardProps) => {
       <DashboardCard {...props}></DashboardCard>
     </div>
   );
+};
+
+/** The soft shadow, also on a flat card's neighbour: `flat` keeps none. */
+export const Shadows: StoryObj<typeof DashboardCard> = {
+  render: () => (
+    <div style={{ display: "grid", gap: 24, maxWidth: 400 }}>
+      <div data-testid="raised"><DashboardCard {...defaultProps} title="Local visibility compared to your competitors" /></div>
+      <div data-testid="flat"><DashboardCard {...defaultProps} title="Flat" flat /></div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shadow = (name: string) => getComputedStyle(canvas.getByTestId(name).firstElementChild!).boxShadow;
+    await expect(shadow("raised")).toContain("0px 4px 12px");
+    await expect(shadow("flat")).toBe("none");
+    await expectClassicPaint(canvas.getByTestId("raised"), "raised");
+    await expectClassicPaint(canvas.getByTestId("flat"), "flat");
+  },
 };
 
 export const CardTitleTypography: StoryObj<typeof DashboardCard> = {

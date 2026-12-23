@@ -1,9 +1,9 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { expect, within } from 'storybook/test';
 import { AccentThemeFrames } from '../AccentThemeFrames/AccentThemeFrames';
-import { withDesignLanguageAttribute } from '../AccentThemeFrames/accent-story-themes';
 import { FreshDot } from './FreshDot';
 
 type Story = StoryObj<typeof FreshDot>;
@@ -44,18 +44,17 @@ const renderSamples = () => (
 const expectDots = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
   await expect(canvas.getAllByRole('img', { name: 'New' })).toHaveLength(3);
+  await expectClassicPaint(canvas.getByTestId('accent-theme-rc'), 'on the RC theme');
 };
 
 /** 1440 px: RC, IONOS and united-domains side by side. */
 export const Desktop: Story = {
-  beforeEach: withDesignLanguageAttribute,
   render: () => <AccentThemeFrames width="1440px">{renderSamples()}</AccentThemeFrames>,
   play: async ({ canvasElement }) => expectDots(canvasElement),
 };
 
 /** 390 px: the three themes stacked. */
 export const Phone: Story = {
-  beforeEach: withDesignLanguageAttribute,
   render: () => <AccentThemeFrames width="390px">{renderSamples()}</AccentThemeFrames>,
   play: async ({ canvasElement }) => expectDots(canvasElement),
 };

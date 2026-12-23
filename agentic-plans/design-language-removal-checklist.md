@@ -1,0 +1,102 @@
+# Removing the design-language look: checklist
+
+Branch `feature/5.0-agent-theme-components`. Answers: the review page (https://claude.ai/artifact/XB6sFvyLYoizgM9onAnRXd),
+read on 2026-12-23. A ticked point is changed and checked in Classic, with the empty attribute and in Default, in light and
+dark, at 1280px and 360px. "Accept" means Classic takes the design-language styling.
+
+## Before batch A
+
+- [x] 1 ReviewCard
+- [x] 2 SectionMissing
+- [x] 3 PermissionNotice
+- [x] 4 PageSectionRecommended
+- [x] 5 CampaignUpsellingTrigger
+
+## A. Shared parts (done, not committed, waiting for the OK)
+
+- [x] 38 InfoIcon: accept, through props
+- [x] 39 EmptyStateBlock: accept (was already done; a story check was added)
+- [x] 49 EditableCard: accept
+- [x] 51 DesignLanguageAccent: accept, also in Classic
+- [x] 53 SurfaceCard: 24px corners and the softer shadow, text not cut off
+- [x] 54 DashboardCard: accept
+- [x] 57 HoverableCard: accept (inside a split pane it waits for 10 SplitDialog)
+
+## B. Page states and figures
+
+- [ ] 6 EntityListPage: smaller error and empty states, page background stays
+- [ ] 9 StatusInfo: accept
+- [ ] 21 Categories: smaller "Primary category" text
+- [ ] 22 InsightsSummary: accept
+- [ ] 23 AccountInsightItem: accept
+
+## C. Dialogs
+
+- [ ] 11 SubtopicDetails: accept, without the close button of DrawerLayout
+- [ ] 12 ReputationReviewBoosterSendInvitationModal: accept
+- [ ] 15 ShortenUrlModal: accept
+- [ ] 33 BusinessLogoPicker: accept
+
+## D. Reputation
+
+- [ ] 13 ReputationTopicCard: accept
+- [ ] 14 ReputationAtGlanceReport: accept, PageSection stays
+- [ ] 30 ReputationWidget: opacity percentage only, Classic Save button
+- [ ] 31 ReviewWidget: opacity percentage only, Classic Save button
+- [ ] 58 ReputationReviewSourcesList: accept
+
+## E. Insights and lists
+
+- [ ] 16 AccountOverviewInsights: accept
+- [ ] 17 InsightsReportCard: accept
+- [ ] 18 EngagementPostsList: back to Classic
+- [ ] 24 CustomerListTable: accept
+- [ ] 28 BudgetUsageSlider: accept
+- [ ] 32 PerformanceCard: accept
+
+## F. Business profile
+
+- [ ] 19 PhoneNumbers: accept
+- [ ] 20 ServiceAreas: accept
+- [ ] 25 BusinessDirectoriesList: without the blue outline and the bottom divider
+- [ ] 27 CompetitorsMap: accept
+- [ ] 37 VerificationPinInput: accept
+- [ ] 55 BusinessDirectoriesCard: accept
+
+## G. AI visibility
+
+- [ ] 8 AiVisibilityOverallCard: accept
+- [ ] 43 AiVisibilitySearchesAndAnswers: accept
+- [ ] 44 OnlineVisibilityReportRankings: accept (on phones the tab "Google Organic Search" is cut off in that look; fix it with this point)
+- [ ] 52 AiVisibilityPending: accept
+- [ ] 56 AiVisibilityCategoriesCard: accept
+
+## H. Charts, chips and small parts
+
+- [ ] 7 CompetitionChart: accept, but the stars on the scale stay Classic
+- [ ] 40 CapabilityChip: accept
+- [ ] 41 ConnectionChip: accept
+- [ ] 46 CompetitorBusinessPicture: accept
+- [ ] 47 EngagementBoxCard: accept
+- [ ] 48 AdPreview: accept
+
+## I. The rest
+
+- [ ] 26 TopTasks: accept, first button keeps the yellow accent
+- [ ] 45 AgentIncentiveBanner: accept
+- [ ] 59 EngagementCard: accept
+- [ ] 60 SelectionPill: accept
+
+## Answered after the list was written: all "accept", no batch yet
+
+- [ ] 61 PlacePermissionSelect
+- [ ] 62 ChartLegendLine
+- [ ] 63 ListingServiceConnectionDetails
+- [ ] 64 PublishingBoardPublishingModal
+- [ ] 65 EditOpeningTimes
+- [ ] 66 BusinessLogoSquareEditor
+- [ ] 67 ListingServiceTitle
+
+## Discuss: not to be changed
+
+10 SplitDialog, 29 ReputationYouVsCompetitors, 34 FlatPage, 35 ListPage, 36 PageSection, 42 ToggleChip, 50 DrawerLayout.

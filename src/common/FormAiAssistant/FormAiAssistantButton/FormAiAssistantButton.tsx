@@ -1,7 +1,6 @@
 import styles from './FormAiAssistantButton.module.scss';
 import { useSparkleDiscButtonIcon } from '@common/DesignLanguageAccent';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
-import { IconNames } from '@vanguard/Icon/IconNames';
 import { type FormAiAssistant } from '../use-form-ai-assistant';
 
 export interface FormAiAssistantButtonProps {
@@ -32,7 +31,6 @@ export const FormAiAssistantButton = (props: FormAiAssistantButtonProps) => {
         testId={testId}
         type={ButtonTypes.muted}
         size={ButtonSizes.medium}
-        icon={IconNames.ai}
         {...sparkleDisc}
         htmlType={'button'}
         disabled={disabled}

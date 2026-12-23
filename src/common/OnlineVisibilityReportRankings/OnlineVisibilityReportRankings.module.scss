@@ -50,7 +50,7 @@
   // chosen tab the theme's light step with its dark text, no blend. Vanguard's floating tab paints its selected pill
   // from the muted inverted on-dark variables, so they are re-pointed for this bar only.
   @include design-language {
-    background-color: var(--vgk-ground-control-fill);
+    background-color: var(--vgk-role-tint);
     --button-muted-inverted-on-dark-background-color: var(--p100, var(--vgk-role-selection-surface));
     --button-muted-inverted-on-dark-text-color: var(--p700, var(--vgk-role-selection-ink));
     --button-muted-inverted-on-dark-focus-outline-color: var(--p500, var(--vgk-role-accent-fallback));
@@ -79,6 +79,10 @@
         min-width: 0;
       }
     }
+  }
+
+  @include default-look {
+    background-color: var(--vgk-ground-control-fill);
   }
 }
 

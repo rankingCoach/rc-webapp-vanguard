@@ -1,3 +1,4 @@
+import cardStyles from '../ListPageCard.module.scss';
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -23,7 +24,7 @@ export const ListPageNoMatch = (props: ListPageNoMatchProps) => {
   const { title, text, actionLabel = 'Reset filters', onResetFilters } = props;
 
   return (
-    <SurfaceCard padded testId={'list-page-no-match'}>
+    <SurfaceCard padded className={cardStyles.card} testId={'list-page-no-match'}>
       <EmptyStateBlock
         testId={'list-page-no-match-block'}
         icon={FunnelX}

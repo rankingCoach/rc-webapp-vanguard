@@ -9,7 +9,7 @@ The modal family, the drawers, the progress bar, the status badge, the chip, the
 grid and axes of the charts are the exceptions to "classic = Vanguard 4": `Modal`, its header, body and footer, the confirm,
 accept, success and error dialogs, `Drawer`, `TextEditDrawer`, `ProgressBar`, `StatusBadge`, `Chip`, `ActionBar`, `Loader`
 and the charts' grid and axes carry the accepted design-language styling in classic too. Their knobs have that value as
-`classic`, and their rules use the `every-look` mixin (`src/styles/_design-language.scss`); the loader's are plain rules.
+`classic`, and their rules use the `every-look` mixin (`src/styles/_shared-mixins.scss`); the loader's are plain rules.
 The solid red confirm button, the ring loading dialog and a loader veil that follows the theme's `--fn-shadow` are the
 default look's only.
 The panel of `Menu`, `Select` and `SearchableSelect` takes only the shadow (`menu.paperShadow`): its corners, and the tinted
@@ -17,11 +17,13 @@ controls inside a menu or a `Popover` (`card-ground`), are the default look's.
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
 ground (`ground.skeletonFill`, `ground.skeletonShadow`) is the default look's.
 
-`ReviewCard`, `SectionMissing`, `PermissionNotice`, `PageSectionRecommended` with its `RecommendationBadge`, and
-`CampaignUpsellingTrigger` have one set of plain rules for every look, without a mixin: their colours and shadows are the
-variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which read the look's role, then
-the theme's colour, then a light and dark pair. Prefer them for the next component. Shared mixins that are not tied to
-the design language (`default-look`, `card-ground`, the empty block) are in `src/styles/_shared-mixins.scss`; add new ones there.
+`ReviewCard`, `SectionMissing`, `PermissionNotice`, `PageSectionRecommended` with its `RecommendationBadge`,
+`CampaignUpsellingTrigger`, `InfoIcon`, `EmptyStateBlock`, `EditableCard`, `HoverableCard`, `SurfaceCard`, `DashboardCard` and
+the accent parts (`DesignLanguageAccent`) have one set of rules for every look, without the `design-language` mixin: their
+colours and shadows are the variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which
+read the look's role, then the theme's colour, then a light and dark pair. Prefer them for the next component. Shared mixins
+that are not tied to the design language (`default-look`, `every-look`, `card-ground`, `round-tinted-button`, the empty block)
+are in `src/styles/_shared-mixins.scss`; add new ones there.
 
 Fields, buttons, the slider, the checkbox, the switch, the radio, the alert, the notice, tags, floating tabs and the segmented
 control go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field,

@@ -42,8 +42,8 @@ export interface AgentIncentiveBannerProps {
   variant?: AgentIncentiveBannerVariant;
   className?: string;
   /**
-   * Under the design language the CTA leads with ADO's sparkle disc instead of the trailing arrow (the accent: an action
-   * ADO carries out). Opt-in per placement, because each mark counts against its screen's three (SWP-17 "Close the
+   * The CTA leads with ADO's sparkle disc instead of the trailing arrow (the accent: an action ADO carries out).
+   * Opt-in per placement, because each mark counts against its screen's three (SWP-17 "Close the
    * gap").
    */
   ctaWithSparkleDisc?: boolean;
@@ -67,7 +67,7 @@ export const AgentIncentiveBanner = (props: AgentIncentiveBannerProps) => {
   // A Vanguard Button draws one icon: with the sparkle disc it leads the label and the arrow goes.
   const sparkleDiscIcon = useSparkleDiscButtonIcon();
   const ctaIcon =
-    ctaWithSparkleDisc && sparkleDiscIcon.icon
+    ctaWithSparkleDisc
       ? { ...sparkleDiscIcon, iconPosition: "left" as const }
       : { icon: IconNames.arrowRight, iconPosition: "right" as const };
 

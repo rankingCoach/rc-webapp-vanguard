@@ -1597,15 +1597,6 @@
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "overridesTheme": [
-        {
-          "var": "--fn-shadow",
-          "file": "src/common/DashboardCard/DashboardCard.module.scss",
-          "selector": "body[data-design-language] .container",
-          "property": "box-shadow",
-          "restore": "0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"
-        }
-      ],
       "default": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
@@ -6245,12 +6236,10 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-hoverable-card-padding",
-      "classic": "1rem 1.5rem",
+      "classic": "20px",
       "designLanguage": "20px",
       "source": {
-        "file": "src/common/HoverableCard/HoverableCard.module.scss",
-        "classicFallback": "20px",
-        "omitDefault": true
+        "file": "src/common/HoverableCard/HoverableCard.module.scss"
       },
       "default": "24px"
     },

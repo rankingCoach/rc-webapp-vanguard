@@ -20,7 +20,7 @@ export const RecommendationBadge = (props: RecommendationBadgeProps) => {
   const { testId, title, tone = 'recommendation' } = props;
 
   if (tone === 'recommendation') {
-    return <AccentPill kind={'recommended'} everyLook testId={testId} />;
+    return <AccentPill kind={'recommended'} testId={testId} />;
   }
 
   return (

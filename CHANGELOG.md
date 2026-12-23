@@ -117,6 +117,23 @@ All notable changes to this project will be documented in this file. See [standa
   "Recommended": `title`, and `badgeText` of `PageSectionRecommended`, show only with the `attention` tone.
 * **CampaignUpsellingTrigger:** every look now shows the recommendation card without the frosted glass around it. `layout` is
   deprecated and has no effect.
+* **SurfaceCard, DashboardCard:** the classic look now has the soft card shadow, one layer instead of three. `SurfaceCard` also
+  has 24px corners instead of 16px; `--surface-card-radius` and `--surface-card-shadow` still change both, the second now
+  under `data-design-language=""` too. A `Text` or an `EditableCard` without padding of its own, directly in a `SurfaceCard`
+  that is neither `padded` nor `unclipped`, gets 24px so the corners do not cut its text; padding you set wins. The title of
+  a `DashboardCard` takes `--fn-fg`. Muted buttons inside these cards are the classic ones under `data-design-language=""`.
+  The default look is unchanged, so it still cuts such text. Cards of `ListPage` and `ReputationYouVsCompetitors` keep
+  their look.
+* **HoverableCard:** the classic look now has 20px padding on every side instead of 16px 24px, and its edit action is a round
+  32px button with a grey tint, or a tinted pill when it has a label.
+* **EditableCard:** in the classic look the edit button without a text is a round 32px button with a grey tint.
+* **InfoIcon:** the classic look now has a 20px disc in a light grey tint without a border. `type` only picks the drawing:
+  the disc is 20px and the icon 12px in every size. The default look is unchanged.
+* **Accent parts:** `AccentCount`, `AccentEyebrow`, `AccentPill`, `AccentSoftBand`, `AdoIconTile`, `ChartPeakMarker`,
+  `FreshDot` and `SparkleDisc` now show in the classic look too, and so do `useSparkleDiscButtonIcon` and
+  `useChartPeakApexAnnotations`. A host that draws its own mark beside one of them in classic should remove it, or both show.
+  `FormAiAssistant`, the best result of `PerformanceCard` and `AgentIncentiveBanner` with `ctaWithSparkleDisc` follow it.
+  `everyLook` of `AccentPill` is deprecated and has no effect.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
@@ -204,6 +221,7 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 ### Added
 
+* Icon `circleBorder={false}` draws the circle of `hasCircle` as a plain disc, without its line and inner padding.
 * DataTable `appearance` can opt into a bordered frame in the default look.
 * DataTable `toolbar` renders caller-controlled tools above the scroll viewport in the default look.
 * DataTable `pagination` renders caller-controlled paging or selection summary below the scroll viewport in the default look.

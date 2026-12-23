@@ -23,7 +23,6 @@
   // Cards layout: a surface card on the page background instead of the tinted tile.
   &.surfaceCard {
     @include surface-card;
-    border-radius: var(--surface-card-radius, #{$x2});
 
     @include media("<mobile") {
       padding: $x2;

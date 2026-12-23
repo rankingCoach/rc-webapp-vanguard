@@ -1,4 +1,4 @@
-import { fireClickEvent, render, renderWithDesignLanguage, screen } from '@test-utils/test-utils';
+import { fireClickEvent, render, screen } from '@test-utils/test-utils';
 import type { LineChartBaseProps } from '@vanguard/Charts/LineChart/LineChart';
 import React from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -109,17 +109,10 @@ describe('PerformanceCard', () => {
       expect(lastChart().options?.xaxis).toMatchObject({ tickAmount: 'dataPoints' });
     });
 
-    test('best result: the accent pill under the total with the attribute, none without', () => {
-      const { unmount } = renderWithDesignLanguage(
-        true,
-        <PerformanceCard item={LIVE_LINK} designLanguageLook={true} isBestResult={true} />,
-      );
+    test('best result: the accent pill under the total, only on the best link', () => {
+      const { rerender } = render(<PerformanceCard item={LIVE_LINK} designLanguageLook={true} isBestResult={true} />);
       expect(screen.getByTestId('link-performance-best-result')).toBeInTheDocument();
-      unmount();
-      renderWithDesignLanguage(
-        false,
-        <PerformanceCard item={LIVE_LINK} designLanguageLook={true} isBestResult={true} />,
-      );
+      rerender(<PerformanceCard item={LIVE_LINK} designLanguageLook={true} />);
       expect(screen.queryByTestId('link-performance-best-result')).toBeNull();
     });
 

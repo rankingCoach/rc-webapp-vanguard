@@ -52,8 +52,7 @@ export const DashboardCard = (props: DashboardCardProps) => {
       <div data-slot={'dashboard-card-header'} className={styles.titleContainer}>
         {title && (
           <div data-slot={'dashboard-card-title'} className={styles.title}>
-            {/* The default title colour is a variable of the card's stylesheet: --fn-fg-light, --fn-fg under the design language. */}
-            <Text color={titleColor ?? '--dashboard-card-title-color'} fontWeight={FontWeights.medium}>
+            <Text color={titleColor ?? '--fn-fg'} fontWeight={FontWeights.medium}>
               {title}
             </Text>
             {TitleRight && <>{TitleRight}</>}
