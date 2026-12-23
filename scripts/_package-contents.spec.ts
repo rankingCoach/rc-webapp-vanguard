@@ -16,6 +16,7 @@ const AGENT_SURFACE = [
   'package/scripts/vanguard-mcp.mjs',
   'package/scripts/vanguard-link-skills.mjs',
   'package/scripts/agent-surface.mjs',
+  'package/scripts/look-tokens.mjs',
   'package/scripts/agent-skill.mjs',
   'package/scripts/agent-mcp-data.mjs',
   'package/scripts/agent-theme.mjs',
