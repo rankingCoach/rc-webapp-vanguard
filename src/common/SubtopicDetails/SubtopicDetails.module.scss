@@ -1,28 +1,127 @@
 @import "@styles/spacings";
-@import "@styles/media-mixins";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
-.subtopic-details-container {
-    display: flex;
-    flex-flow: column;
-    gap: $x4;
-    max-width: 400px;
+// A word wider than the drawer (a link in a quote) breaks instead of running out of it.
+@mixin break-long-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
 
-    .subtopic-header {
-        display: flex;
-        gap: $x4;
-        align-items: center;
+  @include default-look {
+    overflow-wrap: normal;
+  }
+}
 
-        @include media('<mobile') {
-            flex-direction: column;
-            align-items: center;
-        }
+.header {
+  display: flex;
+  align-items: center;
+  gap: $x2;
+}
 
-        .subtopic-gauge {
-            zoom: 0.5;
+// The gauge at 96 px: Vanguard's ArcGauge draws a fixed 240 x 120 arc (a clip path in px, no size prop), so the arc is
+// scaled to 40 % inside a 96 x 48 box; its word is set at 30 px so it reads at 12 px after the scale
+.gauge {
+  flex: none;
+  width: 96px;
+  height: 48px;
+  overflow: hidden;
 
-            @include media('<mobile') {
-                zoom: 0.8;
-            }
-        }
-    }
+  > * {
+    transform: scale(0.4);
+    transform-origin: top left;
+  }
+
+  :global(.rc-text) {
+    font-size: 30px !important;
+    line-height: 36px !important;
+  }
+}
+
+.names {
+  @include break-long-words;
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+}
+
+.topicLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x0_5;
+  font-size: 12px;
+  line-height: 16px;
+  color: $text-light;
+
+  :global(.rc-text) {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    color: $text-light !important;
+  }
+}
+
+.name {
+  font-size: 20px !important;
+  line-height: 28px !important;
+  font-weight: 700 !important;
+  color: var(--heading-color, #{$text-default}) !important;
+}
+
+.examples {
+  @include break-long-words;
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+}
+
+.overline {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-light !important;
+}
+
+.quote {
+  padding-left: $x1_5;
+  border-left: 3px solid var(--vgk-role-line, var(--fn-divider-gl, light-dark(#e6eaf0, #263349)));
+  font-size: 14px !important;
+  line-height: 21px !important;
+  font-style: italic;
+  color: $text-default !important;
+}
+
+// The flat information tile with the bulb
+.recommendation {
+  display: flex;
+  gap: $x1_5;
+  padding: $x1_5 $x2;
+  border-radius: $x1_5;
+  background: $bg-card-tile;
+}
+
+.bulb {
+  flex: none;
+  margin-top: 1px;
+  color: var(--vgk-role-accent, var(--p500, light-dark(#006a85, #358cff)));
+}
+
+.recommendationText {
+  @include break-long-words;
+  display: flex;
+  flex-direction: column;
+  gap: $x0_25;
+}
+
+.recommendationTitle {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  color: $text-default !important;
+}
+
+.recommendationBody {
+  font-size: 14px !important;
+  line-height: 21px !important;
+  color: $text-default !important;
 }

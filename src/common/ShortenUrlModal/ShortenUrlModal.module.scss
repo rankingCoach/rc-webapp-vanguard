@@ -1,6 +1,7 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
-// Design language (SWP-51 note 12): the sentence 14 / 21 light over the field, 16 px apart
+// The sentence 14 / 21 light over the field, 16 px apart
 .body {
   display: flex;
   flex-direction: column;
@@ -15,19 +16,5 @@
 }
 
 .compact-form {
-  width: 100%;
-}
-
-.shorten-body {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.shorten-form {
-  padding-right: 16px;
-  padding-bottom: 16px;
-  padding-left: 16px;
   width: 100%;
 }

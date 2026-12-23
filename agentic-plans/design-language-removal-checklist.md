@@ -30,12 +30,12 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 22 InsightsSummary: accept
 - [x] 23 AccountInsightItem: accept
 
-## C. Dialogs
+## C. Dialogs (committed)
 
-- [ ] 11 SubtopicDetails: accept, without the close button of DrawerLayout
-- [ ] 12 ReputationReviewBoosterSendInvitationModal: accept
-- [ ] 15 ShortenUrlModal: accept
-- [ ] 33 BusinessLogoPicker: accept
+- [x] 11 SubtopicDetails: accept, without the close button of DrawerLayout
+- [x] 12 ReputationReviewBoosterSendInvitationModal: accept
+- [x] 15 ShortenUrlModal: accept
+- [x] 33 BusinessLogoPicker: accept
 
 ## D. Reputation
 

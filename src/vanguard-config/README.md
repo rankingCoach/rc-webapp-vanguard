@@ -20,7 +20,8 @@ ground (`ground.skeletonFill`, `ground.skeletonShadow`) is the default look's.
 `ReviewCard`, `SectionMissing`, `PermissionNotice`, `PageSectionRecommended` with its `RecommendationBadge`,
 `CampaignUpsellingTrigger`, `InfoIcon`, `EmptyStateBlock`, `EditableCard`, `HoverableCard`, `SurfaceCard`, `DashboardCard`,
 the accent parts (`DesignLanguageAccent`), the empty and error states of `EntityListPage`, `StatusInfo`, `Categories`,
-`InsightsSummary` and `AccountInsightItem` have one set of rules for every look, without the `design-language` mixin: their
+`InsightsSummary`, `AccountInsightItem`, `SubtopicDetails`, `ReputationReviewBoosterSendInvitationModal`,
+`ShortenUrlModal` and `BusinessLogoPicker` have one set of rules for every look, without the `design-language` mixin: their
 colours and shadows are the variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which
 read the look's role, then the theme's colour, then a light and dark pair. Prefer them for the next component. Shared mixins
 that are not tied to the design language (`default-look`, `every-look`, `card-ground`, `round-tinted-button`, the empty block)

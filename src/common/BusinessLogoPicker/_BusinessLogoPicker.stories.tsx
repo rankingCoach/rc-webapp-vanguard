@@ -1,5 +1,5 @@
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect } from 'storybook/test';
 import styles from './BusinessLogoPicker.module.scss';
 import { StoryObj } from '@storybook/react';
@@ -59,7 +59,15 @@ export default {
 type Story = StoryObj<typeof BusinessLogoPicker<FixtureLogo>>;
 
 /** A mixed collection: wordmarks, square marks and one tall lockup, all fitted to square tiles. */
-export const Default: Story = { args: { ...callbacks, logos: fixtureLogos(6) } };
+export const Default: Story = {
+  args: { ...callbacks, logos: fixtureLogos(6) },
+  play: async ({ canvasElement }) => {
+    const title = canvasElement.querySelector(`.${styles.modalTitle}`)!;
+    await expect(title).toHaveStyle({ textTransform: 'none', letterSpacing: 'normal' });
+    await expect(canvasElement.querySelector(`.${styles.modalBody}`)).toHaveStyle({ paddingBottom: '24px' });
+    await expectClassicPaint(canvasElement.querySelector('.modal-content')!, 'dialog');
+  },
+};
 
 /** A full page came back, so "Show more logos" appears. */
 export const FullPage: Story = { args: { ...callbacks, logos: fixtureLogos(BUSINESS_LOGO_PICKER_PAGE_SIZE) } };

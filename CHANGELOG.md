@@ -143,6 +143,14 @@ All notable changes to this project will be documented in this file. See [standa
   card, and it shows the block with "Try again" when you pass `error`. An amount wider than its column wraps, except in the
   default look.
 * **Categories:** the text "Primary category" is 14px in the classic look.
+* **SubtopicDetails:** the classic look now is the 448px drawer with the quotes and the recommendation of `subtopic`. Open it
+  with `DrawerService.open`. `classicDetails` has no effect any more and is deprecated.
+* **ReputationReviewBoosterSendInvitationModal:** the classic look now has the tone select at the right, the e-mail on a
+  labelled preview card and Cancel at the left. On phones it fills the screen and shows the form or the preview. While
+  `send.loading` is set, the button shows a spinner and takes no click, but is not `disabled`.
+* **ShortenUrlModal:** 480px wide with left-aligned text in the classic look. `ctaPosition` has no effect any more and is
+  deprecated.
+* **BusinessLogoPicker:** the title is in sentence case in the classic look, with 24px below the last row.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
