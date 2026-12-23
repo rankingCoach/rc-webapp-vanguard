@@ -66,3 +66,10 @@ test('simplified panel shows size and copy without the advanced fields or save',
   fireEvent.click(screen.getByRole('button', { name: labels.copy }));
   expect(ready.onCopy).toHaveBeenCalledOnce();
 });
+
+test('shows the opacity as a value next to its label in every layout', () => {
+  const { rerender } = render(<ReputationWidget labels={labels} ready={ready} />);
+  expect(within(screen.getByTestId('reputation-widget-transparency')).getByText('30%')).toBeInTheDocument();
+  rerender(<ReputationWidget labels={labels} ready={ready} layout="cards" />);
+  expect(within(screen.getByTestId('reputation-widget-transparency')).getByText('30%')).toBeInTheDocument();
+});

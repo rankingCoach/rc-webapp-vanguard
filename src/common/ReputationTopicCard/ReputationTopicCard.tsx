@@ -3,7 +3,6 @@ import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
 import { Icon, IconNames, IconSize } from '@vanguard/Icon';
 import { Render } from '@vanguard/Render/Render';
@@ -38,11 +37,9 @@ export const ReputationTopicCard = ({
 }: ReputationTopicCardProps) => {
   const [expanded, setExpanded] = useState(false);
   const additionalSubtopicsId = useId();
-  const designLanguage = useHasDesignLanguageAttribute();
   const windowWidth = useWindowResize();
   const isCards = layout === 'cards';
   const isCardsPhone = isCards && windowWidth < breakpoints.mobile;
-  const artworkSize = designLanguage ? 24 : 32;
 
   return (
     <div
@@ -52,13 +49,12 @@ export const ReputationTopicCard = ({
       <div className={styles.topicCardContent}>
         {!isSimplifiedView && (
           <div className={styles.topicCardHeader}>
-            <div style={{ minWidth: 32 }} className={styles.topicCardHeaderIcon}>
-              {artworkSrc && <StyledSVG src={artworkSrc} width={artworkSize} height={artworkSize} />}
+            <div className={styles.topicCardHeaderIcon}>
+              {artworkSrc && <StyledSVG src={artworkSrc} width={24} height={24} />}
             </div>
             <Text
               type={isCardsPhone ? TextTypes.heading4 : TextTypes.heading3}
               fontWeight={FontWeights.bold}
-              color="var(--p500, var(--vgk-role-accent, LinkText))"
               className={styles.topicCardHeaderText}
               translate={false}
             >
@@ -69,7 +65,7 @@ export const ReputationTopicCard = ({
         )}
 
         <div className={styles.topicCardSummary}>
-          <div className={styles.topicCardGauge} style={designLanguage ? undefined : { flex: 1, zoom: 0.8 }}>{gauge}</div>
+          <div className={styles.topicCardGauge}>{gauge}</div>
           <Text
             type={TextTypes.textIntro}
             fontWeight={isSimplifiedView ? FontWeights.bold : FontWeights.regular}
@@ -84,8 +80,8 @@ export const ReputationTopicCard = ({
 
         <Render if={!isSimplifiedView && subtopics.length > 0} className={styles.topicCardSubtopicsContainer} keepInDom>
           <Text
-            fontWeight={designLanguage ? FontWeights.bold : FontWeights.medium}
-            textAlign={designLanguage ? 'left' : 'center'}
+            fontWeight={FontWeights.bold}
+            textAlign="left"
             className={styles.topicCardSubtopicsTitle}
             translate={false}
           >
@@ -110,7 +106,7 @@ export const ReputationTopicCard = ({
                 </span>
                 <Icon
                   className={classNames(styles.disclosureIcon, expanded && styles.disclosureIconExpanded)}
-                  color={designLanguage ? 'var(--vgk-role-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
+                  color="var(--vgk-role-accent-strong, var(--p700, light-dark(#00495d, #6db3ff)))"
                 >
                   {IconNames.caretDown}
                 </Icon>
@@ -119,11 +115,6 @@ export const ReputationTopicCard = ({
           )}
         </Render>
       </div>
-      {!isSimplifiedView && (
-        <div className={styles.topicCardBackground}>
-          {artworkSrc && <StyledSVG src={artworkSrc} width={480} height={480} />}
-        </div>
-      )}
     </div>
   );
 };

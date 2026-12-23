@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 
 import { ReputationReviewSourcesList } from './ReputationReviewSourcesList';
@@ -27,6 +28,10 @@ export const SourceCards: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Review providers')).toBeVisible();
-    await expect(canvas.getAllByTestId('ReputationReviewSources_SourceCard')).toHaveLength(2);
+    const cards = canvas.getAllByTestId('ReputationReviewSources_SourceCard');
+    await expect(cards).toHaveLength(2);
+    await expect(cards[0]).toHaveStyle({ borderTopLeftRadius: '24px' });
+    await expect(cards[0].parentElement).toHaveStyle({ gap: '16px', alignItems: 'start' });
+    await expectClassicPaint(canvasElement, 'cards');
   },
 };

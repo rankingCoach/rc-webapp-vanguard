@@ -1,6 +1,5 @@
 @use '@styles/spacings' as *;
 @use '@styles/media-mixins' as *;
-@use '@styles/design-language' as dl;
 
 .row {
   display: grid;
@@ -25,23 +24,17 @@
 
 .cards-row {
   display: grid;
-  gap: $x3;
+  gap: $x2;
+  align-items: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
   @include media("<desktop") {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  @include dl.design-language {
-    gap: $x2;
-    align-items: start;
-  }
 }
 
-.source-card {
+// As tall as its content; the doubled class beats SurfaceCard's own height.
+.source-card.source-card {
   min-width: 0;
-
-  @include dl.design-language {
-    height: auto;
-  }
+  height: auto;
 }

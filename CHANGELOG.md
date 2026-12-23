@@ -151,6 +151,14 @@ All notable changes to this project will be documented in this file. See [standa
 * **ShortenUrlModal:** 480px wide with left-aligned text in the classic look. `ctaPosition` has no effect any more and is
   deprecated.
 * **BusinessLogoPicker:** the title is in sentence case in the classic look, with 24px below the last row.
+* **ReputationTopicCard:** the classic look is left-aligned: an icon tile beside an 18px name, the gauge beside the summary, the
+  examples in three columns. The card has no padding of its own and no blurred background picture any more.
+* **ReputationAtGlanceReport:** in the cards layout, the title of the analysis is a dark, left-aligned heading 4 in the classic
+  look. The panel layout is unchanged.
+* **ReputationWidget, ReviewWidget:** the classic look shows the opacity as a value beside its label. In the cards layout the
+  slider takes the whole row, and `ReviewWidget` stacks its settings cards beside the preview. Under the empty attribute the
+  Save button is classic's 48px button again.
+* **ReputationReviewSourcesList:** in the cards layout the classic look has cards as tall as their content, 16px apart.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

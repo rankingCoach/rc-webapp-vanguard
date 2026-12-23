@@ -37,13 +37,13 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 15 ShortenUrlModal: accept
 - [x] 33 BusinessLogoPicker: accept
 
-## D. Reputation
+## D. Reputation (committed)
 
-- [ ] 13 ReputationTopicCard: accept
-- [ ] 14 ReputationAtGlanceReport: accept, PageSection stays
-- [ ] 30 ReputationWidget: opacity percentage only, Classic Save button
-- [ ] 31 ReviewWidget: opacity percentage only, Classic Save button
-- [ ] 58 ReputationReviewSourcesList: accept
+- [x] 13 ReputationTopicCard: accept
+- [x] 14 ReputationAtGlanceReport: accept, PageSection stays
+- [x] 30 ReputationWidget: opacity percentage only, Classic Save button
+- [x] 31 ReviewWidget: opacity percentage only, Classic Save button
+- [x] 58 ReputationReviewSourcesList: accept
 
 ## E. Insights and lists
 
