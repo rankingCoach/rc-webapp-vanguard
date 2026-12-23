@@ -1,7 +1,8 @@
 @import "@styles/media-mixins";
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
-// Rendered under the design language only (SWP-55 note 11).
+// The pitch card of every look (SWP-55 note 11).
 .card {
   padding: $x4 !important;
 }
@@ -26,9 +27,9 @@
   place-items: center;
   width: $x5;
   height: $x5;
-  border-radius: var(--vgk-role-r-md);
-  background: var(--vgk-role-selected);
-  color: var(--vgk-role-selected-fg);
+  border-radius: var(--vgk-role-r-md, #{$border-radius-x1_5});
+  background: var(--vgk-role-selected, #{$bg-selected});
+  color: var(--vgk-role-selected-fg, #{$text-accent});
 }
 
 // Vanguard's Text sets its type inline; the two emphasised phrases read plain

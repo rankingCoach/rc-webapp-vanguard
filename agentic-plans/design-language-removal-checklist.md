@@ -106,3 +106,12 @@ dark, at 1280px and 360px. "Accept" means Classic takes the design-language styl
 - [x] 10 SplitDialog: accept
 - [x] 50 DrawerLayout: back to Classic, with the muted button
 - [x] 42 ToggleChip: accept
+
+## L. Found on 2026-12-23, all "accept"
+
+- [x] 68 FormAiAssistant
+- [x] 69 InsightsPhoneRows
+- [x] 70 GaPitchCard
+- [x] 71 BusinessConnectAccountsBoard
+- [x] 72 AgentShaderBackground
+- [x] 73 FocusRingColour

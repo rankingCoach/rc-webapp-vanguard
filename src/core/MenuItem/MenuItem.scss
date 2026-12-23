@@ -5,7 +5,7 @@
   background-clip: padding-box;
 }
 
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 // Menu actions use the compact preset. Select options keep their listbox sizing.
 #{$design-language-selector}[data-design-language='default'] .MuiMenuItem-root:where([data-vg-core][role='menuitem']) {

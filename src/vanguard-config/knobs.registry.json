@@ -1936,8 +1936,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-fill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -1970,8 +1969,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass-hov)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-fill-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -1998,8 +1996,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-ctl)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2011,8 +2008,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-ctl-hov)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-shadow-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2024,8 +2020,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-field-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2037,8 +2032,7 @@
       "classic": "unset",
       "designLanguage": "none",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-blur:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2050,8 +2044,7 @@
       "classic": "unset",
       "designLanguage": "var(--fn-fg, var(--vgk-role-fg))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2063,8 +2056,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-skeleton-fill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "var(--vgk-role-tint)"
     },
@@ -2077,8 +2069,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-skeleton-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "none"
     },
@@ -2091,8 +2082,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-fill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "var(--vgk-role-surface)",
       "overridesTheme": [
@@ -2113,8 +2103,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-radius:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "var(--vgk-role-r-lg)"
     },
@@ -2127,8 +2116,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "none"
     },
@@ -2141,8 +2129,7 @@
       "classic": "unset",
       "designLanguage": "none",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-blur:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -5192,7 +5179,7 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-button-muted-focus-ring-color",
-      "classic": "#0062ff",
+      "classic": "light-dark(#006a85, #358cff)",
       "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/core/Button/Button.module.scss"

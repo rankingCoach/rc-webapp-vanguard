@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { compileString } from 'sass';
 import { describe, expect, test } from 'vitest';
 import {
   BASELINE,
@@ -295,21 +294,6 @@ describe('knob registry', () => {
   test('component-scoped variables are not also knobs', () => {
     const vars = new Set(knobs.map((k) => k.var));
     expect(scoped.map(([name]) => name).filter((name) => vars.has(name))).toEqual([]);
-  });
-
-  test('the ground knobs equal the declarations of the `cloud-ground` mixin (src/styles/_design-language.scss)', () => {
-    const css = compileString(
-      '@import "design-language";\nbody[data-design-language] {\n  @include cloud-ground;\n}\n',
-      { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
-    ).css;
-    const declared = [...css.matchAll(/^\s*(--vgk-ground-[a-z0-9-]+):\s*([^;]+);/gm)].map(
-      (m) => [m[1], m[2].trim()] as const,
-    );
-    const knobbed = knobs
-      .filter((k) => k.var?.startsWith('--vgk-ground-') && k.source.file === 'src/styles/_design-language.scss')
-      .map((k) => [k.var, knobValue(k)]);
-    expect(knobbed).toEqual(declared);
-    expect(knobbed.length).toBe(13);
   });
 
   test('the colour aliases of the role knobs read the host theme first (registry values)', () => {

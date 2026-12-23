@@ -1,5 +1,5 @@
 @import "@styles/color-functions";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 .SplitView-left-component {
   box-shadow: 8px 0 24px rc_transparent(--fn-shadow, 0.08), 4px 0 8px rc_transparent(--fn-shadow, 0.05), 2px 0 2px rc_transparent(--fn-shadow, 0.03);
   position: relative;

@@ -41,7 +41,7 @@ export const FormAiAssistantAnswer = (props: FormAiAssistantAnswerProps) => {
           <span className={styles.counter}>
             <Text
               type={TextTypes.textCaption}
-              color={isOverLimit ? 'var(--vgk-role-err-fg, #c0271c)' : TEXT_INK_LIGHT}
+              color={isOverLimit ? 'var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e))' : TEXT_INK_LIGHT}
               translate={false}
             >{`${length} / ${maxLength}`}</Text>
           </span>

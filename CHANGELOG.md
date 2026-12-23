@@ -257,6 +257,16 @@ All notable changes to this project will be documented in this file. See [standa
   check and the design-language focus ring. The default look is unchanged.
 * **ChartLegendLine, EditOpeningTimes:** they look the same in every look. Without a host theme, `EditOpeningTimes` now has
   its line, accent and text colours in classic too. The default look is unchanged.
+* **FormAiAssistant:** the classic look now has white see-through buttons on the grey panel, soft shadows on the fields and a
+  visible keyboard focus ring; the input and "Cancel" take the corners of the host theme's buttons. Without a host theme the
+  panel is dark in dark mode in every look. The default look is otherwise unchanged.
+* **InsightsPhoneRows, GaPitchCard:** the classic look now has the lines between the phone rows, the grey rounded "Show more"
+  button with a focus ring, and the light blue tile behind the pitch icon. The default look is unchanged.
+* **BusinessConnectAccountsBoard:** the cards pad 16px on phones in the classic look too (it was 24px).
+* **AgentShaderBackground:** `useAdoModeShaderParams` returns the cloud in the theme's `--cloud-*` colours in every look, and
+  reads them again when the page switches between light and dark. A theme without these colours keeps `P_ADO_MODE`.
+* **Focus ring colour:** in the classic look tags, file upload, gallery items, table links and card actions use the theme's
+  `--p500` for the keyboard focus ring instead of a fixed blue. `--button-muted-focus-outline-color` still comes first.
 * **PageSection (common):** a section on the default ground (`functionalBg`) is see-through in the classic look too, so the
   page's own background shows. Give the page a background, or pass another `background`. `FlatPage`, `ListPage` and
   `EntityListPage` follow it. The default look is unchanged.

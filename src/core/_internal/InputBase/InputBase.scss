@@ -2,7 +2,7 @@
 // src/styles/mui-compat.scss, appended last to vanguard.css (D15), so it wins ties against this skin like emotion did.
 @import "@styles/spacings";
 @import "@styles/media-mixins";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .vanguard-input {
   /**

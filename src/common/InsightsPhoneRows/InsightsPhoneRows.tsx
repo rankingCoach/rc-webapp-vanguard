@@ -18,10 +18,10 @@ export interface InsightsPhoneRowsProps {
 }
 
 /**
- * Design language, phones (SWP-99 rule: a table of more than two columns becomes rows and never scrolls sideways
+ * Phones (SWP-99 rule: a table of more than two columns becomes rows and never scrolls sideways
  * inside a card): an insights table of the Google Ads overview as rows. Each row has its name on its own line and the
  * figures under it in three fixed columns (the ad card's figures, SWP-56). The first six rows show; "Show more" lists
- * all of them. Rendered under the design language only, shown below 768 px (the table above).
+ * all of them. Shown below 768 px (the table above).
  */
 export const InsightsPhoneRows = (props: InsightsPhoneRowsProps) => {
   const { rows, isLoading, testId } = props;

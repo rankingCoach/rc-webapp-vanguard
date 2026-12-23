@@ -10,7 +10,7 @@
 // Do NOT import this file from a component.
 
 @use '../ButtonBase/button-base' as *;
-@use '../../../styles/design-language' as look;
+@use '../../../styles/shared-mixins' as look;
 
 $font: Roboto, Helvetica, Arial, sans-serif;
 $ease-out: cubic-bezier(0, 0, 0.2, 1);

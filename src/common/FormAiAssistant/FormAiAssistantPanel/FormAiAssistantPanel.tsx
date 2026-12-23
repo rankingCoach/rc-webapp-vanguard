@@ -80,7 +80,7 @@ export const FormAiAssistantPanel = (props: FormAiAssistantPanelProps) => {
             <Text
               type={TextTypes.textHelp}
               fontWeight={FontWeights.bold}
-              color="var(--vgk-role-accent-strong, #00495d)"
+              color="var(--vgk-role-accent-strong, light-dark(var(--p700, #00495d), var(--fn-fg-cta, #6db3ff)))"
             >
               {'Cancel'}
             </Text>

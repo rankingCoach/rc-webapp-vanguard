@@ -1,4 +1,4 @@
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 // The accepted design-language loader (review point 13 "Full-screen loader") in every look: a frosted page with a small
 // spinner on a disc. Plain rules, not the every-look mixin, so an app's own `.Loader-container` rules still win.

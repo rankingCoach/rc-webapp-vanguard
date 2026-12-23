@@ -1,6 +1,6 @@
 @import '../../../styles/spacings';
 @import '../../../styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 $modal-header-icon-tones: (
   danger: (var(--vgk-modal-header-danger-disc, var(--modal-danger-disc)), var(--e500, var(--vgk-modal-header-danger-ink, light-dark(#c0271c, #fe6b5e)))),

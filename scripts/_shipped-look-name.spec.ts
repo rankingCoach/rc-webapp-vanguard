@@ -9,7 +9,6 @@ import { packedDistProblem } from '../.github/scripts/verify-packed-declarations
 const root = resolve(__dirname, '..');
 const SHIPPED_COMMENT_SOURCES = [
   'src/vanguard-config/vanguard-config.ts',
-  'src/styles/_design-language.scss',
   'src/styles/_shared-mixins.scss',
 ];
 

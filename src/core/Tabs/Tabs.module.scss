@@ -1,6 +1,6 @@
 @import '@styles/color-functions';
 @import 'src/styles/spacings';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 $floating-padding: $x0_25;
 // Floating theme: the selected tab is a muted inverted + onDark button (design decision), so the chip takes its

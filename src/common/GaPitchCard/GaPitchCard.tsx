@@ -18,7 +18,7 @@ export interface GaPitchCardProps {
 }
 
 /**
- * The Google Ads pitch under the design language (SWP-55 note 11): one white card, padding 32, a row with gap 32: at
+ * The Google Ads pitch (SWP-55 note 11): one white card, padding 32, a row with gap 32: at
  * the left the 40 px icon tile, the headline 20 / 700 with the two phrases plain, the light sentence and the action; at
  * the right the ad in its browser frame. Used by the page without a campaign and the page without a website.
  */

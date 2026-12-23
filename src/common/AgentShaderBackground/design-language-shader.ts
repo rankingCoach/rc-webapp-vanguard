@@ -1,4 +1,4 @@
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useIsDarkColorScheme } from '@helpers/is-design-language';
 import { useMemo } from 'react';
 import { P_ADO_MODE, ShaderParams } from './agentShader';
 
@@ -48,7 +48,7 @@ export const readCloudColors = (): CloudColors => {
 };
 
 /**
- * The design language's light cloud: `P_ADO_MODE`'s motion with the theme's cloud colours — the ground in
+ * The light cloud of Ado mode: `P_ADO_MODE`'s motion with the theme's cloud colours — the ground in
  * `--cloud-base` and three soft blobs in `--cloud-brand`, `--cloud-ado` and `--cloud-accent`, the colours the no-WebGL
  * fallback paints (src/styles/design-language-global.scss). A colour the theme does not give keeps today's value.
  */
@@ -63,13 +63,14 @@ export const buildDesignLanguageShaderParams = (cloudColors: CloudColors): Shade
 });
 
 /**
- * The preset of Ado mode's shader canvases (the app background and the agent chat's backdrop): the light cloud while
- * the design language is on (`body[data-design-language]`), otherwise today's `P_ADO_MODE`.
+ * The preset of Ado mode's shader canvases (the app background and the agent chat's backdrop): the light cloud in the
+ * theme's colours, in every look. It is read again when the page switches between light and dark.
  */
 export const useAdoModeShaderParams = (): ShaderParams => {
-  const designLanguage = useHasDesignLanguageAttribute();
+  const darkColorScheme = useIsDarkColorScheme();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the scheme changes the computed theme colours
   return useMemo(
-    () => (designLanguage ? buildDesignLanguageShaderParams(readCloudColors()) : P_ADO_MODE),
-    [designLanguage],
+    () => (typeof document === 'undefined' ? P_ADO_MODE : buildDesignLanguageShaderParams(readCloudColors())),
+    [darkColorScheme],
   );
 };

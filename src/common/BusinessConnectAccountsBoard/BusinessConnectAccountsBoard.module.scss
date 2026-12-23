@@ -1,6 +1,6 @@
 @import '@styles/spacings';
 @import '@styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 
 .top {
@@ -73,13 +73,8 @@
 
   @include media('<=mobile') {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  // Design language (SWP-21): the phone cards pad 16 px.
-  @include design-language {
-    @include media('<=mobile') {
-      --surface-card-padding: #{$x2};
-    }
+    // The phone cards pad 16 px (SWP-21).
+    --surface-card-padding: #{$x2};
   }
 }
 

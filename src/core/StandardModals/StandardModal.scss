@@ -1,4 +1,4 @@
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .rc-modal:is(.confirm-modal, .accept-modal) .modal-body {
   @include every-look {
