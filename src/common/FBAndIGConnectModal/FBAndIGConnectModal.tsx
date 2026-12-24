@@ -6,14 +6,14 @@ import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import styles from "./FBAndIGConnectModal.module.scss";
 
-export type FBAnsIGConnectModalProps = {
+export type FBAndIGConnectModalProps = {
   close: () => void;
   type: "FBAndIG" | "IG";
   FBConnectedPage?: string;
   ctaPositive: () => void;
   illustrationSrc?: string;
 };
-export const FBAnsIGConnectModal = (props: FBAnsIGConnectModalProps) => {
+export const FBAndIGConnectModal = (props: FBAndIGConnectModalProps) => {
   const { close, type, FBConnectedPage, ctaPositive, illustrationSrc } = props;
 
   return (
@@ -58,3 +58,8 @@ export const FBAnsIGConnectModal = (props: FBAnsIGConnectModalProps) => {
     </Modal>
   );
 };
+
+/** @deprecated Misspelled name, kept for compatibility: use `FBAndIGConnectModalProps`. */
+export type FBAnsIGConnectModalProps = FBAndIGConnectModalProps;
+/** @deprecated Misspelled name, kept for compatibility: use `FBAndIGConnectModal`. */
+export const FBAnsIGConnectModal = FBAndIGConnectModal;

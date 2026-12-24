@@ -1,0 +1,12 @@
+// Spans two rows of CardSection's grid and hands them to its cards (subgrid): side-by-side stacks align row by row.
+.stack {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+
+  // A lone card fills both rows.
+  > :only-child {
+    grid-row: 1 / -1;
+  }
+}
