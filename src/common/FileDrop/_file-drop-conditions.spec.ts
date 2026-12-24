@@ -1,6 +1,7 @@
 import { snackbarService } from '@vanguard/SnackbarRoot';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
+  buildAcceptedFilesSentence,
   FileDropConditions,
   findFileRejectionReason,
   formatMaxFileSizeMegabytes,
@@ -127,5 +128,70 @@ describe('openRejectedFilesSnackbar', () => {
     openRejectedFilesSnackbar([], CHAT_FILE_CONDITIONS);
 
     expect(openErrorSnackbar).not.toHaveBeenCalled();
+  });
+});
+
+describe('host writing style in the file drop texts', () => {
+  const hostWindow = window as unknown as {
+    TranslationsData?: Record<string, string>;
+    translationsWritingStyle?: 'personal' | 'impersonal';
+  };
+  const setHost = (writingStyle: 'personal' | 'impersonal') => {
+    hostWindow.TranslationsData = {
+      images: 'images (personal)',
+      images_impersonal: 'images (impersonal)',
+      'Only %acceptedFileTypes% are supported.': 'Only %acceptedFileTypes% - personal.',
+      'Only %acceptedFileTypes% are supported._impersonal': 'Only %acceptedFileTypes% - impersonal.',
+      'Only %acceptedFileTypes% up to %maxFileSizeMegabytes% MB are supported.':
+        'Only %acceptedFileTypes% up to %maxFileSizeMegabytes% MB - personal.',
+      'Only %acceptedFileTypes% up to %maxFileSizeMegabytes% MB are supported._impersonal':
+        'Only %acceptedFileTypes% up to %maxFileSizeMegabytes% MB - impersonal.',
+      "%count% file wasn't added.": '%count% file - personal.',
+      "%count% file wasn't added._other": '%count% files - personal.',
+      "%count% file wasn't added._other_impersonal": '%count% files - impersonal.',
+    };
+    hostWindow.translationsWritingStyle = writingStyle;
+  };
+
+  afterEach(() => {
+    delete hostWindow.TranslationsData;
+    delete hostWindow.translationsWritingStyle;
+    vi.restoreAllMocks();
+  });
+
+  it.each(['impersonal', 'personal'] as const)('uses the %s wording of the accepted files sentence', (writingStyle) => {
+    setHost(writingStyle);
+
+    expect(buildAcceptedFilesSentence({ acceptedContentTypes: ['image/*'], acceptedFileTypesLabel: 'images' })).toBe(
+      `Only images (${writingStyle}) - ${writingStyle}.`,
+    );
+  });
+
+  it.each(['impersonal', 'personal'] as const)(
+    'uses the %s wording of the sentence with a size limit',
+    (writingStyle) => {
+      setHost(writingStyle);
+
+      expect(buildAcceptedFilesSentence({ ...CHAT_FILE_CONDITIONS, acceptedFileTypesLabel: 'images' })).toBe(
+        `Only images (${writingStyle}) up to 2 MB - ${writingStyle}.`,
+      );
+    },
+  );
+
+  it.each(['impersonal', 'personal'] as const)('uses the %s wording of the rejected files snackbar', (writingStyle) => {
+    setHost(writingStyle);
+    const openErrorSnackbar = vi.spyOn(snackbarService, 'openErrorSnackbar').mockImplementation(() => {});
+
+    openRejectedFilesSnackbar(
+      [
+        { file: buildFile('IMG_2231.HEIC', 'image/heic'), reason: 'unsupportedType' },
+        { file: buildFile('scan.png', 'image/png'), reason: 'tooLarge' },
+      ],
+      { acceptedContentTypes: ['image/*'], acceptedFileTypesLabel: 'images' },
+    );
+
+    expect(openErrorSnackbar).toHaveBeenCalledWith(
+      `2 files - ${writingStyle}. Only images (${writingStyle}) - ${writingStyle}.`,
+    );
   });
 });

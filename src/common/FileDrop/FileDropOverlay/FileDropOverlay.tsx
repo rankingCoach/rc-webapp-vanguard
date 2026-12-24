@@ -1,6 +1,6 @@
 import styles from './FileDropOverlay.module.scss';
 import { classNames } from '@helpers/classNames';
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Render } from '@vanguard/Render/Render';
@@ -150,7 +150,7 @@ export const FileDropOverlay = (props: FileDropOverlayProps) => {
       {...(isDialog && {
         role: 'dialog',
         'aria-modal': true,
-        'aria-label': translationService.get(title, titleReplacements, titleContext).value,
+        'aria-label': translationService.get(title, titleReplacements, titleContext, hostWritingStyle()).value,
         tabIndex: -1,
       })}
       // A drag hint is pointer-only: keyboard and screen-reader users add files through the "+" or a button.
@@ -179,7 +179,11 @@ export const FileDropOverlay = (props: FileDropOverlayProps) => {
           {title}
         </Text>
         <Render if={!!description}>
-          <Text color="var(--fn-fg-on-dark-light, var(--file-drop-muted-ink))" textAlign="center" replacements={descriptionReplacements}>
+          <Text
+            color="var(--fn-fg-on-dark-light, var(--file-drop-muted-ink))"
+            textAlign="center"
+            replacements={descriptionReplacements}
+          >
             {description ?? ''}
           </Text>
         </Render>

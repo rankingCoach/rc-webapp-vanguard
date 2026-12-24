@@ -1,5 +1,5 @@
 import styles from './FormAiAssistantCommand.module.scss';
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { FormAiAssistantAdjustMenu } from '../FormAiAssistantAdjustMenu/FormAiAssistantAdjustMenu';
@@ -25,6 +25,12 @@ export const FormAiAssistantCommand = (props: FormAiAssistantCommandProps) => {
   const isAdjusting = assistant.status === 'adjust';
   const isEmptyAdjustCommand = isAdjusting && command.trim() === '';
   const canAdjustFieldText = !isAdjusting && assistant.answer === '' && assistant.workingText.trim() !== '';
+  const commandLabel = translationService.get(
+    'Write commands to the Assistant',
+    undefined,
+    undefined,
+    hostWritingStyle(),
+  ).value;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the field takes the focus again when "Adjust" reuses it
   useEffect(() => {
@@ -54,8 +60,8 @@ export const FormAiAssistantCommand = (props: FormAiAssistantCommandProps) => {
         value={command}
         maxLength={255}
         data-testid={`${testIdPrefix}-command`}
-        placeholder={translationService.get('Write commands to the Assistant').value}
-        aria-label={translationService.get('Write commands to the Assistant').value}
+        placeholder={commandLabel}
+        aria-label={commandLabel}
         onChange={(event) => setCommand(event.target.value)}
         onKeyDown={submitOnEnter}
       />

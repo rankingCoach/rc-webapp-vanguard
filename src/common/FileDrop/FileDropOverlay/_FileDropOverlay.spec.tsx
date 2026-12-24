@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { FileDropOverlay } from './FileDropOverlay';
 
 const pressEscape = () => fireEvent.keyDown(document, { key: 'Escape' });
@@ -79,5 +79,27 @@ describe('FileDropOverlay', () => {
     document.removeEventListener('keydown', escapeReachedThePage);
     expect(closeDragHint).not.toHaveBeenCalled();
     expect(escapeReachedThePage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['impersonal', 'personal'] as const)('labels the dialog in the %s wording', (writingStyle) => {
+    const hostWindow = window as unknown as {
+      TranslationsData?: Record<string, string>;
+      translationsWritingStyle?: 'personal' | 'impersonal';
+    };
+    hostWindow.TranslationsData = {
+      'Upload stage': 'Upload stage (personal)',
+      'Upload stage_impersonal': 'Upload stage (impersonal)',
+    };
+    hostWindow.translationsWritingStyle = writingStyle;
+    onTestFinished(() => {
+      delete hostWindow.TranslationsData;
+      delete hostWindow.translationsWritingStyle;
+    });
+
+    const { getByTestId } = render(
+      <FileDropOverlay isShown isDialog layer="belowAdoPageComposer" title={'Upload stage'} testId="stage" />,
+    );
+
+    expect(getByTestId('stage')).toHaveAttribute('aria-label', `Upload stage (${writingStyle})`);
   });
 });

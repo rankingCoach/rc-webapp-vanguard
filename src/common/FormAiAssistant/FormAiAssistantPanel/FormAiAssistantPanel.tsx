@@ -1,7 +1,7 @@
 import styles from './FormAiAssistantPanel.module.scss';
 import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { SparkleDisc } from '@common/DesignLanguageAccent';
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { LoaderCircle, X } from 'lucide-react';
 import { type KeyboardEvent } from 'react';
@@ -57,7 +57,7 @@ export const FormAiAssistantPanel = (props: FormAiAssistantPanelProps) => {
           type={'button'}
           className={styles.close}
           data-testid={`${testId}-close`}
-          aria-label={translationService.get('Close').value}
+          aria-label={translationService.get('Close', undefined, undefined, hostWritingStyle()).value}
           onClick={assistant.close}
         >
           <X size={16} strokeWidth={2} aria-hidden={true} />
