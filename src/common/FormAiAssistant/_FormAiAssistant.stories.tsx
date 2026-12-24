@@ -1,3 +1,4 @@
+import buttonStyles from '@vanguard/Button/Button.module.scss';
 import styles from './FormAiAssistant.stories.module.scss';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
@@ -44,8 +45,8 @@ const neverAnswer = () => new Promise<string>(() => undefined);
 const adjustAtOnce = (text: string) => Promise.resolve(`${text} #RoboSchool #TagDerOffenenTür`);
 
 /** The description of the event setup with the assistant, as the form pane renders it. */
-const DescriptionField = (props: { initialText: string; writes: 'atOnce' | 'never' }) => {
-  const { initialText, writes } = props;
+const DescriptionField = (props: { initialText: string; writes: 'atOnce' | 'never'; rounded?: boolean }) => {
+  const { initialText, writes, rounded } = props;
   const [text, setText] = useState(initialText);
   const assistant = useFormAiAssistant({
     value: text,
@@ -61,7 +62,12 @@ const DescriptionField = (props: { initialText: string; writes: 'atOnce' | 'neve
         <span className={styles.label}>
           <Text>{'Description'}</Text>
         </span>
-        <FormAiAssistantButton assistant={assistant} label={'Generate description'} testId={'story-ai-generate'} />
+        <FormAiAssistantButton
+          assistant={assistant}
+          label={'Generate description'}
+          rounded={rounded}
+          testId={'story-ai-generate'}
+        />
       </div>
       <FormAiAssistantPanel
         assistant={assistant}
@@ -181,6 +187,16 @@ export const DesignLanguageAdjustMenu: Story = {
     await userEvent.click(canvas.getByTestId('story-ai-submit'));
     await userEvent.click(await canvas.findByTestId('story-ai-adjust', {}, { timeout: 8000 }));
     await waitFor(() => expect(document.querySelector('[data-testid="story-ai-adjust-witty"]')).not.toBeNull());
+  },
+};
+
+/** Rounded: the generate button takes Vanguard's round (pill) shape. */
+export const Rounded: Story = {
+  render: () => <DescriptionField initialText={FIELD_TEXT} writes={'atOnce'} rounded={true} />,
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('story-ai-generate_button', {}, { timeout: 8000 }),
+    ).toHaveClass(buttonStyles.shapeRound);
   },
 };
 
