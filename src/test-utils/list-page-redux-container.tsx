@@ -47,6 +47,7 @@ export type ListPageTestState = {
   filters: Record<string, any>;
   filtersModified: boolean;
   itemsRequestLoading: boolean;
+  itemsRequestError: boolean;
   initialLoad: boolean;
 };
 
@@ -56,6 +57,7 @@ export const makeListPageTestStore = (overrides: Partial<ListPageTestState> = {}
     filters: {},
     filtersModified: false,
     itemsRequestLoading: false,
+    itemsRequestError: false,
     initialLoad: false,
     ...overrides,
   };

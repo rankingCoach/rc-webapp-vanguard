@@ -7,12 +7,6 @@
   align-items: center;
 }
 
-body[data-design-language]:where([data-design-language='default']) .content {
-  > :global(.rc-text):not(.errorCodes) {
-    color: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-ink, light-dark(#263349, #f6f9fc))));
-  }
-}
-
 .icon {
   margin-top: $x5;
   margin-bottom: $x3;
@@ -35,5 +29,10 @@ body[data-design-language]:where([data-design-language='default']) .content {
     > .errorCodes {
       margin-top: var(--vgk-error-modal-code-margin, 8px);
     }
+  }
+
+  // The message is the light text colour here. Text writes its colour inline, so the look sets the variable it reads.
+  @include default-look {
+    --vanguard-error-modal-message-ink: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-ink, light-dark(#263349, #f6f9fc))));
   }
 }
