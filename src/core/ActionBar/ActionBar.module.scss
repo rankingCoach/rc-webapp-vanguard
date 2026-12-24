@@ -3,7 +3,7 @@
 // The accepted design-language bar (review point "Page-bottom action bar") in every look: it floats above the bottom edge,
 // centred on the page's content column, and moves fully out while closed.
 .container {
-  z-index: 9;
+  z-index: var(--vgk-action-bar-z-index, 9);
   position: fixed;
   transition: transform 500ms ease-in-out;
 }

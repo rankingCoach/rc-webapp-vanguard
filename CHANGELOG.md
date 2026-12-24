@@ -377,6 +377,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 ### Added
 
+* ActionBar `--vgk-action-bar-z-index` (knob `actionBar.zIndex`, default 9) sets the bar's layer in every look, for hosts
+  with fixed layers of their own at the bottom edge.
 * Icon `circleBorder={false}` draws the circle of `hasCircle` as a plain disc, without its line and inner padding.
 * DataTable `appearance` can opt into a bordered frame in the default look.
 * DataTable `toolbar` renders caller-controlled tools above the scroll viewport in the default look.
@@ -431,6 +433,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * **Fixed (behaviour change):** Input forwards `readonly` to the native control, preserving focus and form submission.
 * **Fixed (behaviour change):** IconButton activates once per Enter or Space press using the same click action as pointer input.
 
+* ModalHeader renders no title element without a `title`. The empty one added the header's 12px gap above a title passed
+  as `children`. The knob `modal.emptyTitleDisplay` (`--vgk-modal-empty-title-display`) is removed; it had no effect.
 * Slider `type="primary"` keeps its handles above the coloured track in every look. A handle that was moved went under the
   track, and a held one under the other handle of the range.
 * InfoBox omits the briefly focusable dismiss button when dismissal is not requested.

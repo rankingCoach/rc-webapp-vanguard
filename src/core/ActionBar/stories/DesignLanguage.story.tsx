@@ -169,3 +169,19 @@ export const DefaultLook: Story = {
     await expect(canvas.getByRole('button', { name: 'Publish' })).toHaveStyle({ minHeight: '36px' });
   },
 };
+
+/** A host with layers of its own moves the bar between them. */
+export const HostLayer: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    const property = '--vgk-action-bar-z-index';
+    const bar = within(canvasElement).getByTestId('ActionBar_Container');
+    await expect(bar).toHaveStyle({ zIndex: '9' });
+    document.body.style.setProperty(property, '900');
+    try {
+      await expect(bar).toHaveStyle({ zIndex: '900' });
+    } finally {
+      document.body.style.removeProperty(property);
+    }
+  },
+};

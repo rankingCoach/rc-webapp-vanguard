@@ -126,15 +126,12 @@ export const ModalHeader = (props: ModalHeaderProps) => {
         <AnimatedConditional condition={type !== 'default' && !hideTypeIcon}>
           <div data-slot={'modal-header-icon'} className={'modal-header-icon-container'}>{icon}</div>
         </AnimatedConditional>
-        <Text
-          fontWeight={FontWeights.bold}
-          // An empty title takes its display from the styles.
-          display={title ? 'block' : undefined}
-          replacements={replacements}
-          {...getModalTitleProps(titleTextType)}
-        >
-          {title}
-        </Text>
+        {/* Without a title there is no element: an empty one would add the container's gap above the children. */}
+        {title ? (
+          <Text fontWeight={FontWeights.bold} replacements={replacements} {...getModalTitleProps(titleTextType)}>
+            {title}
+          </Text>
+        ) : null}
         {withModalTitleProps(children, !title)}
       </div>
 

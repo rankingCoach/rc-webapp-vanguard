@@ -51,10 +51,6 @@ $modal-header-icon-tones: (
       gap: var(--vgk-modal-title-gap, 12px);
       --vanguard-modal-title-ink: var(--heading-color, var(--fn-fg, var(--vgk-modal-header-title-ink, light-dark(#263349, #f6f9fc))));
 
-      > .rc-text:empty {
-        display: var(--vgk-modal-empty-title-display, none);
-      }
-
       // Text has no typeface prop; a title keeps the heading typeface.
       > .rc-text[role='heading'] {
         font-family: var(--heading-typeface, var(--vgk-role-font-sans));

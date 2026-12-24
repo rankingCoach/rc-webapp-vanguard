@@ -2,6 +2,7 @@ import { render } from '@test-utils/test-utils';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 
+import { Text } from '../Text/Text';
 import { ModalBody } from './ModalBody/ModalBody';
 import { ModalFooter } from './ModalFooter/ModalFooter';
 import { ModalHeader } from './Modalheader/ModalHeader';
@@ -17,6 +18,25 @@ describe('ModalHeader / ModalBody / ModalFooter data-slot contract', () => {
     expect(slot(container, 'modal-header-icon')?.classList.contains('modal-header-icon-container')).toBe(true);
     rerender(<ModalHeader title={'T'} />);
     expect(slot(container, 'modal-header')?.getAttribute('data-type')).toBe('default');
+  });
+
+  it('ModalHeader: a header with only children has no title element of its own', () => {
+    const texts = (c: HTMLElement) =>
+      Array.from(slot(c, 'modal-header-title')!.querySelectorAll('[data-slot="text"]'), (text) => text.textContent);
+    const { container, rerender } = render(
+      <ModalHeader>
+        <Text>Own title</Text>
+      </ModalHeader>,
+    );
+    expect(texts(container)).toEqual(['Own title']);
+    rerender(
+      <ModalHeader title={'T'}>
+        <Text>Subtitle</Text>
+      </ModalHeader>,
+    );
+    expect(texts(container)).toEqual(['T', 'Subtitle']);
+    rerender(<ModalHeader title={''} />);
+    expect(texts(container)).toEqual([]);
   });
 
   it('ModalBody: root with the consumer className, data-mode tracks mode', () => {

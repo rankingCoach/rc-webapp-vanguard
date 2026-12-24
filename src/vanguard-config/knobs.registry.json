@@ -2761,18 +2761,6 @@
       }
     },
     {
-      "id": "modal.emptyTitleDisplay",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-modal-empty-title-display",
-      "classic": "none",
-      "designLanguage": "none",
-      "source": {
-        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      }
-    },
-    {
       "id": "modal.mobileInset",
       "verifiedAlone": true,
       "kind": "token",
@@ -5971,6 +5959,18 @@
       "var": "--vgk-action-bar-phone-inset",
       "classic": "16px",
       "designLanguage": "16px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.zIndex",
+      "verifiedAlone": false,
+      "standaloneReason": "no-witness",
+      "kind": "token",
+      "var": "--vgk-action-bar-z-index",
+      "classic": "9",
+      "designLanguage": "9",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
       }

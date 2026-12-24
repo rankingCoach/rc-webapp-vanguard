@@ -206,7 +206,6 @@ export type VanguardKnobId =
   | 'modal.headerBorderWidth'
   | 'modal.headerTextAlign'
   | 'modal.headerCloseInset'
-  | 'modal.emptyTitleDisplay'
   | 'modal.mobileInset'
   | 'modal.mobilePanelWidth'
   | 'modal.mobilePanelMargin'
@@ -452,6 +451,7 @@ export type VanguardKnobId =
   | 'actionCard.shadow'
   | 'actionCard.bodyPadding'
   | 'actionBar.phoneInset'
+  | 'actionBar.zIndex'
   | 'actionBar.messageGap'
   | 'actionBar.buttonPaddingY'
   | 'actionBar.buttonPaddingX'
@@ -950,7 +950,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.headerBorderWidth': '--vgk-modal-header-border-width',
   'modal.headerTextAlign': '--vgk-modal-header-text-align',
   'modal.headerCloseInset': '--vgk-modal-header-close-inset',
-  'modal.emptyTitleDisplay': '--vgk-modal-empty-title-display',
   'modal.mobileInset': '--vgk-modal-mobile-inset',
   'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
   'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
@@ -1194,6 +1193,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'actionCard.shadow': '--vgk-action-card-shadow',
   'actionCard.bodyPadding': '--vgk-action-card-body-padding',
   'actionBar.phoneInset': '--vgk-action-bar-phone-inset',
+  'actionBar.zIndex': '--vgk-action-bar-z-index',
   'actionBar.messageGap': '--vgk-action-bar-message-gap',
   'actionBar.buttonPaddingY': '--vgk-action-bar-button-padding-y',
   'actionBar.buttonPaddingX': '--vgk-action-bar-button-padding-x',
