@@ -153,6 +153,7 @@ export const Slider = (props: SliderProps) => {
         onChangeCommitted={onChangeCommitted}
         disabled={disabled}
         valueLabelDisplay={valueLabelDisplay}
+        inlineThumbLayers={type !== 'primary'}
       />
     </ComponentContainer>
   );
@@ -169,6 +170,8 @@ interface OwnSliderProps {
   onChangeCommitted?: SliderCommitHandler;
   disabled?: boolean;
   valueLabelDisplay: 'auto' | 'on' | 'off';
+  /** MUI's inline z-index on a held or moved thumb. `false`: the stylesheet layers the thumbs (type `primary`). */
+  inlineThumbLayers: boolean;
 }
 
 /**
@@ -272,7 +275,11 @@ const OwnSlider = (props: OwnSliderProps) => {
               s.active === index && 'Mui-active',
               s.focusedThumbIndex === index && 'Mui-focusVisible',
             )}
-            style={{ left: `${percent}%`, ...s.getThumbStyle(index) }}
+            style={{
+              left: `${percent}%`,
+              ...s.getThumbStyle(index),
+              ...(!props.inlineThumbLayers && { zIndex: undefined }),
+            }}
           >
             <input
               data-index={index}

@@ -15,8 +15,7 @@ export { PageSectionBackground, PageSectionRoundedEdges } from '@vanguard/PageSe
  * `.content-column` also caps the shell to this width; this cap keeps sections correct outside that layout too
  * (e.g. inside a narrower host). Import this instead of Vanguard's PageSection.
  *
- * Under the design language a section on the flat functional ground (Vanguard's default) lets the cloud show through
- * (GEN rule 1); frosted glass, gradients and transparent sections keep their own ground.
+ * A section on the flat functional ground (Vanguard's default) lets the page background show through; frosted glass, gradients and transparent sections keep their own ground.
  */
 export const PageSection = (props: PageSectionProps) => {
   const { className, noDefaultPadding, background = PageSectionBackground.functionalBg } = props;

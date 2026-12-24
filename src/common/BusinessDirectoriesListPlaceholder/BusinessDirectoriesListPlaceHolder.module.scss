@@ -122,8 +122,8 @@ body[data-design-language]:where([data-design-language='default']) .placeholder-
     0 8px 24px rgba(var(--fn-shadow-rgb), 0.025),
     0 4px 8px rgba(var(--fn-shadow-rgb), 0.05),
     0 2px 2px rgba(var(--fn-shadow-rgb), 0.08);
-  background: var(--fn-bg-surface, var(--dl-surface));
-  box-shadow: var(--directories-placeholder-host-shadow, var(--dl-sh-card));
+  background: var(--fn-bg-surface, var(--vgk-role-surface));
+  box-shadow: var(--directories-placeholder-host-shadow, var(--vgk-role-sh-card));
 }
 
 .section-title {

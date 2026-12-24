@@ -132,7 +132,7 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
             />
           </Form>
 
-          <Text fontWeight={FontWeights.regular} type={TextTypes.textCaption} color={'var(--e500, var(--dl-err-fg))'}>
+          <Text fontWeight={FontWeights.regular} type={TextTypes.textCaption} color={'var(--e500, var(--vgk-role-err-fg))'}>
             {errorMessage}
           </Text>
         </div>

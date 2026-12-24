@@ -49,7 +49,7 @@
 
     .apexcharts-gridline {
       stroke-dasharray: 3;
-      stroke: rc_transparent(--fn-shadow, 0.2); // todo: replace with opacity/n900/20
+      stroke: rc_transparent(--fn-shadow, 0.2, light-dark(#01040b, #ffffff)); // todo: replace with opacity/n900/20
     }
 
     .apexcharts-xaxis-texts-g {
@@ -134,37 +134,37 @@
 
 body[data-design-language]:where([data-design-language='default']) .lineChart-container .apexchartsrcLineChart {
   .apexcharts-xcrosshairs {
-    stroke: var(--fn-fg, var(--dl-fg));
+    stroke: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .apexcharts-gridline {
     --line-chart-host-grid-stroke: #{rc_transparent(--fn-shadow, 0.2)};
-    stroke: var(--line-chart-host-grid-stroke, var(--vgk-charts-grid-stroke, var(--dl-line)));
+    stroke: var(--line-chart-host-grid-stroke, var(--vgk-charts-grid-stroke, var(--vgk-role-line)));
   }
 
   .apexcharts-yaxis-label,
   .apexcharts-xaxis-label {
-    fill: var(--fn-fg-light, var(--vgk-charts-axis-label-ink, var(--dl-fg-muted)));
+    fill: var(--fn-fg-light, var(--vgk-charts-axis-label-ink, var(--vgk-role-fg-muted)));
   }
 
   .apexcharts-legend-text {
-    @include legend-ink(var(--fn-fg, var(--dl-fg)));
+    @include legend-ink(var(--fn-fg, var(--vgk-role-fg)));
 
     .totalValue {
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
   }
 
   .rcLineChart-tooltip {
-    background: var(--fn-bg-dark, var(--dl-fg));
+    background: var(--fn-bg-dark, var(--vgk-role-fg));
     box-shadow:
-      0 8px 24px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color)),
-      0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
-      0 2px 2px rc_transparent(--fn-shadow, 0.03, var(--dl-shadow-color));
+      0 8px 24px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-shadow-color)),
+      0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-shadow-color)),
+      0 2px 2px rc_transparent(--fn-shadow, 0.03, var(--vgk-role-shadow-color));
 
     &,
     .rcLineChart-tooltip-title {
-      color: var(--fn-fg-on-dark, var(--dl-background));
+      color: var(--fn-fg-on-dark, var(--vgk-role-background));
     }
   }
 }

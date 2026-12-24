@@ -2,6 +2,7 @@ import postcss from 'postcss';
 import { stripCssComments } from '../src/vanguard-config/_spec-scss';
 import cobrand from '../src/vanguard-config/cobrand-vars.json';
 import registry from '../src/vanguard-config/knobs.registry.json';
+import { isLookToken, lookTokenPrefixes } from './look-tokens.mjs';
 
 export type Sheet = { file: string; css: string; localNames?: Map<string, string> };
 export type Selector = { compounds: string[][]; joins: string[] };
@@ -410,9 +411,10 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
     }
     return [...targets.values()];
   };
+  const lookPrefixes = lookTokenPrefixes(registry);
   const roles = new Map<string, Set<string | undefined>>();
   for (const decl of declarations) {
-    if (!decl.switched || !decl.property.startsWith('--dl-')) continue;
+    if (!decl.switched || !isLookToken(decl.property, lookPrefixes)) continue;
     const values = roles.get(decl.property) ?? new Set();
     values.add(outerVariable(decl.value));
     roles.set(decl.property, values);

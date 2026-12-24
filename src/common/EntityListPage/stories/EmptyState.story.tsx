@@ -1,3 +1,4 @@
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React from 'react';
@@ -40,6 +41,7 @@ export const EmptyState: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText(/nothing here yet/i, undefined, { timeout: 2500 })).toBeInTheDocument();
+    await expectClassicPaint(canvas.getByTestId('entity-list-empty'), 'empty state');
     const button = canvas.getByRole('button', { name: /create campaign/i });
     await userEvent.click(button);
     await expect(onAction).toHaveBeenCalled();

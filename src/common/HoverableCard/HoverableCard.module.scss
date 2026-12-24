@@ -1,95 +1,63 @@
 @import '@styles/color-functions';
 @import '@styles/media-mixins';
 @import '@styles/spacings';
-@import '@styles/design-language';
+@import '@styles/surfaces';
+@import '@styles/shared-mixins';
 
 .hoverable-card {
-  padding-top: 16px;
-  padding-bottom: 16px;
-  padding-right: 24px;
-  padding-left: 24px;
-  height: 100%;
+    height: 100%;
+    padding: var(--vgk-hoverable-card-padding, 20px);
+    border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-hoverable-card-border-color, currentColor);
+    border-radius: var(--vgk-hoverable-card-radius, 8px);
     background-color: var(--fn-bg);
-    border-radius: $x1;
-
-    // Design language (GST-65): padding 20 on every side (the card's utility classes give 16 / 24), and the edit action
-    // a round tinted 32 px icon button instead of the bare pencil. Radius and shadow come from the grid that places the
-    // cards on the cloud (e.g. AccountDetailsCards), since the same card also sits flat inside other surfaces.
-    &.hoverable-card {
-        @include design-language {
-            padding: $x2_5;
-        }
-
-        body[data-design-language]:where([data-design-language='default']) & {
-            padding: var(--vgk-hoverable-card-padding, 20px);
-        }
-    }
 
     .edit-button.edit-button {
-        @include tinted-icon-button;
+        @include round-tinted-button;
     }
 
-    // Design language (SWP-56 note 5): a labelled action stays a tinted button S with its icon and label; the round
-    // 32 px rule above squeezed it into a circle.
+    // An action with a label ('Add assets') is a pill in the same tint.
     .labelled-button.labelled-button {
-        @include design-language {
+        @include every-look {
             box-sizing: border-box;
             height: $x4;
             padding: 0 $x1_5;
-            border-radius: var(--dl-r-pill);
-            background: var(--dl-tint);
+            border-radius: $border-radius-full;
+            background: $bg-tint;
 
             &:hover:not(:disabled) {
-                background: var(--dl-tint-hov);
+                background: $bg-tint-hover;
             }
         }
     }
 
-    // Design language (P32): inside a split dialog's form pane (SplitDialogFrame: the setup flows' summaries) the card is
-    // a flat tile on the white pane: --fn-bg-var, radius 12, padding 12 12 12 16, the label 12 light over the value
-    // 14 / 600, further lines 12 light, the pencil a white round 32 px button. On the cloud the card keeps the look above.
+    // P32: inside a split dialog's form pane (SplitDialogFrame: the setup flows' summaries) the card is
+    // a flat tile on the white pane: --fn-bg-var, radius 12, padding 12 12 12 16, a light caption label over the
+    // bold value (Text props, from SplitViewLeftPaneContext), the pencil a white round 32 px button. On the cloud the card keeps the look above.
     :global(.SplitView-left-component) &.hoverable-card {
-        @include design-language {
+        @include every-look {
             padding: $x1_5 $x1_5 $x1_5 $x2;
             border-radius: $x1_5;
-            background-color: var(--fn-bg-var);
+            background-color: $bg-card-tile;
 
             &.hover-enabled:hover {
-                background-color: var(--dl-tint-hov);
+                background-color: $bg-tint-hover;
             }
 
             .title {
                 margin-bottom: $x0_25;
-                font-size: 12px !important;
-                line-height: 16px !important;
-                font-weight: 400 !important;
-                color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
-            }
-
-            [data-testid='subtitle'] {
-                font-size: 14px !important;
-                line-height: 20px !important;
-                font-weight: 600 !important;
-                color: var(--fn-fg, var(--dl-fg)) !important;
             }
 
             .content {
                 margin-top: $x0_25;
-
-                :global(.rc-text) {
-                    font-size: 12px !important;
-                    line-height: 16px !important;
-                    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
-                }
             }
 
             .edit-button {
-                background: var(--fn-bg-surface, var(--dl-surface));
-                box-shadow: var(--dl-sh-ctl);
+                background: $bg-card;
+                box-shadow: $control-shadow-soft;
 
                 &:hover:not(:disabled) {
-                    background: var(--fn-bg-surface, var(--dl-surface));
-                    box-shadow: var(--dl-sh-ctl-hov);
+                    background: $bg-card;
+                    box-shadow: $control-shadow-soft-hover;
                 }
             }
         }
@@ -137,41 +105,27 @@
         margin-top: $x0_5;
     }
 
-    @include design-language {
-        border-radius: var(--vgk-hoverable-card-radius, 8px);
-        border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-hoverable-card-border-color, currentColor);
-    }
-
     body[data-design-language]:where([data-design-language='default']) & {
-        background-color: var(--fn-bg, var(--dl-surface));
-        color: var(--fn-fg, var(--dl-fg));
-        box-shadow: var(--dl-sh-card);
-
-        .title {
-            font-size: var(--vgk-card-surfaces-title-size, 16px);
-            line-height: var(--vgk-card-surfaces-title-line-height, 16px);
-
-            &.default-title-weight {
-                font-weight: var(--theme-weight-bold, var(--vgk-card-surfaces-title-weight, 600)) !important;
-            }
-        }
+        background-color: var(--fn-bg, var(--vgk-role-surface));
+        color: var(--fn-fg, var(--vgk-role-fg));
+        box-shadow: var(--vgk-role-sh-card);
     }
 }
 body[data-design-language]:where([data-design-language='default']) {
     .hoverable-card .content {
-        color: var(--fn-fg-light, var(--dl-fg-muted));
+        color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
 
     .hoverable-card .header .subtitles-container .separator {
-        box-shadow: inset -1px 0 0 var(--fn-divider-gl, var(--dl-line));
+        box-shadow: inset -1px 0 0 var(--fn-divider-gl, var(--vgk-role-line));
     }
 
     .hoverable-card.hover-enabled:hover {
-        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-tint-hov));
     }
 
     :global(.SplitView-left-component) .hoverable-card.hoverable-card {
-        background-color: var(--fn-bg-var, var(--dl-surface-variant));
+        background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
     }
 }
 

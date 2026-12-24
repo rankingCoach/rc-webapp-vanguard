@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 // 32 px, white inside the tile it stands in (SWP-88 "Place row"); the menu opens below.
 .trigger {
@@ -13,21 +13,21 @@
   block-size: $x4;
   padding: 0 $x1_5;
   border: 0;
-  border-radius: var(--dl-ctl-radius, #{$x2});
-  color: var(--fn-fg, var(--dl-fg, CanvasText));
+  // the corners of the host theme's buttons
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$border-radius-full}));
+  color: $text-default;
   text-align: left;
-  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  background: $bg-card;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--fn-bg-surface, var(--dl-surface, Canvas));
-    box-shadow: 0 0 0 1px var(--fn-divider-gl, var(--dl-line, GrayText));
+    box-shadow: 0 0 0 1px var(--fn-divider-gl, var(--vgk-role-line, GrayText));
   }
 
   &:focus-visible,
   &[aria-expanded="true"] {
     outline: none;
-    box-shadow: var(--dl-ring, 0 0 0 2px var(--fn-fg-cta, LinkText));
+    box-shadow: $control-focus-ring;
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
     }
@@ -37,21 +37,19 @@
     cursor: default;
     opacity: 0.45;
   }
-
-  @include dl-control-radius($x2);
 }
 
 .chevron {
   display: inline-flex;
   flex: none;
   margin-inline-start: auto;
-  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+  color: $text-light;
 }
 
 .saved {
   display: inline-flex;
   flex: none;
-  color: var(--dl-ok-fg, var(--s500, CanvasText));
+  color: $text-success;
 }
 
 .spinner {
@@ -59,8 +57,8 @@
   box-sizing: border-box;
   width: $x1_75;
   height: $x1_75;
-  border: 2px solid var(--fn-divider-gl, var(--dl-line, GrayText));
-  border-top-color: var(--dl-accent, var(--p500, LinkText));
+  border: 2px solid var(--fn-divider-gl, var(--vgk-role-line, GrayText));
+  border-top-color: var(--vgk-role-accent, var(--p500, LinkText));
   border-radius: 50%;
   animation: place-permission-spin 0.8s linear infinite;
 

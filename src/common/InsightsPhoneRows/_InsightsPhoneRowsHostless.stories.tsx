@@ -13,7 +13,7 @@ export const RowInk: StoryObj = {
   render: () => (
     <>
       <InsightsPhoneRows testId="insights" isLoading={false} rows={[{ id: 'coffee', name: 'Coffee shop', figures: [{ key: 'clicks', label: 'Clicks', value: 24 }] }]} />
-      <div data-testid="roles" style={{ color: 'var(--dl-fg)', borderColor: 'var(--dl-fg-muted)' }} />
+      <div data-testid="roles" style={{ color: 'var(--vgk-role-fg)', borderColor: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

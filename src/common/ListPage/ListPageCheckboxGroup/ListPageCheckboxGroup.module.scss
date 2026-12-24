@@ -26,7 +26,7 @@
 
 
 body[data-design-language]:where([data-design-language='default']) .checkbox {
-  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+  background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 }
 
 .option-checkbox {

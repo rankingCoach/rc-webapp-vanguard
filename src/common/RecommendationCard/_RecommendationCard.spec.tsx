@@ -20,10 +20,10 @@ describe('RecommendationCard component tests', () => {
     | { provided: false }
     | { provided: true; rights: Record<string, boolean> | null; loading?: boolean };
 
-  const rightsMatrix: [string, Environment, 'cta' | 'warning'][] = [
+  const rightsMatrix: [string, Environment, 'cta' | 'warning' | 'nothing yet'][] = [
     ['no provider (WordPress, 4.0 default)', { provided: false }, 'cta'],
     ['provider, rights null, not loading (e.g. failed fetch)', { provided: true, rights: null }, 'warning'],
-    ['provider, rights loading', { provided: true, rights: null, loading: true }, 'warning'],
+    ['provider, rights loading', { provided: true, rights: null, loading: true }, 'nothing yet'],
     ['provider, manageReputation granted', { provided: true, rights: { manageReputation: true } }, 'cta'],
     ['provider, manageReputation denied', { provided: true, rights: { manageReputation: false } }, 'warning'],
     ['provider, rights without manageReputation', { provided: true, rights: {} }, 'warning'],
@@ -32,7 +32,7 @@ describe('RecommendationCard component tests', () => {
   const inEnvironment = (environment: Environment, ui: React.ReactElement) =>
     environment.provided ? withRights(environment.rights, ui, environment.loading) : ui;
 
-  const expectOutcome = (outcome: 'cta' | 'warning') => {
+  const expectOutcome = (outcome: 'cta' | 'warning' | 'nothing yet') => {
     expect(screen.queryByText('Do it') !== null).toBe(outcome === 'cta');
     expect(screen.queryByText(/You don't have permission/) !== null).toBe(outcome === 'warning');
   };

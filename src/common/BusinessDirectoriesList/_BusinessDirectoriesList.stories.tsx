@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { page } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import rowStyles from './BusinessDirectoriesPhoneRow/BusinessDirectoriesPhoneRow.module.scss';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   BusinessDirectoriesList,
   type BusinessDirectoriesFilter,
@@ -198,7 +199,33 @@ function BeforeAfter({
 export const Loading: Story = { render: () => <BeforeAfter entries={listed} loading /> };
 export const CheckerFindings: Story = { render: () => <BeforeAfter entries={checker} /> };
 export const PublishedDirectories: Story = { render: () => <BeforeAfter entries={listed} /> };
-export const FilteredByNoAccess: Story = { render: () => <BeforeAfter entries={listed} checked="noAccess" /> };
+/** The list as it is now paints the same with the empty attribute as without one. */
+const expectSamePaint = async (canvasElement: HTMLElement, state: string) => {
+  await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+  for (const list of within(canvasElement).getAllByTestId('BusinessDirectoriesList_Container'))
+    await expectClassicPaint(list, state);
+};
+
+export const FilteredByNoAccess: Story = {
+  render: () => <BeforeAfter entries={listed} checked="noAccess" />,
+  play: async ({ canvasElement }) => {
+    const chip = within(canvasElement).getByTestId('BusinessDirectoriesFilters_Chip_noAccess');
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    // The keyboard ring shows on selected and other chips, in every look.
+    const other = within(canvasElement).getByTestId('BusinessDirectoriesFilters_Chip_published');
+    const readShadow = (button: HTMLElement) => readPresetStyles(() => getComputedStyle(button).boxShadow);
+    for (const button of [chip, other]) {
+      const resting = Object.entries(readShadow(button));
+      button.focus();
+      const focused = readShadow(button);
+      for (const [look, shadow] of resting) await expect(focused[look as keyof typeof focused], look).not.toBe(shadow);
+      button.blur();
+    }
+    await expectSamePaint(canvasElement, 'filtered');
+  },
+};
+
+export const FilteredByNoAccessDark: Story = { ...FilteredByNoAccess, globals: { theme: 'dark' } };
 export const CardStates: Story = { render: () => <BeforeAfter entries={cases} /> };
 
 const openDesktopCards = async (container: HTMLElement) => {
@@ -224,8 +251,7 @@ export const AllCards: Story = {
   play: async ({ canvasElement }) => openDesktopCards(within(canvasElement).getByTestId('AllCards_Opened')),
 };
 
-export const DesignLanguagePhone: Story = {
-  parameters: { look: 'designLanguage' },
+export const Phone: Story = {
   render: () => <ListFixture entries={listed} layout="cards" phoneLayout />,
   play: async ({ canvasElement }) => {
     await page.viewport(390, 844);
@@ -244,22 +270,28 @@ export const DesignLanguagePhone: Story = {
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByTestId('directory-row-details')).toBeInTheDocument();
+    // The open row has no ring, with a mouse or the keyboard, and the last row no line below it.
+    toggle.focus();
+    await expect(getComputedStyle(toggle).boxShadow).toBe('none');
+    const rows = canvasElement.querySelectorAll(`.${rowStyles.row}`);
+    await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe('1px');
+    await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe('0px');
+    await expectSamePaint(canvasElement, 'phone');
   },
 };
 
-export const DesignLanguagePhoneChecker: Story = {
-  parameters: { look: 'designLanguage' },
+export const PhoneChecker: Story = {
   render: () => <ListFixture entries={checker} layout="cards" phoneLayout />,
   play: async ({ canvasElement }) => {
     await page.viewport(390, 844);
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('directories-filter-segment')).toBeInTheDocument();
     await expect((await canvas.findAllByTestId('directory-row-toggle')).length).toBeGreaterThan(0);
+    await expectSamePaint(canvasElement, 'phone checker');
   },
 };
 
-export const DesignLanguagePhoneOpenStates: Story = {
-  parameters: { look: 'designLanguage' },
+export const PhoneOpenStates: Story = {
   render: () => (
     <BusinessDirectoriesList
       layout="cards"
@@ -273,15 +305,13 @@ export const DesignLanguagePhoneOpenStates: Story = {
     const toggles = await within(canvasElement).findAllByTestId('directory-row-toggle');
     for (const toggle of toggles) await userEvent.click(toggle);
     await expect(toggles.length).toBe(cases.length);
+    await expectSamePaint(canvasElement, 'every open state');
   },
 };
 
-export const DesignLanguagePhoneOpenStatesOff: Story = {
-  ...DesignLanguagePhoneOpenStates,
-  parameters: { look: 'classic' },
-};
+export const PhoneOpenStatesDark: Story = { ...PhoneOpenStates, globals: { theme: 'dark' } };
 
-export const DesignLanguagePhoneOff: Story = {
+export const PhoneWithoutPhoneLayout: Story = {
   render: () => <ListFixture entries={listed} layout="cards" />,
   play: async ({ canvasElement }) => {
     await page.viewport(390, 844);
@@ -293,10 +323,20 @@ export const DesignLanguagePhoneOff: Story = {
 };
 
 export const HostlessDarkPhone: Story = {
-  ...DesignLanguagePhone,
+  ...Phone,
   parameters: { look: 'default' },
   globals: { theme: 'dark' },
   beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    await page.viewport(390, 844);
+    const canvas = within(canvasElement);
+    const toggle = (await canvas.findAllByTestId('directory-row-toggle'))[0];
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    // The default look keeps its ring and the line below the last row.
+    const rows = canvasElement.querySelectorAll(`.${rowStyles.row}`);
+    await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe('1px');
+  },
 };
 
 export const ClassicPhoneListingAction: Story = {
@@ -339,11 +379,14 @@ export const ClassicPhoneListingAction: Story = {
       name: 'View listing',
     });
     const readStyle = (element: HTMLElement) => {
-      const { color, fontFamily, fontSize, fontWeight, lineHeight, padding, backgroundColor, height } =
+      const { fontFamily, fontSize, fontWeight, lineHeight, padding, backgroundColor, height } =
         getComputedStyle(element);
-      return { color, fontFamily, fontSize, fontWeight, lineHeight, padding, backgroundColor, height };
+      return { fontFamily, fontSize, fontWeight, lineHeight, padding, backgroundColor, height };
     };
     await expect(readStyle(control)).toEqual(readStyle(reference));
+    // The accent of the text button, which is not Vanguard's own default button colour.
+    const label = control.querySelector('.rc-text')!;
+    await expect(getComputedStyle(label).color).toBe('rgb(0, 98, 255)');
 
     const standalone = within(canvas.getByTestId('directory-row-standalone'));
     await userEvent.click(standalone.getByTestId('directory-row-toggle'));
@@ -360,7 +403,7 @@ export const HostlessDirectoryFilterCount: Story = {
     const button = within(canvasElement).getByRole('button', { name: /^Published/ });
     const caption = Array.from(button.querySelectorAll('[data-slot="text"]')).find((text) => /^\d+$/.test(text.textContent ?? ''))!;
     const previousColor = button.style.color;
-    button.style.color = 'var(--dl-accent)';
+    button.style.color = 'var(--vgk-role-accent)';
     let ink;
     try {
       ink = readPresetStyles(() => getComputedStyle(caption).color);
@@ -393,9 +436,4 @@ export const ClassicPanelGroupSpacing: Story = {
       await expect(getComputedStyle(row!).marginBottom).toBe('32px');
     }
   },
-};
-
-export const DesignLanguagePanelGroupSpacing: Story = {
-  ...ClassicPanelGroupSpacing,
-  parameters: { look: 'designLanguage' },
 };

@@ -1,7 +1,8 @@
 @import "@styles/media-mixins";
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
-// Rendered under the design language only (SWP-55 note 11).
+// The pitch card of every look (SWP-55 note 11).
 .card {
   padding: $x4 !important;
 }
@@ -26,28 +27,17 @@
   place-items: center;
   width: $x5;
   height: $x5;
-  border-radius: var(--dl-r-md);
-  background: var(--dl-selected);
-  color: var(--dl-selected-fg);
+  border-radius: var(--vgk-role-r-md, #{$border-radius-x1_5});
+  background: var(--vgk-role-selected, #{$bg-selected});
+  color: var(--vgk-role-selected-fg, #{$text-accent});
 }
 
 // Vanguard's Text sets its type inline; the two emphasised phrases read plain
 .headline {
-  font-size: 20px !important;
-  line-height: 28px !important;
-  font-weight: 700 !important;
-  color: var(--fn-fg) !important;
-
   em {
     font-style: normal;
     color: inherit !important;
   }
-}
-
-.sentence :global(.rc-text) {
-  font-size: 14px !important;
-  line-height: 22px !important;
-  color: var(--fn-fg-light) !important;
 }
 
 .actions {
@@ -64,15 +54,5 @@
 
   @include media("<tablet") {
     display: none;
-  }
-}
-
-body[data-design-language]:where([data-design-language='default']) {
-  .headline {
-    color: var(--fn-fg, var(--dl-fg)) !important;
-  }
-
-  .sentence :global(.rc-text) {
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
   }
 }

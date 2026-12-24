@@ -13,8 +13,7 @@ export interface ReviewCardReplyHeaderActionsProps {
 }
 
 /**
- * Design language (GST-25, GST-80): the reply's Edit / Delete as quiet icon-only buttons at the end of its header row,
- * instead of the labelled buttons under the text. Same test id and keys as the labelled buttons.
+ * The reply's Edit / Delete as quiet icon-only buttons at the end of its header row (GST-25, GST-80).
  */
 export const ReviewCardReplyHeaderActions = (props: ReviewCardReplyHeaderActionsProps) => {
   const { canEditReply, canDeleteReply, onEdit, onDelete, actionsWrapper: ActionsWrapper } = props;

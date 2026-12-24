@@ -31,8 +31,8 @@ export const DarkPopup: Story = {
     <>
       <Autocomplete {...props} />
       <span data-testid="popup-theme" style={{
-        backgroundColor: 'var(--fn-bg-surface, var(--dl-surface))',
-        color: 'var(--fn-fg, var(--dl-fg))',
+        backgroundColor: 'var(--fn-bg-surface, var(--vgk-role-surface))',
+        color: 'var(--fn-fg, var(--vgk-role-fg))',
       }} />
     </>
   ),
@@ -56,7 +56,7 @@ const floatingLabelNotch = (theme: 'light' | 'dark'): Story => ({
   render: (props) => (
     <>
       <Autocomplete {...props} />
-      <span data-testid="field-ground" style={{ backgroundColor: 'var(--fn-bg, var(--dl-surface))' }} />
+      <span data-testid="field-ground" style={{ backgroundColor: 'var(--fn-bg, var(--vgk-role-surface))' }} />
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -93,10 +93,11 @@ export const LegacyFloatingLabelAndOptionInk: Story = {
     const listbox = await within(document.body).findByRole('listbox');
     const option = within(listbox).getByRole('option', { name: 'Apple' });
     expect({
-      labelBackgroundIsTransparent: ['rgba(0, 0, 0, 0)', 'color(srgb 0 0 0 / 0)'].includes(getComputedStyle(label).backgroundColor),
+      labelBackground: getComputedStyle(label).backgroundColor,
       optionInk: getComputedStyle(option).color,
     }).toEqual({
-      labelBackgroundIsTransparent: true,
+      // the classic label patch, so the outline does not run through the text
+      labelBackground: 'rgb(255, 255, 255)',
       optionInk: 'rgba(0, 0, 0, 0.87)',
     });
   },

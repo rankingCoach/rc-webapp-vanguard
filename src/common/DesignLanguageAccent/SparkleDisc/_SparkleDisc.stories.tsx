@@ -1,10 +1,10 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Text } from '@vanguard/Text/Text';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { AccentThemeFrames } from '../AccentThemeFrames/AccentThemeFrames';
-import { withDesignLanguageAttribute } from '../AccentThemeFrames/accent-story-themes';
 import { SparkleDisc } from './SparkleDisc';
 import { useSparkleDiscButtonIcon } from './use-sparkle-disc-button-icon';
 
@@ -65,19 +65,21 @@ const expectDiscs = async (canvasElement: HTMLElement) => {
   const discs = canvas.getAllByTestId('sparkle-disc-16');
   await expect(discs).toHaveLength(3);
   await expect(discs[0]).toHaveAttribute('aria-hidden', 'true');
+  const buttons = canvas.getAllByRole('button');
   await expect(canvas.getAllByRole('button', { name: 'Mit ADO bearbeiten' })).toHaveLength(3);
+  // the discs on the buttons load after the text
+  await waitFor(() => buttons.forEach((button) => expect(button.querySelector('svg path')).not.toBeNull()));
+  await expectClassicPaint(canvas.getByTestId('accent-theme-rc'), 'on the RC theme');
 };
 
 /** 1440 px: RC, IONOS and united-domains side by side. */
 export const Desktop: Story = {
-  beforeEach: withDesignLanguageAttribute,
   render: () => <AccentThemeFrames width="1440px">{renderSamples()}</AccentThemeFrames>,
   play: async ({ canvasElement }) => expectDiscs(canvasElement),
 };
 
 /** 390 px: the three themes stacked. */
 export const Phone: Story = {
-  beforeEach: withDesignLanguageAttribute,
   render: () => <AccentThemeFrames width="390px">{renderSamples()}</AccentThemeFrames>,
   play: async ({ canvasElement }) => expectDiscs(canvasElement),
 };

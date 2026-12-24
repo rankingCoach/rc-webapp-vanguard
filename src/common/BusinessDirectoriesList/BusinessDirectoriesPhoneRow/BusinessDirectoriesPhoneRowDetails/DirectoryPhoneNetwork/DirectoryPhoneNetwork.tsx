@@ -1,6 +1,6 @@
 import styles from './DirectoryPhoneNetwork.module.scss';
 import { Avatar } from '@vanguard/Avatar/Avatar';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { NetworkPartners } from '@common/BusinessDirectoriesCard/types';
 
 export interface DirectoryPhoneNetworkProps {
@@ -33,7 +33,9 @@ export const DirectoryPhoneNetwork = (props: DirectoryPhoneNetworkProps) => {
           </span>
         )}
       </span>
-      <Text className={styles.label}>{'View extended network'}</Text>
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit">
+        {'View extended network'}
+      </Text>
     </button>
   );
 };

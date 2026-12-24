@@ -9,13 +9,19 @@ import { Drawer } from './Drawer';
 
 /**
  * Differential parity in Chromium: the own Drawer vs the frozen MUI implementation, computed styles of root, paper
- * and backdrop per variant/anchor after the slide settles, without and with VanguardThemeProvider.
+ * and backdrop per variant/anchor after the slide settles, without and with VanguardThemeProvider. The drawer's rounded
+ * inner corners are its own look, not MUI's (pinned in `AcceptedLook`): the knob takes them off for the comparison.
  */
 export default {
   ...SbDecorator({ title: 'Vanguard/Drawer/Computed Parity', component: Drawer }),
 };
 
 type Story = StoryObj<typeof Drawer>;
+
+const withoutCorners = () => {
+  document.body.style.setProperty('--vgk-drawer-paper-radius', '0px');
+  return () => document.body.style.removeProperty('--vgk-drawer-paper-radius');
+};
 
 type Scenario = { name: string; props: Record<string, unknown> };
 const SCENARIOS: Scenario[] = [
@@ -126,5 +132,5 @@ const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await expect({ n: mismatches.length, first: mismatches.slice(0, 15) }).toEqual({ n: 0, first: [] });
 };
 
-export const ComputedStylesMatchMui: Story = { render: () => <Runner themed={false} />, play };
-export const ComputedStylesMatchMuiInVanguardTheme: Story = { render: () => <Runner themed />, play };
+export const ComputedStylesMatchMui: Story = { beforeEach: withoutCorners, render: () => <Runner themed={false} />, play };
+export const ComputedStylesMatchMuiInVanguardTheme: Story = { beforeEach: withoutCorners, render: () => <Runner themed />, play };

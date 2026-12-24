@@ -1,8 +1,8 @@
 @import '@styles/spacings';
 @import '@styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/surfaces';
+@import '@styles/shared-mixins';
 $ad-preview-blue-color: light-dark(var(--i900), var(--fn-fg-cta));
-$ad-preview-highlight-color: var(--a2-500);
 
 .container {
   display: flex;
@@ -39,16 +39,14 @@ $ad-preview-highlight-color: var(--a2-500);
   }
 
   .highlight {
-    background-color: $ad-preview-highlight-color;
+    background-color: color-mix(
+      in srgb,
+      var(--agent-accent, var(--vgk-role-hi-fallback, light-dark(#ffb800, #ffcf5e))) 35%,
+      transparent
+    );
+    border-radius: 3px;
     padding-left: 2px;
     padding-right: 2px;
-
-    // Design language (SWP-55 note 5): the text in focus takes the highlight fill (yellow at 35 %, radius 3) in
-    // place of the violet mark.
-    @include design-language {
-      background-color: color-mix(in srgb, var(--dl-hi) 35%, transparent);
-      border-radius: 3px;
-    }
   }
 }
 
@@ -56,14 +54,14 @@ $ad-preview-highlight-color: var(--a2-500);
   &.bordered {
     --ad-preview-shadow-far: rgba(var(--fn-shadow-rgb), 0.1);
     --ad-preview-shadow-near: rgba(var(--fn-shadow-rgb), 0.15);
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
     box-shadow:
-      0 16px 24px var(--ad-preview-shadow-far, color-mix(in srgb, var(--dl-pop-shadow-color) 10%, transparent)),
-      0 2px 4px var(--ad-preview-shadow-near, color-mix(in srgb, var(--dl-pop-shadow-color) 15%, transparent));
+      0 16px 24px var(--ad-preview-shadow-far, color-mix(in srgb, var(--vgk-role-pop-shadow-color) 10%, transparent)),
+      0 2px 4px var(--ad-preview-shadow-near, color-mix(in srgb, var(--vgk-role-pop-shadow-color) 15%, transparent));
   }
 
   .title-section {
-    color: light-dark(var(--i900, var(--dl-accent)), var(--fn-fg-cta, var(--dl-accent)));
+    color: light-dark(var(--i900, var(--vgk-role-accent)), var(--fn-fg-cta, var(--vgk-role-accent)));
   }
 }
 

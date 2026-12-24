@@ -62,24 +62,24 @@ test('a width knob leaves the reseller color slot of a border shorthand to the c
 });
 
 test('a compiled design-language role with a reseller variable outermost protects the rule', () => {
-  const css = `body[data-design-language] { --dl-line: var(--fn-divider-gl, #eee); }
+  const css = `body[data-design-language] { --vgk-role-line: var(--fn-divider-gl, #eee); }
     .card { border-color: var(--fn-divider-gl); }
-    body[data-design-language] .card { border-color: var(--dl-line); }`;
+    body[data-design-language] .card { border-color: var(--vgk-role-line); }`;
 
   expect(inspectCobrandOverrides([{ file: 'card.scss', css }])).toEqual([
-    expect.objectContaining({ knob: 'dl.line', theme: '--fn-divider-gl', disposition: 'theme-first role' }),
+    expect.objectContaining({ knob: 'role.line', theme: '--fn-divider-gl', disposition: 'theme-first role' }),
   ]);
 });
 
 test('a theme role in a knob fallback does not protect the rule', () => {
   const fill = `--${'vgk'}-field-fill`;
-  const css = `body[data-design-language] { --dl-control-fill: var(--fn-bg, #fff); }
+  const css = `body[data-design-language] { --vgk-ground-control-fill: var(--fn-bg, #fff); }
     .field { background: var(--fn-bg); }
-    body[data-design-language] .field { background: var(${fill}, var(--dl-control-fill)); }`;
+    body[data-design-language] .field { background: var(${fill}, var(--vgk-ground-control-fill)); }`;
 
   expect(inspectCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
     expect.objectContaining({ knob: 'field.fill', theme: '--fn-bg' }),
-    expect.objectContaining({ knob: 'dl.controlFill', theme: '--fn-bg', disposition: 'theme-first role' }),
+    expect.objectContaining({ knob: 'ground.controlFill', theme: '--fn-bg', disposition: 'theme-first role' }),
   ]);
   expect(findCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
     expect.objectContaining({ knob: 'field.fill', theme: '--fn-bg', disposition: 'override' }),
@@ -123,9 +123,9 @@ test('substitution expands a fallback role, preserving the reseller value throug
   const fill = `--${'vgk'}-field-fill`;
   const values = new Map([
     [fill, 'initial'],
-    ['--dl-control-fill', 'color-mix(in srgb, var(--fn-bg, white) 8%, transparent)'],
+    ['--vgk-ground-control-fill', 'color-mix(in srgb, var(--fn-bg, white) 8%, transparent)'],
   ]);
-  expect(substituteCssValue(`var(${fill}, var(--dl-control-fill))`, values)).toBe(
+  expect(substituteCssValue(`var(${fill}, var(--vgk-ground-control-fill))`, values)).toBe(
     'color-mix(in srgb, var(--fn-bg) 8%, transparent)',
   );
 });
@@ -134,10 +134,10 @@ test('a same-rule alias can preserve the classic theme color alongside a separat
   const css = `.skeleton { --shimmer: color-mix(in srgb, var(--fn-bg-hov-n-gl), white 24%); }
     body[data-design-language] .skeleton {
       --base: var(--fn-bg-hov-n-gl);
-      --shimmer: color-mix(in srgb, var(--base), var(--dl-skeleton-highlight) 24%);
+      --shimmer: color-mix(in srgb, var(--base), var(--vgk-role-skeleton-highlight) 24%);
     }`;
   expect(inspectCobrandOverrides([{ file: 'Skeleton.scss', css }])).toEqual([
-    expect.objectContaining({ knob: 'dl.skeletonHighlight', theme: '--fn-bg-hov-n-gl', disposition: 'theme retained' }),
+    expect.objectContaining({ knob: 'role.skeletonHighlight', theme: '--fn-bg-hov-n-gl', disposition: 'theme retained' }),
   ]);
 });
 
@@ -191,6 +191,24 @@ test.each([' !important', ''])('restoration checks a narrower state with priorit
   expect(blockedStates('var(--fn-fg-light)')).toEqual([`paint.scss :: ${active} :: color`]);
 });
 
+test.each([
+  ['the same colour', 'color-mix(in srgb, var(--fn-fg-light) 10%, transparent)', true],
+  ['a fixed colour', 'red', false],
+])('a rule shared by classic and the attribute overrides nothing only while the preset paints %s', (_, preset, same) => {
+  const ink = `--${'vgk'}-charts-axis-label-ink`;
+  const rule = `color: var(${ink}, color-mix(in srgb, var(--fn-fg-light, gray) 10%, transparent));`;
+  const sheets = [
+    {
+      file: 'shared.scss',
+      css: `body[data-design-language] { ${ink}: ${preset}; }
+      body:not([data-design-language]) .axis { ${rule} }
+      body[data-design-language] .axis { ${rule} }`,
+    },
+  ];
+  const [hit] = findCobrandOverrides(sheets);
+  expect(prepareRestorations(sheets)(hit, ink).repeatsClassic()).toBe(same);
+});
+
 test('the generator exposes an override and keeps selector quotes intact', () => {
   const override = {
     var: theme,
@@ -229,7 +247,11 @@ const prepareAudit = async () => {
   const bundles = await compileBundleStyles();
   const declarations = new Map(declared.map((entry) => [hitKey(entry), entry]));
   return Object.entries(bundles).map(([bundle, sheets]) => {
-    const hits = findCobrandOverrides(sheets);
+    const restoration = prepareRestorations(sheets);
+    const knobVars = new Map((registry.knobs as RegistryKnob[]).map(({ id, var: name }) => [id, name]));
+    const hits = findCobrandOverrides(sheets).filter(
+      (hit) => !restoration(hit, knobVars.get(hit.knob)!).repeatsClassic(),
+    );
     const stateSettings = hits.flatMap((hit) => {
       const entry = declarations.get(hitKey(hit));
       if (!entry?.knobVar || entry.restore === null) return [];

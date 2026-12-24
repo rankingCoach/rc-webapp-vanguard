@@ -11,13 +11,13 @@ import { SplitDialogSegment } from '@common/SplitDialog/SplitDialogSegment/Split
 import { ToggleChip } from '@common/ToggleChip/ToggleChip';
 import { WaitRing } from '@common/WaitRing/WaitRing';
 import type { StoryObj } from '@storybook/react';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { ColorPicker } from '@vanguard/ColorPicker/ColorPicker';
 import { Drawer } from '@vanguard/Drawer/Drawer';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from '@test-utils/storybook-browser-events';
 
 type Scheme = 'light' | 'dark';
 
@@ -61,13 +61,16 @@ const controlStates = (scheme: Scheme): StoryObj => ({
 
     const { style } = document.body;
     const accentProperties = ['--p500', '--p500-rgb'];
-    const previous = accentProperties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    const previous = accentProperties.map(
+      (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
+    );
     style.setProperty('--p500', '#005577');
     try {
       await expect(getComputedStyle(swatch).boxShadow).toContain('rgb(0, 85, 119) 0px 0px 0px 4px');
-      await expect(computedPaint('color', 'rgb(var(--dl-accent-rgb))')).toBe('rgb(0, 98, 255)');
+      await expect(computedPaint('color', 'rgb(var(--vgk-role-accent-rgb))')).toBe('rgb(0, 98, 255)');
       style.setProperty('--p500-rgb', 'initial');
-      const halo = (base: string) => computedPaint('boxShadow', `0 0 0 7px color-mix(in srgb, ${base} 18%, transparent)`);
+      const halo = (base: string) =>
+        computedPaint('boxShadow', `0 0 0 7px color-mix(in srgb, ${base} 18%, transparent)`);
       await expect(getComputedStyle(swatch).boxShadow).toContain(halo('#005577'));
       style.setProperty('--p500-rgb', '220, 10, 20');
       await expect(getComputedStyle(swatch).boxShadow).toContain(halo('#dc0a14'));
@@ -88,12 +91,17 @@ const OverlayConsumers = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--fn-bg-surface)', padding: 16 }}>
-      <ToggleChip pressed onToggle={() => undefined}>Selected chip</ToggleChip>
+      <ToggleChip pressed onToggle={() => undefined}>
+        Selected chip
+      </ToggleChip>
       <WaitRing />
-      {/* The shared loader veil and skeleton highlight have no internal consumers yet. */}
-      <div data-testid="loader-veil" style={{ backgroundColor: 'var(--dl-loader-veil)' }}>Loader veil</div>
-      <div data-testid="skeleton-highlight" style={{ backgroundColor: 'var(--dl-skeleton-highlight)' }}>Skeleton highlight</div>
-      <button type="button" onClick={() => setOpen(true)}>Open drawer</button>
+      {/* The shared skeleton highlight has no internal consumers yet. */}
+      <div data-testid="skeleton-highlight" style={{ backgroundColor: 'var(--vgk-role-skeleton-highlight)' }}>
+        Skeleton highlight
+      </div>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open drawer
+      </button>
       <Drawer open={open} variant="temporary" onClose={() => setOpen(false)}>
         Drawer content
       </Drawer>
@@ -120,34 +128,39 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
     const isDark = scheme === 'dark';
     const themeProperties = ['--p100', '--p200', '--p700', '--fn-divider-gl', '--fn-shadow', '--fn-shadow-rgb'];
     const { style } = document.body;
-    const previous = themeProperties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    const previous = themeProperties.map(
+      (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
+    );
     // Exercise the palette a consumer gets when the host does not supply these keys.
     for (const name of themeProperties) style.setProperty(name, 'initial');
 
     try {
       const chip = canvas.getByRole('button', { name: 'Selected chip' });
-      await waitFor(() => expect(getComputedStyle(chip).backgroundColor).toBe(isDark ? 'rgb(38, 51, 73)' : 'rgb(221, 240, 245)'));
+      // dark: a tint of the accent, as the selected state of every part outside the default look
+      const accentTint = (share: number) =>
+        computedPaint('backgroundColor', `color-mix(in srgb, var(--p500, #358cff) ${share}%, transparent)`);
+      // read before `waitFor`: the probe changes the DOM, which would run its callback again without end
+      const selected = isDark ? accentTint(14) : 'rgb(221, 240, 245)';
+      const selectedHover = isDark ? accentTint(24) : 'rgb(200, 230, 238)';
+      await waitFor(() => expect(getComputedStyle(chip).backgroundColor).toBe(selected));
       await expect(getComputedStyle(chip).color).toBe(isDark ? 'rgb(109, 179, 255)' : 'rgb(0, 73, 93)');
       await userEvent.hover(chip);
-      await waitFor(() => expect(getComputedStyle(chip).backgroundColor).toBe(isDark ? 'rgb(0, 54, 158)' : 'rgb(200, 230, 238)'));
+      await waitFor(() => expect(getComputedStyle(chip).backgroundColor).toBe(selectedHover));
 
       const disc = canvas.getByRole('status').querySelector<HTMLElement>('[aria-hidden="true"]')!;
       const ring = disc.firstElementChild!;
       await expect(getComputedStyle(ring).borderRightColor).toBe(isDark ? 'rgb(38, 51, 73)' : 'rgb(230, 234, 240)');
-      const shadow = (base: string) => computedPaint(
-        'boxShadow',
-        `0 12px 40px color-mix(in srgb, ${base} 16%, transparent), 0 2px 6px color-mix(in srgb, ${base} 7%, transparent)`,
-      );
+      const shadow = (base: string) =>
+        computedPaint(
+          'boxShadow',
+          `0 12px 40px color-mix(in srgb, ${base} 16%, transparent), 0 2px 6px color-mix(in srgb, ${base} 7%, transparent)`,
+        );
       await expect(getComputedStyle(disc).boxShadow).toBe(shadow(isDark ? '#ffffff' : '#01040b'));
       style.setProperty('--fn-shadow', '#123456');
       await expect(getComputedStyle(disc).boxShadow).toBe(shadow('#123456'));
       style.setProperty('--fn-shadow-rgb', '220, 10, 20');
       await expect(getComputedStyle(disc).boxShadow).toBe(shadow('#dc0a14'));
 
-      const loaderBase = isDark ? '#18212f' : 'white';
-      await expect(getComputedStyle(canvas.getByTestId('loader-veil')).backgroundColor).toBe(
-        computedPaint('backgroundColor', `color-mix(in srgb, ${loaderBase} 45%, transparent)`),
-      );
       await expect(getComputedStyle(canvas.getByTestId('skeleton-highlight')).backgroundColor).toBe(
         isDark ? 'rgb(185, 197, 216)' : 'rgb(255, 255, 255)',
       );
@@ -176,15 +189,18 @@ const surfaceStates = (scheme: Scheme): StoryObj => ({
   globals: { theme: scheme },
   beforeEach: activateDesignLanguage,
   render: () => (
-    <section data-testid="shared-surface" style={{ backgroundColor: 'var(--dl-surface)', color: 'var(--dl-fg)' }}>
+    <section
+      data-testid="shared-surface"
+      style={{ backgroundColor: 'var(--vgk-role-surface)', color: 'var(--vgk-role-fg)' }}
+    >
       Surface
       <div
         data-testid="variant-surface"
-        style={{ backgroundColor: 'var(--dl-surface-variant)', color: 'var(--dl-fg-muted)' }}
+        style={{ backgroundColor: 'var(--vgk-role-surface-variant)', color: 'var(--vgk-role-fg-muted)' }}
       >
         Variant surface
       </div>
-      <span data-testid="danger-hover-base" style={{ backgroundColor: 'var(--dl-danger-action-hover-base)' }}>
+      <span data-testid="danger-hover-base" style={{ backgroundColor: 'var(--vgk-role-danger-action-hover-base)' }}>
         Danger hover mix base
       </span>
     </section>
@@ -239,7 +255,9 @@ const statusStates = (scheme: Scheme): StoryObj => ({
   beforeEach: activateDesignLanguage,
   render: () => (
     <div style={{ backgroundColor: 'var(--fn-bg-surface)', padding: 16 }}>
-      {badgeColors.map(({ status, label }) => <StatusBadge key={status} status={status} text={label} translate={false} />)}
+      {badgeColors.map(({ status, label }) => (
+        <StatusBadge key={status} status={status} text={label} translate={false} />
+      ))}
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -250,17 +268,17 @@ const statusStates = (scheme: Scheme): StoryObj => ({
     for (const { label, host, opacity, [scheme]: palette } of badgeColors) {
       // Remove the badge's stronger theme keys so its foreground and background read the shared status roles.
       const properties = Object.values(host);
-      const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+      const previous = properties.map(
+        (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
+      );
       for (const name of properties) style.setProperty(name, 'initial');
 
       try {
         const labelElement = canvas.getByText(label);
         const badge = labelElement.closest('[data-slot="status-badge"]')!;
         await expect(getComputedStyle(labelElement).color).toBe(computedPaint('color', palette.ink));
-        const fill = (base: string) => computedPaint(
-          'backgroundColor',
-          `color-mix(in srgb, ${base} ${opacity}%, transparent)`,
-        );
+        const fill = (base: string) =>
+          computedPaint('backgroundColor', `color-mix(in srgb, ${base} ${opacity}%, transparent)`);
         await expect(getComputedStyle(badge).backgroundColor).toBe(fill(palette.base));
         style.setProperty(host.base, '#21778b');
         await expect(getComputedStyle(badge).backgroundColor).toBe(fill('#21778b'));
@@ -282,36 +300,36 @@ export const StatusDark = statusStates('dark');
 const scoreColors = [
   {
     level: 'bad',
-    dotColor: 'var(--dl-score-bad)',
-    labelColor: 'var(--dl-score-bad-fg)',
+    dotColor: 'var(--vgk-role-score-bad)',
+    labelColor: 'var(--vgk-role-score-bad-fg)',
     light: { dot: '#f44034', ink: '#c0271c' },
     dark: { dot: '#ff5242', ink: '#fe6b5e' },
   },
   {
     level: 'unstable',
-    dotColor: 'var(--dl-score-unstable)',
-    labelColor: 'var(--dl-score-unstable-fg)',
+    dotColor: 'var(--vgk-role-score-unstable)',
+    labelColor: 'var(--vgk-role-score-unstable-fg)',
     light: { dot: '#e14d12', ink: '#a8380b' },
     dark: { dot: '#f76d21', ink: '#f76d21' },
   },
   {
     level: 'stable',
-    dotColor: 'var(--dl-score-stable)',
-    labelColor: 'var(--dl-score-stable-fg)',
+    dotColor: 'var(--vgk-role-score-stable)',
+    labelColor: 'var(--vgk-role-score-stable-fg)',
     light: { dot: '#db7d0a', ink: '#9a5806' },
     dark: { dot: '#ffcf5e', ink: '#ffcf5e' },
   },
   {
     level: 'good',
-    dotColor: 'var(--dl-score-good)',
-    labelColor: 'var(--dl-score-good-fg)',
+    dotColor: 'var(--vgk-role-score-good)',
+    labelColor: 'var(--vgk-role-score-good-fg)',
     light: { dot: '#259a87', ink: '#17695c' },
     dark: { dot: '#6accb8', ink: '#6accb8' },
   },
   {
     level: 'excellent',
-    dotColor: 'var(--dl-score-excellent)',
-    labelColor: 'var(--dl-score-excellent-fg)',
+    dotColor: 'var(--vgk-role-score-excellent)',
+    labelColor: 'var(--vgk-role-score-excellent-fg)',
     light: { dot: '#1ba138', ink: '#137a2a' },
     dark: { dot: '#36c34f', ink: '#36c34f' },
   },
@@ -346,7 +364,10 @@ const scoreStates = (scheme: Scheme): StoryObj => ({
     await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
     const canvas = within(canvasElement);
 
-    for (const { level, [scheme]: { dot, ink } } of scoreColors) {
+    for (const {
+      level,
+      [scheme]: { dot, ink },
+    } of scoreColors) {
       await expect(getComputedStyle(canvas.getByTestId(`score-dot-${level}`)).backgroundColor).toBe(
         computedPaint('backgroundColor', dot),
       );
@@ -363,8 +384,6 @@ const shellStates = (scheme: Scheme): StoryObj => ({
   beforeEach: activateDesignLanguage,
   render: () => (
     <AccentThemeFrames width="390px">
-      <span data-testid="shell-text" style={{ color: 'var(--dl-shell-fg)' }}>Shell text</span>
-      <span data-testid="shell-muted" style={{ color: 'var(--dl-shell-muted)' }}>Muted shell text</span>
       <ConnectionChip testId="accent-chip" tone="accent" text="Primary account" translate={false} />
       <StatusBadge status="neutral" text="Idle" translate={false} />
     </AccentThemeFrames>
@@ -377,38 +396,28 @@ const shellStates = (scheme: Scheme): StoryObj => ({
     const sample = within(frame);
     const isDark = scheme === 'dark';
     const { style } = document.body;
-    const properties = [
-      '--shell-fg', '--shell-muted', '--fn-fg-light', '--fn-fg-lightest', '--p700', '--cloud-base',
-      '--n500', '--n500-rgb', '--fn-bg',
-    ];
-    const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    const properties = ['--p700', '--cloud-base', '--n500', '--n500-rgb', '--fn-bg'];
+    const previous = properties.map(
+      (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
+    );
     for (const name of properties) style.setProperty(name, 'initial');
 
     try {
       const color = (value: string) => computedPaint('color', value);
-      const shellText = sample.getByTestId('shell-text');
-      const muted = sample.getByTestId('shell-muted');
       const chip = sample.getByTestId('accent-chip');
       const badge = sample.getByText('Idle').closest('[data-slot="status-badge"]')!;
-      await expect(getComputedStyle(shellText).color).toBe(color(isDark ? '#b9c5d8' : '#506586'));
-      await expect(getComputedStyle(muted).color).toBe(color(isDark ? '#b9c5d8' : '#869cc0'));
       await expect(getComputedStyle(chip).color).toBe(color(isDark ? '#6db3ff' : '#00495d'));
       await expect(getComputedStyle(page).backgroundColor).toBe(
         computedPaint('backgroundColor', isDark ? '#090d17' : '#f5fcff'),
       );
-      const neutralFill = (base: string) => computedPaint(
-        'backgroundColor',
-        `color-mix(in srgb, ${base} 10%, transparent)`,
-      );
+      const neutralFill = (base: string) =>
+        computedPaint('backgroundColor', `color-mix(in srgb, ${base} 10%, transparent)`);
       await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill(isDark ? '#b9c5d8' : '#506586'));
 
-      style.setProperty('--shell-fg', '#123456');
-      style.setProperty('--fn-fg-lightest', '#556677');
       style.setProperty('--p700', '#445566');
       style.setProperty('--n500', '#667788');
-      await expect(getComputedStyle(shellText).color).toBe(color('#123456'));
-      await expect(getComputedStyle(muted).color).toBe(color('#556677'));
-      await expect(getComputedStyle(chip).color).toBe(color('#445566'));
+      // In dark mode the chip keeps the light link colour: a theme's dark accent would be unreadable on the dark tint.
+      await expect(getComputedStyle(chip).color).toBe(color(isDark ? '#6db3ff' : '#445566'));
       await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill('#667788'));
       style.setProperty('--n500-rgb', '220, 10, 20');
       await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill('#dc0a14'));
@@ -469,14 +478,16 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
     const isDark = scheme === 'dark';
     const { style } = document.body;
     const overrides = {
-      '--ado-highlight': '#11c7e6',
-      '--ado-highlight-on': '#00272f',
-      '--ado-highlight-soft': '#e1f8fe',
-      '--ado-highlight-strong': '#047689',
+      '--agent-accent': '#11c7e6',
+      '--agent-accent-text': '#00272f',
+      '--agent-accent-light': '#e1f8fe',
+      '--agent-accent-dark': '#047689',
       '--fn-shadow': '#123456',
     };
     const properties = [...Object.keys(overrides), '--fn-shadow-rgb'];
-    const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    const previous = properties.map(
+      (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
+    );
     for (const name of properties) style.setProperty(name, 'initial');
 
     try {
@@ -497,16 +508,32 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
       const field = canvas.getByTestId('shadow-field-answer').closest('[data-slot="form-ai-assistant-answer"]')!;
       const segment = canvas.getByRole('group', { name: 'Preview segment' });
       const hoverCard = canvas.getByTestId('hover-shadow');
-      const shadowPaint = (base: string, stops: ReadonlyArray<readonly [string, number]>) => computedPaint(
-        'boxShadow',
-        stops.map(([geometry, opacity]) => `${geometry} color-mix(in srgb, ${base} ${opacity}%, transparent)`).join(', '),
-      );
+      const shadowPaint = (base: string, stops: ReadonlyArray<readonly [string, number]>) =>
+        computedPaint(
+          'boxShadow',
+          stops
+            .map(([geometry, opacity]) => `${geometry} color-mix(in srgb, ${base} ${opacity}%, transparent)`)
+            .join(', '),
+        );
       const base = isDark ? '#ffffff' : '#01040b';
       await expect(getComputedStyle(card).boxShadow).toBe(shadowPaint(base, [['0 4px 12px', 5]]));
-      await expect(getComputedStyle(field).boxShadow).toBe(shadowPaint(base, [['0 1px 2px', 4], ['0 3px 10px', 4.5]]));
-      await expect(getComputedStyle(segment).boxShadow).toBe(shadowPaint(base, [['0 1px 2px', 5], ['0 4px 14px', 6]]));
+      await expect(getComputedStyle(field).boxShadow).toBe(
+        shadowPaint(base, [
+          ['0 1px 2px', 4],
+          ['0 3px 10px', 4.5],
+        ]),
+      );
+      await expect(getComputedStyle(segment).boxShadow).toBe(
+        shadowPaint(base, [
+          ['0 1px 2px', 5],
+          ['0 4px 14px', 6],
+        ]),
+      );
       await userEvent.hover(hoverCard);
-      const hoverStops = [['0 2px 4px', 6], ['0 10px 24px', 9]] as const;
+      const hoverStops = [
+        ['0 2px 4px', 6],
+        ['0 10px 24px', 9],
+      ] as const;
       const hoverShadow = shadowPaint(base, hoverStops);
       await waitFor(() => expect(getComputedStyle(hoverCard).boxShadow).toBe(hoverShadow));
 
@@ -518,8 +545,18 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
       const resellerHover = shadowPaint('#dc0a14', hoverStops);
       await waitFor(() => expect(getComputedStyle(hoverCard).boxShadow).toBe(resellerHover));
       await expect(getComputedStyle(card).boxShadow).toBe(shadowPaint('#dc0a14', [['0 4px 12px', 5]]));
-      await expect(getComputedStyle(segment).boxShadow).toBe(shadowPaint('#dc0a14', [['0 1px 2px', 5], ['0 4px 14px', 6]]));
-      await expect(getComputedStyle(field).boxShadow).toBe(shadowPaint('#dc0a14', [['0 1px 2px', 4], ['0 3px 10px', 4.5]]));
+      await expect(getComputedStyle(segment).boxShadow).toBe(
+        shadowPaint('#dc0a14', [
+          ['0 1px 2px', 5],
+          ['0 4px 14px', 6],
+        ]),
+      );
+      await expect(getComputedStyle(field).boxShadow).toBe(
+        shadowPaint('#dc0a14', [
+          ['0 1px 2px', 4],
+          ['0 3px 10px', 4.5],
+        ]),
+      );
     } finally {
       for (const [name, value, priority] of previous) {
         if (value) style.setProperty(name, value, priority);

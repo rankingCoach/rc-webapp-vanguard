@@ -46,7 +46,12 @@ export const ConfirmModal = (props: Props) => {
         <ModalBody>
           <div className={styles.message}>
             {typeof message === 'string' ? (
-              <Text textAlign={card ? undefined : 'center'} type={TextTypes.text} replacements={replacements}>
+              <Text
+                type={TextTypes.textHelp}
+                textAlign={'left'}
+                color={'var(--vanguard-standard-modal-message-ink, var(--vgk-role-fg))'}
+                replacements={replacements}
+              >
                 {message}
               </Text>
             ) : (

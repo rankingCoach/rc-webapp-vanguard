@@ -62,8 +62,8 @@
 // This comes after ToggleButton's compat hover, leaving consumer rules free to win.
 :where(body[data-design-language='default']) :where(.ToggleButtonGroup-container:not(.ToggleButtonGroup-segmented))
   .MuiToggleButton-root:hover:where(:not(.Mui-selected, .Mui-disabled)) {
-  background-color: var(--button-default-hover-background-color, var(--dl-tint));
-  color: var(--fn-fg, var(--dl-selected-fg));
+  background-color: var(--button-default-hover-background-color, var(--vgk-role-tint));
+  color: var(--fn-fg, var(--vgk-role-selected-fg));
 }
 
 // Match ToggleButton's legacy selected and selected-hover specificities.
@@ -72,10 +72,10 @@
   .MuiToggleButton-standard.Mui-selected {
   &,
   &:hover {
-    background-color: var(--dl-tint);
+    background-color: var(--vgk-role-tint);
   }
 
   &:where(:not(.Mui-disabled)) {
-    color: var(--fn-fg-cta, var(--dl-selected-fg));
+    color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
   }
 }

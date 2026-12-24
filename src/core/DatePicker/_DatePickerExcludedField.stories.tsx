@@ -40,7 +40,7 @@ export const FieldStates: Story = {
         <span
           data-test="disabled-role"
           style={{
-            backgroundColor: 'var(--dl-tint)',
+            backgroundColor: 'var(--vgk-role-tint)',
             borderColor: 'var(--vgk-field-disabled-border-color, var(--vgk-field-border-color))',
           }}
         />

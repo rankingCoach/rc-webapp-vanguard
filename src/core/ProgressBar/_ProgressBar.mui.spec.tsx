@@ -106,13 +106,13 @@ describe('ProgressBar (MUI LinearProgress contract)', () => {
   });
 
   describe('sizing, colours and className (sx on the MUI root)', () => {
-    it('defaults to height 12px, width 100% and the --n200 track', () => {
+    it('defaults to height 12px, width 100% and the track colour of the look', () => {
       render(<ProgressBar progressValue={10} />);
 
       const style = getComputedStyle(screen.getByRole('progressbar'));
       expect(style.height).toBe('12px');
       expect(style.width).toBe('100%');
-      expect(style.backgroundColor).toBe('var(--n200)');
+      expect(style.backgroundColor).toBe('var(--vanguard-progress-track)');
       expect(style.filter).toBe('');
     });
 

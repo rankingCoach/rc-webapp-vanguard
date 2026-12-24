@@ -36,39 +36,43 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
       return svg;
     });
     const ring = glyph.closest<HTMLElement>('[data-slot="icon"]')!;
+    await waitFor(() => expect(managed.querySelector("svg")).not.toBeNull());
     const attribute = "data-design-language";
     const previous = document.body.getAttribute(attribute);
     document.body.removeAttribute(attribute);
 
     try {
-      await expect(getComputedStyle(title).fontSize).not.toBe("20px");
-      await expect(getComputedStyle(ring).borderTopWidth).toBe("2px");
+      // classic carries the design-language dialog since 5.0
+      for (const look of [null, ""]) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        await expect(getComputedStyle(title).fontSize).toBe("20px");
+        await expect(getComputedStyle(title).lineHeight).toBe("28px");
+        await expect(getComputedStyle(title).fontWeight).toBe("700");
+        await expect(getComputedStyle(disc).display).toBe("grid");
+        await expect(disc.offsetWidth).toBe(40);
+        await waitFor(() => expect(getComputedStyle(ring).borderTopWidth).toBe("0px"));
+        await expect(getComputedStyle(glyph).width).toBe("20px");
+        dialog.style.setProperty("--e500", "#102030");
+        await expect(getComputedStyle(glyph.querySelector("path")!).fill).toBe("rgb(16, 32, 48)");
+        await expect(getComputedStyle(disc).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+        await waitFor(() => expect(managed.offsetWidth).toBe(32));
+        await expect(getComputedStyle(managed.querySelector("svg")!).width).toBe("18px");
 
-      document.body.setAttribute(attribute, "");
-      await expect(getComputedStyle(title).fontSize).toBe("20px");
-      await expect(getComputedStyle(title).lineHeight).toBe("28px");
-      await expect(getComputedStyle(title).fontWeight).toBe("700");
-      await expect(getComputedStyle(disc).display).toBe("grid");
-      await expect(disc.offsetWidth).toBe(40);
-      await waitFor(() => expect(getComputedStyle(ring).borderTopWidth).toBe("0px"));
-      await expect(getComputedStyle(glyph).width).toBe("20px");
-      dialog.style.setProperty("--e500", "#102030");
-      await expect(getComputedStyle(glyph.querySelector("path")!).fill).toBe("rgb(16, 32, 48)");
-      await expect(getComputedStyle(disc).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-      await waitFor(() => expect(managed.offsetWidth).toBe(32));
-      await expect(getComputedStyle(managed.querySelector("svg")!).width).toBe("18px");
-
-      dialog.style.setProperty("--button-default-background-color", "initial");
-      const expectedTint = document.createElement("span");
-      expectedTint.hidden = true;
-      expectedTint.style.backgroundColor = "var(--dl-tint)";
-      dialog.append(expectedTint);
-      try {
-        await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe(getComputedStyle(expectedTint).backgroundColor));
-        dialog.style.setProperty("--button-default-background-color", "#123456");
-        await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe("rgb(18, 52, 86)"));
-      } finally {
-        expectedTint.remove();
+        dialog.style.setProperty("--button-default-background-color", "initial");
+        const expectedTint = document.createElement("span");
+        expectedTint.hidden = true;
+        expectedTint.style.backgroundColor = "color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent)";
+        dialog.append(expectedTint);
+        try {
+          await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe(getComputedStyle(expectedTint).backgroundColor));
+          dialog.style.setProperty("--button-default-background-color", "#123456");
+          await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe("rgb(18, 52, 86)"));
+        } finally {
+          expectedTint.remove();
+          dialog.style.removeProperty("--button-default-background-color");
+          dialog.style.removeProperty("--e500");
+        }
       }
 
       const icon = await waitFor(() => {
@@ -84,7 +88,7 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
       const positive = within(dialog).getByRole('button', { name: 'Remove' });
       const panel = managed.closest<HTMLElement>('.modal-content')!;
       for (const [look, baseline] of [
-        [null, { x: 251.921875, y: 20, width: 16, height: 16 }],
+        [null, { x: 185.9375, y: 23, width: 18, height: 18 }],
         ['', { x: 185.9375, y: 23, width: 18, height: 18 }],
       ] as const) {
         if (look === null) document.body.removeAttribute(attribute);
@@ -167,11 +171,12 @@ const closeOpacity = (legacy: boolean): StoryObj<typeof Modal> => ({
       await browserUserEvent.hover(close);
       await waitFor(() => expect(read()).toBe('1'));
       if (legacy) {
-        document.body.removeAttribute('data-design-language');
-        expect(close.offsetWidth).toBe(40);
-        document.body.setAttribute('data-design-language', '');
-        expect(close.offsetWidth).toBe(32);
-        expect(getComputedStyle(close).borderTopWidth).toBe('0px');
+        for (const look of [null, '']) {
+          if (look === null) document.body.removeAttribute('data-design-language');
+          else document.body.setAttribute('data-design-language', look);
+          expect(close.offsetWidth).toBe(32);
+          expect(getComputedStyle(close).borderTopWidth).toBe('0px');
+        }
         await browserUserEvent.tab();
         close.focus();
         expect(close).toHaveFocus();

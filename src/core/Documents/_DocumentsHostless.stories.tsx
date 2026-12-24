@@ -42,7 +42,7 @@ export const InlineInks: Story = {
         <DocumentDisplay {...args} testId="display-hosted" />
         <DocumentUpload onDocumentSelected={noop} onDocumentRemoved={noop} testId="upload-hosted" />
       </div>
-      <div data-testid="roles" style={{ color: 'var(--dl-fg-muted)', backgroundColor: 'var(--dl-accent)' }} />
+      <div data-testid="roles" style={{ color: 'var(--vgk-role-fg-muted)', backgroundColor: 'var(--vgk-role-accent)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

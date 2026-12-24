@@ -29,8 +29,8 @@ export interface ScheduleDetailDrawerProps {
   provenance?: { label: string; date: string; onOpen: () => void };
 }
 
-const factInk = 'var(--fn-fg-light, var(--dl-fg-muted, GrayText))';
-const provenanceInk = 'var(--fn-fg-lightest, var(--dl-fg-muted, GrayText))';
+const factInk = 'var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText))';
+const provenanceInk = 'var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText))';
 
 export const ScheduleDetailDrawer = ({
   status, kindLabel, task, actions, alert, facts, runHistory, provenance,

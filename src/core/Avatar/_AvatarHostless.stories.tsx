@@ -53,7 +53,7 @@ export const HostlessInitialsInk: Story = {
   render: () => (
     <>
       <Avatar name="Rowan Chen" />
-      <span data-testid="ink-reference" style={{ color: 'color-mix(in oklab, var(--dl-fg-muted), var(--dl-fg) 12%)' }} />
+      <span data-testid="ink-reference" style={{ color: 'color-mix(in oklab, var(--vgk-role-fg-muted), var(--vgk-role-fg) 12%)' }} />
     </>
   ),
   play: ({ canvasElement }) => {
@@ -63,7 +63,7 @@ export const HostlessInitialsInk: Story = {
     for (const [actual, expected] of [ink.defaultLookLight, ink.defaultLookDark]) expect(actual).toBe(expected);
 
     const avatar = within(canvasElement).getByTestId('avatar-name-test-id');
-    avatar.style.setProperty('--vgk-avatar-initials-ink', 'var(--dl-fg)');
+    avatar.style.setProperty('--vgk-avatar-initials-ink', 'var(--vgk-role-fg)');
     try {
       const restored = readPresetStyles(() => getComputedStyle(initials).color);
       expect(restored.defaultLookLight).toBe('oklch(0.145 0 0)');

@@ -262,7 +262,7 @@ export const HostlessInvertedInk = {
       <Button inverted>Primary inverted</Button>
       <Button type={ButtonTypes.shimmer} inverted>Shimmer inverted</Button>
       <Button type={ButtonTypes.muted} inverted onDark>Muted inverted on dark</Button>
-      <div style={{ '--ado-base': '#123456', '--button-shimmer-inverted-text-color': '#654321',
+      <div style={{ '--agent-base': '#123456', '--button-shimmer-inverted-text-color': '#654321',
         '--button-muted-inverted-on-dark-text-color': '#234567' } as CSSProperties}>
         <Button inverted>Hosted primary</Button>
         <Button type={ButtonTypes.shimmer} inverted>Hosted shimmer</Button>
@@ -308,7 +308,7 @@ export const HostlessButtonStates = {
         '--button-shimmer-hover-background-color': '#234567',
         '--button-shimmer-hover-text-color': '#fedcba',
         '--button-shimmer-disabled-text-color': '#345678',
-        '--ado-base': '#456789',
+        '--agent-base': '#456789',
       } as CSSProperties}>
         <Button type={ButtonTypes.shimmer} icon={IconNames.add}>Hosted shimmer</Button>
         <Button type={ButtonTypes.shimmer} icon={IconNames.add} disabled>Hosted disabled shimmer</Button>
@@ -398,8 +398,8 @@ export const HostlessDisabledLabelsAndPaint = {
       primaryOpacity: getComputedStyle(buttons[1]).opacity,
       primaryPointerEvents: getComputedStyle(buttons[1]).pointerEvents,
       primaryCursor: getComputedStyle(buttons[1]).cursor,
-      halfInk: paint(buttons[0], 'color-mix(in srgb, var(--dl-fg-muted) 50%, transparent)'),
-      halfFill: paint(buttons[0], 'color-mix(in srgb, var(--dl-tint) 50%, transparent)'),
+      halfInk: paint(buttons[0], 'color-mix(in srgb, var(--vgk-role-fg-muted) 50%, transparent)'),
+      halfFill: paint(buttons[0], 'color-mix(in srgb, var(--vgk-role-tint) 50%, transparent)'),
       hosted: [
         getComputedStyle(label(hosted)).color,
         getComputedStyle(hosted).backgroundColor,
@@ -472,7 +472,7 @@ export const ClassicStateBaseline = {
       '--button-secondary-disabled-border-color': '#6789ab',
       '--button-primary-inverted-background-color': '#cadbee',
       '--button-primary-inverted-text-color': '#345678',
-      '--ado-base': '#456789',
+      '--agent-base': '#456789',
     } as CSSProperties}>
       <Button type={ButtonTypes.default} disabled>Disabled default</Button>
       <Button type={ButtonTypes.primary} disabled>Disabled primary</Button>

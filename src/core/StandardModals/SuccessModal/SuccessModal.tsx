@@ -1,6 +1,6 @@
 import styles from './SuccessModal.module.scss';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { deviceService } from '@services/device.service';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Modal, ModalProps } from '@vanguard/Modal/Modal';
@@ -17,9 +17,9 @@ type Props = StandardModalProps<null> & ModalProps;
 
 export const SuccessModal = (props: Props) => {
   const { title, message, ctaPositive } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
   const defaultLook = useIsDefaultVanguardLook();
-  const card = designLanguage && (props.fullscreen ?? deviceService.isMobile());
+  // a centred card where the other dialogs go full screen
+  const card = props.fullscreen ?? deviceService.isMobile();
 
   return (
     <ComponentContainer data-slot="success-modal">
@@ -45,7 +45,7 @@ export const SuccessModal = (props: Props) => {
                 type={defaultLook ? TextTypes.text : TextTypes.textIntro}
                 textAlign={defaultLook ? undefined : 'center'}
                 fontWeight={defaultLook ? FontWeights.regular : FontWeights.medium}
-                {...(defaultLook ? { color: 'var(--fn-fg-light, var(--dl-fg-muted))' } : {})}
+                {...(defaultLook ? { color: 'var(--fn-fg-light, var(--vgk-role-fg-muted))' } : {})}
               >
                 {message}
               </Text>

@@ -1,8 +1,8 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 import { AccentThemeFrames } from '../AccentThemeFrames/AccentThemeFrames';
-import { withDesignLanguageAttribute } from '../AccentThemeFrames/accent-story-themes';
 import { ChartPeakMarker } from './ChartPeakMarker';
 
 type Story = StoryObj<typeof ChartPeakMarker>;
@@ -19,7 +19,7 @@ const renderSvgChart = () => (
     <svg viewBox="0 0 300 96" style={{ position: 'absolute', inset: 0, width: 300, height: 96 }} aria-hidden="true">
       <polyline
         fill="none"
-        style={{ stroke: 'var(--dl-accent)' }}
+        style={{ stroke: 'var(--p500, var(--vgk-role-accent-fallback))' }}
         strokeWidth={2.5}
         strokeLinejoin="round"
         points="0,84 50,76 100,80 150,50 200,70 250,64 300,68"
@@ -36,18 +36,17 @@ const expectMarkers = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
   await expect(canvas.getAllByTestId('chart-peak-svg')).toHaveLength(3);
   await expect(canvas.getAllByText('Best result')).toHaveLength(3);
+  await expectClassicPaint(canvas.getByTestId('accent-theme-rc'), 'on the RC theme');
 };
 
 /** 1440 px: RC, IONOS and united-domains side by side. */
 export const Desktop: Story = {
-  beforeEach: withDesignLanguageAttribute,
   render: () => <AccentThemeFrames width="1440px">{renderSamples()}</AccentThemeFrames>,
   play: async ({ canvasElement }) => expectMarkers(canvasElement),
 };
 
 /** 390 px: the three themes stacked. */
 export const Phone: Story = {
-  beforeEach: withDesignLanguageAttribute,
   render: () => <AccentThemeFrames width="390px">{renderSamples()}</AccentThemeFrames>,
   play: async ({ canvasElement }) => expectMarkers(canvasElement),
 };

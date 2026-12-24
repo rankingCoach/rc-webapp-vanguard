@@ -244,7 +244,7 @@ export const HostlessCalendarPaint: Story = {
 
     const reference = document.createElement('span');
     reference.style.position = 'absolute';
-    reference.style.boxShadow = 'var(--dl-sh-pop)';
+    reference.style.boxShadow = 'var(--vgk-role-sh-pop)';
     panel.append(reference);
     try {
       const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow === getComputedStyle(reference).boxShadow);

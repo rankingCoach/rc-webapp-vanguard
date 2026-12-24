@@ -10,6 +10,7 @@
 // Do NOT import this file from a component.
 
 @use '../ButtonBase/button-base' as *;
+@use '../../../styles/shared-mixins' as look;
 
 $font: Roboto, Helvetica, Arial, sans-serif;
 $ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -780,12 +781,20 @@ body[data-design-language]:where([data-design-language='default']) .MuiPopover-p
 }
 
 // Menu and Select both use MenuPopup's paper and share the overlay skin.
+// Every look lifts the panel with the accepted design-language shadow (review point 3 "White surfaces").
+.MuiPopover-paper[data-slot="menu-paper"]:where([data-vg-core]) {
+  @include look.every-look-values(menu);
+
+  @include look.every-look {
+    box-shadow: var(--vgk-menu-paper-shadow, var(--menu-panel-shadow));
+  }
+}
+
 body[data-design-language]:where([data-design-language='default']) .MuiPopover-paper[data-slot="menu-paper"]:where([data-vg-core]) {
-  background-color: var(--fn-bg-surface, var(--dl-surface));
-  color: var(--fn-fg, var(--dl-fg));
+  background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+  color: var(--fn-fg, var(--vgk-role-fg));
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
   border-radius: var(--vgk-menu-paper-radius, 4px);
-  box-shadow: var(--vgk-menu-paper-shadow, var(--Paper-shadow));
 
   > :is([role="menu"], [role="listbox"]) {
     padding: 4px;

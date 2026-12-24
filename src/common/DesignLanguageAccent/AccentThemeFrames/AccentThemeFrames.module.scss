@@ -8,7 +8,7 @@
   box-sizing: border-box;
   max-width: 100%;
   padding: $x4;
-  background: var(--dl-cloud-base, var(--fn-bg));
+  background: var(--cloud-base, var(--vgk-role-cloud-base-fallback, var(--fn-bg)));
 }
 
 .page[data-width="390px"] {
@@ -25,7 +25,7 @@
   padding: $card-padding;
   border-radius: $card-radius;
   background: var(--fn-bg-surface);
-  box-shadow: $card-shadow;
+  box-shadow: $card-shadow-soft;
 }
 
 .themeName {
@@ -41,10 +41,10 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .card {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 
   .themeName {
-    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
   }
 }

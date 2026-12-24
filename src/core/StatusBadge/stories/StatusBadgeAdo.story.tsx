@@ -14,7 +14,7 @@ const resolveColor = (host: HTMLElement, value: string) => {
   return resolved;
 };
 
-// The 'ado' status: a 12% Ado fill, the Ado text colour, and an icon circle in --ado-base
+// The 'ado' status: a 12% Ado fill, the Ado text colour, and an icon circle in --agent-base
 export const StatusBadgeAdo: Story = {
   args: {
     status: "ado",
@@ -36,9 +36,9 @@ export const StatusBadgeAdo: Story = {
 
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const fill = resolveColor(canvasElement, "color-mix(in srgb, var(--ado-base) 12%, transparent)");
-    const text = resolveColor(canvasElement, "var(--ado-text, var(--ado-base))");
-    const base = resolveColor(canvasElement, "var(--ado-base)");
+    const fill = resolveColor(canvasElement, "color-mix(in srgb, var(--agent-base) 12%, transparent)");
+    const text = resolveColor(canvasElement, "var(--agent-text, var(--agent-base))");
+    const base = resolveColor(canvasElement, "var(--agent-base)");
 
     for (const testId of ["ado-no-icon", "ado-icon"]) {
       const wrapper = canvas.getByTestId(testId);

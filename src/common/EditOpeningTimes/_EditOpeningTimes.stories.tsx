@@ -1,6 +1,7 @@
 import type { OpeningHoursDayType } from '@common/OpeningTimes/OpeningTimes';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactElement, useEffect, useState } from 'react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import { EditOpeningTimes } from './EditOpeningTimes';
@@ -72,6 +73,9 @@ export const InChatWidget: Story = {
 export const InWideDialog: Story = {
   args: { alwaysOpen: false, days: WEEK, showAmPm: false, onAlwaysOpenChange: () => {} },
   decorators: [inBox(960)],
+  play: async ({ canvasElement }) => {
+    await expectClassicPaint(within(canvasElement).getByTestId('business-profile-edit-ot'), 'week');
+  },
 };
 
 /** The fullscreen editor keeps bounded time fields and the add action inline, even with AM/PM labels. */
@@ -291,6 +295,7 @@ export const AllDayChip: Story = {
     await userEvent.click(chip);
     await waitFor(() => expect(timeFields()).toHaveLength(0));
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expectClassicPaint(chip, 'pressed chip');
   },
 };
 

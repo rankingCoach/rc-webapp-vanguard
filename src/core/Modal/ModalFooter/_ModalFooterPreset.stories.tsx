@@ -40,26 +40,23 @@ const FooterPreset: StoryObj<typeof ModalFooter> = {
     document.body.removeAttribute(attribute);
 
     try {
-      await expect(getComputedStyle(footer).padding).toBe("16px 32px 32px");
-      await expect(getComputedStyle(footer).borderTopWidth).toBe("1px");
-      await expect(getComputedStyle(row).justifyContent).toBe("space-between");
-      await expect(getComputedStyle(group).gap).toBe("16px");
-      await expect(getComputedStyle(fullscreenFooter).boxShadow).not.toBe("none");
-      await expect(buttons.map((button) => button.offsetHeight)).toEqual(phone ? [40, 40] : [48, 48]);
+      // classic carries the design-language dialog since 5.0
+      for (const look of [null, ""]) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        await expect(getComputedStyle(footer).padding).toBe("8px 24px 24px");
+        await expect(getComputedStyle(customFooter).padding).toBe("12px");
+        await expect(getComputedStyle(footer).borderTopWidth).toBe("0px");
+        await expect(getComputedStyle(fullscreenFooter).boxShadow).toBe("none");
+        await expect(getComputedStyle(row).justifyContent).toBe("flex-end");
+        await expect(getComputedStyle(row).gap).toBe("8px");
+        await expect(getComputedStyle(group).gap).toBe("8px");
+        await waitFor(() => expect(buttons.map((button) => button.offsetHeight)).toEqual(phone ? [48, 48] : [40, 40]));
 
-      document.body.setAttribute(attribute, "");
-      await expect(getComputedStyle(footer).padding).toBe("8px 24px 24px");
-      await expect(getComputedStyle(customFooter).padding).toBe("12px");
-      await expect(getComputedStyle(footer).borderTopWidth).toBe("0px");
-      await expect(getComputedStyle(fullscreenFooter).boxShadow).toBe("none");
-      await expect(getComputedStyle(row).justifyContent).toBe("flex-end");
-      await expect(getComputedStyle(row).gap).toBe("8px");
-      await expect(getComputedStyle(group).gap).toBe("8px");
-      await waitFor(() => expect(buttons.map((button) => button.offsetHeight)).toEqual(phone ? [48, 48] : [40, 40]));
-
-      if (phone) {
-        await expect(getComputedStyle(group).flexDirection).toBe("column-reverse");
-        await expect(buttons.map((button) => button.offsetWidth)).toEqual([row.clientWidth, row.clientWidth]);
+        if (phone) {
+          await expect(getComputedStyle(group).flexDirection).toBe("column-reverse");
+          await expect(buttons.map((button) => button.offsetWidth)).toEqual([row.clientWidth, row.clientWidth]);
+        }
       }
     } finally {
       if (previous === null) document.body.removeAttribute(attribute);

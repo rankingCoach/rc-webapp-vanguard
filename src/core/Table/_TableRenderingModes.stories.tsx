@@ -59,7 +59,7 @@ export const LegacyOnDefault = {
     const cell = row.closest('td')!;
     const next = canvas.getByText('Next');
     const accent = document.createElement('span');
-    accent.style.color = 'var(--dl-accent)';
+    accent.style.color = 'var(--vgk-role-accent)';
     canvasElement.append(accent);
     try {
       const paints = readPresetStyles(() => ({

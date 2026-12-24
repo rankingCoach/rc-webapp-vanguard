@@ -1,4 +1,4 @@
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .pagination {
   :global(.MuiPaginationItem-root) {
@@ -19,7 +19,7 @@
     background: var(--fn-bg-cta-hov);
   }
 
-  @include design-language {
+  @include every-look {
     &[data-size="medium"] [data-slot="pagination-item"] {
       min-width: var(--vgk-pagination-item-size, 32px);
       height: var(--vgk-pagination-item-size, 32px);
@@ -50,8 +50,8 @@
 
 #{$design-language-selector}:where([data-design-language='default']) .pagination {
   :global(.MuiPaginationItem-root) {
-    color: var(--fn-fg, var(--dl-fg));
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    color: var(--fn-fg, var(--vgk-role-fg));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
   }
 
   :global(.MuiPaginationItem-root:hover) {
@@ -78,7 +78,7 @@
     }
 
     &:focus-visible {
-      outline: 3px solid var(--dl-ring-color);
+      outline: 3px solid var(--vgk-role-ring-color);
     }
 
     &:is(:focus-visible, .Mui-focusVisible):not(:hover, [data-selected]) {

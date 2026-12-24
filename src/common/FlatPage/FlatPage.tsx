@@ -9,8 +9,8 @@ import { FlatPageBackLink, type FlatPageBackLinkProps } from './FlatPageBackLink
 
 export type FlatPageProps = {
   /**
-   * The back button of a sub-page above the title (P21, question S13): the parent page's name and route. Shown only
-   * under the design language; with the switch off the page has no back button, as today.
+   * The back button of a sub-page above the title (P21, question S13): the parent page's name and route. A
+   * project hides it with the behaviour knob `flatPage.backLink`.
    */
   backLink?: FlatPageBackLinkProps;
   title?: string;
@@ -31,7 +31,6 @@ export type FlatPageProps = {
 export const FlatPage = (props: FlatPageProps) => {
   const { title, description, replacements, headerActionArea, children, testId, className, centeredTitle, backLink } =
     props;
-  // behaviour knob: classic false, default look true (no config: follows the design-language attribute)
   const showBackLink = useVanguardBehaviour('flatPage.backLink');
   const backButton = backLink && showBackLink ? <FlatPageBackLink {...backLink} /> : null;
 
@@ -63,7 +62,7 @@ export const FlatPage = (props: FlatPageProps) => {
   }
 
   return (
-    <div data-slot={'flat-page'} className={classNames(styles.flatPage, className)}>
+    <div data-slot={'flat-page'} className={classNames(styles.flatPage, !title && styles.withoutTitle, className)}>
       {backButton}
       {title ? (
         <PageSection

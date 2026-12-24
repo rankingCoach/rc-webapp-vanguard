@@ -11,7 +11,7 @@ export const GlassSurface: StoryObj = {
   render: () => (
     <>
       <FrostedGlass testId="glass">Overlay content</FrostedGlass>
-      <span data-testid="role" style={{ backgroundColor: 'color-mix(in srgb, var(--dl-surface) 30%, transparent)' }} />
+      <span data-testid="role" style={{ backgroundColor: 'color-mix(in srgb, var(--vgk-role-surface) 30%, transparent)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

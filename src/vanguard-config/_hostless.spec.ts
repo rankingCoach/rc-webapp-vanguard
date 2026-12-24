@@ -1231,7 +1231,7 @@ const debtOf = (
 };
 
 /** Fake Vanguard names for fixtures, built by interpolation so the registry's source scanners never see them as reads. */
-const DL = `--${'dl'}-`;
+const DL = `--${'vgk'}-role-`;
 const VGK = `--${'vgk'}-`;
 
 /**
@@ -2414,14 +2414,14 @@ export const Icon = (props) => {
       const renderer = fs.readFileSync(path.join(repoRoot, ICON_FILE), 'utf8');
       expect(circleGuardOf(renderer)).toEqual({
         outlinedBorder: '2px solid currentColor',
-        filledBorder: '2px solid var(--dl-tint)',
-        filledBackground: 'var(--dl-tint)',
+        filledBorder: '2px solid var(--vgk-role-tint)',
+        filledBackground: 'var(--vgk-role-tint)',
       });
       for (const [from, to] of [
         ['useIsDefaultVanguardLook() && hasCircle', 'hasCircle'],
         ['const defaultLookCircle', 'let defaultLookCircle'],
         [
-          "extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))'",
+          "extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--vgk-role-tint))'",
           'extraStyles.backgroundColor = circleInk',
         ],
       ])
@@ -4169,7 +4169,7 @@ const deadChild = (entry: Entry, children: ChildClasses): boolean => {
  */
 type StoryProof = { row: string; story: string; play: string };
 const PROVEN_BY_STORY: StoryProof[] = [
-  // (empty) The StatusBadge `--dl-tag-*` inline rows left with D39.2: the toned paint moved into StatusBadge.module.scss,
+  // (empty) The StatusBadge `--status-badge-fill/-fg` inline rows left with D39.2: the toned paint moved into StatusBadge.module.scss,
   // where the scan resolves it statically against the tone rules of the same sheet.
 ];
 /**

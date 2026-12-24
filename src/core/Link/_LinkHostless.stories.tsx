@@ -13,7 +13,7 @@ export const DisabledInk: StoryObj = {
     <>
       <Link href="/profile" disabled>Business profile</Link>
       <Link href="/settings">Account settings</Link>
-      <span data-testid="role" style={{ color: 'var(--dl-fg-muted)', borderColor: 'var(--dl-accent)' }} />
+      <span data-testid="role" style={{ color: 'var(--vgk-role-fg-muted)', borderColor: 'var(--vgk-role-accent)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

@@ -81,34 +81,32 @@ export const StandardModalPreset: StoryObj<typeof ConfirmModal> = {
     error.style.setProperty("--e500", "#9c0000");
 
     try {
-      await expect(panelOf(confirm).offsetWidth).toBe(672);
-      await expect(getComputedStyle(confirmMessage).textAlign).toBe("center");
-      await expect(success).toHaveClass("modal-fullscreen");
-      await expect(panelOf(error).offsetWidth).toBe(600);
-      await expect(getComputedStyle(errorGif).display).not.toBe("none");
-      await expect(getComputedStyle(errorMessage).fontWeight).toBe("500");
-      await expect(getComputedStyle(editFields).padding).toBe("16px 32px");
-      await expect(getComputedStyle(dangerAction).backgroundColor).not.toBe("rgb(156, 0, 0)");
-
-      document.body.setAttribute(attribute, "");
-      await waitFor(() => expect(panelOf(confirm).offsetWidth).toBe(480));
-      await expect(panelOf(accept).offsetWidth).toBe(480);
-      await expect(success).not.toHaveClass("modal-fullscreen");
-      await expect(panelOf(success).offsetWidth).toBe(480);
-      await expect(getComputedStyle(success).alignItems).toBe("center");
-      await expect(getComputedStyle(success.querySelector<HTMLElement>(".modal-footer")!).position).toBe("static");
-      await expect(getComputedStyle(confirmMessage).fontSize).toBe("14px");
-      await expect(getComputedStyle(acceptMessage).textAlign).toBe("left");
+      // classic carries the design-language dialogs since 5.0
+      for (const look of [null, ""]) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        await waitFor(() => expect(panelOf(confirm).offsetWidth).toBe(480));
+        await expect(panelOf(accept).offsetWidth).toBe(480);
+        await expect(success).not.toHaveClass("modal-fullscreen");
+        await expect(panelOf(success).offsetWidth).toBe(480);
+        await expect(getComputedStyle(success).alignItems).toBe("center");
+        await expect(getComputedStyle(success.querySelector<HTMLElement>(".modal-footer")!).position).toBe("static");
+        await expect(getComputedStyle(confirmMessage).fontSize).toBe("14px");
+        await expect(getComputedStyle(acceptMessage).textAlign).toBe("left");
+        // the solid red confirm button is the default look's only
+        await expect(getComputedStyle(dangerAction).backgroundColor).not.toBe("rgb(156, 0, 0)");
+        await expect(getComputedStyle(errorAction).backgroundColor).not.toBe("rgb(156, 0, 0)");
+        await expect(panelOf(error).offsetWidth).toBe(480);
+        await expect(getComputedStyle(errorGif).display).toBe("none");
+        await expect(getComputedStyle(errorMessage).fontSize).toBe("14px");
+        await expect(getComputedStyle(errorMessage).fontWeight).toBe("400");
+        await expect(getComputedStyle(errorMessage).textAlign).toBe("left");
+        await expect(getComputedStyle(errorCodes).fontSize).toBe("12px");
+        await expect(getComputedStyle(errorCodes).marginTop).toBe("8px");
+        await expect(getComputedStyle(editFields).padding).toBe("0px");
+      }
+      document.body.setAttribute(attribute, "default");
       await waitFor(() => expect(getComputedStyle(dangerAction).backgroundColor).toBe("rgb(156, 0, 0)"));
-      await expect(getComputedStyle(errorAction).backgroundColor).not.toBe("rgb(156, 0, 0)");
-      await expect(panelOf(error).offsetWidth).toBe(480);
-      await expect(getComputedStyle(errorGif).display).toBe("none");
-      await expect(getComputedStyle(errorMessage).fontSize).toBe("14px");
-      await expect(getComputedStyle(errorMessage).fontWeight).toBe("400");
-      await expect(getComputedStyle(errorMessage).textAlign).toBe("left");
-      await expect(getComputedStyle(errorCodes).fontSize).toBe("12px");
-      await expect(getComputedStyle(errorCodes).marginTop).toBe("8px");
-      await expect(getComputedStyle(editFields).padding).toBe("0px");
     } finally {
       confirm.style.removeProperty("--e500");
       error.style.removeProperty("--e500");

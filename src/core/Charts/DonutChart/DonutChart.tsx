@@ -1,4 +1,3 @@
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { withChartSeriesFallback } from '../chart-series-colors';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { translationService } from '@services/translation.service';
@@ -39,10 +38,9 @@ export const DonutChart = (props: DonutChartProps) => {
   /**
    * Get Data in Apex Chart format
    */
-  const designLanguage = useHasDesignLanguageAttribute();
   const getColors = (colors: string[]): string[] | undefined => {
     return colors.map((color) => {
-      return parseCssVariable(designLanguage ? withChartSeriesFallback(color) : color);
+      return parseCssVariable(withChartSeriesFallback(color));
     });
   };
   const getLabels = (labels: string[]): string[] | undefined => {

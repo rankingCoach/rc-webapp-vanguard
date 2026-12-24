@@ -1,7 +1,6 @@
 import './ErrorModal.scss';
 
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { supportService } from '@services/support.service';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { ModalFooter } from '@vanguard/Modal/ModalFooter/ModalFooter';
@@ -48,7 +47,6 @@ export const ErrorModal = (props: Props) => {
     errorCodes,
   } = props;
 
-  const designLanguage = useHasDesignLanguageAttribute();
   const { SvgIcon } = useDynamicImport('gifs/error.gif');
 
   useEffect(() => {
@@ -59,7 +57,7 @@ export const ErrorModal = (props: Props) => {
     <Modal
       width={'600px'}
       {...props}
-      maxWidth={props.maxWidth ?? (designLanguage ? 'var(--vgk-error-modal-max-width, 100vw)' : undefined)}
+      maxWidth={props.maxWidth ?? 'var(--vgk-error-modal-max-width, min(480px, calc(100vw - 32px)))'}
     >
       <ModalHeader type={'danger'} closeFn={close}>
         <Text type={TextTypes.heading3} fontWeight={FontWeights.bold} replacements={replacements}>
@@ -71,10 +69,10 @@ export const ErrorModal = (props: Props) => {
         <div className={styles.content}>
           <img className={styles.icon} src={SvgIcon || undefined} alt="" />
           <Text
-            type={TextTypes.textIntro}
-            {...(designLanguage
-              ? { style: { display: 'block', fontWeight: 'var(--vgk-error-modal-message-weight, 500)' } }
-              : { textAlign: 'center' as const, fontWeight: FontWeights.medium })}
+            type={TextTypes.textHelp}
+            textAlign={'left'}
+            color={'var(--vanguard-error-modal-message-ink)'}
+            display={'block'}
             replacements={replacements}
           >
             {message}
@@ -83,8 +81,8 @@ export const ErrorModal = (props: Props) => {
             <Text
               className={styles.errorCodes}
               type={TextTypes.textCaption}
-              textAlign={designLanguage ? undefined : 'center'}
-              color={designLanguage ? undefined : '--n400'}
+              textAlign={'left'}
+              color={'var(--vanguard-error-modal-code-ink)'}
               translate={false}
             >
               {errorCodes.join(', ')}

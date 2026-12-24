@@ -27,7 +27,7 @@ export const AiVisibilityLevelPill = (props: AiVisibilityLevelPillProps) => {
   return (
     <span className={classNames(styles.pill, LEVEL_CLASS_NAMES[level])} data-level={level} data-testid={testId}>
       <span className={styles.dot} aria-hidden="true" />
-      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" className={styles.label}>
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit">
         {level}
       </Text>
     </span>

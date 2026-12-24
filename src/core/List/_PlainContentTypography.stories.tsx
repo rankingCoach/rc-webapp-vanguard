@@ -45,7 +45,7 @@ export const PlainContent = {
           <p>Hosted card body</p>
         </ActionCard>
       </div>
-      <p data-testid="sans-reference" style={{ fontFamily: 'var(--dl-font-sans)' }}>
+      <p data-testid="sans-reference" style={{ fontFamily: 'var(--vgk-role-font-sans)' }}>
         Preset font reference
       </p>
     </>

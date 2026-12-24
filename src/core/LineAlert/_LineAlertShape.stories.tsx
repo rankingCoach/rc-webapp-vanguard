@@ -58,9 +58,8 @@ export const CompactOutlinedNotice: Story = {
       '--vgk-line-alert-border-color': 'initial',
       '--vgk-line-alert-border-width': '0 0 0 3px',
       '--vgk-line-alert-radius': '0 6px 6px 0',
-      '--vgk-line-alert-shadow': '13px 5px 19px 5px rgb(from var(--dl-overlay-color) r g b / calc(alpha * 0.13))',
+      '--vgk-line-alert-shadow': '13px 5px 19px 5px rgb(from var(--vgk-role-overlay-color) r g b / calc(alpha * 0.13))',
       '--vgk-alert-gap': '8px',
-      '--vgk-alert-text-weight': '400',
       '--vgk-alert-icon-size': '24px',
     };
     warning.style.setProperty('--fn-divider-gl', '#606060');
@@ -75,7 +74,7 @@ export const CompactOutlinedNotice: Story = {
       const restored = readPresetStyles(probe);
       const old = {
         height: 66, radius: '0px 6px 6px 0px', border: '0px 0px 0px 3px', padding: '8px 12px 8px 8px',
-        gap: '8px', type: ['14px', '20px', '400'], icon: '24px', iconPadding: '0px',
+        gap: '8px', type: ['14px', '20px', '500'], icon: '24px', iconPadding: '0px',
       };
       expect(restored.defaultLookLight).toEqual([old, true, 'rgb(154, 87, 0)']);
       expect(restored.defaultLookDark).toEqual([old, true, 'rgb(154, 87, 0)']);

@@ -12,7 +12,7 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .bodyPlaceholder {
-  background: var(--fn-bg, var(--dl-background));
+  background: var(--fn-bg, var(--vgk-role-background));
 }
 
 // JUMP page paddings becomes 0 on small devices

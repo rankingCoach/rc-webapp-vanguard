@@ -12,9 +12,9 @@
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 body[data-design-language='default'] .step {
-  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+  background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
   &.active {
-    background-color: var(--fn-bg-cta, var(--dl-accent));
+    background-color: var(--fn-bg-cta, var(--vgk-role-accent));
   }
 }

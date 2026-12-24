@@ -1,7 +1,7 @@
 @import "@styles/color-functions";
 @import "./src/styles/spacings";
 @import "./src/styles/mixins";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .vanguard-switch {
   display: flex;
@@ -166,8 +166,10 @@
   }
 }
 
+// The design-language switch (its accent and focus ring) is the default look's only: the empty attribute keeps the classic
+// switch (review point 24 "Switch and radio", rejected).
 .vanguard-switch .vanguard-switch-input {
-  @include design-language {
+  @include default-look {
     --vanguard-switch-checked-color: var(--button-primary-background-color, var(--vgk-switch-checked-fill, #006a85));
 
     &:not(:checked):not(:disabled) {
@@ -207,41 +209,41 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .vanguard-switch .vanguard-switch-input {
-  border: 1px solid var(--fn-brd-gl, var(--dl-line));
+  border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
 
   &:disabled {
     background-color: var(--button-primary-disabled-background-color, var(--vgk-switch-unchecked-fill));
-    border: 1px solid var(--button-primary-disabled-background-color, var(--dl-line));
+    border: 1px solid var(--button-primary-disabled-background-color, var(--vgk-role-line));
   }
 
   &:disabled:checked {
-    background-color: var(--button-primary-disabled-background-color, var(--dl-accent));
+    background-color: var(--button-primary-disabled-background-color, var(--vgk-role-accent));
   }
 
   &:not(:checked, :disabled, :focus-visible) {
-    box-shadow: var(--dl-sh-field);
+    box-shadow: var(--vgk-role-sh-field);
   }
 
   &::before {
-    box-shadow: 0px -2px 4px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
-      0px 8px 16px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)),
-      0px 4px 8px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)),
-      0px 2px 4px rc_transparent(--fn-shadow, 0.15, var(--dl-pop-shadow-color));
+    box-shadow: 0px -2px 4px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)),
+      0px 8px 16px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)),
+      0px 4px 8px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color)),
+      0px 2px 4px rc_transparent(--fn-shadow, 0.15, var(--vgk-role-pop-shadow-color));
   }
 
   &:is(:hover, :focus, :focus-visible)::before {
-    box-shadow: -1px 0 0 6px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color));
+    box-shadow: -1px 0 0 6px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color));
   }
 
   &:checked::before {
-    box-shadow: 0px -2px 4px rc_transparent(--fn-bg-cta, 0.1, var(--dl-accent-strong)),
-      0px 8px 16px rc_transparent(--fn-bg-cta, 0.2, var(--dl-accent-strong)),
-      0px 4px 8px rc_transparent(--fn-bg-cta, 0.2, var(--dl-accent-strong)),
-      0px 2px 4px rc_transparent(--fn-bg-cta, 0.25, var(--dl-accent-strong));
+    box-shadow: 0px -2px 4px rc_transparent(--fn-bg-cta, 0.1, var(--vgk-role-accent-strong)),
+      0px 8px 16px rc_transparent(--fn-bg-cta, 0.2, var(--vgk-role-accent-strong)),
+      0px 4px 8px rc_transparent(--fn-bg-cta, 0.2, var(--vgk-role-accent-strong)),
+      0px 2px 4px rc_transparent(--fn-bg-cta, 0.25, var(--vgk-role-accent-strong));
   }
 
   &:checked:is(:hover, :focus, :focus-visible)::before {
-    box-shadow: 1px 0 0 6px rc_transparent(--fn-bg-cta, 0.2, var(--dl-accent-strong));
+    box-shadow: 1px 0 0 6px rc_transparent(--fn-bg-cta, 0.2, var(--vgk-role-accent-strong));
   }
 
   &:disabled::before,
@@ -251,5 +253,5 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-swi
 }
 
 body[data-design-language]:where([data-design-language='default']) .vanguard-switch-label-disabled {
-  --switch-disabled-label-ink: var(--dl-fg-muted);
+  --switch-disabled-label-ink: var(--vgk-role-fg-muted);
 }

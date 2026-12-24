@@ -29,5 +29,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .quoteContainer .quoteMarks svg path {
-  fill: rc_transparent(--fn-fg-light, 0.5, var(--dl-fg-muted));
+  fill: rc_transparent(--fn-fg-light, 0.5, var(--vgk-role-fg-muted));
 }

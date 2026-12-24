@@ -22,7 +22,7 @@ export const DiscountBadge = (props: DiscountBadgeProps) => {
         testId={'discount'}
         type={TextTypes.heading4}
         fontWeight={FontWeights.bold}
-        color={'var(--fn-bg, var(--dl-hi-on))'}
+        color={'var(--fn-bg, var(--agent-accent-text, var(--vgk-role-hi-on-fallback)))'}
       >
         {roundNumber(percentValue, 0)}%
       </Text>
@@ -32,7 +32,7 @@ export const DiscountBadge = (props: DiscountBadgeProps) => {
         textAlign={'center'}
         textTight={true}
         fontWeight={FontWeights.bold}
-        color={'var(--fn-bg, var(--dl-hi-on))'}
+        color={'var(--fn-bg, var(--agent-accent-text, var(--vgk-role-hi-on-fallback)))'}
       >
         Special offer for {resellerName} clients
       </Text>

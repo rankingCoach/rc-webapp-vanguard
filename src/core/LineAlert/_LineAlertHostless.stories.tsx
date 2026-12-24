@@ -11,7 +11,7 @@ const meta = { title: 'Vanguard/LineAlert/Hostless' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const TYPES = { info: '--dl-accent', success: '--dl-ok-fg', danger: '--dl-err-fg', warning: '--dl-warn-fg' } as const;
+const TYPES = { info: '--vgk-role-accent', success: '--vgk-role-ok-fg', danger: '--vgk-role-err-fg', warning: '--vgk-role-warn-fg' } as const;
 const ICON_HOST_TOKENS = { info: '--i500', success: '--s500', danger: '--e500', warning: '--w500' } as const;
 type LineAlertType = keyof typeof TYPES;
 
@@ -34,8 +34,8 @@ export const Hostless: Story = {
           <span data-probe={type} style={{ color: `var(${role})` }} />
         </div>
       ))}
-      <span data-probe="surface" style={{ color: 'var(--dl-surface)' }} />
-      <span data-probe="frame" style={{ color: 'var(--dl-line)' }} />
+      <span data-probe="surface" style={{ color: 'var(--vgk-role-surface)' }} />
+      <span data-probe="frame" style={{ color: 'var(--vgk-role-line)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -80,7 +80,7 @@ export const Hostless: Story = {
     const stripe = {
       '--vgk-line-alert-border-color': 'initial',
       '--vgk-line-alert-border-width': '0 0 0 3px',
-      '--vgk-line-alert-shadow': '13px 5px 19px 5px rgb(from var(--dl-overlay-color) r g b / calc(alpha * 0.13))',
+      '--vgk-line-alert-shadow': '13px 5px 19px 5px rgb(from var(--vgk-role-overlay-color) r g b / calc(alpha * 0.13))',
     };
     for (const type of types) {
       for (const [name, value] of Object.entries(stripe)) alert(type).style.setProperty(name, value);

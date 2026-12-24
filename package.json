@@ -1435,6 +1435,8 @@
       "types": "./dist/subpaths/common/WebsiteScreenshotCard.d.ts",
       "import": "./dist/subpaths/common/WebsiteScreenshotCard.js"
     },
+    "./common/CardSection/CardSection.module.scss": "./dist/subpaths/common/CardSection/CardSection.module.scss",
+    "./common/CardSection/CardSectionStack/CardSectionStack.module.scss": "./dist/subpaths/common/CardSection/CardSectionStack/CardSectionStack.module.scss",
     "./common/LiteralModalHeader/LiteralModalHeader.module.scss": "./dist/subpaths/common/LiteralModalHeader/LiteralModalHeader.module.scss",
     "./common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss": "./dist/subpaths/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss",
     "./common/upselling-triggers/ListingsUpsell/ListingUpsellPageSection/ListingsUpsellPageSection.module.scss": "./dist/subpaths/common/upselling-triggers/ListingsUpsell/ListingUpsellPageSection/ListingsUpsellPageSection.module.scss",

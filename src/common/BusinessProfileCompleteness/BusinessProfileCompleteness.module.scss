@@ -70,10 +70,10 @@ body[data-design-language]:where([data-design-language='default']) {
       );
       background: linear-gradient(
           147deg,
-          var(--fn-bg, var(--dl-surface)) 0% 25%,
+          var(--fn-bg, var(--vgk-role-surface)) 0% 25%,
           var(--profile-completeness-tint) 70% 100%
         ),
-        var(--fn-bg, var(--dl-surface));
+        var(--fn-bg, var(--vgk-role-surface));
     }
   }
 }

@@ -53,21 +53,8 @@
   }
 }
 
-// Inside a SurfaceCard (cards layouts): the SurfaceCard brings the surface, the corners and the padding.
-.listing-container.inside-surface-card {
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  max-width: none;
-  height: 100%;
-}
-
 body[data-design-language]:where([data-design-language='default']) {
   .listing-container {
-    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
-  }
-
-  .listing-container.inside-surface-card {
-    border: none;
+    border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
   }
 }

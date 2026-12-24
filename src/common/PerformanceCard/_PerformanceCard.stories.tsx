@@ -1,7 +1,7 @@
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { PerformanceCard, PerformanceCardItem } from './PerformanceCard';
@@ -49,13 +49,6 @@ const BROKEN_LINK: PerformanceCardItem = {
   performanceTotal: 0,
 };
 
-const withDesignLanguage = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
-  },
-};
-
 const renderCard = (item: PerformanceCardItem, designLanguageLook: boolean) => (
   <div style={{ background: 'var(--fn-bg)', padding: 24, maxWidth: 1100 }}>
     <SurfaceCard>
@@ -68,9 +61,8 @@ const renderCard = (item: PerformanceCardItem, designLanguageLook: boolean) => (
   </div>
 );
 
-// Design language (SWP-16): the links column, the accent chart, the clicks figure (P16), the footer under a hairline.
-export const DesignLanguageOn: Story = {
-  ...withDesignLanguage,
+// `designLanguageLook`: the links column, the accent chart, the clicks figure (P16), the footer under a hairline.
+export const LinkPerformance: Story = {
   render: () => renderCard(LIVE_LINK, true),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -81,18 +73,18 @@ export const DesignLanguageOn: Story = {
 };
 
 // A broken link: its reason as a flat tile in place of the original link.
-export const DesignLanguageBrokenLinkOn: Story = {
-  ...withDesignLanguage,
+export const BrokenLink: Story = {
   render: () => renderCard(BROKEN_LINK, true),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('performance-card-error')).toBeInTheDocument();
     await expect(canvas.queryByTestId('performance-card-original-link')).toBeNull();
+    await expectClassicPaint(canvas.getByTestId('performance-card-error'), 'error tile');
   },
 };
 
-// The switch off: today's card (grey strip, Vanguard big legend).
-export const DesignLanguageOff: Story = {
+// Without it: the card with the grey strip and the big legend.
+export const GreyStrip: Story = {
   render: () => renderCard(LIVE_LINK, false),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -1,4 +1,4 @@
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 /**
  * Input (hidden)
@@ -148,8 +148,10 @@
   user-select: none; // when clicking the label, it sometimes selects label's text
 }
 
+// The design-language checkbox (its size, corners, border colours and focus ring) is the default look's only: the empty
+// attribute keeps the classic checkbox (review point 25 "Checkbox", parked).
 .vanguard-checkbox-container {
-  @include design-language {
+  @include default-look {
     --vanguard-checkbox-content-radius: var(--vgk-check-box-content-radius, 6px);
     --vanguard-checkbox-large-size: var(--vgk-check-box-large-size, 20px);
     --vanguard-checkbox-accent: var(--fn-bg-cta, var(--vgk-check-box-accent, #006a85));
@@ -198,8 +200,8 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --vanguard-checkbox-label-muted: var(--dl-fg-muted);
-  --vanguard-checkbox-label-ink: var(--dl-fg);
+  --vanguard-checkbox-label-muted: var(--vgk-role-fg-muted);
+  --vanguard-checkbox-label-ink: var(--vgk-role-fg);
 }
 
 body[data-design-language]:where([data-design-language='default']) .vanguard-checkbox-container {
@@ -212,7 +214,7 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-che
 
   .vanguard-checkbox {
     border-style: solid;
-    box-shadow: var(--dl-sh-field);
+    box-shadow: var(--vgk-role-sh-field);
   }
 
   &:not([data-checked]) .vanguard-checkbox {
@@ -221,7 +223,7 @@ body[data-design-language]:where([data-design-language='default']) .vanguard-che
     border-color: color-mix(
       in oklab,
       var(--vanguard-checkbox-unchecked-border),
-      var(--fn-fg, var(--dl-fg)) 55%
+      var(--fn-fg, var(--vgk-role-fg)) 55%
     );
   }
 

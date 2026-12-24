@@ -21,14 +21,11 @@ it.each([
   const surface = report.querySelector('[data-slot="surface-card"]');
 
   expect(report.tagName).toBe('SECTION');
-  expect(title).toHaveAttribute('data-type', 'heading-4');
+  expect(title).toHaveAttribute('data-type', 'text-intro');
+  expect(screen.getByRole('heading', { name: 'Search terms', level: 4 })).toBe(title);
   if (card) {
     expect(surface).toContainElement(contents);
-    if (designLanguage) {
-      expect(surface).toContainElement(title);
-    } else {
-      expect(title.parentElement).toBe(report);
-    }
+    expect(surface).toContainElement(title);
   } else {
     expect(surface).not.toBeInTheDocument();
     expect(title.parentElement).toBe(report);

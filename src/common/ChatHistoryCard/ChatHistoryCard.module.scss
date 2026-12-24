@@ -85,30 +85,30 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .historyCard {
-    background: var(--product-color50, var(--fn-bg-surface, var(--dl-surface)));
+    background: var(--product-color50, var(--fn-bg-surface, var(--vgk-role-surface)));
   }
 
   .productName {
-    background-color: var(--product-color200, var(--fn-bg-low, var(--dl-tint)));
+    background-color: var(--product-color200, var(--fn-bg-low, var(--vgk-role-tint)));
   }
 
   .genericChat {
     --chat-history-host-generic-fill: rgba(var(--fn-bg-var-rgb), 0.25);
-    background-color: var(--chat-history-host-generic-fill, color-mix(in srgb, var(--dl-surface-variant) 25%, transparent));
+    background-color: var(--chat-history-host-generic-fill, color-mix(in srgb, var(--vgk-role-surface-variant) 25%, transparent));
   }
 
   .scheduledTaskChip {
-    background: var(--fn-bg-low, var(--dl-tint));
+    background: var(--fn-bg-low, var(--vgk-role-tint));
   }
 
   .titleInput {
-    color: var(--fn-fg, var(--dl-fg));
-    background: var(--fn-bg, var(--dl-background));
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    color: var(--fn-fg, var(--vgk-role-fg));
+    background: var(--fn-bg, var(--vgk-role-background));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
 
     &:focus {
-      border-color: var(--fn-fg-cta, var(--dl-ring-color));
-      box-shadow: 0 0 0 2px var(--fn-fg-cta, var(--dl-ring-color));
+      border-color: var(--fn-fg-cta, var(--vgk-role-ring-color));
+      box-shadow: 0 0 0 2px var(--fn-fg-cta, var(--vgk-role-ring-color));
     }
   }
 }

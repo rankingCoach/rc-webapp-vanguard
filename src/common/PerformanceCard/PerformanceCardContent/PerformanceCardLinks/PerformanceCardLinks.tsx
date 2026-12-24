@@ -1,6 +1,7 @@
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { CircleAlert, ExternalLink } from 'lucide-react';
 import { Render } from '@vanguard/Render/Render';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 import { PerformanceCardItem } from '../../PerformanceCard';
 import styles from './PerformanceCardLinks.module.scss';
@@ -28,22 +29,47 @@ export const PerformanceCardLinks = (props: PerformanceCardLinksProps) => {
 
   return (
     <div className={styles.links}>
-      <Text className={styles.title} translate={false} testId={'performance-card-title'}>
-        {title}
-      </Text>
+      <div className={styles.titleClamp}>
+        <Text
+          type={TextTypes.text}
+          fontWeight={FontWeights.bold}
+          color={TEXT_INK}
+          display="inline"
+          translate={false}
+          testId={'performance-card-title'}
+        >
+          {title}
+        </Text>
+      </div>
       <div className={styles.field}>
-        <Text className={styles.label}>{shortLinkText}</Text>
-        <Text className={styles.value} translate={false} testId={'performance-card-short-link'}>
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT}>
+          {shortLinkText}
+        </Text>
+        <Text
+          type={TextTypes.textCaption}
+          color={TEXT_INK}
+          translate={false}
+          ellipsis
+          textWrap="no-wrap"
+          testId={'performance-card-short-link'}
+        >
           {shortLink}
         </Text>
       </div>
       <Render if={!!link}>
         <div className={styles.field}>
-          <Text className={styles.label}>{linkText ?? ''}</Text>
+          <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT}>
+            {linkText ?? ''}
+          </Text>
           {linkStatusIsError ? (
             <div data-testid={'performance-card-error'} className={styles.error}>
               <CircleAlert size={16} strokeWidth={2} aria-hidden={true} className={styles.errorIcon} />
-              <Text className={styles.errorText} replacements={linkStatusTextReplacements}>
+              <Text
+                type={TextTypes.textCaption}
+                fontWeight={FontWeights.bold}
+                color={TEXT_INK}
+                replacements={linkStatusTextReplacements}
+              >
                 {linkStatusText ?? ''}
               </Text>
             </div>
@@ -55,7 +81,15 @@ export const PerformanceCardLinks = (props: PerformanceCardLinksProps) => {
               target={'_blank'}
               rel={'noreferrer'}
             >
-              <Text className={styles.linkText} translate={false}>
+              <Text
+                type={TextTypes.textCaption}
+                fontWeight={FontWeights.bold}
+                color="inherit"
+                className={styles.linkText}
+                translate={false}
+                ellipsis
+                textWrap="no-wrap"
+              >
                 {link}
               </Text>
               <ExternalLink size={14} strokeWidth={2} aria-hidden={true} className={styles.linkIcon} />

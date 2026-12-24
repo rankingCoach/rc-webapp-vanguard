@@ -27,7 +27,7 @@ body[data-design-language]:where([data-design-language='default']) .cta {
 
   // Explicit Button ink keeps its existing cascade. Built-in action ink follows the local surface below.
   &:hover {
-    color: var(--fn-fg, var(--dl-fg)) !important;
+    color: var(--fn-fg, var(--vgk-role-fg)) !important;
   }
 
   &.defaultInteractionInk:not(:disabled) {

@@ -21,7 +21,7 @@ export interface AiVisibilitySurfaceActionsProps {
 }
 
 /**
- * The header's action row (GST-24A note 6): the main action as a pill in `--ado-surface-action-bg / -fg`, the quiet
+ * The header's action row (GST-24A note 6): the main action as a pill in `--agent-surface-action-bg / -fg`, the quiet
  * schedule sentence next to it. Which action and which sentence show follows the plan's audit schedule.
  */
 export const AiVisibilitySurfaceActions = (props: AiVisibilitySurfaceActionsProps) => {
@@ -73,27 +73,22 @@ export const AiVisibilitySurfaceActions = (props: AiVisibilitySurfaceActionsProp
       {hasNotes && (
         <div className={styles.notes} data-testid="ai-visibility-overall-schedule">
           {nextAnalysis && (
-            <Text
-              type={TextTypes.textCaption}
-              color="inherit"
-              className={styles.note}
-              replacements={{ time: nextAnalysis.text }}
-            >
+            <Text type={TextTypes.textCaption} color="inherit" replacements={{ time: nextAnalysis.text }}>
               {'Next analysis available %time%'}
             </Text>
           )}
           {automaticAuditSentence && (
-            <Text type={TextTypes.textCaption} color="inherit" className={styles.note}>
+            <Text type={TextTypes.textCaption} color="inherit">
               {automaticAuditSentence}
             </Text>
           )}
           {auditState.kind === 'one-time' && (
-            <Text type={TextTypes.textCaption} color="inherit" className={styles.note}>
+            <Text type={TextTypes.textCaption} color="inherit">
               {'This is a one-time audit. Upgrade your subscription to unlock recurring audits.'}
             </Text>
           )}
           {isAuditingWithExistingAudit && (
-            <Text type={TextTypes.textCaption} color="inherit" className={styles.note}>
+            <Text type={TextTypes.textCaption} color="inherit">
               {'A new audit is currently being generated'}
             </Text>
           )}

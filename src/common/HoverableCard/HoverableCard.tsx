@@ -1,14 +1,17 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { dataFlag } from '@helpers/data-attributes';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
+import { SplitViewLeftPaneContext } from '@vanguard/Modal/ModalSplitView/SplitViewPaneContext';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
-import React from 'react';
+import React, { useContext } from 'react';
 
 import styles from './HoverableCard.module.scss';
 
@@ -20,6 +23,7 @@ interface HoverableCardSubtitlesProps {
 
 export const HoverableCardSubtitles = (props: HoverableCardSubtitlesProps) => {
   const { subtitles, replacements, translate } = props;
+  const inSplitPane = useContext(SplitViewLeftPaneContext);
 
   if (!subtitles || !subtitles.length) return null;
 
@@ -32,7 +36,8 @@ export const HoverableCardSubtitles = (props: HoverableCardSubtitlesProps) => {
             <Text
               testId={'subtitle'}
               type={TextTypes.textHelp}
-              fontWeight={FontWeights.medium}
+              fontWeight={inSplitPane ? FontWeights.bold : FontWeights.medium}
+              color={inSplitPane ? TEXT_INK : undefined}
               replacements={replacements}
               translate={translate}
             >
@@ -85,6 +90,8 @@ export const HoverableCard = (props: HoverableCardProps) => {
     popoverMessage,
     showArrowRight = false,
   } = props;
+  const inSplitPane = useContext(SplitViewLeftPaneContext);
+  const defaultTitleWeight = useIsDefaultVanguardLook() ? FontWeights.bold : FontWeights.regular;
 
   const popoverWrap = (component: React.ReactElement) => {
     if (popoverMessage) {
@@ -107,9 +114,11 @@ export const HoverableCard = (props: HoverableCardProps) => {
       <div data-slot={'hoverable-card-header'} className={styles.header}>
         <div>
           <Text
-            className={classNames(styles.title, titleWeight === undefined && styles.defaultTitleWeight)}
+            className={styles.title}
             testId={'title'}
-            fontWeight={titleWeight ?? FontWeights.regular}
+            type={inSplitPane ? TextTypes.textCaption : TextTypes.text}
+            fontWeight={inSplitPane ? FontWeights.regular : (titleWeight ?? defaultTitleWeight)}
+            color={inSplitPane ? TEXT_INK_LIGHT : undefined}
             replacements={replacements}
           >
             {title}

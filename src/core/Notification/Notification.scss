@@ -102,13 +102,13 @@ Content placeholder
 }
 
 body[data-design-language]:where([data-design-language='default']) .notif-body {
-  background-color: var(--fn-bg-surface, var(--dl-surface));
+  background-color: var(--fn-bg-surface, var(--vgk-role-surface));
 
   &.own {
-    border-top: 3px solid var(--s500, var(--dl-ok-fg));
+    border-top: 3px solid var(--s500, var(--vgk-role-ok-fg));
   }
 
   &.competitor {
-    border-top: 3px solid var(--w500, var(--dl-warn-fg));
+    border-top: 3px solid var(--w500, var(--vgk-role-warn-fg));
   }
 }

@@ -1,4 +1,4 @@
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
 import styles from './BusinessDirectoriesCard.module.scss';
 import collapsibleStyles from './DirectoriesCardCollapsible.module.scss';
@@ -35,19 +35,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const look = (enabled: boolean) => () => {
-  const { body } = document;
-  const previous = body.getAttribute('data-design-language');
-  if (enabled) body.setAttribute('data-design-language', '');
-  else body.removeAttribute('data-design-language');
-  return () => {
-    if (previous === null) body.removeAttribute('data-design-language');
-    else body.setAttribute('data-design-language', previous);
-  };
-};
-
-export const Classic: Story = {
-  beforeEach: look(false),
+export const Panel: Story = {
   args: { layout: 'panel' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -57,11 +45,13 @@ export const Classic: Story = {
     await userEvent.click(toggle);
     await waitFor(() => expect(canvas.getByText('Your business profile is incomplete.')).toBeVisible());
     await expect(canvas.getByText('Website', { exact: true })).toBeVisible();
+    const card = canvasElement.querySelector<HTMLElement>(`.${styles.container}`)!;
+    await waitFor(() => expect(card.getAnimations({ subtree: true })).toHaveLength(0));
+    await expectClassicPaint(card, 'panel');
   },
 };
-export const DesignLanguage: Story = {
-  beforeEach: look(true),
-  globals: { theme: 'dark' },
+
+export const Cards: Story = {
   args: {
     layout: 'cards',
     partners: [
@@ -84,8 +74,13 @@ export const DesignLanguage: Story = {
     await expect(args.onOpenListing).toHaveBeenCalledOnce();
     await userEvent.click(canvas.getByRole('button', { name: 'View extended network' }));
     await expect(args.onShowPartners).toHaveBeenCalledOnce();
+    const card = canvas.getByTestId('BusinessDirectoriesCard');
+    await waitFor(() => expect(card.getAnimations({ subtree: true })).toHaveLength(0));
+    await expectClassicPaint(card, 'card');
   },
 };
+
+export const CardsDark: Story = { ...Cards, globals: { theme: 'dark' } };
 
 export const HostlessDirectoryCardPaint: Story = {
   beforeEach: withoutStorybookTheme,

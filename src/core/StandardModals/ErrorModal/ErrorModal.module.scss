@@ -1,16 +1,10 @@
 @import '../../../styles/spacings';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .content {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-body[data-design-language]:where([data-design-language='default']) .content {
-  > :global(.rc-text):not(.errorCodes) {
-    color: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-ink, #263349)));
-  }
 }
 
 .icon {
@@ -23,25 +17,22 @@ body[data-design-language]:where([data-design-language='default']) .content {
 }
 
 .content {
-  @include design-language {
-    align-items: var(--vgk-error-modal-content-align, center);
+  @include every-look {
+    align-items: var(--vgk-error-modal-content-align, flex-start);
+    --vanguard-error-modal-message-ink: var(--fn-fg, var(--vgk-error-modal-message-ink, light-dark(#263349, #f6f9fc)));
+    --vanguard-error-modal-code-ink: var(--fn-fg-lightest, var(--vgk-error-modal-code-ink, light-dark(#869cc0, #b9c5d8)));
 
     > .icon {
-      display: var(--vgk-error-modal-image-display, inline);
-    }
-
-    > :global(.rc-text) {
-      font-size: var(--vgk-error-modal-message-size, 1.25rem);
-      line-height: var(--vgk-error-modal-message-line-height, 1.75rem);
-      color: var(--fn-fg, var(--vgk-error-modal-message-ink, #263349));
-      text-align: var(--vgk-error-modal-message-align, center);
+      display: var(--vgk-error-modal-image-display, none);
     }
 
     > .errorCodes {
-      margin-top: var(--vgk-error-modal-code-margin, 1rem);
-      font-size: var(--vgk-error-modal-code-size, 0.75rem);
-      line-height: var(--vgk-error-modal-code-line-height, 1rem);
-      color: var(--fn-fg-lightest, var(--vgk-error-modal-code-ink, #869cc0));
+      margin-top: var(--vgk-error-modal-code-margin, 8px);
     }
+  }
+
+  // The message is the light text colour here. Text writes its colour inline, so the look sets the variable it reads.
+  @include default-look {
+    --vanguard-error-modal-message-ink: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-ink, light-dark(#263349, #f6f9fc))));
   }
 }

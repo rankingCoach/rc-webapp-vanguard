@@ -5,7 +5,7 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 import { Button, ButtonSizes, ButtonTextColors, ButtonTypes } from '../Button';
 import { ButtonStory } from './_Button.default';
 
-const ADO_BASE = 'rgb(0, 106, 133)'; // --ado-base (#006a85) in the default theme
+const ADO_BASE = 'rgb(0, 106, 133)'; // --agent-base (#006a85) in the default theme
 
 const SURFACES = [
   { key: 'white', label: 'White surface (--fn-bg)', background: '#ffffff' },
@@ -36,7 +36,7 @@ const getIconSvg = (button: HTMLElement) => button.querySelector<SVGElement>('sv
 const textColorDescription = `
 The default button takes a \`textColor\` from a fixed set (\`ButtonTextColors\`). It colours the label and the icon,
 at rest and on hover/focus (derived: 25% towards black). The fill, focus ring and disabled state stay the default
-button's. The set holds \`ado\` (\`--ado-base\`), used by the Needs-you row action, and \`neutral\` (\`--fn-fg\`),
+button's. The set holds \`ado\` (\`--agent-base\`), used by the Needs-you row action, and \`neutral\` (\`--fn-fg\`),
 for a quiet action that must not read as a link (a row's ⋮ on a white tile).
 
 Other button types ignore \`textColor\`. It takes precedence over the deprecated \`color\` / \`hoverColor\`.

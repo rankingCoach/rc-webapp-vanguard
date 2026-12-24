@@ -1,5 +1,6 @@
 import { APIKEYS } from '@config/apiKeys';
 import { type Libraries, Loader } from '@googlemaps/js-api-loader';
+import { rcWindow } from '@stores/window.store';
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -9,6 +10,19 @@ import { useEffect, useRef, useState } from 'react';
  * order-sensitive deep equal.
  */
 const GOOGLE_MAPS_LIBRARIES: Libraries = ['places', 'marker'];
+
+// MooTools' 1.3compat block replaces window.Event with its DOMEvent wrapper, so Google Maps' `new Event('gmp-…')`
+// throws. MooTools keeps the native constructor as Browser.Event: restore it, keeping the Event.Keys hash MooTools'
+// keydown handling reads. Idempotent; a no-op without MooTools and in SSR.
+const restoreNativeEventConstructor = (): void => {
+  const mooToolsEvent = rcWindow.Event;
+  const nativeEvent = rcWindow.Browser?.Event;
+  if (!nativeEvent || mooToolsEvent === nativeEvent) {
+    return;
+  }
+  nativeEvent.Keys = mooToolsEvent.Keys;
+  rcWindow.Event = nativeEvent;
+};
 
 export const useGoogleMapApiLoader = (
   GoogleApiLibrariesToLoad?: any, // DEPRECATED & ignored (kept for call-site compat); libraries are always GOOGLE_MAPS_LIBRARIES
@@ -28,6 +42,8 @@ export const useGoogleMapApiLoader = (
     if (!enabled) {
       return undefined;
     }
+
+    restoreNativeEventConstructor();
 
     // Script already fully loaded (host app loader, raw <script> tag, or a
     // previous mount) — nothing to do, and no Loader singleton to touch.

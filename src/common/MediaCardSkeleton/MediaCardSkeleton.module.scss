@@ -32,14 +32,14 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .card {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 
   .cardFlat {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .imageWrap {
-    background: var(--fn-bg-disabled, var(--dl-tint));
+    background: var(--fn-bg-disabled, var(--vgk-role-tint));
   }
 }

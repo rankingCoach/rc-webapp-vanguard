@@ -1,5 +1,3 @@
-import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import type { AvatarIcon } from '@vanguard/Avatar/Avatar';
 import { AvatarIconMap } from '@vanguard/Avatar/Avatar.enum';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -39,8 +37,8 @@ export type ListingServiceConnectionDetailsProps = {
   instagramPageUrl?: string;
   renderInstagramNotice?: (className?: string) => ReactNode;
   /**
-   * Rendered inside a SurfaceCard (cards layouts): no own border, padding or width cap, the SurfaceCard is the card.
-   * Under the design language the card row of SWP-05 (ListingServiceCardRow).
+   * Rendered inside a SurfaceCard (cards layouts): the card row of SWP-05 (ListingServiceCardRow), without a border,
+   * padding or width cap of its own. The SurfaceCard is the card.
    */
   insideSurfaceCard?: boolean;
 };
@@ -54,8 +52,6 @@ export const ListingServiceConnectionDetails = (props: ListingServiceConnectionD
     renderInstagramNotice,
     insideSurfaceCard = false,
   } = props;
-
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
 
   const {
     avatarIcon,
@@ -99,7 +95,7 @@ export const ListingServiceConnectionDetails = (props: ListingServiceConnectionD
     );
   }
 
-  if (insideSurfaceCard && hasDesignLanguage) {
+  if (insideSurfaceCard) {
     return (
       <ListingServiceCardRow
         listingServiceTitleConfig={listingServiceTitleConfig}
@@ -111,7 +107,7 @@ export const ListingServiceConnectionDetails = (props: ListingServiceConnectionD
   }
 
   return (
-    <div className={classNames(styles.listingContainer, insideSurfaceCard && styles.insideSurfaceCard)}>
+    <div className={styles.listingContainer}>
       <div className={styles.listing}>
         <ListingServiceTitle
           avatarIcon={avatarIcon ?? AvatarIconMap.gmb}

@@ -34,16 +34,8 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
     const attribute = "data-design-language";
     const previous = document.body.getAttribute(attribute);
     document.body.removeAttribute(attribute);
-
-    try {
-      await expect(getComputedStyle(disc).width).toBe("200px");
-      await expect(getComputedStyle(overlayRing).width).toBe("160px");
-      await expect(panel.style.maxWidth).toBe("");
-      await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
-      await expect(getComputedStyle(gif).display).not.toBe("none");
-      await expect(getComputedStyle(orb).display).not.toBe("none");
-
-      document.body.setAttribute(attribute, "");
+    // the full-screen loader has one look in classic and under the empty attribute
+    const expectOverlay = async () => {
       await expect(getComputedStyle(disc).width).toBe("64px");
       await expect(getComputedStyle(overlayRing).width).toBe("28px");
       await expect(getComputedStyle(overlayRing).borderTopWidth).toBe("3px");
@@ -53,9 +45,27 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(veil.getAnimations()).toHaveLength(1);
       await expect(getComputedStyle(veil).position).toBe("fixed");
       await expect(getComputedStyle(veil).pointerEvents).toBe("auto");
-      await waitFor(() => expect(panel.getBoundingClientRect().width).toBe(360));
+    };
+
+    try {
+      await expectOverlay();
+      await expect(panel.style.maxWidth).toBe("");
       await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
+      await expect(getComputedStyle(gif).display).not.toBe("none");
+      await expect(getComputedStyle(orb).display).not.toBe("none");
+
+      document.body.setAttribute(attribute, "");
+      await expectOverlay();
+      // the dialog keeps its animated picture outside the default look
+      await expect(getComputedStyle(gif).display).not.toBe("none");
+      await expect(getComputedStyle(dialogRing).borderTopWidth).toBe("0px");
+      await expect(panel.getBoundingClientRect().width).toBe(Math.min(672, window.innerWidth));
+
       await expect(aiPanel.getBoundingClientRect().width).toBe(320);
+
+      document.body.setAttribute(attribute, "default");
+      await waitFor(() => expect(getComputedStyle(panel).maxWidth).toBe("512px"));
+      await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
       await expect(getComputedStyle(body).padding).toBe("32px 24px");
       await expect(getComputedStyle(body).gap).toBe("12px");
       await expect(getComputedStyle(gif).display).toBe("none");
@@ -63,7 +73,7 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(getComputedStyle(dialogRing).borderTopWidth).toBe("4px");
       await expect(getComputedStyle(dialogRing).animationDuration).toBe("1s");
       await expect(dialogRing.getAnimations()).toHaveLength(1);
-      await expect(getComputedStyle(title).fontSize).toBe("16px");
+      await expect(getComputedStyle(title).fontSize).toBe("18px");
       await expect(getComputedStyle(title).fontWeight).toBe("600");
       await expect(getComputedStyle(message).fontSize).toBe("14px");
       await expect(getComputedStyle(orb).display).not.toBe("none");

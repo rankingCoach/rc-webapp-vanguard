@@ -55,20 +55,20 @@
 
 body[data-design-language]:where([data-design-language='default']) .side-animation {
   .badgeText {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   .images-animation .image {
     &.image1 {
-      background-color: var(--n100, var(--dl-surface-variant));
+      background-color: var(--n100, var(--vgk-role-surface-variant));
     }
 
     &.image2 {
-      background-color: var(--n200, var(--dl-line));
+      background-color: var(--n200, var(--vgk-role-line));
     }
 
     &.image3 {
-      background-color: var(--n300, var(--dl-tint-hov));
+      background-color: var(--n300, var(--vgk-role-tint-hov));
     }
   }
 }

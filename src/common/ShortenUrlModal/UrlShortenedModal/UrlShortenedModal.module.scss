@@ -15,10 +15,10 @@
 
 body[data-design-language]:where([data-design-language='default']) .shortUrl {
   --short-url-host-fill: #{rc_transparent(--fn-bg-disabled, 0.05)};
-  background-color: var(--short-url-host-fill, var(--dl-tint));
+  background-color: var(--short-url-host-fill, var(--vgk-role-tint));
 
   &:hover {
-    background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+    background-color: var(--fn-bg-hov-n-gl, var(--vgk-role-tint-hov));
   }
 }
 

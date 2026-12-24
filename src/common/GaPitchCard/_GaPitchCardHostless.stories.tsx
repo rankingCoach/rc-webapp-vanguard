@@ -13,7 +13,7 @@ export const PitchInk: StoryObj = {
   render: () => (
     <>
       <GaPitchCard sentence={<Text>Reach more local customers.</Text>} />
-      <div data-testid="roles" style={{ color: 'var(--dl-fg)', borderColor: 'var(--dl-fg-muted)' }} />
+      <div data-testid="roles" style={{ color: 'var(--vgk-role-fg)', borderColor: 'var(--vgk-role-fg-muted)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

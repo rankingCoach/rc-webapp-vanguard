@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 .row {
   display: flex;
@@ -15,11 +15,10 @@
   height: $x5;
   padding: 0 $x2;
   border: 0;
-  border-radius: var(--dl-ctl-radius, 999px);
-  @include dl-control-radius;
-  background: var(--fn-bg-surface, #ffffff);
-  box-shadow: var(--dl-sh-field);
-  color: var(--fn-fg, #263349);
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$border-radius-full}));
+  background: var(--fn-bg-surface, light-dark(#ffffff, #18212f));
+  box-shadow: $field-shadow-soft;
+  color: var(--fn-fg, light-dark(#263349, #f6f9fc));
   font: inherit;
   font-size: 14px;
   line-height: 20px;
@@ -30,8 +29,9 @@
 
   &:focus,
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--dl-ring);
+    // The ring is a shadow, which forced-colors mode removes; there the outline shows.
+    outline: 2px solid transparent;
+    box-shadow: $control-focus-ring;
   }
 }
 

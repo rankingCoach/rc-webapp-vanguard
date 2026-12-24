@@ -1,7 +1,9 @@
 import { SurfaceCard } from "@common/SurfaceCard/SurfaceCard";
 import type { VisibilityRankingKeyword } from "@common/OnlineVisibilityReportRankingsTable/OnlineVisibilityReportRankingsTable";
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, userEvent, within } from "storybook/test";
+import { page } from "@test-utils/storybook-browser-events";
+import { expectClassicPaint } from "@test-utils/storybook-preset-styles";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { OnlineVisibilityReportRankings } from "./OnlineVisibilityReportRankings";
 
@@ -73,7 +75,7 @@ const RankingsCardStory = ({
 }) => {
   const rankings = <OnlineVisibilityReportRankings {...fixture} {...props} />;
   return (
-    <div style={{ background: "var(--body-background, var(--fn-bg, var(--dl-background, Canvas)))", padding: 24, maxWidth, width: "100%", boxSizing: "border-box" }}>
+    <div style={{ background: "var(--body-background, var(--fn-bg, var(--vgk-role-background, Canvas)))", padding: 24, maxWidth, width: "100%", boxSizing: "border-box" }}>
       {withoutCard ? rankings : <SurfaceCard padded>{rankings}</SurfaceCard>}
     </div>
   );
@@ -105,6 +107,49 @@ export const TabsOrganicSelected: Story = {
     await userEvent.click(await canvas.findByRole("tab", { name: /Google Organic Search/ }));
     await expect(await canvas.findByText("french drain installation near hillsboro oregon")).toBeInTheDocument();
     await expect(canvas.queryByText("winterize sprinkler system")).not.toBeInTheDocument();
+  },
+};
+
+const expectTabsPaint = async (canvasElement: HTMLElement, state: string) => {
+  const tabs = canvasElement.querySelector<HTMLElement>('[data-slot="tabs"]')!;
+  await waitFor(() => expect(tabs.getAnimations({ subtree: true })).toHaveLength(0));
+  await expectClassicPaint(tabs, state);
+};
+
+export const TabsPaint: Story = {
+  render: () => <RankingsCardStory fixture={tabsLoadedFixture} layout={"tabs"} />,
+  play: ({ canvasElement }) => expectTabsPaint(canvasElement, "light"),
+};
+
+export const TabsPaintDark: Story = {
+  ...TabsPaint,
+  globals: { theme: "dark" },
+  play: ({ canvasElement }) => expectTabsPaint(canvasElement, "dark"),
+};
+
+const tabsLongLabelsFixture = {
+  ...createRankingsFixture(),
+  maps: { label: "Google Maps", keywords: MAPS_KEYWORDS },
+  organic: { label: "Organische Google-Suchergebnisse", keywords: ORGANIC_KEYWORDS },
+};
+
+/** On a phone the tabs share the card's width: a long label wraps, and the bar grows with it. */
+export const TabsPhoneLongLabels: Story = {
+  render: () => <RankingsCardStory fixture={tabsLongLabelsFixture} layout={"tabs"} />,
+  play: async ({ canvasElement }) => {
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(360, 844);
+    try {
+      const scroller = within(canvasElement).getByRole("tablist").parentElement!;
+      await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+      for (const tab of within(canvasElement).getAllByRole("tab")) {
+        await expect(tab.scrollHeight, tab.textContent ?? "").toBeLessThanOrEqual(tab.clientHeight);
+        await expect(tab.scrollWidth, tab.textContent ?? "").toBeLessThanOrEqual(tab.clientWidth);
+      }
+      await expectTabsPaint(canvasElement, "phone");
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
   },
 };
 

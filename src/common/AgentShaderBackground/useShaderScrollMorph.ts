@@ -99,7 +99,7 @@ export function useShaderScrollMorph<T extends HTMLElement = HTMLDivElement>(
     };
   }, []);
 
-  // Resolve start/end colors from CSS (`--ado-shader-*-rgb` tokens) once per source preset
+  // Resolve start/end colors from CSS (`--agent-shader-*-rgb` tokens) once per source preset
   // (cached by identity), scoped to the scroll element, then lerp the resolved presets.
   // Falls back to the raw presets until the element mounts / when no token is set.
   const resolvedStartRef = useRef<{ src: ShaderParams; out: ShaderParams } | null>(null);

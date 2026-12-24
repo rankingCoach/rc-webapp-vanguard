@@ -12,7 +12,7 @@ const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark', 
   const styles = documentElement.style;
   const previousScheme = styles.colorScheme;
   const colorNames = fallbackScheme
-    ? [...seriesColors, '--p500', '--ado-glow-accent', '--ado-glow-accent-rgb', '--sc-charts-02-rgb', '--sc-charts-03-rgb']
+    ? [...seriesColors, '--p500', '--agent-glow-accent', '--agent-glow-accent-rgb', '--sc-charts-02-rgb', '--sc-charts-03-rgb']
     : seriesColors;
   const previousColors = colorNames.map((name) => [name, styles.getPropertyValue(name), styles.getPropertyPriority(name)] as const);
   body.setAttribute('data-design-language', look);
@@ -48,12 +48,12 @@ const render = () => (
       color: `var(${color})`,
       translateLabel: false,
     }))} />
-    <span data-testid="series-1" style={{ color: 'var(--dl-accent)' }} />
-    <span data-testid="series-2" style={{ color: 'var(--dl-data-alt)' }} />
-    <span data-testid="series-3" style={{ color: 'var(--dl-data-third)' }} />
+    <span data-testid="series-1" style={{ color: 'var(--vgk-role-accent)' }} />
+    <span data-testid="series-2" style={{ color: 'var(--vgk-role-data-alt)' }} />
+    <span data-testid="series-3" style={{ color: 'var(--vgk-role-data-third)' }} />
     <span data-testid="alternate-channels" style={{ color: 'rgb(var(--vanguard-chart-02-rgb))' }} />
     <span data-testid="third-channels" style={{ color: 'rgb(var(--vanguard-chart-03-rgb))' }} />
-    <span data-testid="grid" style={{ color: 'var(--dl-line)' }} />
+    <span data-testid="grid" style={{ color: 'var(--fn-divider-gl, #e6eaf0)' }} />
   </div>
 );
 
@@ -117,7 +117,7 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string, look = ''
       expect(getComputedStyle(canvas.getByTestId('alternate-channels')).color).toBe(`rgb(${expected[1]})`);
       expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe(`rgb(${expected[2]})`);
     });
-    document.documentElement.style.setProperty('--ado-glow-accent-rgb', '51, 102, 153');
+    document.documentElement.style.setProperty('--agent-glow-accent-rgb', '51, 102, 153');
     await expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe('rgb(51, 102, 153)');
   },
 });

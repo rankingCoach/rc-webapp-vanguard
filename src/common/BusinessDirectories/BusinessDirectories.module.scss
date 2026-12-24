@@ -89,11 +89,11 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --business-directories-not-listed: var(--dl-err-fg);
-  --business-directories-incomplete: var(--dl-warn-fg);
-  --business-directories-listed: var(--dl-ok-fg);
+  --business-directories-not-listed: var(--vgk-role-err-fg);
+  --business-directories-incomplete: var(--vgk-role-warn-fg);
+  --business-directories-listed: var(--vgk-role-ok-fg);
 
   .bar .item {
-    background: var(--fn-brd-gl, var(--dl-line));
+    background: var(--fn-brd-gl, var(--vgk-role-line));
   }
 }

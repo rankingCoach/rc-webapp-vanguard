@@ -1,7 +1,7 @@
 @import "@styles/spacings";
 
 .container {
-  color: var(--fn-fg, var(--dl-fg, CanvasText));
+  color: var(--fn-fg, var(--vgk-role-fg, CanvasText));
 
   // Two classes + elements so this outranks Vanguard DataTable's `.small .cell` / `.head .cell`
   // (padding, header fill, borders).
@@ -22,7 +22,7 @@
         min-width: 50px;
 
         span {
-          color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+          color: var(--fn-fg-light, var(--vgk-role-fg-muted, CanvasText));
         }
       }
 
@@ -46,7 +46,7 @@
 }
 
 .location:global(.rc-text) {
-  color: var(--fn-fg-lightest, var(--dl-fg-muted, CanvasText));
+  color: var(--fn-fg-lightest, var(--vgk-role-fg-muted, CanvasText));
 }
 
 .positionValue {
@@ -66,7 +66,7 @@
   gap: 24px;
   width: 100%;
   max-height: 160px;
-  border: 1px solid var(--fn-brd-gl, var(--dl-line, GrayText));
+  border: 1px solid var(--fn-brd-gl, var(--vgk-role-line, GrayText));
   border-radius: 8px;
 
   .keyword-placeholder {

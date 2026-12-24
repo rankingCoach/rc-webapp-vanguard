@@ -2,7 +2,7 @@
 // src/styles/mui-compat.scss, appended last to vanguard.css (D15), so it wins ties against this skin like emotion did.
 @import "@styles/spacings";
 @import "@styles/media-mixins";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .vanguard-input {
   /**
@@ -107,7 +107,7 @@
    */
 
   .MuiOutlinedInput-root {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
     font-weight: var(--theme-weight-regular);
     padding: unset;
     font-size: 16px;
@@ -191,7 +191,7 @@
 
     .vanguard-input-highlights {
       color: transparent;
-      font-family: var(--text-typeface, var(--dl-font-sans));
+      font-family: var(--text-typeface, var(--vgk-role-font-sans));
       font-weight: var(--theme-weight-regular);
       font-size: 16px;
       line-height: 24px;
@@ -504,7 +504,7 @@
       }
 
       &.Mui-focused {
-        box-shadow: inset 0 0 0 $x0_25 var(--ado-base);
+        box-shadow: inset 0 0 0 $x0_25 var(--agent-base);
       }
 
       &.Mui-error {
@@ -544,13 +544,14 @@
   }
 }
 
+// The default look only: the empty attribute keeps the classic field (review point "Inputs and selects", parked).
 .vanguard-input {
-  @include design-language {
+  @include default-look {
     &:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root {
       border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
       // Resolve the ground tokens on the field. Dialogs and dark surfaces publish their own fills and shadow.
-      background: var(--vgk-field-fill, var(--dl-control-fill));
-      box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+      background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
+      box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       transition:
         background-color var(--vgk-field-transition-duration, 200ms) ease,
         box-shadow var(--vgk-field-transition-duration, 200ms) ease;
@@ -560,12 +561,12 @@
       }
 
       &:hover:not(.Mui-disabled):not(.Mui-focused) {
-        background: var(--vgk-field-hover-fill, var(--dl-control-fill-hov));
+        background: var(--vgk-field-hover-fill, var(--vgk-ground-control-fill-hov));
       }
 
       &.Mui-focused {
-        background: var(--fn-bg-surface, var(--dl-surface));
-        box-shadow: var(--dl-ring);
+        background: var(--fn-bg-surface, var(--vgk-role-surface));
+        box-shadow: var(--vgk-role-ring);
         outline: 2px solid transparent;
 
         @media (forced-colors: active) {
@@ -574,10 +575,10 @@
       }
 
       &.Mui-error {
-        background: var(--fn-bg-surface, var(--dl-surface));
+        background: var(--fn-bg-surface, var(--vgk-role-surface));
         box-shadow:
-          0 0 0 var(--vgk-field-error-gap, 2px) var(--fn-bg-surface, var(--dl-surface)),
-          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, var(--dl-err-soft-base));
+          0 0 0 var(--vgk-field-error-gap, 2px) var(--fn-bg-surface, var(--vgk-role-surface)),
+          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, var(--vgk-role-err-soft-base));
       }
 
       &.Mui-disabled {
@@ -603,7 +604,7 @@
 // defaults below the specialized field rules, including their disabled, loading, and error states.
 body[data-design-language='default'] :where(.vanguard-input) {
   .MuiInputLabel-root.MuiInputLabel-shrink {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   &.vanguard-label-outer,
@@ -614,23 +615,23 @@ body[data-design-language='default'] :where(.vanguard-input) {
   }
 
   .MuiOutlinedInput-root {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
     font-weight: var(--theme-weight-regular, 400);
 
     .MuiOutlinedInput-input {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
 
       &::placeholder {
-        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--dl-fg-muted))) !important;
+        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--vgk-role-fg-muted))) !important;
       }
     }
 
     &.Mui-disabled fieldset {
-      background: var(--fn-bg-disabled, var(--dl-surface-variant));
+      background: var(--fn-bg-disabled, var(--vgk-role-surface-variant));
     }
 
     &:hover.Mui-disabled fieldset {
-      border-color: var(--fn-brd-gl, var(--dl-line));
+      border-color: var(--fn-brd-gl, var(--vgk-role-line));
     }
   }
 
@@ -638,65 +639,65 @@ body[data-design-language='default'] :where(.vanguard-input) {
     font-weight: var(--theme-weight-regular, 400);
 
     .vanguard-input-mark-blue {
-      background-color: var(--i100, var(--dl-selected));
+      background-color: var(--i100, var(--vgk-role-selected));
     }
 
     .vanguard-input-mark-green {
-      background-color: var(--s100, var(--dl-ok-soft));
+      background-color: var(--s100, var(--vgk-role-ok-soft));
     }
 
     .vanguard-input-mark-red {
-      background-color: var(--e100, var(--dl-err-soft));
+      background-color: var(--e100, var(--vgk-role-err-soft));
     }
   }
 
   &.vanguard-input-grey {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   &.vanguard-input-small {
     .MuiOutlinedInput-root {
-      --vanguard-input-small-hover: var(--button-muted-hover-background-color, var(--dl-control-fill-hov));
-      background: var(--button-muted-background-color, var(--dl-control-fill));
+      --vanguard-input-small-hover: var(--button-muted-hover-background-color, var(--vgk-ground-control-fill-hov));
+      background: var(--button-muted-background-color, var(--vgk-ground-control-fill));
 
       .MuiOutlinedInput-input {
-        color: var(--fn-fg, var(--dl-fg));
+        color: var(--fn-fg, var(--vgk-role-fg));
       }
 
       &:hover:not(.Mui-disabled):not(.Mui-focused) {
         background:
           linear-gradient(var(--vanguard-input-small-hover), var(--vanguard-input-small-hover)),
-          var(--button-muted-background-color, var(--dl-control-fill));
+          var(--button-muted-background-color, var(--vgk-ground-control-fill));
       }
 
       &.Mui-focused {
-        box-shadow: inset 0 0 0 $x0_25 var(--ado-base, var(--dl-ring-color));
+        box-shadow: inset 0 0 0 $x0_25 var(--agent-base, var(--vgk-role-ring-color));
       }
 
       &.Mui-error {
-        box-shadow: inset 0 0 0 $x0_25 var(--e500, var(--dl-err-fg));
+        box-shadow: inset 0 0 0 $x0_25 var(--e500, var(--vgk-role-err-fg));
       }
     }
 
     .MuiSelect-select.MuiOutlinedInput-input {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }
 
 body[data-design-language='default'] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
-  background-color: color-mix(in srgb, var(--fn-bg, var(--dl-surface)) var(--vgk-field-label-patch-opacity, 100%), transparent);
+  background-color: color-mix(in srgb, var(--fn-bg, var(--vgk-role-surface)) var(--vgk-field-label-patch-opacity, 100%), transparent);
 }
 
 body[data-design-language='default'] .vanguard-input {
-  --vanguard-field-secondary-ink: var(--fn-fg-light, var(--dl-fg-muted));
-  --vanguard-field-error-ink: var(--e500, var(--dl-err-fg));
+  --vanguard-field-secondary-ink: var(--fn-fg-light, var(--vgk-role-fg-muted));
+  --vanguard-field-error-ink: var(--e500, var(--vgk-role-err-fg));
 
   .MuiInputLabel-root {
     color: var(--vanguard-field-secondary-ink);
 
     &.Mui-focused {
-      color: var(--fn-fg-cta, var(--dl-fg));
+      color: var(--fn-fg-cta, var(--vgk-role-fg));
 
       &.Mui-error {
         color: var(--vanguard-field-error-ink);
@@ -707,12 +708,12 @@ body[data-design-language='default'] .vanguard-input {
   &.vanguard-label-outer,
   &.vanguard-label-hidden {
     .MuiInputLabel-root {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 
   .vanguard-input-label-optional {
-    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+    color: var(--fn-fg-lightest, var(--vgk-role-fg-muted));
   }
 
   .vanguard-input-bottom-container {
@@ -724,11 +725,11 @@ body[data-design-language='default'] .vanguard-input {
   }
 
   .MuiSelect-select {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .MuiSelect-icon:not(.vanguard-input-select-chevron) {
-    color: var(--dl-fg-muted);
+    color: var(--vgk-role-fg-muted);
   }
 
   .vanguard-input-select-chevron .vg-styled-svg path {
@@ -736,7 +737,7 @@ body[data-design-language='default'] .vanguard-input {
   }
 
   :is(.MuiAutocomplete-clearIndicator, .MuiAutocomplete-popupIndicator) .vg-styled-svg path {
-    fill: var(--n400, var(--dl-fg-muted));
+    fill: var(--n400, var(--vgk-role-fg-muted));
   }
 }
 
@@ -747,7 +748,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
 
   &:not(.vanguard-input-loading) {
     :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
 
     .MuiOutlinedInput-input.Mui-disabled {
@@ -764,8 +765,8 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
   :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) {
     min-height: var(--vgk-field-height, auto);
     border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
-    background: var(--vgk-field-fill, var(--dl-control-fill));
-    box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+    background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
+    box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
     font-size: var(--vanguard-field-font-size);
     line-height: var(--vanguard-field-line-height);
 
@@ -785,7 +786,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
 
     .MuiOutlinedInput-input::placeholder {
       // InputBase's classic placeholder rule also marks its color important.
-      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--dl-fg-muted))) !important;
+      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--vgk-role-fg-muted))) !important;
       opacity: 1;
     }
 
@@ -807,7 +808,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     }
 
     &:hover:not(.Mui-disabled):not(.Mui-focused):not(.Mui-error) {
-      background: var(--vgk-field-hover-fill, var(--dl-control-fill-hov));
+      background: var(--vgk-field-hover-fill, var(--vgk-ground-control-fill-hov));
 
       > fieldset {
         border-color: var(--vgk-field-hover-border-color, var(--vgk-field-border-color, transparent));
@@ -815,10 +816,10 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     }
 
     &.Mui-focused {
-      background: var(--vgk-field-fill, var(--dl-control-fill));
+      background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
       box-shadow:
-        0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--dl-ring-color)),
-        var(--vgk-field-shadow, var(--dl-field-shadow));
+        0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--vgk-role-ring-color)),
+        var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       outline: 2px solid transparent;
 
       > fieldset {
@@ -831,13 +832,13 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
     }
 
     &.Mui-error {
-      background: var(--vgk-field-fill, var(--dl-control-fill));
-      box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+      background: var(--vgk-field-fill, var(--vgk-ground-control-fill));
+      box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
 
       &.Mui-focused:not(.Mui-disabled) {
         box-shadow:
           0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
-          var(--vgk-field-shadow, var(--dl-field-shadow));
+          var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
       }
 
       > fieldset {
@@ -882,7 +883,7 @@ body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
   }
 
   .MuiPickersTextField-root[data-empty]:not([data-label]):not(:focus-within) .MuiPickersInputBase-sectionsContainer {
-    color: var(--vgk-field-placeholder-ink, var(--dl-fg-muted));
+    color: var(--vgk-field-placeholder-ink, var(--vgk-role-fg-muted));
     opacity: 1;
   }
 
@@ -901,7 +902,7 @@ body[data-design-language='default'] :is([data-slot='input'], [data-slot='select
   .MuiOutlinedInput-root.Mui-disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+    box-shadow: var(--vgk-field-shadow, var(--vgk-ground-field-shadow));
 
     > .MuiOutlinedInput-input {
       cursor: inherit;
@@ -924,8 +925,9 @@ body[data-design-language='default'] [data-slot='textarea'] .vanguard-input:not(
   }
 }
 
+// The default look only: the empty attribute keeps the classic counter under the field (review point "Text area counter", rejected).
 [data-slot="textarea"] {
-  @include design-language {
+  @include default-look {
     .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey)
       .MuiFormControl-root:has(> .MuiInputBase-multiline):has(.vanguard-input-counter):not(:has(.Mui-error)) {
       position: relative;
@@ -945,9 +947,7 @@ body[data-design-language='default'] [data-slot='textarea'] .vanguard-input:not(
           inset-block-end: calc(100% + var(--vgk-textarea-counter-block-inset, 0px));
           margin: 0;
           pointer-events: none;
-          font-size: var(--vgk-textarea-counter-font-size, 12px);
-          line-height: var(--vgk-textarea-counter-line-height, 14px);
-          color: var(--fn-fg-light, var(--dl-fg-muted));
+          color: var(--fn-fg-light, var(--vgk-role-fg-muted));
         }
 
         &:not(:has(.vanguard-input-info-text, .vanguard-input-helper-link-button)) .vanguard-input-bottom-container {

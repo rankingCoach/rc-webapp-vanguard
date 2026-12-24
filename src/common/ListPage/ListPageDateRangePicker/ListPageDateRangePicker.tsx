@@ -71,7 +71,7 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
     return null;
   }
 
-  // The wrapper carries the QA id and, under the design language below 768 px, lets the field fill the filter row (P11).
+  // The wrapper carries the QA id and, below 768 px, lets the field fill the filter row (P11).
   return (
     <div className={styles.dateRange} data-testid={'list-page-date-range'}>
       <Suspense fallback={<span />}>

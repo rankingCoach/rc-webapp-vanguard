@@ -1,8 +1,7 @@
 import styles from './AccentCount.module.scss';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Render } from '@vanguard/Render/Render';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { ReactNode } from 'react';
 
 export interface AccentCountProps {
@@ -18,23 +17,28 @@ export interface AccentCountProps {
 }
 
 /**
- * The accent count (board GST-33 `.hi-count`): a 20 px pill, 11.5 / 700 tabular digits, `--dl-hi` with `--dl-hi-on`.
- * Counts what ADO suggests or what waits for the customer without a problem; a count of items in a problem state takes
- * TabCount's warning tone instead. No focus stop (the chip or tab around it is); a count of 0 renders nothing, and so
- * does the design language being off.
+ * The accent count (board GST-33 `.hi-count`): a 20 px pill, 11.5 / 700 tabular digits, `--agent-accent` with
+ * `--agent-accent-text`. Counts what ADO suggests or what waits for the customer without a problem; a count of items
+ * in a problem state takes TabCount's warning tone instead. No focus stop (the chip or tab around it is); a count of
+ * 0 renders nothing.
  */
 export const AccentCount = (props: AccentCountProps) => {
   const { count, accessibleText, className, testId } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
 
-  if (!designLanguage || count <= 0) {
+  if (count <= 0) {
     return null;
   }
 
   return (
     <span className={classNames(styles.count, className)} data-slot="accent-count" data-testid={testId}>
       <span aria-hidden={accessibleText ? true : undefined}>
-        <Text translate={false} className={styles.number}>
+        <Text
+          type={TextTypes.textCaption}
+          fontWeight={FontWeights.bold}
+          color="inherit"
+          translate={false}
+          className={styles.number}
+        >
           {String(count)}
         </Text>
       </span>

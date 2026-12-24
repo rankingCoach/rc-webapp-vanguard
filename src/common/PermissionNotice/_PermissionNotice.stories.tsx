@@ -1,9 +1,10 @@
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { PermissionNotice } from './PermissionNotice';
 
 export default {
@@ -18,111 +19,58 @@ export default {
 
 type Story = StoryObj<typeof PermissionNotice>;
 
-/**
- * Design language on: the body attribute rc-webapp's CustomerLayout sets (rc-webapp's stories use the
- * `rcDesignLanguage` toolbar global, which Vanguard's Storybook does not have). Rights come from the environment.
- */
-const withDesignLanguage = (rights: Record<string, boolean> | undefined): Partial<Story> => ({
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
-  },
-  decorators: [
-    (Story) => (
-      <VanguardEnvironmentProvider value={{ rights }}>
+/** Rights come from the environment; a frame of 560 px like the pages that show the notice. */
+const withRights =
+  (rights: Record<string, boolean> | undefined, rightsLoading = false) =>
+  (Story: React.ComponentType) => (
+    <VanguardEnvironmentProvider value={{ rights, rightsLoading }}>
+      <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
         <Story />
-      </VanguardEnvironmentProvider>
-    ),
-  ],
-});
+      </div>
+    </VanguardEnvironmentProvider>
+  );
 
-const readsAsNotice = async (canvasElement: HTMLElement) => {
+/** The quiet grey notice with a lock (P37, SWP-36), the same on the page and in a card. */
+const readsAsNotice: Story['play'] = async ({ canvasElement }) => {
   const notice = await within(canvasElement).findByTestId('permission-notice');
   const style = getComputedStyle(notice);
-  // one element on the ground's notice tokens: no yellow wash, left-aligned, at most 500 px
-  await expect(style.textAlign).toBe('left');
-  await expect(style.maxWidth).toBe('500px');
+  await expect([style.textAlign, style.maxWidth, style.borderRadius, style.boxShadow]).toEqual([
+    'left',
+    '500px',
+    '12px',
+    'none',
+  ]);
+  await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   await expect(notice.querySelector('svg')?.getAttribute('width')).toBe('18');
-  return notice;
+  await expectClassicPaint(notice, 'notice');
 };
 
 export const Default: Story = {
   name: 'Default Permission Notice',
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() => expect(canvas.getByText(/You don't have permission/i)).toBeVisible(), { timeout: 5000 });
-  },
+  decorators: [withRights({ manageReputation: false })],
+  play: readsAsNotice,
 };
 
-/** Classic look: Vanguard's warn InfoBox. */
-export const Classic: Story = {
-  render: () => (
-    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
-      <PermissionNotice />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(await canvas.findByTestId('info-box-content')).toBeVisible();
-  },
-};
-
-/** Design language, in a card: the tinted notice with a lock (P37, SWP-36). */
-export const DesignLanguageInCard: Story = {
-  ...withDesignLanguage({ manageReputation: false }),
-  render: () => (
-    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
-      <SurfaceCard padded>
-        <PermissionNotice />
-      </SurfaceCard>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const notice = await readsAsNotice(canvasElement);
-    await expect(getComputedStyle(notice).borderRadius).toBe('12px');
-  },
-};
-
-/** Design language, on the cloud: the same element is the glass strip (the projects page). */
-export const DesignLanguageOnCloud: Story = {
-  ...withDesignLanguage({ manageReputation: false }),
-  render: () => (
-    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
-      <PermissionNotice />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const notice = await readsAsNotice(canvasElement);
-    await expect(getComputedStyle(notice).borderRadius).toBe('24px');
-  },
-};
-
-/** Design language with a caller's sentence (StatusInfo, the boosts empty state). */
-export const DesignLanguageCustomDescription: Story = {
-  ...withDesignLanguage({ manageAds: false }),
-  args: { description: "You don't have permission to manage ads. Ask your admin for access." },
+export const InCard: Story = {
+  decorators: [withRights({ manageReputation: false })],
   render: (args) => (
-    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
-      <SurfaceCard padded>
-        <PermissionNotice {...args} />
-      </SurfaceCard>
-    </div>
+    <SurfaceCard padded>
+      <PermissionNotice {...args} />
+    </SurfaceCard>
   ),
-  play: async ({ canvasElement }) => {
-    await readsAsNotice(canvasElement);
-    await expect(within(canvasElement).getByText(/manage ads/i)).toBeVisible();
-  },
+  play: readsAsNotice,
 };
 
-/** Design language before the rights arrive: nothing, so the notice never flashes for a user who may act. */
-export const DesignLanguageRightsUnknown: Story = {
-  ...withDesignLanguage(undefined),
+/** With a caller's sentence (StatusInfo, the boosts empty state). */
+export const CustomDescription: Story = {
+  ...InCard,
+  args: { description: "You don't have permission to manage ads. Ask your admin for access." },
+};
+
+/** While the host loads the rights: nothing, so the notice never flashes for a user who may act. */
+export const RightsLoading: Story = {
+  decorators: [withRights(undefined, true)],
   tags: ['renders-nothing'],
-  render: () => (
-    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
-      <PermissionNotice />
-    </div>
-  ),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByTestId('permission-notice')).toBeNull();
     await expect(within(canvasElement).queryByText(/You don't have permission/i)).toBeNull();

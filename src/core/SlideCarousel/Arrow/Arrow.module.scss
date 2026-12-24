@@ -29,10 +29,10 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .ArrowContainer .SlideCarouselArrow {
-  background: rc_transparent(--fn-bg, 0.5, var(--dl-surface));
-  color: var(--fn-fg, var(--dl-fg));
+  background: rc_transparent(--fn-bg, 0.5, var(--vgk-role-surface));
+  color: var(--fn-fg, var(--vgk-role-fg));
 
   &:hover {
-    background: rc_transparent(--fn-bg, 0.7, var(--dl-surface));
+    background: rc_transparent(--fn-bg, 0.7, var(--vgk-role-surface));
   }
 }

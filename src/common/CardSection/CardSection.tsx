@@ -4,6 +4,8 @@ import React from 'react';
 
 export type CardSectionProps = {
   title: string;
+  /** The title's type; a non-heading type stays a level-4 heading through `role="heading"` and `aria-level`. */
+  titleType?: TextTypes;
   /** An array renders one paragraph per entry, each its own translation key. */
   subtitle?: string | string[];
   /** Placeholders of the title and subtitle, e.g. `%location%`. */
@@ -14,16 +16,26 @@ export type CardSectionProps = {
   testId?: string;
 };
 
-/** Titled section laying its cards out on a two-column grid; `cardSectionFullWidth` makes a card span both. */
+/**
+ * Titled section laying its cards out on a two-column grid; `cardSectionFullWidth` makes a card span both, and
+ * `CardSectionStack` puts two cards one above the other in one cell.
+ */
 export const CardSection = (props: CardSectionProps) => {
-  const { title, subtitle, replacements, headerActions, children, testId } = props;
+  const { title, titleType = TextTypes.heading4, subtitle, replacements, headerActions, children, testId } = props;
+  const isHeadingType = titleType.startsWith('heading') || titleType.startsWith('display');
   const subtitleParagraphs = subtitle === undefined ? [] : Array.isArray(subtitle) ? subtitle : [subtitle];
 
   return (
     <section data-testid={testId} data-slot={'card-section'} className={styles.section}>
       <div className={styles.header} data-slot={'card-section-header'}>
         <div className={styles.titles}>
-          <Text type={TextTypes.heading4} fontWeight={FontWeights.bold} replacements={replacements}>
+          <Text
+            type={titleType}
+            fontWeight={FontWeights.bold}
+            role={isHeadingType ? undefined : 'heading'}
+            aria-level={isHeadingType ? undefined : 4}
+            replacements={replacements}
+          >
             {title}
           </Text>
           {subtitleParagraphs.map((subtitleParagraph) => (

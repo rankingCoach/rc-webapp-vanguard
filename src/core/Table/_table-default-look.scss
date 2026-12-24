@@ -2,7 +2,7 @@
 
 @mixin frame($width, $radius) {
   box-sizing: border-box;
-  border: $width solid var(--fn-divider-gl, var(--dl-line));
+  border: $width solid var(--fn-divider-gl, var(--vgk-role-line));
   border-radius: $radius;
 }
 
@@ -11,8 +11,8 @@ $legacy-data-table: "[data-slot='data-table']:not([data-vg-table-rendering])";
 @mixin typography(
   $size,
   $line-height,
-  $family: var(--text-typeface, var(--dl-font-sans)),
-  $ink: var(--fn-fg, var(--dl-fg))
+  $family: var(--text-typeface, var(--vgk-role-font-sans)),
+  $ink: var(--fn-fg, var(--vgk-role-fg))
 ) {
   color: $ink;
 
@@ -39,14 +39,14 @@ $legacy-data-table: "[data-slot='data-table']:not([data-vg-table-rendering])";
   font-weight: $weight;
   vertical-align: middle;
   white-space: nowrap;
-  border-bottom: $divider solid var(--fn-divider-gl, var(--dl-line));
+  border-bottom: $divider solid var(--fn-divider-gl, var(--vgk-role-line));
 }
 
 @mixin hover($base, $fill, $strength, $host-dark-blend) {
   // RC direct-channel can give its dark hover and surface tokens the same color.
   // Tint just that hosted dark path with the reseller's muted ink.
   --vanguard-table-host-dark-hover: color-mix(in srgb,
-    var(--fn-bg-hov-n-gl), var(--fn-fg-light, var(--dl-fg-muted)) #{$host-dark-blend});
+    var(--fn-bg-hov-n-gl), var(--fn-fg-light, var(--vgk-role-fg-muted)) #{$host-dark-blend});
   --vanguard-table-hover-tone: light-dark(
     var(--fn-bg-hov-n-gl, #{$fill}),
     var(--vanguard-table-host-dark-hover, #{$fill})
@@ -62,16 +62,16 @@ $legacy-data-table: "[data-slot='data-table']:not([data-vg-table-rendering])";
 @mixin selected-fill($fallback, $host-tint: var(--fn-bg-hov-n-gl)) {
   // A reseller hover tint takes precedence. If the host variable is absent the first alias becomes invalid.
   --vanguard-table-host-tint: color-mix(in srgb,
-    #{$host-tint} 50%, var(--fn-bg-surface, var(--dl-surface, light-dark(#fff, #18212f))));
+    #{$host-tint} 50%, var(--fn-bg-surface, var(--vgk-role-surface, light-dark(#fff, #18212f))));
   --vanguard-table-host-selected-fill: var(--vanguard-table-host-tint, #{$fallback});
 }
 
 @mixin sticky-seam {
   background: linear-gradient(
     to right,
-    colors.rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color, light-dark(#263349, #090d17))) 0,
-    colors.rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color, light-dark(#263349, #090d17))) 0,
-    colors.rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color, light-dark(#263349, #090d17))) 2px,
-    colors.rc_transparent(--fn-shadow, 0, var(--dl-overlay-color, light-dark(#263349, #090d17))) 100%
+    colors.rc_transparent(--fn-shadow, 0.225, var(--vgk-role-overlay-color, light-dark(#263349, #090d17))) 0,
+    colors.rc_transparent(--fn-shadow, 0.15, var(--vgk-role-overlay-color, light-dark(#263349, #090d17))) 0,
+    colors.rc_transparent(--fn-shadow, 0.06, var(--vgk-role-overlay-color, light-dark(#263349, #090d17))) 2px,
+    colors.rc_transparent(--fn-shadow, 0, var(--vgk-role-overlay-color, light-dark(#263349, #090d17))) 100%
   );
 }

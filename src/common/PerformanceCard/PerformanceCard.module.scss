@@ -54,9 +54,9 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .card {
-  --performance-short-link-ink: var(--dl-accent);
+  --performance-short-link-ink: var(--vgk-role-accent);
 
   &:where(:not(.inside-surface-card)) .top {
-    background: var(--fn-bg, var(--dl-background));
+    background: var(--fn-bg, var(--vgk-role-background));
   }
 }

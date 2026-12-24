@@ -24,32 +24,12 @@ const sassAnchors = new Set([
   'text.helpFontSize',
   'text.helpLineHeight',
   'text.helpTightLineHeight',
-  'drawer.layoutGap',
-  'textEditDrawer.titleLineHeight',
-  'textEditDrawer.descriptionFontSize',
-  'textEditDrawer.descriptionLineHeight',
-  'textEditDrawer.bodyGap',
-  'textEditDrawer.bodyPadding',
-  'textEditDrawer.restorePaddingY',
-  'textEditDrawer.restorePaddingX',
-  'textEditDrawer.restoreFontSize',
-  'textEditDrawer.actionPaddingY',
-  'textEditDrawer.actionPaddingX',
-  'textEditDrawer.actionFontSize',
-  'textEditDrawer.mobileBodyPadding',
-  'textEditDrawer.mobileActionPaddingY',
   'infoBox.padding',
   'infoBox.borderWidth',
   'infoBox.radius',
-  'infoBox.titleFontSize',
-  'infoBox.titleLineHeight',
-  'infoBox.descriptionFontSize',
-  'infoBox.descriptionLineHeight',
   'infoBox.actionsInset',
   'infoBox.actionsGap',
   'infoBox.mobileButtonPaddingY',
-  'alert.fontSize',
-  'alert.lineHeight',
   'button.mutedBackdropBlur',
   'toggleButtonGroup.trackPadding',
   'toggleButtonGroup.itemRadius',
@@ -155,8 +135,9 @@ const permissiveProperties: Record<string, (value: string) => boolean> = {
 };
 
 function acceptsWitness(id: string, property: string, value: string) {
-  // Chromium validates math functions and resolves the permitted custom-property references.
-  if (/\b(?:calc|min|max|clamp|var)\(/i.test(value)) return true;
+  // Chromium validates math functions and light-dark() (jsdom parses neither) and resolves the permitted custom-property
+  // references.
+  if (/\b(?:calc|min|max|clamp|var|light-dark)\(/i.test(value)) return true;
   if (Object.hasOwn(permissiveProperties, property)) return permissiveProperties[property](value);
   if (property === 'border-top' && value === 'none') return true;
   if (property === 'backdrop-filter') {
@@ -201,7 +182,7 @@ describe('standalone knob status', () => {
     }
     expect(invalid).toEqual([]);
     expect(actualSass.sort()).toEqual([...sassAnchors, ...Object.keys(legacyExpressions)].sort());
-    expect(actualSass).toHaveLength(44);
+    expect(actualSass).toHaveLength(24);
   });
 
   test('the release gate includes the standalone Chromium project', () => {

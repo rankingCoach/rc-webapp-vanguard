@@ -1,5 +1,5 @@
 import type { StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 
 import { EditOpeningTimes } from './EditOpeningTimes';
@@ -15,10 +15,10 @@ export const AllDayLabelInk: StoryObj = {
         days={[{ dayOfWeek: 'mon', open: true, openAllDay: true, intervals: [] }]}
         showAmPm={false}
       />
-      <span data-testid="ink-role" style={{ color: 'var(--dl-background)' }} />
+      <span data-testid="ink-role" style={{ color: 'var(--vgk-role-background)' }} />
     </>
   ),
-  play: ({ canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const allDay = canvas.getByText('24h');
     const ink = canvas.getByTestId('ink-role');
@@ -37,5 +37,7 @@ export const AllDayLabelInk: StoryObj = {
     } finally {
       button.style.removeProperty('--edit-opening-times-accent-on');
     }
+    button.style.transition = 'none';
+    await expectClassicPaint(button, 'pressed chip without a host theme');
   },
 };

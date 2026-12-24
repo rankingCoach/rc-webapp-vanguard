@@ -18,7 +18,7 @@ export const CardPaint: StoryObj = {
       <EditableCard title="Second listing" editCallback={() => undefined} hoverWhenEditable testId="editable">
         Phone number
       </EditableCard>
-      <div data-testid="line-role" style={{ color: 'var(--dl-line)' }} />
+      <div data-testid="line-role" style={{ color: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

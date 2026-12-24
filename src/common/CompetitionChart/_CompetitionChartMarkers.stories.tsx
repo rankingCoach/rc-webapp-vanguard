@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, waitFor, within } from 'storybook/test';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
+import type { ReactNode } from 'react';
+import { expect, waitFor, within } from 'storybook/test';
 import { CompetitionChart, type CompetitionChartBubbleContext, type CompetitionChartCompetitorType } from './index';
 
 /**
@@ -63,7 +63,6 @@ export const IndustryAndBestInClassAtTheFiveStarEdge: Story = {
     bestInClassScore: 5,
     businessScore: 0,
     businessName: 'Michael Ivory Photography',
-    businessLogo: '',
   },
   render: (args) => (
     <ClippingChatWidth width={820}>
@@ -80,7 +79,6 @@ export const ThreeCloseMarkersInANarrowChat: Story = {
     bestInClassScore: 4.7,
     businessScore: 4.6,
     businessName: 'Zahnarztpraxis Dr. Lena Hoffmann',
-    businessLogo: '',
   },
   render: (args) => (
     <ClippingChatWidth width={520}>
@@ -98,7 +96,6 @@ export const SelectedOwnCardBetweenCloseCards: Story = {
     bestInClassScore: 5,
     businessScore: 4.8,
     businessName: 'Michael Ivory Photography',
-    businessLogo: '',
   },
   render: (args) => (
     <ClippingChatWidth width={520}>
@@ -115,7 +112,6 @@ export const OwnScoreFarFromTheOthers: Story = {
     bestInClassScore: 4.9,
     businessScore: 3.2,
     businessName: 'Bäckerei Schmidt',
-    businessLogo: '',
   },
   render: (args) => (
     <ClippingChatWidth width={820}>
@@ -137,7 +133,6 @@ export const WideChart: Story = {
   args: {
     competitors,
     businessName: 'Company Name SRL',
-    businessLogo: '',
     businessScore: 4,
     bestInClassScore: 4.3,
     industryStandardScore: 2.7,
@@ -147,6 +142,51 @@ export const WideChart: Story = {
       <CompetitionChart {...args} />
     </ClippingChatWidth>
   ),
+};
+
+const scaleStarColors = (canvasElement: HTMLElement) =>
+  within(within(canvasElement).getByTestId('CompetitionChartScale_Container'))
+    .getAllByTestId('star-rating')
+    .map((star) => getComputedStyle(star.querySelector('[data-slot="star-result"] svg')!).color);
+
+const cardStarColors = (canvasElement: HTMLElement) =>
+  Array.from(
+    canvasElement.querySelectorAll('[data-marker-card] [data-testid="star-0"] [data-slot="star-result"] svg'),
+  ).map((star) => getComputedStyle(star).color);
+
+const classicMarkers = (dark: boolean): Story => ({
+  ...WideChart,
+  ...(dark && { globals: { theme: 'dark' } }),
+  play: async ({ canvasElement }) => {
+    await expectMarkerCardsInsideChart(canvasElement);
+    const [red, yellow, green] = dark
+      ? ['rgb(255, 82, 66)', 'rgb(255, 247, 231)', 'rgb(27, 161, 56)']
+      : ['rgb(244, 64, 52)', 'rgb(255, 194, 43)', 'rgb(54, 195, 79)'];
+    await expect(scaleStarColors(canvasElement)).toEqual([red, red, red, yellow, green]);
+    // Industry standard is the lowest score, the own business the middle one, best in class the highest.
+    await expect(cardStarColors(canvasElement)).toEqual([red, dark ? 'rgb(255, 211, 122)' : yellow, green]);
+    const own = within(within(canvasElement).getByTestId('competition-chart-annotation-business'));
+    // Light text on the dark tint, dark text on the light step.
+    await expect(getComputedStyle(own.getByText('Company Name SRL')).color).toBe(
+      dark ? 'rgb(109, 179, 255)' : 'rgb(0, 54, 158)',
+    );
+    await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+    await expectClassicPaint(canvasElement, 'marker cards and scale');
+  },
+});
+
+export const Classic: Story = classicMarkers(false);
+export const Dark: Story = classicMarkers(true);
+
+/** The default look keeps every star yellow. */
+export const DefaultLook: Story = {
+  ...WideChart,
+  parameters: { defaultLook: true },
+  play: async ({ canvasElement }) => {
+    await expectMarkerCardsInsideChart(canvasElement);
+    await waitFor(() => expect(new Set(scaleStarColors(canvasElement))).toEqual(new Set(['rgb(255, 194, 43)'])));
+    await expect(new Set(cardStarColors(canvasElement))).toEqual(new Set(['rgb(255, 194, 43)']));
+  },
 };
 
 const renderStubBubbles = ({ competitors, curvePeak, virtualize }: CompetitionChartBubbleContext) => (

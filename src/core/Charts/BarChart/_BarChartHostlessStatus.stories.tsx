@@ -46,9 +46,9 @@ const semanticChart = (scheme: 'light' | 'dark', branded = false): Story => ({
         customLegendItems={['Good', 'Neutral', 'Bad']}
         legendFillColors={semantic}
       />
-      <span data-testid="good-ink" style={{ color: 'var(--dl-ok-fg)' }} />
-      <span data-testid="neutral-ink" style={{ color: 'var(--dl-warn-fg)' }} />
-      <span data-testid="bad-ink" style={{ color: branded ? 'var(--e500)' : 'var(--dl-err-fg)' }} />
+      <span data-testid="good-ink" style={{ color: 'var(--vgk-role-ok-fg)' }} />
+      <span data-testid="neutral-ink" style={{ color: 'var(--vgk-role-warn-fg)' }} />
+      <span data-testid="bad-ink" style={{ color: branded ? 'var(--e500)' : 'var(--vgk-role-err-fg)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {

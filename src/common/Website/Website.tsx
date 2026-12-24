@@ -43,7 +43,7 @@ export const Website = ({
 
   const preview = isSummary && previewVisible ? renderScreenshot : undefined;
   const previewLabelKey = previewVisible ? hidePreviewLabel : showPreviewLabel;
-  const iconColor = isSummary ? 'var(--p500, var(--dl-accent, #006a85))' : 'var(--fn-fg-lightest, var(--dl-fg-muted, GrayText))';
+  const iconColor = isSummary ? 'var(--p500, var(--vgk-role-accent, #006a85))' : 'var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText))';
 
   return (
     <EditableCard

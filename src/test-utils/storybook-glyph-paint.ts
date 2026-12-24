@@ -61,7 +61,7 @@ export async function forEachPaintPalette(surface: HTMLElement, check: (fixtureN
         surface.style.colorScheme = localScheme;
         // A card owns its surface independently of the page background token.
         surface.style.backgroundColor = localScheme === 'light' ? '#fff' : '#18212f';
-        surface.style.color = 'var(--fn-fg, var(--dl-fg))';
+        surface.style.color = 'var(--fn-fg, var(--vgk-role-fg))';
         for (const [token, value] of Object.entries(tokens)) surface.style.setProperty(token, value);
         await check(`${name} / ${scheme}`);
       }

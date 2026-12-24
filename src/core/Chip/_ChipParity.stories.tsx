@@ -14,6 +14,10 @@ import { Chip, ChipProps } from './Chip';
  * Synthetic events cannot set :hover/:active, so `forcePseudo` clones every :hover/:active rule right after itself
  * with `[data-force-hover]`/`[data-force-active]` (same specificity, same position) and the state is set on the
  * element and its ancestors — both implementations go through the same rewritten stylesheets.
+ *
+ * Chip.module.scss gives both the same look (the accepted design-language chip, in classic too). It selects on the own
+ * markers, so the reference carries them here. The look covers MUI's fills and pressed shadow, so the PortedSheet
+ * stories compare once more without it: only the ported sheet against MUI's emotion rules.
  */
 const CASES: Record<string, Partial<ChipProps>> = {};
 for (const size of ['medium', 'small'] as const)
@@ -129,12 +133,35 @@ const setState = (el: Element, attr: string, on: boolean) => {
   for (let n: Element | null = el; n; n = n.parentElement) on ? n.setAttribute(attr, '') : n.removeAttribute(attr);
 };
 
+const lookMarkers = ({ variant = 'filled', size = 'medium', disabled }: Partial<ChipProps>) => ({
+  'data-variant': variant,
+  'data-size': size,
+  'data-disabled': disabled ? '' : undefined,
+});
+
+const withoutLook = () => {
+  const looks = [...document.styleSheets].filter(
+    ({ ownerNode }) =>
+      ownerNode instanceof Element &&
+      (ownerNode.getAttribute('data-vite-dev-id') ?? '').includes('/Chip/Chip.module.scss'),
+  );
+  expect(looks).toHaveLength(1);
+  looks[0].disabled = true;
+  return () => {
+    looks[0].disabled = false;
+  };
+};
+
 const Grid = () => (
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, max-content)', gap: 8, alignItems: 'center' }}>
     {Object.entries(CASES).map(([name, props]) =>
       (['mui', 'own'] as const).map((impl) => (
         <div key={`${name}-${impl}`} data-case={name} data-impl={impl}>
-          {impl === 'mui' ? <ChipMui label={`Chip ${name}`} {...props} /> : <Chip label={`Chip ${name}`} {...props} />}
+          {impl === 'mui' ? (
+            <ChipMui label={`Chip ${name}`} {...props} {...lookMarkers(props)} />
+          ) : (
+            <Chip label={`Chip ${name}`} {...props} />
+          )}
         </div>
       )),
     )}
@@ -241,5 +268,7 @@ export const VanguardTheme: StoryObj = {
   ),
   play,
 };
+export const PortedSheet: StoryObj = { ...DefaultTheme, beforeEach: withoutLook };
+export const PortedSheetInVanguardTheme: StoryObj = { ...VanguardTheme, beforeEach: withoutLook };
 
 export default { ...SbDecorator({ title: 'Vanguard/Chip/ParityDifferential', component: Chip }) };

@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 .phone-fields {
   display: flex;
@@ -12,46 +12,23 @@
   grid-template-columns: 28px 96px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
-
-  // Vanguard's Text (and OpeningTimes' rows) set size and colour inline
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    color: var(--fn-fg-light, GrayText) !important;
-    overflow-wrap: anywhere;
-  }
+  overflow-wrap: anywhere;
 }
 
 .phone-mark {
   display: grid;
   place-items: center;
   height: 18px;
-  @include design-language {
-    color: var(--dl-ok-fg);
-  }
-}
-
-.phone-field .phone-field-name:global(.rc-text) {
-  font-weight: 600 !important;
-  color: var(--fn-fg, CanvasText) !important;
+  color: $text-success;
 }
 
 .phone-value {
   min-width: 0;
 }
 
-// a differing or missing value: the cross and the value in the warning text colour, the value 600
+// a differing or missing value: the cross in the warning text colour, like the value
 .phone-field-differs {
   .phone-mark {
-    @include design-language {
-      color: var(--dl-warn-fg);
-    }
-  }
-
-  .phone-value :global(.rc-text) {
-    font-weight: 600 !important;
-    @include design-language {
-      color: var(--dl-warn-fg) !important;
-    }
+    color: $text-warning;
   }
 }

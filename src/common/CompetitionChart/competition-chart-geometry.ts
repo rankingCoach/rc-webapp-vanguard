@@ -8,13 +8,12 @@ export const getChartLineGradient = (
   businessScore: number,
   virtualSegmentWidth: number,
   isMobile?: boolean,
-  /** The colour of the middle stop; the design language passes the warning orange (no yellow in data, SWP-17 note 9). */
-  midColor: string = 'var(--a2900)',
 ) => {
   /**
    * Colors
    */
-  let colors = ['var(--e500)', 'var(--e500)', midColor, 'var(--s500)', 'var(--s500)'];
+  const middle = 'var(--w500, var(--vgk-role-warn-fg, light-dark(#db7d0a, #ef8700)))';
+  let colors = ['var(--e500)', 'var(--e500)', middle, 'var(--s500)', 'var(--s500)'];
   if (isMobile) {
     // Mobile Chart is rotated, so we have to reverse the colors
     colors = colors.reverse();
@@ -147,21 +146,10 @@ export const updateAnnotationsPosition = (
   setter(positions);
 };
 
-export const getPosition = (
-  value: number,
-  industryStandardScore: number,
-  businessScore: number,
-  bestInClassScore: number,
-): string => {
-  let position: string = 'position_low';
-  const sortedArray = [industryStandardScore, businessScore, bestInClassScore].sort((x, y) => x - y);
-  sortedArray.map((item, index) => {
-    if (item === value) {
-      position = ['position_low', 'position_mid', 'position_high'][index] as
-        | 'position_low'
-        | 'position_mid'
-        | 'position_high';
-    }
-  });
-  return position;
+export type ScoreRank = 'low' | 'mid' | 'high';
+
+/** The place of a score among the three marker scores; equal scores share the higher place. */
+export const getScoreRank = (score: number, scores: readonly [number, number, number]): ScoreRank => {
+  const ranks = ['low', 'mid', 'high'] as const;
+  return ranks[[...scores].sort((first, second) => first - second).lastIndexOf(score)] ?? 'low';
 };

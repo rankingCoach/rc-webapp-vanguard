@@ -181,8 +181,8 @@ export const ModernDarkSelection = {
       canvasElement.style.removeProperty('--fn-fg-light');
     }
 
-    const tint = document.body.style.getPropertyValue('--dl-tint');
-    document.body.style.setProperty('--dl-tint', 'rgb(240 240 240 / 10%)');
+    const tint = document.body.style.getPropertyValue('--vgk-role-tint');
+    document.body.style.setProperty('--vgk-role-tint', 'rgb(240 240 240 / 10%)');
     try {
       const hostless = readPresetStyles(read).defaultLookDark;
       expect.soft(hostless.selected).not.toBe(hostless.normal);
@@ -191,8 +191,8 @@ export const ModernDarkSelection = {
       pixel.clearRect(0, 0, 1, 1);
       expect.soft(rgb(hostless.selected)[3]).toBeLessThan(255);
     } finally {
-      if (tint) document.body.style.setProperty('--dl-tint', tint);
-      else document.body.style.removeProperty('--dl-tint');
+      if (tint) document.body.style.setProperty('--vgk-role-tint', tint);
+      else document.body.style.removeProperty('--vgk-role-tint');
     }
   },
 };
@@ -249,11 +249,11 @@ export const HostlessDarkRowContrast = {
     canvasElement.append(expected);
     canvasElement.style.setProperty('--fn-bg-surface', '#18212f');
     try {
-      expected.style.backgroundColor = 'var(--dl-tint)';
+      expected.style.backgroundColor = 'var(--vgk-role-tint)';
       const selected = readPresetStyles(() => contrast(cell('Selected content'), expected)).defaultLookDark;
       expect.soft(selected).toBeCloseTo(1, 3);
 
-      expected.style.backgroundColor = 'color-mix(in srgb, var(--dl-tint) 50%, var(--fn-bg-surface))';
+      expected.style.backgroundColor = 'color-mix(in srgb, var(--vgk-role-tint) 50%, var(--fn-bg-surface))';
       const hover = readPresetStyles(() => contrast(cell('Hover content'), expected)).defaultLookDark;
       expect.soft(hover).toBeCloseTo(1, 3);
     } finally {

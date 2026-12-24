@@ -19,13 +19,13 @@
 }
 
 body[data-design-language='default'] .delta-value {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
 }
 
 body[data-design-language='default'] .delta:has(> .delta-value) {
     gap: var(--vgk-trend-delta-gap, 2px);
     padding: var(--vgk-trend-delta-padding, 0px);
-    border: var(--vgk-trend-delta-border-width, 0px) solid var(--fn-divider-gl, var(--dl-line));
+    border: var(--vgk-trend-delta-border-width, 0px) solid var(--fn-divider-gl, var(--vgk-role-line));
     border-radius: var(--vgk-trend-delta-radius, 0px);
 
     .delta-value {

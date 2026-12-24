@@ -1,5 +1,6 @@
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint, useLook } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { DrawerService } from '@vanguard/Drawer';
@@ -8,12 +9,6 @@ import { Text } from '@vanguard/Text/Text';
 import { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { DrawerLayout, type DrawerLayoutWidth } from './DrawerLayout';
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
 
 export default {
   ...SbDecorator({
@@ -104,12 +99,23 @@ const shellIsReady = async () => {
   const heading = within(drawer).getByRole('heading', { level: 2 });
   await expect(paper.getAttribute('aria-labelledby')).toBe(heading.id);
   await expect(within(drawer).getByTestId('drawer-close_button')).toBeVisible();
+  // it slides in
+  await waitFor(() => expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(getComputedStyle(paper).transform));
   return { drawer, paper };
 };
 
-/** Design language: head with the round X, rows in the body, the pinned footer with the actions at the right (P25). */
-export const DesignLanguageWithFooter: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** The X is Vanguard's muted button: 32 px, round, its fill the same as the footer's muted button. */
+const expectMutedClose = async (drawer: HTMLElement) => {
+  const close = within(drawer).getByTestId('drawer-close_button');
+  const cancel = within(drawer).getByRole('button', { name: 'Cancel' });
+  const fill = (button: HTMLElement) => getComputedStyle(button, '::after').backgroundColor;
+  const { width, height } = close.getBoundingClientRect();
+  await waitFor(() => expect([width, height]).toEqual([32, 32]));
+  await expect(fill(close)).toBe(fill(cancel));
+};
+
+/** Head with the round X, rows in the body, the pinned footer with the actions at the right (P25). */
+export const WithFooter: Story = {
   render: () => <OpenOnMount withFooter={true} width={'medium'} />,
   play: async () => {
     const { drawer, paper } = await shellIsReady();
@@ -124,12 +130,16 @@ export const DesignLanguageWithFooter: Story = {
     await expect(yelpCheckbox).toBeChecked();
     await userEvent.click(yelp);
     await expect(yelpCheckbox).not.toBeChecked();
+
+    await expect(Math.round(drawer.getBoundingClientRect().height)).toBe(window.innerHeight);
+    await expectMutedClose(drawer);
+    for (const button of within(drawer).getAllByRole('button')) button.style.transition = 'none';
+    await expectClassicPaint(paper, 'the drawer');
   },
 };
 
-/** Design language, read-only (no footer), the small width of the subtopic drawer. */
-export const DesignLanguageWithoutFooter: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** Read-only (no footer), the small width of the subtopic drawer. */
+export const WithoutFooter: Story = {
   render: () => <OpenOnMount withFooter={false} width={'small'} />,
   play: async () => {
     const { drawer } = await shellIsReady();
@@ -137,11 +147,24 @@ export const DesignLanguageWithoutFooter: Story = {
   },
 };
 
-/** Switch off: the same content in Vanguard's square paper with its 40 / 48 px inset (callers branch before this). */
-export const SwitchOff: Story = {
+export const Dark: Story = {
+  globals: { theme: 'dark' },
   render: () => <OpenOnMount withFooter={true} width={'medium'} />,
   play: async () => {
-    const { paper } = await shellIsReady();
-    await expect(getComputedStyle(paper).borderTopLeftRadius).toBe('0px');
+    const { drawer, paper } = await shellIsReady();
+    for (const button of within(drawer).getAllByRole('button')) button.style.transition = 'none';
+    await expectClassicPaint(paper, 'the drawer in dark mode');
+  },
+};
+
+/** The default look keeps its own tinted buttons and the X in its fill. */
+export const DefaultLook: Story = {
+  beforeEach: useLook('default'),
+  render: () => <OpenOnMount withFooter={true} width={'medium'} />,
+  play: async () => {
+    const { drawer } = await shellIsReady();
+    const close = getComputedStyle(within(drawer).getByTestId('drawer-close_button'));
+    await waitFor(() => expect([close.width, close.height, close.borderRadius]).toEqual(['32px', '32px', '50%']));
+    await expect(close.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   },
 };

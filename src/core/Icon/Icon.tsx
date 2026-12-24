@@ -25,6 +25,8 @@ export interface IconProps {
   fillColor?: string;
   hasCircle?: boolean;
   circleSize?: number;
+  /** `false` draws the circle as a plain disc, without the 2px line and the 2px padding around the icon. */
+  circleBorder?: boolean;
   icnRef?: MutableRefObject<HTMLDivElement>;
   style?: React.CSSProperties;
   onClick?: (e?: any) => void;
@@ -48,6 +50,7 @@ export const Icon = (props: IconProps) => {
     testId,
     forceSize,
     circleSize,
+    circleBorder = true,
     spin,
     onMouseEnter,
     onMouseLeave,
@@ -103,8 +106,8 @@ export const Icon = (props: IconProps) => {
       // The alias can become invalid if it contains an absent host variable. Resolve the fallback at the paint read.
       extraStyles['--vanguard-icon-circle-paint'] = circleInk;
       if (fillColor) {
-        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(--dl-tint))';
-        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))';
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(--vgk-role-tint))';
+        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--vgk-role-tint))';
       } else {
         extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, currentColor)';
       }
@@ -137,6 +140,7 @@ export const Icon = (props: IconProps) => {
       style={{
         ...style,
         ...extraStyles,
+        ...(hasCircle && !circleBorder ? { border: 0, padding: 0 } : undefined),
         // border:'1px solid red',
         // width: height,
         // height: height,

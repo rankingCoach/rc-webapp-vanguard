@@ -15,7 +15,7 @@ describe('Vanguard StatusBadge ado status', () => {
     const colors = getColorsBasedOnStatus('ado');
     expect(colors.bgColor).toBe('--status-badge-ado-background-color');
     expect(colors.textColor).toBe('--status-badge-ado-text-color');
-    expect(colors.iconColor).toBe('--ado-base');
+    expect(colors.iconColor).toBe('--agent-base');
   });
 
   it('paints the 12% Ado fill and the Ado text colour', async () => {
@@ -34,11 +34,11 @@ describe('Vanguard StatusBadge compact size', () => {
     expect(text.style.fontSize).toBe('');
   });
 
-  it('adds the compact class and renders 11px bold text', async () => {
+  it('adds the compact class to a bold caption', async () => {
     await render(<StatusBadge status={'ado'} text={'New'} size={'compact'} hideIcon translate={false} />);
     const text = appScreen.getByText('New');
     expect(getBadge('New').classList.contains(styles.compact)).toBe(true);
-    expect(text.style.fontSize).toBe('11px');
+    expect(text.style.fontSize).toBe('');
     expect(text.style.fontWeight).toBe('bold');
   });
 
@@ -81,18 +81,18 @@ describe('Vanguard StatusBadge compact size', () => {
 describe('Vanguard StatusBadge big variant glow', () => {
   const getGlow = (container: HTMLElement) => container.querySelector(`.${styles.gradient}`) as HTMLElement;
 
-  it('uses --ado-base-rgb for a reversed Ado badge', async () => {
+  it('uses --agent-base-rgb for a reversed Ado badge', async () => {
     const { container } = await render(
       <StatusBadge status={'ado'} text={'New'} variant={'big'} iconVariant={'reverse'} translate={false} />,
     );
     const boxShadow = getGlow(container).style.boxShadow;
-    expect(boxShadow).toContain('var(--ado-base-rgb)');
+    expect(boxShadow).toContain('var(--agent-base-rgb)');
     expect(boxShadow).not.toContain('--status-badge-ado-background-color');
   });
 
-  it('uses --ado-base-rgb for a normal Ado badge', async () => {
+  it('uses --agent-base-rgb for a normal Ado badge', async () => {
     const { container } = await render(<StatusBadge status={'ado'} text={'New'} variant={'big'} translate={false} />);
-    expect(getGlow(container).style.boxShadow).toContain('var(--ado-base-rgb)');
+    expect(getGlow(container).style.boxShadow).toContain('var(--agent-base-rgb)');
   });
 
   it("keeps deriving the glow from the fill's -rgb sibling for the other statuses", async () => {

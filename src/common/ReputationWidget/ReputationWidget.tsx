@@ -3,11 +3,11 @@ import type { ReviewWidgetColor } from '@common/ReviewWidget/ReviewWidget';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ColorPicker } from '@vanguard/ColorPicker/ColorPicker';
 import { IconNames, IconSize } from '@vanguard/Icon';
-import { Label } from '@vanguard/Label/Label';
 import { Render } from '@vanguard/Render/Render';
 import { Slider } from '@vanguard/Slider/Slider';
 import { Switch } from '@vanguard/Switch/Switch';
@@ -55,7 +55,7 @@ export interface ReputationWidgetProps {
 export const ReputationWidget = ({
   layout = 'panel', simplifiedView = false, labels, loading, empty, ready,
 }: ReputationWidgetProps) => {
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
+  const isDefaultLook = useIsDefaultVanguardLook();
   const isCards = layout === 'cards';
   if (loading) return <>{loading}</>;
   if (!ready) return isCards ? <>{empty}</> : <div className={styles.container}>{empty}</div>;
@@ -80,7 +80,7 @@ export const ReputationWidget = ({
             {ratings && (
               <div data-testid="reputation-widget-five-stars-only">
                 <div className={styles.reviewsRatingLabel}>
-                  <Text type={TextTypes.text} fontWeight={FontWeights.bold} className={styles.fieldLabel} translate={false}>
+                  <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} translate={false}>
                     {escapeHtmlText(ratings.title)}
                   </Text>
                   <InfoIcon message={ratings.hint} size={IconSize.small} />
@@ -110,14 +110,12 @@ export const ReputationWidget = ({
               {colorField('widgetBackground')}
               {!simplifiedView && (
                 <div className={isCards ? styles.cardsSlider : undefined} data-testid="reputation-widget-transparency">
-                  {hasDesignLanguage ? (
-                    <div className={styles.sliderLabelRow}>
-                      <Text fontWeight={FontWeights.bold} className={styles.fieldLabel} translate={false}>
-                        {escapeHtmlText(opacity.label)}
-                      </Text>
-                      <Text translate={false} className={styles.sliderValue}>{opacity.formatted}</Text>
-                    </div>
-                  ) : <Label value={opacity.label} />}
+                  <div className={styles.sliderLabelRow}>
+                    <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} translate={false}>
+                      {escapeHtmlText(opacity.label)}
+                    </Text>
+                    <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} translate={false}>{opacity.formatted}</Text>
+                  </div>
                   <Slider
                     value={opacity.value ?? 0}
                     type="primary"
@@ -139,8 +137,8 @@ export const ReputationWidget = ({
   const saveButton = (
     <Button
       testId="reputation-widget-save"
-      type={hasDesignLanguage ? ButtonTypes.primary : undefined}
-      size={hasDesignLanguage ? ButtonSizes.large : ButtonSizes.extraLarge}
+      type={isDefaultLook ? ButtonTypes.primary : undefined}
+      size={isDefaultLook ? ButtonSizes.large : ButtonSizes.extraLarge}
       isLoading={ready.saving}
       disabled={ready.disabled}
       onClick={ready.onSave}

@@ -52,17 +52,17 @@ export const DeterminateBarGeometryAndColours: Story = {
     const root = canvas.getByRole('progressbar');
     const [bar] = getBars(root);
 
-    // Track: Vanguard default height 12px, --n200 background, module scss radius 88px
+    // Track: at most 6px high whatever the height prop, --n200 background, a pill
     const rootStyle = getComputedStyle(root);
-    await expect(rootStyle.height).toBe('12px');
+    await expect(rootStyle.height).toBe('6px');
     await expect(rootStyle.backgroundColor).toBe(resolveColor('var(--n200)', canvasElement));
-    await expect(rootStyle.borderTopLeftRadius).toBe('88px');
+    await expect(rootStyle.borderTopLeftRadius).toBe('999px');
     await expect(rootStyle.overflow).toBe('hidden');
 
-    // Bar: sx override paints it with --i500 (beats MUI's primary colour). Guard: the token must resolve.
-    await expect(resolveColor('var(--i500)', canvasElement)).not.toBe('rgba(0, 0, 0, 0)');
+    // Bar: the accent (--p500) paints it (beats MUI's primary colour). Guard: the token must resolve.
+    await expect(resolveColor('var(--p500)', canvasElement)).not.toBe('rgba(0, 0, 0, 0)');
     await expect(getComputedStyle(bar).backgroundColor).not.toBe('rgb(25, 118, 210)');
-    await expect(getComputedStyle(bar).backgroundColor).toBe(resolveColor('var(--i500)', canvasElement));
+    await expect(getComputedStyle(bar).backgroundColor).toBe(resolveColor('var(--p500)', canvasElement));
 
     // Bar is translated so 30% of the track is visible (MUI transition is .4s linear -> wait for it)
     await waitFor(
@@ -87,7 +87,7 @@ export const CustomColoursAndSize: Story = {
     const [bar] = getBars(root);
 
     const rootStyle = getComputedStyle(root);
-    await expect(rootStyle.height).toBe('20px');
+    await expect(rootStyle.height).toBe('6px');
     await expect(rootStyle.width).toBe('200px');
     await expect(rootStyle.backgroundColor).toBe(resolveColor('var(--n500)', canvasElement));
     await expect(getComputedStyle(bar).backgroundColor).toBe('rgb(255, 0, 0)');
@@ -128,7 +128,7 @@ export const IndeterminateBarsAnimate: Story = {
     await expect(bars).toHaveLength(2);
     // Both bars take the Vanguard colour and run a MUI keyframe animation
     for (const bar of bars) {
-      await expect(getComputedStyle(bar).backgroundColor).toBe(resolveColor('var(--i500)', canvasElement));
+      await expect(getComputedStyle(bar).backgroundColor).toBe(resolveColor('var(--p500)', canvasElement));
       await expect(getComputedStyle(bar).animationName).not.toBe('none');
     }
   },

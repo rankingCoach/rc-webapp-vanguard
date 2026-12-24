@@ -77,13 +77,13 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .container {
-    color: var(--fn-fg-on-dark, light-dark(var(--dl-fg), var(--dl-background)));
+    color: var(--fn-fg-on-dark, light-dark(var(--vgk-role-fg), var(--vgk-role-background)));
   }
 
   @each $state, $channel, $fill in (
-    container --s400-rgb var(--dl-score-excellent),
-    med --w500-rgb var(--dl-score-stable),
-    low --e500-rgb var(--dl-score-bad)
+    container --s400-rgb var(--vgk-role-score-excellent),
+    med --w500-rgb var(--vgk-role-score-stable),
+    low --e500-rgb var(--vgk-role-score-bad)
   ) {
     .#{$state} {
       --pulsing-score-host-fill: rgb(var(#{$channel}));

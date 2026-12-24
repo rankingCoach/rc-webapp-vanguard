@@ -30,6 +30,6 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .bullet {
-  --landing-carousel-active-bullet: var(--dl-fg-muted);
-  --landing-carousel-inactive-bullet: var(--dl-line);
+  --landing-carousel-active-bullet: var(--vgk-role-fg-muted);
+  --landing-carousel-inactive-bullet: var(--vgk-role-line);
 }

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { ReputationAtGlanceReport } from './ReputationAtGlanceReport';
@@ -18,7 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Classic: Story = {
+export const Panel: Story = {
   args: { sectionHeaderVisible: true, insights: { label: 'View insights', onClick: fn() } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -29,19 +30,19 @@ export const Classic: Story = {
   },
 };
 
-export const DesignLanguageCards: Story = {
+export const Cards: Story = {
   args: { layout: 'cards' },
-  beforeEach: () => {
-    const value = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'designLanguage');
-    return () => {
-      if (value === null) document.body.removeAttribute('data-design-language');
-      else document.body.setAttribute('data-design-language', value);
-    };
-  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('heading', { name: args.analysisTitle })).toBeVisible();
+    const title = canvas.getByRole('heading', { name: args.analysisTitle, level: 4 });
+    await expect(title).toBeVisible();
+    await expect(getComputedStyle(title).color).toBe(
+      getComputedStyle(canvas.getByText('Your rating at a glance')).color,
+    );
+    await expect(getComputedStyle(title).backgroundImage).toBe('none');
     await expect(canvas.getByTestId('ReputationAtGlanceReport_RankingCard')).toHaveTextContent('Competitor ranking');
+    await expectClassicPaint(canvasElement, 'cards');
   },
 };
+
+export const CardsDark: Story = { ...Cards, globals: { theme: 'dark' } };

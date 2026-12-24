@@ -1,24 +1,27 @@
 import styles from './ToggleChip.module.scss';
 import { classNames } from '@helpers/classNames';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { ReactNode } from 'react';
 
 export interface ToggleChipProps {
-  /** The chip's label: a translated `Text` (or `Text translate={false}` for a user value such as a keyword). */
+  /**
+   * The chip's label: a string (printed as passed), or a `Text` of your own with
+   * `type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit"`.
+   */
   children: ReactNode;
   pressed: boolean;
   onToggle: () => void;
-  /** The caller's own look while the design language is off; under the design language the chip's look wins. */
+  /** For the chip's place in the caller's layout (margin, flex); its look is the chip's own. */
   className?: string;
-  /** Added while pressed, next to `className`. */
+  /** @deprecated The pressed chip draws itself in every look. */
   pressedClassName?: string;
   testId?: string;
 }
 
 /**
  * A chip that toggles one choice on and off (P26; SWP-40, 41): a real `button` with `aria-pressed`, so the keyboard
- * reaches it and Space and Enter toggle it. Under the design language it is a tinted pill, 32 px, 13 / 600: off the
- * tint with the light text, on the selected step, the one focus ring. Without the design language it is an unstyled
- * button and the caller's `className` draws it as before.
+ * reaches it and Space and Enter toggle it. A tinted pill, 32 px, a bold caption: off the grey tint with the light text, on
+ * the selected colours.
  */
 export const ToggleChip = (props: ToggleChipProps) => {
   const { children, pressed, onToggle, className, pressedClassName, testId } = props;
@@ -32,7 +35,13 @@ export const ToggleChip = (props: ToggleChipProps) => {
       className={classNames(styles.chip, pressed && styles.pressed, className, pressed && pressedClassName)}
       onClick={onToggle}
     >
-      {children}
+      {typeof children === 'string' ? (
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" translate={false}>
+          {children}
+        </Text>
+      ) : (
+        children
+      )}
     </button>
   );
 };

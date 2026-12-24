@@ -76,8 +76,8 @@
 body[data-design-language]:where([data-design-language='default']) {
   .MuiAutocomplete-paper,
   .MuiMenu-root > .MuiPaper-root {
-    background-color: var(--fn-bg-surface, var(--dl-surface));
-    box-shadow: 0 8px 16px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+    box-shadow: 0 8px 16px rc_transparent(--fn-shadow, 0.1, var(--vgk-role-pop-shadow-color));
   }
 }
 

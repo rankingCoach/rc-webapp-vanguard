@@ -1,4 +1,5 @@
-@import '@styles/design-language';
+@import '@styles/media-mixins';
+@import '@styles/shared-mixins';
 
 .loading-img {
   margin-bottom: 40px;
@@ -18,6 +19,17 @@
   justify-content: center;
   align-items: center;
   height: 100%;
+
+  // This dialog keeps its own insets: the shared dialog rules would set the body's top and bottom to 0.
+  --loading-modal-padding: 32px;
+
+  :global(.modal-fullscreen) & {
+    --loading-modal-padding: 32px 24px 150px;
+
+    @include media('<tablet') {
+      --loading-modal-padding: 32px 24px 200px;
+    }
+  }
 }
 
 .imgContainer {
@@ -28,14 +40,16 @@
 }
 
 .modal {
-  @include design-language {
+  @include default-look {
     gap: var(--vgk-loading-modal-body-gap, 0);
     text-align: var(--vgk-loading-modal-body-align, start);
+    --vanguard-loading-modal-title-ink: var(--fn-fg, var(--vgk-loading-modal-title-ink, #263349));
+    --vanguard-loading-modal-message-ink: var(--fn-fg-light, var(--vgk-loading-modal-message-ink, #506586));
   }
 }
 
 .modal > .imgContainer {
-  @include design-language {
+  @include default-look {
     min-width: var(--vgk-loading-modal-indicator-min-width, 200px);
     min-height: var(--vgk-loading-modal-indicator-min-height, 200px);
     margin: var(--vgk-loading-modal-indicator-margin, 0 0 36px);
@@ -61,26 +75,19 @@
 }
 
 .modal > .title {
-  @include design-language {
-    --loading-modal-title-color: var(--fn-fg, var(--vgk-loading-modal-title-ink, #263349));
-    --loading-modal-title-weight: var(--vgk-loading-modal-title-weight, normal);
+  @include default-look {
     margin: 0;
     margin-top: var(--vgk-loading-modal-title-margin-top, 0);
-    font-size: var(--vgk-loading-modal-title-size, 1.25rem);
-    line-height: var(--vgk-loading-modal-title-line-height, 1.75rem);
 
     &:empty {
-      --loading-modal-title-display: var(--vgk-loading-modal-empty-title-display, block);
+      display: var(--vgk-loading-modal-empty-title-display, block);
     }
   }
 }
 
 .modal > .message {
-  @include design-language {
+  @include default-look {
     margin: 0;
-    font-size: var(--vgk-loading-modal-message-size, 1rem);
-    line-height: var(--vgk-loading-modal-message-line-height, 1.75rem);
-    color: var(--fn-fg-light, var(--vgk-loading-modal-message-ink, #506586));
   }
 }
 

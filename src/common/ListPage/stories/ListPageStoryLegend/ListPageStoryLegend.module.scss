@@ -1,5 +1,6 @@
 @import '@styles/spacings';
-@import '@styles/design-language';
+@import '@styles/surfaces';
+@import '@styles/shared-mixins';
 
 
 .legendContainer {
@@ -44,14 +45,14 @@
   border: 4px solid var(--boost100);
 }
 
-// Design language (GST-57): small dots in the series colour, drafts as an accent ring; 12 px labels.
+// (GST-57) small dots in the series colour, drafts as an accent ring; 12 px labels.
 .legendContainer {
-  @include design-language {
+  @include every-look {
     gap: $x2;
 
     span {
       font-size: 12px;
-      color: var(--fn-fg-light);
+      color: $text-light;
     }
   }
 }
@@ -60,26 +61,11 @@
 .eventDot,
 .boostDot,
 .draftDot {
-  @include design-language {
-    width: 10px;
-    height: 10px;
-    border: 0;
-  }
+  width: 10px;
+  height: 10px;
+  border: 0;
 }
 
 .draftDot {
-  @include design-language {
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px rgba(var(--dl-accent-rgb), 0.5);
-  }
-}
-
-.draftDot {
-  background: repeating-linear-gradient(
-                  135deg,
-                  rgba(var(--post100-rgb), 0.4),
-                  rgba(var(--post100-rgb), 0.4), 4px,
-                  rgba(var(--post600-rgb), 0.3) 4px,
-                  rgba(var(--post600-rgb), 0.3) 8px
-  );
+  box-shadow: inset 0 0 0 1.5px rgba(var(--vgk-role-accent-rgb, var(--p500-rgb, 0, 106, 133)), 0.5);
 }

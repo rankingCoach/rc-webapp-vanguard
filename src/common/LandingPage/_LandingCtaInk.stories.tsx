@@ -15,7 +15,7 @@ export const ErrorInk: StoryObj = {
     <>
       <Hero title="Explore the insights" cta={{ label: 'Explore', onClick: () => undefined, error: 'Could not load insights' }} />
       <FinalCTA title="Start a trial" cta={{ label: 'Start', onClick: () => undefined, error: 'Could not start trial' }} />
-      <span data-testid="error-ink" style={{ color: 'var(--dl-err-fg)' }} />
+      <span data-testid="error-ink" style={{ color: 'var(--vgk-role-err-fg)' }} />
     </>
   ),
   play: ({ canvasElement }) => {
@@ -39,7 +39,7 @@ export const CarouselBullets: StoryObj = {
           { category: 'Two', headline: 'Update hours', description: 'Publish profile changes', svg: '' },
         ]}
       />
-      <span data-testid="bullet-roles" style={{ color: 'var(--dl-fg-muted)', backgroundColor: 'var(--dl-line)' }} />
+      <span data-testid="bullet-roles" style={{ color: 'var(--vgk-role-fg-muted)', backgroundColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

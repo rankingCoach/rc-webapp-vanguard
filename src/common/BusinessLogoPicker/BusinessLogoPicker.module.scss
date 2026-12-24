@@ -3,24 +3,10 @@
 @import "@styles/media-mixins";
 @import "@styles/media-option-group";
 
-// The same quiet uppercase header the other logo dialogs carry.
-.modalTitle {
-  text-transform: uppercase;
-  letter-spacing: $x0_125;
-  color: var(--fn-fg-light);
-}
-
-// Vanguard's `.modal-body` is `padding: 0 32px` — no bottom padding, so the last tile row sat flush on
-// the panel's edge. The `:global(.rc-modal)` ancestor is for specificity: a bare class only ties the
-// vendor rule and would be decided by stylesheet order. Same fix as the editor dialog's body.
+// The body rule of the dialog has `padding: 0 24px`, and up to 200px at the bottom in fullscreen: the last row gets the
+// panel's 24 px instead.
 :global(.rc-modal) .modalBody {
-  padding-bottom: $x4;
-}
-
-// Fullscreen replaces that zero with `padding-bottom: 150px` (200px under 1025px) — room for a docked
-// bottom bar this dialog does not have, which would read as a large empty band under the last tile row.
-:global(.rc-modal.modal-fullscreen) .modalBody {
-  padding-bottom: $x4;
+  padding-bottom: $x3 !important;
 }
 
 .content {
@@ -151,34 +137,29 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .modalTitle {
-    --heading-color: var(--fn-fg, var(--fn-fg-light, var(--dl-fg-muted)));
-    color: var(--heading-color);
-  }
-
   .intro {
-    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .gridScroll {
-    scrollbar-color: var(--fn-divider-gl, var(--dl-line)) transparent;
+    scrollbar-color: var(--fn-divider-gl, var(--vgk-role-line)) transparent;
   }
 
   .footer {
-    border-top: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+    border-top: $x0_125 solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .tile {
-    background: var(--fn-bg-surface, var(--dl-surface));
-    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
+    border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &:hover {
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 
   .stateIcon {
-    background: rc_transparent(--p500, 0.1, var(--dl-accent));
+    background: rc_transparent(--p500, 0.1, var(--vgk-role-accent));
   }
 }

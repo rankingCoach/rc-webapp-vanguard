@@ -131,7 +131,7 @@ export const ManagedAndImmersivePanels: Story = {
         <Modal fullscreen={false} modalPosition="bottom" testId="compact-panel"><span>Docked compact</span></Modal>
       </ModalPresentationContext.Provider>
       <Modal fullscreen={false} backdrop="immersive" modalPosition="bottom" testId="immersive-panel"><span>Immersive</span></Modal>
-      <span data-testid="modal-roles" style={{ backgroundColor: 'var(--dl-background)', boxShadow: 'var(--dl-sh-pop)' }} />
+      <span data-testid="modal-roles" style={{ backgroundColor: 'var(--vgk-role-background)', boxShadow: 'var(--vgk-role-sh-pop)' }} />
     </>
   ),
   play: ({ canvasElement }) => {
@@ -157,7 +157,7 @@ export const StandaloneClosePaint: Story = {
       <button type="button">Before close</button>
       <Modal fullscreen={false} onClose={() => {}}>Modal body</Modal>
       <span data-testid="close-ring" style={{
-        boxShadow: '0 0 0 2px var(--dl-background), 0 0 0 4px oklch(from var(--dl-ring-color) l c h / 1)',
+        boxShadow: '0 0 0 2px var(--vgk-role-background), 0 0 0 4px oklch(from var(--vgk-role-ring-color) l c h / 1)',
       }} />
     </>
   ),

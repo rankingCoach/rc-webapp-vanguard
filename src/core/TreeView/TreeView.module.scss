@@ -77,24 +77,24 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .tree {
-    color: var(--fn-fg, var(--dl-fg));
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    color: var(--fn-fg, var(--vgk-role-fg));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
   }
 
   .indentGuide .group {
-    border-left: 1px solid var(--fn-divider-gl, var(--dl-line));
+    border-left: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .content:hover {
-    background: var(--fn-bg-hov-n-gl, var(--dl-tint));
+    background: var(--fn-bg-hov-n-gl, var(--vgk-role-tint));
   }
 
   .item:focus-visible > .content {
-    outline: 2px solid var(--p500, var(--dl-ring-color));
+    outline: 2px solid var(--p500, var(--vgk-role-ring-color));
   }
 
   .selected > .content {
-    background: var(--dl-tint);
+    background: var(--vgk-role-tint);
   }
 
   .selected:not(.disabled) > .content {
@@ -109,7 +109,7 @@ body[data-design-language]:where([data-design-language='default']) {
       border-radius: $x0_25;
       pointer-events: none;
       // Use the host's scheme-aware accent without repainting the selected surface.
-      background-color: var(--fn-fg-cta, var(--p500, var(--dl-accent)));
+      background-color: var(--fn-fg-cta, var(--p500, var(--vgk-role-accent)));
     }
   }
 

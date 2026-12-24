@@ -40,22 +40,22 @@
 }
 
 body[data-design-language='default'] .screenSizeSelector {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
     :global {
         .MuiToggleButton-root {
-            color: var(--fn-fg, var(--dl-fg));
+            color: var(--fn-fg, var(--vgk-role-fg));
 
             &:hover,
             &.MuiToggleButtonGroup-grouped:hover:not(.Mui-selected):not(.Mui-disabled) {
-                background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+                background: var(--fn-bg-hov-n-gl, var(--vgk-role-tint-hov));
             }
 
             &.Mui-selected,
             &.Mui-selected:hover {
                 // The shared joined-group skin styles these selected buttons with a more specific selector.
-                background: var(--fn-bg, var(--dl-surface)) !important;
-                color: var(--fn-fg-cta, var(--dl-accent-strong)) !important;
+                background: var(--fn-bg, var(--vgk-role-surface)) !important;
+                color: var(--fn-fg-cta, var(--vgk-role-accent-strong)) !important;
             }
         }
     }

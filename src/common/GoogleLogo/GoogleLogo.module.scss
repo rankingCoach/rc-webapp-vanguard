@@ -32,6 +32,6 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .tile {
-  background: var(--white, var(--n000, light-dark(var(--dl-background), var(--dl-fg))));
-  box-shadow: inset 0 0 0 1px var(--fn-divider-gl, var(--dl-line));
+  background: var(--white, var(--n000, light-dark(var(--vgk-role-background), var(--vgk-role-fg))));
+  box-shadow: inset 0 0 0 1px var(--fn-divider-gl, var(--vgk-role-line));
 }

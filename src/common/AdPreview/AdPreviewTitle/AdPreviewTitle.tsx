@@ -1,7 +1,7 @@
 import styles from './AdPreviewTitle.module.scss';
 import { classNames } from '@helpers/classNames';
 import { Fragment } from 'react';
-import { Text } from '@vanguard/Text/Text';
+import { Text, TextTypes } from '@vanguard/Text/Text';
 
 export interface AdPreviewTitleHeadline {
   /** The headline's field on the ad (headline1 …); stable across renders. */
@@ -32,14 +32,22 @@ export const AdPreviewTitle = (props: AdPreviewTitleProps) => {
         headlinesWithText.map((headline, index) => (
           <Fragment key={headline.slot}>
             {index > 0 && (
-              <Text display="inline" translate={false} className={styles.separator}>
+              <Text
+                type={TextTypes.textIntro}
+                color="inherit"
+                display="inline"
+                translate={false}
+                className={styles.separator}
+              >
                 {'|'}
               </Text>
             )}
             <Text
+              type={TextTypes.textIntro}
+              color="inherit"
               display="inline"
               translate={false}
-              className={classNames(styles.headline, headline.isHighlighted && highlightClassName)}
+              className={headline.isHighlighted ? highlightClassName : undefined}
             >
               {headline.text ?? ''}
             </Text>

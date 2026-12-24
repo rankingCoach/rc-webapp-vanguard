@@ -22,8 +22,7 @@ describe('should render info-icon', () => {
     expect(await within(screen.getByTestId('info-icon-test-id')).findByTestId('info-icon')).toBeTruthy();
   });
 
-  // rc-webapp draws the glyph in --fn-fg-lightest, hover --fn-fg-light (rc-webapp InfoIcon.tsx:91-92; Vanguard
-  // InfoIcon.tsx:86-87). The old expectation --n400 was 4.0's (4.0 InfoIcon.tsx:82); not WordPress-reachable, so no knob.
+  // Every look draws the glyph in the light text colour, also on hover: only the disc behind it darkens.
   test('should render info icon color', async () => {
     // jsdom cannot inline the SVG file; a stand-in exposes the colours Icon hands to the glyph. The test setup has
     // already loaded Icon, so the module graph is reloaded with the stand-in.
@@ -38,8 +37,13 @@ describe('should render info-icon', () => {
     );
 
     const glyph = await within(screen.getByTestId('info-icon-test-id')).findByTestId('info-icon-glyph');
-    expect(glyph.getAttribute('data-color')).toBe('var(--fn-fg-lightest)');
-    expect(glyph.getAttribute('data-hover-color')).toBe('var(--fn-fg-light)');
+    expect(glyph.getAttribute('data-color')).toContain('var(--fn-fg-light,');
+    expect(glyph.getAttribute('data-hover-color')).toBe(glyph.getAttribute('data-color'));
+    expect(screen.getByTestId('info-icon').firstElementChild).toHaveStyle({
+      width: '20px',
+      height: '20px',
+      padding: '0px',
+    });
     vi.doUnmock('@vanguard/StyledSVG/StyledSVG');
   });
 

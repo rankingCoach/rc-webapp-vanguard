@@ -68,29 +68,29 @@
 
 body[data-design-language='default'] {
   .summary {
-    --website-build-muted-ink: var(--dl-fg-muted);
+    --website-build-muted-ink: var(--vgk-role-fg-muted);
   }
 
   .phase {
-    border: 1px solid light-dark(var(--n200, var(--dl-line)), var(--fn-divider-gl, var(--dl-line)));
+    border: 1px solid light-dark(var(--n200, var(--vgk-role-line)), var(--fn-divider-gl, var(--vgk-role-line)));
     color: var(--fn-fg-light, var(--website-build-muted-ink));
   }
 
   .phaseActive {
-    border-color: var(--fn-fg, var(--dl-fg));
-    color: var(--fn-fg, var(--dl-fg));
+    border-color: var(--fn-fg, var(--vgk-role-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   :is(.phaseDone, .page[data-page-state='done']) > [data-slot='icon'] {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   .page:is([data-page-state='failed'], [data-page-state='needs_rewrite']) > [data-slot='icon'] {
-    color: var(--w500, var(--dl-warn-fg));
+    color: var(--w500, var(--vgk-role-warn-fg));
   }
 
   .phaseDone {
     border-color: transparent;
-    background: light-dark(var(--n100, var(--dl-tint)), var(--fn-bg-var, var(--dl-tint)));
+    background: light-dark(var(--n100, var(--vgk-role-tint)), var(--fn-bg-var, var(--vgk-role-tint)));
   }
 }

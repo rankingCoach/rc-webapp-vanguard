@@ -620,7 +620,7 @@ body:not([data-design-language='default']) .date-range-picker-dropdown {
 
 body[data-design-language]:where([data-design-language='default'])
   [data-slot='date-range-picker'] [data-icon='calendar'] svg path {
-  fill: var(--n400, var(--dl-fg-muted));
+  fill: var(--n400, var(--vgk-role-fg-muted));
 }
 
 body[data-design-language]:where([data-design-language='default']) .date-range-picker-dropdown {
@@ -632,12 +632,12 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
     0 8px 14px #{rc_transparent(--fn-shadow, 0.05)},
     0 4px 4px #{rc_transparent(--fn-shadow, 0.03)};
   --vanguard-date-range-picker-legacy-panel-shadow:
-    0 12px 40px #{rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color))},
-    0 8px 14px #{rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color))},
-    0 4px 4px #{rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color))};
+    0 12px 40px #{rc_transparent(--fn-shadow, 0.08, var(--vgk-role-pop-shadow-color))},
+    0 8px 14px #{rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color))},
+    0 4px 4px #{rc_transparent(--fn-shadow, 0.03, var(--vgk-role-pop-shadow-color))};
 
-  background: var(--fn-bg-surface, var(--dl-surface));
-  border: var(--vgk-date-range-picker-panel-border-width, 0px) solid var(--fn-divider-gl, var(--dl-line));
+  background: var(--fn-bg-surface, var(--vgk-role-surface));
+  border: var(--vgk-date-range-picker-panel-border-width, 0px) solid var(--fn-divider-gl, var(--vgk-role-line));
   border-radius: var(--vgk-date-range-picker-panel-radius, 4px);
   padding: var(--vgk-date-range-picker-panel-padding, 8px 0px);
   box-shadow: var(
@@ -648,12 +648,12 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
   .rdrCalendarWrapper,
   .rdrDay,
   .rdrMonthAndYearPickers select {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .rdrCalendarWrapper {
-    background-color: var(--fn-bg-surface, var(--dl-surface));
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
   }
 
   [data-slot='date-range-weekdays'] {
@@ -686,46 +686,46 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
 
     span {
       max-width: 100%;
-      color: var(--fn-fg, var(--dl-fg));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 
   .rdrDateDisplayItem {
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
 
     input {
-      color: var(--fn-fg-light, var(--dl-fg-muted));
+      color: var(--fn-fg-light, var(--vgk-role-fg-muted));
     }
   }
 
   .rdrDateDisplayItemActive input {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .rdrDateDisplayWrapper,
   .rdrDayDisabled {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .rdrWeekDay,
   .rdrMonthName {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 
   .rdrNextPrevButton {
-    background: var(--fn-bg-var, var(--dl-tint));
+    background: var(--fn-bg-var, var(--vgk-role-tint));
 
     &:hover {
-      background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+      background: var(--fn-bg-hov-n-gl, var(--vgk-role-tint-hov));
     }
   }
 
   .rdrPprevButton i {
-    border-color: transparent var(--fn-fg-light, var(--dl-fg-muted)) transparent transparent;
+    border-color: transparent var(--fn-fg-light, var(--vgk-role-fg-muted)) transparent transparent;
   }
 
   .rdrNextButton i {
-    border-color: transparent transparent transparent var(--fn-fg-light, var(--dl-fg-muted));
+    border-color: transparent transparent transparent var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 
   .rdrDayToday {
@@ -733,10 +733,10 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
       width: var(--date-range-day-size);
       height: var(--date-range-day-size);
       padding: 0;
-      background-color: var(--fn-bg-var, var(--dl-tint));
+      background-color: var(--fn-bg-var, var(--vgk-role-tint));
 
       &:hover {
-        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-accent));
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-accent));
       }
     }
 
@@ -767,7 +767,7 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
     .rdrEndEdge,
     .rdrSelected {
       & ~ .rdrDayNumber span {
-        color: var(--fn-fg-cta, var(--dl-selected-fg));
+        color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
       }
     }
 
@@ -781,14 +781,14 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
 
   .rdrDayPassive .rdrDayNumber span,
   .rdrDayDisabled .rdrDayNumber span {
-    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+    color: var(--fn-fg-lightest, var(--vgk-role-fg-muted));
   }
 
   :is(.rdrSelected, .rdrInRange, .rdrStartEdge, .rdrEndEdge) {
     top: 0;
     bottom: auto;
     height: var(--date-range-day-size);
-    background-color: var(--dl-tint);
+    background-color: var(--vgk-role-tint);
   }
 
   :is(.rdrStartEdge, .rdrEndEdge) {
@@ -801,19 +801,19 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
       width: auto;
       height: auto;
       border-radius: var(--vgk-date-range-picker-endpoint-radius, 50%);
-      background-color: var(--fn-bg-cta, var(--dl-accent));
+      background-color: var(--fn-bg-cta, var(--vgk-role-accent));
     }
   }
 
   .rdrDayStartPreview,
   .rdrDayInPreview,
   .rdrDayEndPreview {
-    background: rc_transparent(--fn-bg, 0.09, var(--dl-accent));
+    background: rc_transparent(--fn-bg, 0.09, var(--vgk-role-accent));
   }
 
   .rdrDefinedRangesWrapper {
-    border-right: 1px solid var(--fn-brd-gl, var(--dl-line));
-    background: var(--fn-bg-surface, var(--dl-surface));
+    border-right: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
 
     .rdrStaticRange {
       border-bottom: 0;
@@ -821,25 +821,25 @@ body[data-design-language]:where([data-design-language='default']) .date-range-p
   }
 
   .rdrStaticRange {
-    border-bottom: 1px solid var(--fn-brd-gl, var(--dl-line));
-    background: var(--fn-bg-surface, var(--dl-surface));
+    border-bottom: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
 
     &:hover,
     &:focus {
       .rdrStaticRangeLabel {
-        background: var(--fn-bg-var, var(--dl-tint));
+        background: var(--fn-bg-var, var(--vgk-role-tint));
       }
     }
   }
 
   .rdrInputRangeInput {
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &:focus,
     &:hover {
-      border-color: var(--fn-brd-gl, var(--dl-line));
-      color: var(--fn-fg, var(--dl-fg));
+      border-color: var(--fn-brd-gl, var(--vgk-role-line));
+      color: var(--fn-fg, var(--vgk-role-fg));
     }
   }
 }

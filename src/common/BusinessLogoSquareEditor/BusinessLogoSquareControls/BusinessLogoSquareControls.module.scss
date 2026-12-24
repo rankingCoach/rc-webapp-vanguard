@@ -1,4 +1,6 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .controls {
   display: flex;
@@ -81,26 +83,61 @@
   background-size: $x1 $x1;
 }
 
+// Vanguard's LineAlert (left bar, drop shadow) as a borderless strip with a faint shadow. Its own
+// rules weigh more than a class, hence `every-look`.
+.notice {
+  @include every-look {
+    width: 100%;
+
+    > * {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: none;
+      min-height: 0;
+      padding: $x1_5 $x2;
+      border: 0;
+      align-items: flex-start;
+      gap: $x1_5;
+    }
+  }
+
+  // Not in the default look: LineAlert's own default rules have the same weight there, so the order of the
+  // stylesheets decides.
+  body:not([data-design-language='default']) & > * {
+    border-radius: $border-radius-x3;
+    background: $bg-control;
+    box-shadow: $field-shadow-soft;
+  }
+
+  @include default-look {
+    > * {
+      border-radius: var(--vgk-ground-notice-radius);
+      background: var(--vgk-ground-notice-fill);
+      box-shadow: var(--vgk-ground-notice-shadow);
+    }
+  }
+}
+
 body[data-design-language]:where([data-design-language='default']) {
   .outcomeGlyph.outcomeGlyph,
   .swatch {
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
   }
 
   .swatchCustom {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
     border-style: dashed;
   }
 
   .swatchSelected {
-    --logo-swatch-selection: var(--fn-bg-cta, var(--dl-accent));
+    --logo-swatch-selection: var(--fn-bg-cta, var(--vgk-role-accent));
     border-color: var(--logo-swatch-selection);
     box-shadow: 0 0 0 $x0_25 var(--logo-swatch-selection);
   }
 
   .swatchTransparent {
-    --logo-checker-ink: var(--fn-bg-disabled, var(--dl-line));
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    --logo-checker-ink: var(--fn-bg-disabled, var(--vgk-role-line));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
     background-image:
       linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%),
       linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%);

@@ -18,7 +18,7 @@ export interface ListingServiceCardRowProps {
 }
 
 /**
- * A platform card of the design language (SWP-05, SWP-21), rendered inside a SurfaceCard: logo, name and caption
+ * A platform card (SWP-05, SWP-21), rendered inside a SurfaceCard: logo, name and caption
  * left, the status with the page link or "Connect" right, "Disconnect" under the caption. Below 768 px everything
  * stacks: status and link in one line under the caption, then the action.
  */
@@ -85,6 +85,7 @@ export const ListingServiceCardRow = (props: ListingServiceCardRowProps) => {
             className={classNames(styles.aside, styles.status)}
             badgeClassName={styles.badge}
             linksClassName={styles.links}
+            inCard
             listingUrl={listingUrl}
             viewListingUrlText={viewListingUrlText}
             viewListingUrlTextReplacements={viewListingUrlTextReplacements}

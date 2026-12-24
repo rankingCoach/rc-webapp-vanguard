@@ -164,12 +164,11 @@ export const Avatar = (props: AvatarProps) => {
         greyScale ? style.greyScale : undefined,
       )}
       style={{
-        backgroundColor: isDefaultLook ? `var(${bgColorToDisplay}, var(--dl-tint))` : `var(${bgColorToDisplay})`,
+        backgroundColor: isDefaultLook ? `var(${bgColorToDisplay}, var(--vgk-role-tint))` : `var(${bgColorToDisplay})`,
         width: sizePixels,
         height: sizePixels,
         borderRadius: '50%',
         ...(compactInitials && {
-          '--vanguard-avatar-proportional-size': `${proportionalSize}px`,
           '--avatar-supplied-backing': bgColor ? 'supplied' : `var(${bgColorToDisplay})`,
         }),
       }}
@@ -183,8 +182,8 @@ export const Avatar = (props: AvatarProps) => {
       )}
       <Text
         type={TextTypes.textHelp}
-        fontSize={proportionalSize}
-        fontWeight={FontWeights.bold}
+        fontSize={compactInitials ? undefined : proportionalSize}
+        fontWeight={compactInitials && !bgColor ? FontWeights.regular : FontWeights.bold}
         color={'--n000'}
         translate={translate}
       >

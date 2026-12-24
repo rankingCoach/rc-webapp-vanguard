@@ -21,9 +21,10 @@ import { WithDescriptionReactNode as _WithDescriptionReactNode } from "./stories
 import { AllProps as _AllProps } from "./stories/AllProps.story";
 import { AllCases as _AllCases } from "./stories/AllCases.story";
 
-import { DesignLanguage as _DesignLanguage } from "./stories/DesignLanguage.story";
+import { DefaultLook as _DefaultLook, DesignLanguage as _DesignLanguage } from "./stories/DesignLanguage.story";
 
 export const DesignLanguage: Story = { ..._DesignLanguage };
+export const DefaultLook: Story = { ..._DefaultLook };
 export const Default: Story = { ..._Default };
 export const WithTitle: Story = { ..._WithTitle };
 export const Danger: Story = { ..._Danger };

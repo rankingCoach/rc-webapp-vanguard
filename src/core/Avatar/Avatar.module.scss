@@ -63,17 +63,17 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .rc-avatar-name {
-    --n000: var(--avatar-host-initials-ink, var(--dl-fg));
+    --n000: var(--avatar-host-initials-ink, var(--vgk-role-fg));
   }
 
   :is(.rc-avatar-default, .rc-avatar-name, .rc-avatar-image) {
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
 
     &:hover,
     &:active,
     &:focus,
     &:target {
-      border-color: var(--fn-fg-cta, var(--dl-accent));
+      border-color: var(--fn-fg-cta, var(--vgk-role-accent));
     }
   }
 
@@ -81,27 +81,21 @@ body[data-design-language]:where([data-design-language='default']) {
     border-width: var(--vgk-avatar-initials-border-width, 1px);
     padding: var(--vgk-avatar-initials-padding, 8px 7.5px);
     container-name: avatar-initials;
-
-    > [data-slot='text'] {
-      // Text's proportional size is inline in every look.
-      font-size: var(--vgk-avatar-initials-size, var(--vanguard-avatar-proportional-size, 14px)) !important;
-    }
   }
 
   .no-hover {
-    @include static-outline(var(--fn-brd-gl, var(--dl-line)));
+    @include static-outline(var(--fn-brd-gl, var(--vgk-role-line)));
   }
 
   .rc-avatar-notification {
-    background: var(--a3500, var(--dl-err-fg));
+    background: var(--a3500, var(--vgk-role-err-fg));
   }
 }
 
 // Tone down the initials only when the generated backing token is absent and no backing prop was supplied.
 @container avatar-initials not style(--avatar-supplied-backing) {
   body[data-design-language]:where([data-design-language='default']) .rc-avatar-name.compactInitials > [data-slot='text'] {
-    --n000: var(--avatar-host-initials-ink, var(--vgk-avatar-initials-ink, var(--dl-fg)));
-    --vanguard-text-weight-bold: var(--vgk-avatar-initials-weight, 600);
+    --n000: var(--avatar-host-initials-ink, var(--vgk-avatar-initials-ink, var(--vgk-role-fg)));
   }
 }
 

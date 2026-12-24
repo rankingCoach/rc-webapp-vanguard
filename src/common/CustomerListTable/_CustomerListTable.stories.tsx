@@ -1,5 +1,7 @@
 import type { StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { page } from '@test-utils/storybook-browser-events';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { CustomerListTable, CustomerListTablePlaceholder } from './CustomerListTable';
 
@@ -56,15 +58,63 @@ const fixture = (look: 'classic' | 'default'): StoryObj => {
         false,
         0,
       );
-      const endMessage = canvas.queryByText('You’ve reached the end of the list.');
-      if (look === 'classic') await expect(endMessage).toBeVisible();
-      else await expect(endMessage).not.toBeInTheDocument();
+      await expect(canvas.queryByText('You’ve reached the end of the list.')).not.toBeInTheDocument();
+      if (look === 'classic') {
+        await userEvent.unhover(canvasElement);
+        await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+        await expectClassicPaint(canvasElement, 'table');
+      }
     },
   };
 };
 
 export const Classic = fixture('classic');
+export const ClassicDark: StoryObj = { ...Classic, globals: { theme: 'dark' } };
 export const Default = fixture('default');
+
+export const PhoneLongContacts: StoryObj = {
+  render: () => (
+    <CustomerListTable
+      selection="none"
+      customersCount={2}
+      filter={{
+        value: 'all',
+        options: [{ key: 'all', title: 'Alle Kontakte anzeigen', value: 'all' }],
+        onValueChange: fn(),
+      }}
+      customers={[
+        {
+          id: 1,
+          name: 'Maximiliane Hohenstein-Schwarzenberger',
+          email: 'maximiliane.hohenstein-schwarzenberger@handwerksbetrieb.example',
+          date: '12. Dezember 2026',
+          status: { designLanguage: 'not_sent', label: 'Noch nicht versendet' },
+        },
+        { id: 2, email: 'kurz@example.test', selected: true, status: { designLanguage: 'sent', label: 'Versendet' } },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const previousViewport = [window.innerWidth, window.innerHeight] as const;
+    try {
+      await page.viewport(360, 844);
+      const table = canvasElement.querySelector<HTMLElement>('[data-slot="customer-list-table"]')!;
+      await expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
+      const row = within(within(canvasElement).getByTestId('customer-list-row-1'));
+      const meta = row.getByTestId('customer-list-row-meta');
+      await expect(meta).toBeVisible();
+      await expect(meta.scrollWidth).toBeLessThanOrEqual(meta.clientWidth);
+      await expect(row.getByText(/^maximiliane\./)).toHaveStyle({ textOverflow: 'ellipsis', overflowX: 'hidden' });
+      await expect(row.getByTestId('customer-list-row-status').getBoundingClientRect().right).toBeLessThanOrEqual(
+        table.getBoundingClientRect().right,
+      );
+      await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+      await expectClassicPaint(canvasElement, 'phone');
+    } finally {
+      await page.viewport(...previousViewport);
+    }
+  },
+};
 
 export const Placeholder = {
   render: () => <CustomerListTablePlaceholder />,

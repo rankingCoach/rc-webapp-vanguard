@@ -20,7 +20,6 @@ import { useBindQueryParamToState } from '@custom-hooks/use-bind-query-param-to-
 import { useMediaQuery } from '@custom-hooks/use-media-query/use-media-query';
 import { useDelayedLoading } from '@custom-hooks/useDelayedLoading';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Collapse } from '@vanguard/Collapse';
 import { IconNames } from '@vanguard/Icon';
@@ -34,7 +33,7 @@ export type ListPageActionsProps<T> = ListPageProps<T> & {
   applyFilters?: () => void;
 };
 
-/** Below 768 px (`<=mobile`): the quick filter shows and the filter row stays one line under the design language (P11). */
+/** Below 768 px (`<=mobile`): the quick filter shows and the filter row stays one line (P11). */
 const LIST_PAGE_PHONE_MEDIA_QUERY = `(max-width:${breakpoints.mobile}px)`;
 
 type QuickFilterSlotProps = ListPageQuickFilterProps & {
@@ -67,12 +66,11 @@ export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
   } = props;
   const renderQuickFilter = props.slots?.quickFilter;
 
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
   const isPhone = useMediaQuery(LIST_PAGE_PHONE_MEDIA_QUERY);
-  // Design language: "Filter" opens and closes the panel (GST-56, GST-80); the icon says which. Wider screens keep
+  // "Filter" opens and closes the panel (GST-56, GST-80); the icon says which. Wider screens keep
   // "Open filters" / "Close filters" unless the page asks for the short label at every width.
-  const showsShortFilterLabel = hasDesignLanguage && (isPhone || compactFilterButton);
-  const showsQuickFilter = hasDesignLanguage && isPhone && !!renderQuickFilter && !!applyFilters;
+  const showsShortFilterLabel = isPhone || compactFilterButton;
+  const showsQuickFilter = isPhone && !!renderQuickFilter && !!applyFilters;
 
   const [selectorFilter, setSelectorFilter] = useState<ListPageSelectorFilter<any>>();
   const [dateRangeFilter, setDateRangeFilter] = useState<ListPageDateRangeFilter>();

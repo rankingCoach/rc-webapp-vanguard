@@ -5,25 +5,27 @@ import { expect, test } from 'vitest';
 import { repoRoot } from '../src/vanguard-config/_spec-scss';
 import baseline from '../src/vanguard-config/cobrand-role-theme-reads.generated.json';
 import registry from '../src/vanguard-config/knobs.registry.json';
-import { orderedRoleThemeReads } from './generate-vanguard-config.mjs';
+import { lookTokenPrefixes, orderedRoleThemeReads } from './generate-vanguard-config.mjs';
+
+const prefixes = lookTokenPrefixes(registry);
 
 test('the pre-F5 warning role loses its first reseller read and reversing its fallbacks changes the baseline', () => {
-  const alias = '--dl-warn-theme-color';
-  const warn = '--dl-warn-soft';
+  const alias = '--vgk-role-warn-theme-color';
+  const warn = '--vgk-role-warn-soft';
   const roles = new Map([
     [alias, 'rgb(var(--w500-rgb))'],
-    [warn, 'color-mix(in srgb, var(--dl-warn-theme-color, var(--w500, var(--dl-warn-soft-base))) 14%, transparent)'],
+    [warn, 'color-mix(in srgb, var(--vgk-role-warn-theme-color, var(--w500, var(--vgk-role-warn-soft-base))) 14%, transparent)'],
   ]);
-  expect(orderedRoleThemeReads(roles)[warn]).toEqual(['--w500-rgb', '--w500']);
+  expect(orderedRoleThemeReads(roles, prefixes)[warn]).toEqual(['--w500-rgb', '--w500']);
 
-  const preFix = new Map(roles).set(warn, 'color-mix(in srgb, var(--w500, var(--dl-warn-soft-base)) 14%, transparent)');
-  expect(orderedRoleThemeReads(preFix)[warn]).toEqual(['--w500']);
+  const preFix = new Map(roles).set(warn, 'color-mix(in srgb, var(--w500, var(--vgk-role-warn-soft-base)) 14%, transparent)');
+  expect(orderedRoleThemeReads(preFix, prefixes)[warn]).toEqual(['--w500']);
 
   const reordered = new Map(roles).set(
     warn,
-    'color-mix(in srgb, var(--w500, var(--dl-warn-theme-color)) 14%, transparent)',
+    'color-mix(in srgb, var(--w500, var(--vgk-role-warn-theme-color)) 14%, transparent)',
   );
-  expect(orderedRoleThemeReads(reordered)[warn]).toEqual(['--w500', '--w500-rgb']);
+  expect(orderedRoleThemeReads(reordered, prefixes)[warn]).toEqual(['--w500', '--w500-rgb']);
 });
 
 /**
@@ -76,10 +78,11 @@ const pinned = (base: LookLayers, over: LookLayers | undefined) => {
   const merged = (layer: keyof LookLayers) => new Map([...base[layer], ...(over?.[layer] ?? [])]);
   const light = merged('default');
   return {
-    default: orderedRoleThemeReads(light),
-    dark: orderedRoleThemeReads(new Map([...base.default, ...base.dark, ...(over?.default ?? []), ...(over?.dark ?? [])])),
+    default: orderedRoleThemeReads(light, prefixes),
+    dark: orderedRoleThemeReads(new Map([...base.default, ...base.dark, ...(over?.default ?? []), ...(over?.dark ?? [])]), prefixes),
     system: orderedRoleThemeReads(
       new Map([...base.default, ...base.system, ...(over?.default ?? []), ...(over?.system ?? [])]),
+      prefixes,
     ),
   };
 };

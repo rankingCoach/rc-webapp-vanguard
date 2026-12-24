@@ -15,10 +15,10 @@ export const HostlessLightAndDark: Story = {
       <div className={`${styles.line} ${styles.active}`} data-probe="active" />
       <div className={styles.benefits} data-probe="benefits" />
       <div className={styles.componentCard} data-probe="panel" />
-      <span data-probe="surface" style={{ backgroundColor: 'var(--dl-surface)' }} />
-      <span data-probe="accent" style={{ backgroundColor: 'var(--dl-accent)' }} />
-      <span data-probe="line-role" style={{ backgroundColor: 'var(--dl-line)' }} />
-      <span data-probe="foreground" style={{ backgroundColor: 'var(--dl-fg)' }} />
+      <span data-probe="surface" style={{ backgroundColor: 'var(--vgk-role-surface)' }} />
+      <span data-probe="accent" style={{ backgroundColor: 'var(--vgk-role-accent)' }} />
+      <span data-probe="line-role" style={{ backgroundColor: 'var(--vgk-role-line)' }} />
+      <span data-probe="foreground" style={{ backgroundColor: 'var(--vgk-role-fg)' }} />
     </div>
   ),
   play: ({ canvasElement }) => {

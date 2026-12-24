@@ -89,19 +89,19 @@
 
 body[data-design-language='default'] {
   .card {
-    --website-screenshot-on-dark-ink: light-dark(var(--dl-surface), var(--dl-fg));
+    --website-screenshot-on-dark-ink: light-dark(var(--vgk-role-surface), var(--vgk-role-fg));
     --website-screenshot-host-link-color: rgb(var(--fn-fg-on-dark-rgb));
     --website-screenshot-link-ink: color-mix(
       in srgb,
       var(--website-screenshot-host-link-color, var(--website-screenshot-on-dark-ink)) 70%,
       transparent
     );
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 
   .scrim {
     --website-screenshot-host-scrim-color: rgb(var(--fn-bg-dark-rgb));
-    --website-screenshot-scrim-color: var(--website-screenshot-host-scrim-color, var(--dl-overlay-color));
+    --website-screenshot-scrim-color: var(--website-screenshot-host-scrim-color, var(--vgk-role-overlay-color));
     background: linear-gradient(
       to top,
       color-mix(in srgb, var(--website-screenshot-scrim-color) 90%, transparent) 0%,

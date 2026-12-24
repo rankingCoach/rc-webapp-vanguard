@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { Button, ButtonSizes, ButtonTypes } from "@vanguard/Button/Button";
 import { FontWeights, Text, TextTypes } from "@vanguard/Text/Text";
 import { classNames } from "@helpers/classNames";
-import { useHasDesignLanguageAttribute } from "@helpers/is-design-language";
 import { AdoGlyph } from "@common/AdoGlyph/AdoGlyph";
 import styles from "./TopTasks.module.scss";
 
@@ -39,15 +38,10 @@ export interface TopTasksProps<Task extends TopTask = TopTask> {
 
 /**
  * The owner's three most important tasks as a row of cards over the trays. The first, the recommended step, stands
- * out on Ado's colours under "Recommends". Swipes once three don't fit.
+ * out on Ado's colours under "Recommends", its main button in the yellow accent. Swipes once three don't fit.
  */
 export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
   const { tasks, labels, onAction, onNotNow } = props;
-  // Under the design language a white card's action is the one main action in the theme colour (GEN rule 7, GST-20);
-  // the dark recommended tile keeps its shimmer, which takes the yellow highlight there (TopTasks.module.scss).
-  const designLanguage = useHasDesignLanguageAttribute();
-  // GST-10: a card's buttons are the 40px default size of the design language.
-  const buttonSize = designLanguage ? ButtonSizes.large : ButtonSizes.medium;
   const rowRef = useRef<HTMLOListElement>(null);
   // "Not now" removes the focused card; keyboard focus moves to the card that takes its place (or the one before it),
   // or, when it was the last card and the row goes, to the next control on the page.
@@ -122,7 +116,6 @@ export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
               <Text
                 type={TextTypes.textCaption}
                 translate={false}
-                color={designLanguage ? undefined : "inherit"}
                 className={styles.unlocks}
               >
                 {labels.unlocks(task.unlocks)}
@@ -132,15 +125,9 @@ export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
             <span className={styles.foot}>
               {task.action && (
                 <Button
-                  type={
-                    task.isRecommended
-                      ? ButtonTypes.shimmer
-                      : designLanguage
-                        ? ButtonTypes.primary
-                        : ButtonTypes.muted
-                  }
-                  size={buttonSize}
-                  inverted={task.isRecommended}
+                  type={task.isRecommended ? ButtonTypes.shimmer : ButtonTypes.primary}
+                  size={ButtonSizes.large}
+                  accent={task.isRecommended}
                   translate={false}
                   onClick={() => onAction(task)}
                   testId={`ado-top-tasks-action-${task.id}-${task.action.kind}`}
@@ -150,7 +137,7 @@ export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
               )}
               <Button
                 type={ButtonTypes.muted}
-                size={buttonSize}
+                size={ButtonSizes.large}
                 inverted={task.isRecommended}
                 className={styles.notNow}
                 translate={false}

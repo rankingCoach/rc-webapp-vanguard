@@ -37,13 +37,9 @@ type Story = StoryObj<typeof meta>;
 const checkColours = (
   scheme: 'light' | 'dark',
   expected: {
-    loadingTitle: string;
-    loadingMessage: string;
     errorMessage: string;
     errorCode: string;
     standardMessage: string;
-    confirmFill: string;
-    confirmLabel: string;
   },
 ): Story['play'] => async ({ canvasElement }) => {
   const canvas = within(canvasElement);
@@ -51,11 +47,14 @@ const checkColours = (
   const root = canvas.getByTestId('modal-colours');
   const confirm = canvas.getByRole('button', { name: 'Yes' });
   const readColours = () => ({
-    loadingTitle: getComputedStyle(canvas.getByText('Preparing report')).color,
-    loadingMessage: getComputedStyle(canvas.getByText('Loading report data')).color,
     errorMessage: getComputedStyle(canvas.getByText('Could not load the report')).color,
     errorCode: getComputedStyle(canvas.getByText('REPORT_FAILED')).color,
     standardMessage: getComputedStyle(canvas.getByText('Delete this report?')).color,
+  });
+  // the ring dialog and the solid red confirm button belong to the default look
+  const readDefaultLook = () => ({
+    loadingTitle: getComputedStyle(canvas.getByText('Preparing report')).color,
+    loadingMessage: getComputedStyle(canvas.getByText('Loading report data')).color,
     confirmFill: getComputedStyle(confirm).backgroundColor,
     confirmLabel: getComputedStyle(within(confirm).getByText('Yes')).color,
   });
@@ -69,17 +68,40 @@ const checkColours = (
 
   try {
     Object.keys(theme).forEach((name) => root.style.setProperty(name, 'initial'));
-    await waitFor(() => expect(readColours()).toEqual(expected));
+    for (const look of [null, '']) {
+      if (look === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', look);
+      await waitFor(() => expect(readColours()).toEqual(expected));
+    }
+    document.body.setAttribute('data-design-language', 'default');
+    const role = (value: string) => {
+      const probe = document.createElement('span');
+      probe.style.color = value;
+      root.append(probe);
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    };
+    const defaultLook = {
+      loadingTitle: role('var(--vgk-role-fg)'),
+      loadingMessage: role('var(--vgk-role-fg-muted)'),
+      confirmFill: role('var(--vgk-confirm-modal-danger-fill)'),
+      confirmLabel: role('var(--vgk-confirm-modal-danger-label)'),
+    };
+    await waitFor(() => expect(readDefaultLook()).toEqual(defaultLook));
 
     Object.entries(theme).forEach(([name, value]) => root.style.setProperty(name, value));
-    await waitFor(() => expect(readColours()).toEqual({
+    await waitFor(() => expect(readDefaultLook()).toEqual({
       loadingTitle: 'rgb(18, 52, 86)',
       loadingMessage: 'rgb(35, 69, 103)',
+      confirmFill: 'rgb(69, 103, 137)',
+      confirmLabel: 'rgb(86, 120, 154)',
+    }));
+    document.body.setAttribute('data-design-language', '');
+    await waitFor(() => expect(readColours()).toEqual({
       errorMessage: 'rgb(18, 52, 86)',
       errorCode: 'rgb(52, 86, 120)',
       standardMessage: 'rgb(18, 52, 86)',
-      confirmFill: 'rgb(69, 103, 137)',
-      confirmLabel: 'rgb(86, 120, 154)',
     }));
   } finally {
     Object.keys(theme).forEach((name) => root.style.removeProperty(name));
@@ -89,25 +111,17 @@ const checkColours = (
 export const Light: Story = {
   globals: { theme: 'light' },
   play: checkColours('light', {
-    loadingTitle: 'rgb(38, 51, 73)',
-    loadingMessage: 'rgb(80, 101, 134)',
     errorMessage: 'rgb(38, 51, 73)',
     errorCode: 'rgb(134, 156, 192)',
     standardMessage: 'rgb(38, 51, 73)',
-    confirmFill: 'rgb(244, 64, 52)',
-    confirmLabel: 'rgb(255, 255, 255)',
   }),
 };
 
 export const Dark: Story = {
   globals: { theme: 'dark' },
   play: checkColours('dark', {
-    loadingTitle: 'rgb(246, 249, 252)',
-    loadingMessage: 'rgb(185, 197, 216)',
     errorMessage: 'rgb(246, 249, 252)',
     errorCode: 'rgb(185, 197, 216)',
     standardMessage: 'rgb(246, 249, 252)',
-    confirmFill: 'rgb(255, 82, 66)',
-    confirmLabel: 'rgb(9, 13, 23)',
   }),
 };

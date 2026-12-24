@@ -13,8 +13,8 @@
     z-index: 30;
     border-radius: $radius;
     box-shadow:
-      inset 0 0 0 $x0_25 var(--ado-glow-accent, var(--fn-fg-cta)),
-      0 0 $x3 rgba(var(--ado-glow-accent-rgb, var(--fn-fg-cta-rgb)), 0.45);
+      inset 0 0 0 $x0_25 var(--agent-glow-accent, var(--fn-fg-cta)),
+      0 0 $x3 rgba(var(--agent-glow-accent-rgb, var(--fn-fg-cta-rgb)), 0.45);
     opacity: 0.55;
     pointer-events: none;
     transition: opacity 0.2s ease;

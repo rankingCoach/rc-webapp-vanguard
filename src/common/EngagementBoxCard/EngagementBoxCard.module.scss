@@ -1,52 +1,6 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
-
-// Design language (GST-55): the count's icon tile, tinted in the accent with the accent glyph.
-.icon-tile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: $x5;
-  height: $x5;
-  border-radius: var(--dl-r-md);
-  background: rgba(var(--dl-accent-rgb), 0.1);
-}
-
-// Design language (GST-55): the whole card opens its list. The list link's hit area stretches over the card (the
-// link stays the one focusable element); the create button sits above that area and keeps its own click.
-.card.opens-list {
-  @include design-language {
-    position: relative;
-    cursor: pointer;
-    transition: box-shadow 0.15s ease;
-
-    &:hover {
-      box-shadow: var(--dl-sh-ctl-hov);
-    }
-
-    &:has(.link :focus-visible) {
-      box-shadow: var(--dl-ring);
-    }
-
-    .link :is(a, [role="link"]) {
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-      }
-
-      &:focus-visible {
-        outline: none;
-      }
-    }
-
-    .cta {
-      position: relative;
-      z-index: 1;
-    }
-  }
-}
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 // The SurfaceCard brings the padding, shadow and radius (the page's --surface-card-radius).
 .card {
@@ -68,7 +22,56 @@
   gap: $x2;
 }
 
-// Circled posts/events icon before the count.
+// The whole card opens its list: the link's hit area stretches over the card (the link stays the one focusable element),
+// and the create button sits above that area and keeps its own click.
+.card.opens-list {
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+
+  &:hover {
+    box-shadow: $control-shadow-soft-hover;
+  }
+
+  &:has(.link :focus-visible) {
+    box-shadow: $control-focus-ring;
+  }
+
+  .link :is(a, [role="link"]) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      // The ring is a shadow on the card, which forced-colors mode removes; there the outline shows.
+      outline: 2px solid transparent;
+    }
+  }
+
+  .cta {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// The posts/events icon tile before the count.
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: $x5;
+  height: $x5;
+  border-radius: $border-radius-x1_5;
+  background: $bg-accent-tint;
+
+  @include default-look {
+    border-radius: var(--vgk-role-r-md);
+  }
+}
+
 .total {
   display: flex;
   align-items: center;

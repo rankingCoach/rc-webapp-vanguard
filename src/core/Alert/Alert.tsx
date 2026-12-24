@@ -1,9 +1,10 @@
 import './Alert.scss';
 
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React from 'react';
 
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
-import { Text } from '../Text/Text';
+import { FontWeights, Text } from '../Text/Text';
 
 export interface AlertProps {
   type: 'danger' | 'info' | 'warn' | 'success';
@@ -12,6 +13,7 @@ export interface AlertProps {
 
 export const Alert = (props: AlertProps) => {
   const { type = 'info', children } = props;
+  const defaultLook = useIsDefaultVanguardLook();
 
   const colorBasedOnType = (type: 'danger' | 'info' | 'warn' | 'success') => {
     switch (type) {
@@ -32,11 +34,9 @@ export const Alert = (props: AlertProps) => {
     <ComponentContainer className={'Alert-container'} data-slot={'alert-container'}>
       <div className={`rc-alert rc-alert-${type}`} data-slot={'alert'} data-type={type}>
         <Text
-          style={{
-            display: 'block',
-            color: `var(--vanguard-alert-text-color, var(${colorBasedOnType(type)}))`,
-            fontWeight: 'var(--vanguard-alert-text-weight, bold)',
-          }}
+          fontWeight={defaultLook ? FontWeights.medium : FontWeights.bold}
+          color={defaultLook ? 'var(--vanguard-alert-text-ink, var(--vgk-role-fg))' : colorBasedOnType(type)}
+          display={'block'}
         >
           {children}
         </Text>

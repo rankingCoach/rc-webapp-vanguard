@@ -1,37 +1,228 @@
 @import "spacings";
 
-// Vanguard Button radius (`--buttons-border-radius`, 4px in the RC theme = Vanguard's default $x0_5). Used as
-// the concentric inner radius of media flush inside a card; reseller pill-button themes keep their own.
-$button-radius: $x0_5;
+// Surface values of the app: corner radius, padding, fills, backdrops, shadows and focus rings.
+// Import with `@import "@styles/surfaces";`. Every value is built from the spacing scale and the theme's variables,
+// so each partner theme gets its own colours. The values apply with and without the design language.
 
-// ONE card padding and ONE compact padding (small nested tiles, rows). Never a third.
+// ---------------------------------------------------------------------------------------------------------------------
+// Corner radius scale. The name says the size in steps of 8px (`x1` = 8px), like the spacing scale.
+// Used for every rounded part that is NOT a card or tile root (those use the card names below). One exception:
+// a card that wraps a rounded thumbnail inside its padding uses `$border-radius-x2_5` (see below).
+// ---------------------------------------------------------------------------------------------------------------------
+
+// 4px: small buttons, search fields and media inside a card (Drive toolbar buttons, crumbs, photo tiles).
+$border-radius-x0_5: $x0_5;
+// 6px: small links, breadcrumb items and skeleton lines (Google Ads breadcrumbs, GA setup links).
+$border-radius-x0_75: 0.75 * $x1;
+// 8px: menu entries, icon tiles, tooltips and small inner tiles (Drive context menu, sidebar flyout rows).
+$border-radius-x1: $x1;
+// 12px: small panels, icon tiles, thumbnails and notices inside a card (permission options, Google Ads campaign tree,
+// post thumbnails, the notice strip on a card). A tile or row root uses `$card-radius-compact` (also 12px).
+$border-radius-x1_5: $x1_5;
+// 16px: menus and floating panels (permission menu, sidebar flyout, project switcher).
+$border-radius-x2: $x2;
+// 20px: a card that wraps a rounded thumbnail inside its padding, so both corners run parallel: 12px thumbnail
+// radius + 8px padding (DriveFileTile, Drive folder canvas). Also the own chat message, multi-line fields (AI
+// assistant answer, optimiser setup) and two glass notices (Google Ads sync status, connections attention notice).
+$border-radius-x2_5: $x2_5;
+// 24px: bottom sheets, floating bars and the notice strip on the page background (permission sheet, Drive bulk bar,
+// upload tray).
+$border-radius-x3: $x3;
+// Fully round ends: pills, chips and round badges. A circle on a square element uses `50%` instead.
+$border-radius-full: 999px;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Cards and tiles. Every card or tile root uses these names, so all cards change together. The only card on the
+// scale is a card that wraps a rounded thumbnail (`$border-radius-x2_5`, above).
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Inner padding of a card (16px), and of a small nested tile or row (8px). There is no third card padding.
 $card-padding: $x2;
 $card-padding-compact: $x1;
 
-// Owner-set radii (2026-10-14): card 16px, compact tile 12px. Components reference the names and never
-// do math on spacing tokens.
-$card-radius: $x2;
-$card-radius-compact: $x1_5;
+// Corner radius of a card (16px), e.g. widget cards, dashboard cards, the Google Ads navigation panel.
+$card-radius: $border-radius-x2;
+// Corner radius of a small tile or row inside a card (12px), e.g. Google Ads list tiles, place tiles, media tiles.
+$card-radius-compact: $border-radius-x1_5;
+// Corner radius of a large page card (24px), e.g. Google Ads list cards, review cards, the Drive browser.
+$card-radius-page: $border-radius-x3;
 
-// Concentric card radius (owner, 2026-10-14): a card whose corner is hugged by a rounded inset (a thumbnail tile at
-// the compact padding) = inset radius + padding = 20px. Computed once here; cards without such an inset keep $card-radius.
-$card-radius-around-thumbnail: $card-radius-compact + $card-padding-compact;
-
-// THE card shadow (owner 2026-10-14): top-level chat cards sit elevated on `--fn-bg-surface`; nested tiles and
-// canvas-internal cards stay flat.
-// `--fn-shadow-rgb` flips with the theme. Under the design language `--dl-sh-card` (the KI-Sichtbarkeit shadow,
-// src/styles/_design-language.scss) replaces it; without the attribute the variable is unset and today's value applies.
+// The one card shadow. Used as `box-shadow: $card-shadow` on top-level cards that sit on the page or chat background.
+// Nested tiles and cards inside a canvas stay flat (no shadow).
+// Classic keeps the Vanguard 4 / rc-webapp master card shadow; the design language's `--vgk-role-sh-card`
+// (0 4px 12px at 5 %, rc-webapp's `$card-shadow`) replaces it under the switch. Whether the new shadow also applies
+// without the design language is an open owner decision (rc-webapp applies it in both modes).
 $card-shadow: var(
-  --dl-sh-card,
+  --vgk-role-sh-card,
   0 $x0_25 $x0_25 rgba(var(--fn-shadow-rgb), 0.08),
   0 $x0_5 $x1 rgba(var(--fn-shadow-rgb), 0.05),
   0 $x1 $x3 rgba(var(--fn-shadow-rgb), 0.03)
 );
 
-// Muted icon buttons floating over a photo or card edge: soft halo so they stay legible on light and dark media.
+// The shadow of a clickable card under the mouse, set in its `:hover` (BoostPostChoiceCard, EngagementBoxCard,
+// FineTuningCard). Same value as `$control-shadow-hover`, but its own name so cards can change on their own.
+$card-shadow-hover:
+  0 $x0_25 $x0_5 rgba(var(--fn-shadow-rgb), 0.06),
+  0 (1.25 * $x1) $x3 rgba(var(--fn-shadow-rgb), 0.09);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Fills (background colours). Built from the theme's palette. `-hover` is the same fill under the mouse.
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Quiet grey fill for parts inside a white surface: chips, icon discs, small controls and tiles.
+$bg-neutral-subtle: rgba(var(--n500-rgb), 0.08);
+$bg-neutral-subtle-hover: rgba(var(--n500-rgb), 0.14);
+// See-through white fill for controls that sit directly on the page background (tray pills, toolbar buttons).
+$bg-surface-translucent: rgba(var(--fn-bg-surface-rgb), 0.72);
+$bg-surface-translucent-hover: rgba(var(--fn-bg-surface-rgb), 0.94);
+// Light primary-colour fill for info and in-progress tags and icon tiles (GA tone disc, topic cards).
+// Not for the selected state, which uses `--p100`.
+$bg-primary-subtle: rgba(var(--p500-rgb), 0.1);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Values that hold in every look and without a host theme: the look's role if one is set, then the theme's colour, then
+// a light and dark pair. Set them as plain properties; they need no attribute scope.
+// ---------------------------------------------------------------------------------------------------------------------
+
+$text-default: var(--fn-fg, var(--vgk-role-fg, light-dark(#263349, #f6f9fc)));
+$text-light: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
+// A white card, and the quiet grey tile inside it.
+$bg-card: var(--fn-bg-surface, var(--vgk-role-surface, light-dark(#ffffff, #18212f)));
+$bg-card-tile: var(--fn-bg-var, var(--vgk-role-surface-variant, light-dark(#f2f5f9, #01040b)));
+// Grey and red tints: icon discs, reply bubbles, quiet icon buttons.
+$bg-tint: var(--vgk-role-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
+$bg-tint-hover: var(--vgk-role-tint-hov, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent));
+$bg-danger-tint: var(--vgk-role-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
+// State tags and lines: the light fill, and the text on it or on a white card.
+$bg-success-tint: var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
+$bg-neutral-tint: var(--vgk-role-neutral-soft, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 10%, transparent));
+$text-success: var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f));
+$text-warning: var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700));
+$text-danger: var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e));
+// The soft shadow of a standalone card (`$card-shadow` keeps the Vanguard 4 one in classic).
+$card-shadow-soft: var(--vgk-role-sh-card, 0 $x0_5 $x1_5 color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent));
+// The orange tint of counts and icons that ask for attention.
+$bg-warning-tint: var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
+// The light accent fill of chips and icon tiles.
+$bg-accent-tint: rgba(var(--vgk-role-accent-rgb, var(--p500-rgb, 0, 106, 133)), 0.1);
+// The selected state of a filter, tab or row, and accent text. Host themes keep one light step and one dark accent for
+// both colour schemes, so dark takes a tint of the accent and the light link colour instead.
+$bg-selected: light-dark(
+  var(--p100, var(--vgk-role-selection-surface, #ddf0f5)),
+  color-mix(in srgb, var(--p500, #358cff) 14%, transparent)
+);
+$bg-selected-hover: light-dark(
+  var(--p200, var(--vgk-role-selection-pressed, #c8e6ee)),
+  color-mix(in srgb, var(--p500, #358cff) 24%, transparent)
+);
+$text-accent: light-dark(var(--p700, var(--vgk-role-selection-ink, #00495d)), var(--fn-fg-cta, #6db3ff));
+// A link or text button on a white card.
+$text-link: light-dark(var(--p500, var(--vgk-role-accent-fallback, #006a85)), var(--fn-fg-cta, #6db3ff));
+// Controls on the page background: the see-through white fill and the soft shadow, and both under the mouse.
+$bg-control: var(--vgk-role-glass, color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 72%, transparent));
+$bg-control-hover: var(--vgk-role-glass-hov, color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 94%, transparent));
+$control-shadow-soft: var(
+  --vgk-role-sh-ctl,
+  0 1px 2px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent),
+  0 4px 14px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent)
+);
+$control-shadow-soft-hover: var(
+  --vgk-role-sh-ctl-hov,
+  0 2px 4px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent),
+  0 10px 24px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 9%, transparent)
+);
+// The faint shadow of a notice strip.
+$field-shadow-soft: var(
+  --vgk-role-sh-field,
+  0 1px 2px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 4%, transparent),
+  0 3px 10px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 4.5%, transparent)
+);
+// The soft shadow of a bar or panel that floats above the page (`$overlay-shadow` keeps the host theme's one).
+$overlay-shadow-soft: var(
+  --vgk-role-sh-pop,
+  0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent),
+  0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent)
+);
+// Ado's dark surface: its text, the quiet white fill of tiles and small controls on it, its shadow, and its focus ring.
+$agent-surface-ink: var(--agent-surface-text, var(--fn-fg-on-dark, #ffffff));
+$agent-surface-tint: var(--agent-surface-secondary, var(--vgk-role-on-dark-sec, rgba(255, 255, 255, 0.16)));
+$agent-surface-tint-hover: var(--vgk-role-on-dark-sec-hov, rgba(255, 255, 255, 0.26));
+$agent-surface-base: var(--agent-surface-start, var(--agent-face-gradient-start, #00495d));
+$agent-surface-soft-shadow: var(--vgk-role-sh-dark, 0 16px 32px -16px color-mix(in srgb, #{$agent-surface-base} 70%, transparent));
+$agent-surface-focus-ring: var(
+  --vgk-role-ring-dark,
+  0 0 0 2px #{$agent-surface-base},
+  0 0 0 4px var(--agent-base-accent-on-dark, #7cffff)
+);
+// The focus ring of a quiet icon button. In px like `role.ring`, so that classic and the design language stay equal.
+$control-focus-ring: var(
+  --vgk-role-ring,
+  0 0 0 2px var(--fn-bg-surface, light-dark(#ffffff, #f6f9fc)),
+  0 0 0 4px var(--p500, light-dark(#006a85, #358cff)),
+  0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent)
+);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Backdrops: the layer that covers the page behind something on top of it.
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Behind dialogs, bottom sheets, the mobile menu and the sidebar overlay. Dark grey, not black, so the page stays
+// readable behind it.
+$backdrop-bg: rgba(var(--n700-rgb), 0.38);
+// Behind the full-screen loader: the page fades to white instead of going dark.
+$backdrop-loading-bg: rgba(var(--white-rgb), 0.45);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Shadows. Each is named after the part that uses it. Colour: the theme's shadow colour `--fn-shadow-rgb`, unless
+// noted. `-hover` is the same part under the mouse.
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Input fields on the page background. Also used by skeletons, notices, the own chat message and the competitor
+// category tag.
+$field-shadow:
+  0 $x0_125 $x0_25 rgba(var(--fn-shadow-rgb), 0.04),
+  0 (0.375 * $x1) (1.25 * $x1) rgba(var(--fn-shadow-rgb), 0.045);
+// Controls on the page background: chips, tabs, tray pills, buttons, the segment switch and clickable tiles.
+$control-shadow:
+  0 $x0_125 $x0_25 rgba(var(--fn-shadow-rgb), 0.05),
+  0 $x0_5 $x1_75 rgba(var(--fn-shadow-rgb), 0.06);
+// The same controls under the mouse, set in their `:hover`.
+$control-shadow-hover:
+  0 $x0_25 $x0_5 rgba(var(--fn-shadow-rgb), 0.06),
+  0 (1.25 * $x1) $x3 rgba(var(--fn-shadow-rgb), 0.09);
+// Everything that floats above the page: menus, popovers, dialogs, bottom sheets and flyouts.
+$overlay-shadow:
+  0 $x1_5 $x5 rgba(var(--fn-shadow-rgb), 0.16),
+  0 $x0_25 (0.75 * $x1) rgba(var(--fn-shadow-rgb), 0.07);
+// The primary button. Coloured with the theme's primary colour `--p500-rgb`.
+$button-primary-shadow:
+  0 $x0_125 $x0_25 rgba(var(--p500-rgb), 0.22),
+  0 $x0_5 $x1_5 rgba(var(--p500-rgb), 0.22);
+// Below Ado's dark surface (the Ado tile on the AI visibility page). Coloured with the surface's own colour.
+$agent-surface-shadow: 0 $x2 $x4 (-$x2) color-mix(in srgb, var(--agent-surface-start) 70%, transparent);
+// Icon buttons placed over a photo or a card edge (cover and logo buttons, project cards): a soft halo that keeps
+// them visible on light and dark images.
 $floating-button-shadow:
   0 0 $x0_5 0 rgba(var(--fn-shadow-rgb), 0.08),
   0 0 $x2 $x0_5 rgba(var(--fn-shadow-rgb), 0.05);
 
-// The widest a chat widget grows: the chat column's capture width (66 * $x1 = 528px). Narrower containers shrink it.
+// ---------------------------------------------------------------------------------------------------------------------
+// Focus rings: shown with `box-shadow` on `:focus-visible` (keyboard focus), usually with `outline: none`.
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Focus ring of every interactive part: a thin gap in the surface colour, the primary-colour ring, a soft halo.
+$focus-ring:
+  0 0 0 $x0_25 var(--fn-bg-surface),
+  0 0 0 $x0_5 var(--p500),
+  0 0 0 (0.875 * $x1) rgba(var(--p500-rgb), 0.18);
+// Focus ring on Ado's dark surface: the gap in the surface colour, the ring in its accent colour.
+$focus-ring-on-agent-surface:
+  0 0 0 $x0_25 var(--agent-surface-start),
+  0 0 0 $x0_5 var(--agent-base-accent-on-dark);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sizes
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The widest a chat widget grows (528px), the width of the chat column. Used by the AI visibility and weather widgets.
 $chat-widget-max-width: 66 * $x1;

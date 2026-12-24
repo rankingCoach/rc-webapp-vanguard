@@ -47,3 +47,16 @@ export const PulseAndOptOut: Story = {
     }
   },
 };
+
+/** Without a theme the fill is the look's own: the knob sweep reads it here, on a still skeleton that no look animates. */
+export const StaticFill: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Skeleton testId="static" width={160} height={24} noAnimation />,
+  play: async ({ canvasElement }) => {
+    const still = within(canvasElement).getByTestId('static');
+    const shimmer = still.querySelector('[data-slot="skeleton-shimmer"]')!;
+    const fills = readPresetStyles(() => [still, shimmer].map((part) => getComputedStyle(part).backgroundColor));
+    expect(fills.designLanguageLight).toEqual(['rgb(185, 197, 216)', 'rgb(185, 197, 216)']);
+    expect(fills.designLanguageDark).toEqual(['rgb(24, 33, 47)', 'rgb(24, 33, 47)']);
+  },
+};

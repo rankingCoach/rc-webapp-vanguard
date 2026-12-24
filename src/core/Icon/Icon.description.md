@@ -20,6 +20,7 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 - `fillColor`: Background fill color when hasCircle is true
 - `hasCircle`: Wraps icon in a circular background
 - `circleSize`: Size of the circle
+- `circleBorder`: Set to `false` for a plain disc without the line and padding around the icon (default: true)
 - `spin`: Adds spinning animation
 - `className`: Additional CSS class
 - `svgClassName`: CSS class for the SVG element

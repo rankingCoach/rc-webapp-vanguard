@@ -38,7 +38,7 @@ export const GlowFill: Story = {
       }
     }
     const alpha = parseFloat(shells[0].style.getPropertyValue('--card-motion-glow-alpha-from')) * 100;
-    probe('role').style.backgroundColor = `color-mix(in srgb, var(--dl-surface) ${alpha}%, transparent)`;
+    probe('role').style.backgroundColor = `color-mix(in srgb, var(--vgk-role-surface) ${alpha}%, transparent)`;
     probe('host-color').style.backgroundColor = `color-mix(in srgb, rgb(30, 60, 90) ${alpha}%, transparent)`;
     const background = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
     const read = () => ({

@@ -11,7 +11,7 @@ export const FontFallback: StoryObj = {
   render: () => (
     <div style={{ fontFamily: 'monospace' }}>
       <span className={styles.icon} data-testid="legacy-icon">Icon</span>
-      <span data-testid="fallback" style={{ fontFamily: 'var(--dl-font-sans, system-ui)' }}>Font reference</span>
+      <span data-testid="fallback" style={{ fontFamily: 'var(--vgk-role-font-sans, system-ui)' }}>Font reference</span>
     </div>
   ),
   play: ({ canvasElement }) => {

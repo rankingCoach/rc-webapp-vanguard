@@ -1,5 +1,5 @@
 @import "@styles/color-functions";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 @import "./src/styles/spacings";
 
 /* ==============
@@ -128,7 +128,7 @@ Typographic scale sizes and fluid rules
   &.heading-3,
   &.heading-4,
   &.paragraph {
-    font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
+    font-family: var(--heading-typeface, var(--vgk-role-font-sans, --theme-typeface));
     font-weight: var(--heading-weight-bold, var(--vanguard-text-weight-bold));
     color: var(--heading-color, var(--vanguard-text-ink));
 
@@ -160,7 +160,7 @@ Typographic scale sizes and fluid rules
   &.text-caption,
   &.text-tight,
   &.paragraph {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
     font-weight: var(--theme-weight-regular, var(--vanguard-text-weight-regular));
     color: var(--text-color, var(--vanguard-text-ink));
     display: block;
@@ -307,19 +307,19 @@ Typographic scale sizes and fluid rules
 }
 
 #{$design-language-selector}[data-design-language='default'] {
-  --vanguard-text-translated: var(--dl-ok-fg);
-  --vanguard-text-untranslated: var(--dl-err-fg);
-  --vanguard-text-skipped-translation: var(--dl-accent);
-  --vanguard-text-blur: var(--dl-fg-muted);
-  --vanguard-text-see-more-background: var(--dl-background);
+  --vanguard-text-translated: var(--vgk-role-ok-fg);
+  --vanguard-text-untranslated: var(--vgk-role-err-fg);
+  --vanguard-text-skipped-translation: var(--vgk-role-accent);
+  --vanguard-text-blur: var(--vgk-role-fg-muted);
+  --vanguard-text-see-more-background: var(--vgk-role-background);
 }
 
 :where(#{$design-language-selector}[data-design-language='default']) {
   .rc-text {
-    --vanguard-text-foreground: var(--dl-fg);
-    --vanguard-text-muted: var(--dl-fg-muted);
+    --vanguard-text-foreground: var(--vgk-role-fg);
+    --vanguard-text-muted: var(--vgk-role-fg-muted);
     --vanguard-text-ink: var(--fn-fg, var(--vanguard-text-foreground));
-    --vanguard-text-emphasis: var(--fn-fg-cta, var(--dl-accent));
+    --vanguard-text-emphasis: var(--fn-fg-cta, var(--vgk-role-accent));
     --vanguard-text-weight-regular: var(--theme-weight-regular, var(--vgk-text-body-regular-weight, normal));
     --vanguard-text-weight-medium: var(--theme-weight-medium, var(--vgk-text-body-medium-weight, 500));
     --vanguard-text-weight-bold: var(--theme-weight-bold, var(--vgk-text-body-bold-weight, bold));

@@ -1,33 +1,34 @@
 import { render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
 import { SubtopicDetails } from './SubtopicDetails';
 
-test.each([false, true])('preserves the gauge and the review evidence with design language %s', (enabled) => {
-  const { body } = document;
-  const previous = body.getAttribute('data-design-language');
-  if (enabled) body.setAttribute('data-design-language', '');
-  else body.removeAttribute('data-design-language');
-  try {
-    render(
-      <SubtopicDetails
-        subtopic={{ topic: 'Friendly staff', examples: ['They made time for us.'], improvementSuggestions: 'Show the team.' }}
-        topicName="Service"
-        gauge={<span>4.6 stars</span>}
-        classicDetails={<div>Classic examples</div>}
-      />,
-    );
+afterEach(() => document.body.removeAttribute('data-design-language'));
 
-    expect(screen.getByText('Friendly staff')).toBeInTheDocument();
-    expect(screen.getByText('4.6 stars')).toBeInTheDocument();
-    if (enabled) {
-      expect(screen.getByText(/They made time for us/)).toBeInTheDocument();
-      expect(screen.getByText('Show the team.')).toBeInTheDocument();
-      expect(screen.queryByText('Classic examples')).not.toBeInTheDocument();
-    } else {
-      expect(screen.getByText('Classic examples')).toBeInTheDocument();
-    }
-  } finally {
-    if (previous === null) body.removeAttribute('data-design-language');
-    else body.setAttribute('data-design-language', previous);
-  }
+test.each([undefined, '', 'default'])('shows the gauge and the review evidence in every look (%s)', (look) => {
+  if (look !== undefined) document.body.setAttribute('data-design-language', look);
+  render(
+    <SubtopicDetails
+      subtopic={{
+        topic: 'Friendly staff',
+        examples: ['They made time for us.'],
+        improvementSuggestions: 'Show the team.',
+      }}
+      topicName="Service"
+      gauge={<span>4.6 stars</span>}
+      classicDetails={<div>Classic examples</div>}
+    />,
+  );
+
+  expect(screen.getByText('Friendly staff')).toBeInTheDocument();
+  expect(screen.getByText('Service')).toBeInTheDocument();
+  expect(screen.getByText('4.6 stars')).toBeInTheDocument();
+  expect(screen.getByText(/They made time for us/)).toBeInTheDocument();
+  expect(screen.getByText('Show the team.')).toBeInTheDocument();
+  expect(screen.queryByText('Classic examples')).not.toBeInTheDocument();
+});
+
+test('leaves out the blocks without data', () => {
+  render(<SubtopicDetails subtopic={{ topic: 'Friendly staff' }} gauge={null} />);
+  expect(screen.queryByTestId('reputation-topic-examples-examples')).not.toBeInTheDocument();
+  expect(screen.queryByTestId('reputation-topic-examples-suggestions')).not.toBeInTheDocument();
 });

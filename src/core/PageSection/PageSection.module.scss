@@ -54,8 +54,8 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  $ground: var(--fn-bg, var(--dl-background));
-  $raised: var(--fn-bg-var, var(--dl-surface-variant));
+  $ground: var(--fn-bg, var(--vgk-role-background));
+  $raised: var(--fn-bg-var, var(--vgk-role-surface-variant));
 
   .functionalBg {
     background-color: $ground;

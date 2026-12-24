@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { EngagementPostsList, type EngagementPostsListProps } from './EngagementPostsList';
@@ -33,18 +34,11 @@ export const Classic: Story = {
     await expect(canvas.getByText('Post list')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Refresh posts' }));
     await expect(args.refresh?.onRefresh).toHaveBeenCalledOnce();
+    await expectClassicPaint(canvasElement, 'refresh link');
   },
 };
 
-export const DesignLanguageRefreshComplete: Story = {
-  beforeEach: () => {
-    const old = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'designLanguage');
-    return () => {
-      if (old === null) document.body.removeAttribute('data-design-language');
-      else document.body.setAttribute('data-design-language', old);
-    };
-  },
+export const RefreshComplete: Story = {
   args: {
     refresh: { label: 'Refresh posts', successMessage: 'Posts are up to date', onRefresh: fn(), succeeded: true },
     filter: { control: <button type="button">Comments</button>, hint: 'Latest comments per post' },
@@ -52,7 +46,26 @@ export const DesignLanguageRefreshComplete: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Posts are up to date')).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Refresh posts' })).toBeDisabled();
+    await expect(canvas.queryByRole('button', { name: 'Refresh posts' })).not.toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Comments' })).toBeVisible();
+    await expectClassicPaint(canvasElement, 'refreshed');
+  },
+};
+
+// The default look alone moves the refresh into the list's header.
+export const DefaultRefreshComplete: Story = {
+  beforeEach: () => {
+    const old = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'default');
+    return () => {
+      if (old === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', old);
+    };
+  },
+  args: RefreshComplete.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Posts are up to date')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Refresh posts' })).toBeDisabled();
   },
 };

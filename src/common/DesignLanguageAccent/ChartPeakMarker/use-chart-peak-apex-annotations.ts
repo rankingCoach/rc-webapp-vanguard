@@ -1,5 +1,4 @@
 import styles from './ChartPeakMarker.module.scss';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
 import { ACCENT_PILL_LABELS, AccentPillKind } from '../AccentPill/accent-pill-labels';
 import { type ChartPeakPoint, ChartSeriesPoint, findChartPeakPoint } from './find-chart-peak-point';
@@ -82,15 +81,14 @@ export const buildChartPeakApexMarkerSvg = (label: string, alignment: ChartPeakM
  * The peak marker of an ApexCharts chart (the app's LineChart, Vanguard's charts, the agents kit's ApexChart): the
  * highest point of the first series (`findChartPeakPoint`) as a point annotation, for the chart's `options.annotations`;
  * near the chart's ends the pill aligns with the dot's outer edge (`getChartPeakMarkerAlignment`).
- * Undefined while the design language is off or when the series has no peak. The chart needs `CHART_PEAK_TOP_ROOM` in
+ * Undefined when the series has no peak. The chart needs `CHART_PEAK_TOP_ROOM` in
  * its `grid.padding.top`. Vanguard's LineChart keeps the options it got with the series, so pass both in one render.
  */
 export const useChartPeakApexAnnotations = (
   points: ReadonlyArray<ChartSeriesPoint> | undefined,
   kind: AccentPillKind = 'bestResult',
 ): ChartPeakApexAnnotations | undefined => {
-  const designLanguage = useHasDesignLanguageAttribute();
-  const peakPoint = designLanguage && points ? findChartPeakPoint(points) : null;
+  const peakPoint = points ? findChartPeakPoint(points) : null;
 
   if (!peakPoint) {
     return undefined;

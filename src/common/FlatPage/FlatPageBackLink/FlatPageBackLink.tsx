@@ -1,5 +1,5 @@
 import styles from './FlatPageBackLink.module.scss';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { ChevronLeft } from 'lucide-react';
 
 export interface FlatPageBackLinkProps {
@@ -16,7 +16,7 @@ export interface FlatPageBackLinkProps {
 
 /**
  * The back button of a sub-page (P21, SWP-24, 25; question S13): a quiet text button with a chevron above the page
- * title, on the title's left edge. Rendered by FlatPage only under the design language.
+ * title, on the title's left edge.
  */
 export const FlatPageBackLink = (props: FlatPageBackLinkProps) => {
   const { label, to, onNavigate, onClick, testId } = props;
@@ -33,7 +33,9 @@ export const FlatPageBackLink = (props: FlatPageBackLinkProps) => {
     <div className={styles.row} data-flat-page-back={''}>
       <button type="button" data-testid={testId} className={styles.button} onClick={goBack}>
         <ChevronLeft className={styles.icon} size={16} strokeWidth={2} aria-hidden={true} />
-        <Text className={styles.label}>{label}</Text>
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit">
+          {label}
+        </Text>
       </button>
     </div>
   );

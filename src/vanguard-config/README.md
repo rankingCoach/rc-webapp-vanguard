@@ -5,6 +5,44 @@ Vanguard 5.0 has three looks: **classic** (Vanguard 4), **designLanguage** (the 
 optional `.vanguard/` folder. The co-brand theme CSS (`--fn-*`, `--button-*`, reseller definitions) keeps working
 unchanged and is not part of this engine.
 
+The modal family, the drawers, the progress bar, the status badge, the chip, the action bar, the full-screen loader and the
+grid and axes of the charts are the exceptions to "classic = Vanguard 4": `Modal`, its header, body and footer, the confirm,
+accept, success and error dialogs, `Drawer`, `TextEditDrawer`, `ProgressBar`, `StatusBadge`, `Chip`, `ActionBar`, `Loader`
+and the charts' grid and axes carry the accepted design-language styling in classic too. Their knobs have that value as
+`classic`, and their rules use the `every-look` mixin (`src/styles/_shared-mixins.scss`); the loader's are plain rules.
+The solid red confirm button, the ring loading dialog and a loader veil that follows the theme's `--fn-shadow` are the
+default look's only.
+The panel of `Menu`, `Select` and `SearchableSelect` takes only the shadow (`menu.paperShadow`): its corners, and the tinted
+controls inside a menu or a `Popover` (`card-ground`), are the default look's.
+`Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
+ground (`ground.skeletonFill`, `ground.skeletonShadow`) is the default look's.
+
+`ReviewCard`, `SectionMissing`, `PermissionNotice`, `PageSectionRecommended` with its `RecommendationBadge`,
+`CampaignUpsellingTrigger`, `InfoIcon`, `EmptyStateBlock`, `EditableCard`, `HoverableCard`, `SurfaceCard`, `DashboardCard`,
+the accent parts (`DesignLanguageAccent`), the empty and error states of `EntityListPage`, `StatusInfo`, `Categories`,
+`InsightsSummary`, `AccountInsightItem`, `SubtopicDetails`, `ReputationReviewBoosterSendInvitationModal`,
+`ShortenUrlModal`, `BusinessLogoPicker`, `ReputationTopicCard`, `ReputationAtGlanceReport`, `ReputationWidget`,
+`ReviewWidget`, `ReputationReviewSourcesList`, `AccountOverviewInsights`, `InsightsReportCard`, `EngagementPostsList`,
+`CustomerListTable`, `BudgetUsageSlider`, `PerformanceCard`, `PhoneNumbers`, `ServiceAreas`, `BusinessDirectoriesCard`,
+`BusinessDirectoriesList`, `CompetitorsMap`, `VerificationPinInput`, `AiVisibilityOverallCard`, `AiVisibilityPending`,
+`AiVisibilitySearchesAndAnswers`, `OnlineVisibilityReportRankings`, `AiVisibilityCategoriesCard`, `CompetitionChart`,
+`ConnectionChip`, `CapabilityChip`, `CompetitorBusinessPicture`, `EngagementBoxCard` and `AdPreview` have one set of rules
+for every look: their colours and shadows are the variables of `src/styles/_surfaces.scss` (`$bg-card`, `$bg-tint`, `$card-shadow-soft`, …), which
+read the look's role, then the theme's colour, then a light and dark pair. Prefer them for the next component. Shared mixins
+that are not tied to the design language (`default-look`, `every-look`, `card-ground`, `round-tinted-button`, the empty block)
+are in `src/styles/_shared-mixins.scss`; add new ones there.
+
+Fields, buttons, the slider, the checkbox, the switch, the radio, the alert, the notice, tags, floating tabs and the segmented
+control go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field,
+`Button`, `Slider`, `CheckBox`, `Switch`, `RadioButton`, `Alert`, `InfoBox`, `TagList`, `Tabs` with `theme="floating"` and
+the segmented `ToggleButtonGroup` look classic under **designLanguage** too, so the `field.*`, `textarea.*`,
+`colorPicker.*`, `button.*`, `slider.*`, `checkBox.*`, `switch.*`, `radioButton.*`, `alert.*`, `infoBox.*`, `tagList.*`,
+`tabs.*` and `toggleButtonGroup.*` knobs have the classic value there and their rules use the `default-look` mixin.
+`switch.smallHeight`, `switch.smallWidth`, `tabs.trackPadding`, `tabs.trackRadius`, `tabs.triggerMinHeight`,
+`tabs.triggerPadding` and `tabs.triggerRadius` are read in every look.
+`button.mutedFocusRingColor` keeps its design-language value, and classic has the brand colour too: other components read
+it for their focus ring through `interactive-focus`.
+
 This file lives here and not under `docs/`: `/docs/` is gitignored and rebuilt by `scripts/generate-agent-docs.mjs`.
 
 ## Files
@@ -26,12 +64,16 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
 1. **token**: a CSS custom property. The component reads `var(--<knob>, <classic>)`, where `<classic>` is the exact
    4.x text. Unset = classic, computed on the element itself as before. The default look sets the token on the switch
    element in `@layer vanguard.defaults`. Names: `--vgk-<component>-<thing>` (strict: every `--vgk-*` in `src` must be
-   registered), or an existing name from a registered namespace such as the design language's `--dl-*`, kept as is.
-   The 84 `--dl-*` tokens of the design language (`design-language-tokens` + `cloud-ground` of
-   `src/styles/_design-language.scss`) are knobs with `classic: "unset"`: classic never declares them, the default look
-   declares them on `body[data-design-language]`. A gate compiles those mixins and requires the same 84 values.
-   Variables a component sets for its own subtree (e.g. `--dl-tag-fill`) are not knobs: they are listed in
-   `componentScoped` with the `src` file that sets them; every `var(--dl-*)` in `src` must be one or the other.
+   registered), or a name from a registered namespace (`--vgk-role-*`, `--vgk-ground-*`).
+   Look tokens live in the namespaces the registry flags with `lookTokens` (`--vgk-role-*` with ids `role.*`,
+   `--vgk-ground-*` with ids `ground.*`): unset in classic, declared only under the switch; no other
+   namespace may be unset in classic.
+   The `--vgk-role-*` role tokens of the design language are knobs with `classic: "unset"`: classic never declares them, the default
+   look declares them on `body[data-design-language]` from the registry. The 13 ground tokens
+   have their values in the registry too; `card-ground` (`src/styles/_shared-mixins.scss`) points them to the card's values.
+   Variables a component sets for its own subtree (e.g. `--status-badge-fill`) are not knobs: they are listed in
+   `componentScoped` with the `src` file that sets them, and a gate checks that file sets each and `src` reads it; every
+   `var(--vgk-role-*)` in `src` must be a knob.
 2. **prop**: a component's default prop. The component calls `useComponentDefaults('<Name>', props)`; the in-code
    default stays as the last resort and must equal the knob's `designLanguage` column. A prop passed on the instance always
    wins.
@@ -66,18 +108,18 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
 2. Red first: copy or point at the story / spec that asserts the default look (e.g. DrawerLayout "Design Language
    With Footer"); run it headless and see it fail on the host-sheet value (`vitest run --project storybook <dir>`).
 3. Token: registry entry `<comp>.<name>`, `var: --vgk-<comp>-<name>`, `classic` = the 4.0 value, `designLanguage` = the
-   host sheet value as plain CSS (`var(--dl-…)`), `source.file` = the scss. If it shadows a co-brand theme variable,
+   host sheet value as plain CSS (`var(--vgk-role-…)`), `source.file` = the scss. If it shadows a co-brand theme variable,
    add `cobrandVar` and read `var(<theme var>, var(<knob>, <classic>))`.
-4. Rule: in the component's `.module.scss` under `@include design-language { … }`, unlayered (ported MUI CSS is
+4. Rule: in the component's `.module.scss` under `@include every-look { … }`, or `default-look` for the default look only, unlayered (ported MUI CSS is
    unlayered), every value through a knob: `prop: var(--vgk-…, <classic>)`. No `!important`, no `[class*=]`.
 5. Prop: optional prop + `useComponentDefaults('<Comp>', inProps)`; in-code default = the default look's value;
    registry `classic` = 4.0 value (the classic preset fills it); `source.match` = `prop = <default>,`. Legacy alias
    props (e.g. Button `shape`) resolve into the knob's prop before the hook.
 6. Behaviour: `useVanguardBehaviour('<id>')` replaces a `useHasDesignLanguageAttribute()` branch; registry `classic`
    = off, `designLanguage` = on. Without config it follows the body attribute, so callers see no change.
-   The knob can turn the default-look control on in classic, where every `--dl-*` is unset: each value it shows needs
+   The knob can turn the default-look control on in classic, where every role token is unset: each value it shows needs
    a classic fallback, and a focus rule that drops the outline keeps a ring, e.g.
-   `box-shadow: var(--dl-ring, 0 0 0 2px var(--p500, #006a85))` (gate `_compiled-knobs.spec.ts`, R1-13 F4). Never
+   `box-shadow: var(--vgk-role-ring, 0 0 0 2px var(--p500, #006a85))` (gate `_compiled-knobs.spec.ts`, R1-13 F4). Never
    `outline: none` for that: use `outline: 2px solid transparent` (forced colors drop box-shadow and paint the
    outline), or add an outline in `@media (forced-colors: active)` (R1-15 F2). This holds for every focus rule you
    write, in both looks (default-look rules under the switch included): gate R1-17 F2, older rules frozen in
@@ -122,7 +164,7 @@ paints:
 4. `FocusRing`: the full focus box-shadow; `FocusRingColor` / `FocusRingWidth`: one part of it. `ErrorRing*` likewise.
 5. "Ring" means those box-shadow state rings only: spinners are `spinner*`, the radio circle is `outline*`.
 6. `Color` stays only for data-series colours (`charts.series*Color`). `dl.*` roles keep their role vocabulary.
-7. Shared values come from a role (`var(--dl-accent)`, `--dl-fg`, `--dl-line`, `--dl-tint`, `--dl-ring-color` …), not a
+7. Shared values come from a role (`var(--vgk-role-accent)`, `--vgk-role-fg`, `--vgk-role-line`, `--vgk-role-tint`, `--vgk-role-ring-color` …), not a
    repeated literal, so one role re-tints the look.
 8. A knob no look sets (a consumer override hook) carries `consumerOnly: "<reason>"`.
 
@@ -156,7 +198,7 @@ both read it (`VANGUARD_PRESET_SWITCH`).
    `overlays.default`: `{ "preset": "default", "value": "default" }`). Attribute absent = `classic`; present with any
    other value (rc-webapp's flag writes the empty value) = `designLanguage`; value `default` = the Default look (the shadcn-like look:
    design-language structure + the overlay token values). Same in both bundles. `DESIGN_LANGUAGE_BODY_ATTRIBUTE`
-   (`src/helpers/is-design-language.ts`) and `$design-language-selector` (`src/styles/_design-language.scss`) are gated
+   (`src/helpers/is-design-language.ts`) and `$design-language-selector` (`src/styles/_shared-mixins.scss`) are gated
    to be the same switch. Sass for the default look only: `body[data-design-language='default'] …`.
    A provider writes the switch only while it is absent or holds a provider's own write: a host-set value wins, unless
    the config says `ownSwitch: true` (then the provider claims it and restores the host value on unmount).
@@ -165,7 +207,7 @@ both read it (`VANGUARD_PRESET_SWITCH`).
    regenerate; no code change.
 
 Component code that branches on the look: markup with `useHasDesignLanguageAttribute()` from
-`src/helpers/is-design-language.ts`, styles with `@include design-language { … }` from `src/styles/_design-language.scss`.
+`src/helpers/is-design-language.ts`, styles with `@include default-look { … }` from `src/styles/_shared-mixins.scss`.
 
 The provider either drives or follows the switch:
 
@@ -179,7 +221,7 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
 (`@layer vanguard.config`) < co-brand theme CSS (unlayered, on `:root`) < instance props.
 
 1. All token declarations, the project's included, sit on the switch element. A custom property set on a closer
-   element wins by inheritance whatever its layer, so never set knob tokens on wrappers or story decorators.
+   element wins by inheritance whatever its layer, so never set knob tokens on wrappers or story decorators. Vanguard's own ground mixins re-set `ground.*` per element by design.
 2. The project's `tokens.css` must start with the full layer statement, or a first `@layer vanguard.config` would make
    that layer the lowest.
 3. No `!important` in the layers (it inverts layer order).
@@ -188,14 +230,14 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
    The reseller's value wins in every preset; the knob applies only where the theme sets nothing. Registry field
    `cobrandVar`; gate `_cobrand-precedence.spec.ts` (theme variable list: `cobrand-vars.json`). Today:
    `button.radius` (`--buttons-border-radius`), `button.cornerShape` (`--button-corner-shape`).
-   The same holds for the `--dl-*` tokens that alias a reseller shape variable (`dl.ctlRadius`, `dl.ctlCorner`, registry
+   The same holds for the role tokens that alias a reseller shape variable (`role.ctlRadius`, `role.ctlCorner`, registry
    `cobrandVar`): a project may override the token, but every default-look read is
-   `var(--buttons-border-radius, var(--dl-ctl-radius, 999px))` (mixins `dl-control-radius` / `dl-control-corner`),
+   `var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px))` (mixins `control-radius` / `control-corner`),
    so the reseller's value still wins (R1-12 F4; D7.2 decided: faithful port, reseller wins).
-6. Known limit (rc-webapp): while rc-webapp still emits its own unlayered copy of the `--dl-*` tokens on `body`, those
-   beat `@layer vanguard.config`, so a project cannot tune a `--dl-*` token there until rc-webapp drops its copy.
+6. A host that declares a `--vgk-role-*` token unlayered on `body` beats `@layer vanguard.config`; a project tunes the
+   role tokens inside that layer, on the switch element.
 7. Default-look rules that override ported MUI CSS (unlayered `:where()`) are unlayered too, scoped by the switch
-   (`@include design-language`); their values come from knobs, so the project still tunes them through tokens.
+   (`@include default-look`); their values come from knobs, so the project still tunes them through tokens.
 8. Known: switching the provider's `store` prop between undefined and a store still remounts the children (the store
    wrapper is added or removed); `config` keeps the tree stable (R1-10 F4).
 

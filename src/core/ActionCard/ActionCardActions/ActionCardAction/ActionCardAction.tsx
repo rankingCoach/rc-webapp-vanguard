@@ -2,7 +2,7 @@ import { dataFlag } from '@helpers/data-attributes';
 import { classNames } from '@helpers/classNames';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Text, TextTypes } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 import { keyboardButton } from '../../../../primitives/react/ButtonBase/keyboard-button';
 
@@ -18,6 +18,10 @@ export type ActionCardActionProps = {
   loading?: boolean;
   testId?: string;
   textWrap?: 'wrap' | 'no-wrap';
+  /** The label's weight; Text's default when omitted. */
+  labelWeight?: FontWeights;
+  /** The label's colour (`inherit` for the action's own); Text's default when omitted. */
+  labelColor?: string;
   type?: 'primary' | 'secondary'; // Primary actions will be displayed on the bottom of the AcionCard, while the secondary ones will be collapsed in a Dropdown menu in the top-right corner
 };
 const parseTestId = (testId?: string, addedTestId?: string) => {
@@ -52,7 +56,19 @@ const RenderIcon = (props: {
   );
 };
 export const ActionCardAction = (props: ActionCardActionProps) => {
-  const { width = 100, label, iconLeft, iconRight, cta, disabled, testId, textWrap = 'wrap', loading } = props || {};
+  const {
+    width = 100,
+    label,
+    iconLeft,
+    iconRight,
+    cta,
+    disabled,
+    testId,
+    textWrap = 'wrap',
+    loading,
+    labelWeight,
+    labelColor,
+  } = props || {};
 
   // const renderIcon = (
   //   name?: IconNames,
@@ -85,7 +101,7 @@ export const ActionCardAction = (props: ActionCardActionProps) => {
       className={classNames(styles.action, disabled ? styles.actionDisabled : '')}
     >
       <RenderIcon name={iconLeft} opts={{ testId: 'iconLeft', parentTestId: testId }} />
-      <Text type={TextTypes.textHelp} textWrap={textWrap}>
+      <Text type={TextTypes.textHelp} fontWeight={labelWeight} color={labelColor} textWrap={textWrap}>
         {label}
       </Text>
       <RenderIcon shouldRender={!loading} name={iconRight} opts={{ testId: 'iconRight', parentTestId: testId }} />

@@ -1,6 +1,7 @@
 @import "@styles/spacings";
 @import "@styles/media-mixins";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 /**
  * One DOM tree serves both variants and the mobile layout; only the face's anchor, its size and the flex direction
@@ -33,7 +34,7 @@
   clip-path: inset(-200px 0 0 0 round $x3);
   // Verbatim from the design export: an inline SVG for the radial highlight (the form the design tool emits) over two
   // flat layers. Re-export rather than hand-edit. The colours are hardcoded on purpose, not taken from the shared
-  // `--ado-face-*` tokens — the banner keeps this exact dark teal on every surface it is placed on, so a re-themed
+  // `--agent-face-*` tokens — the banner keeps this exact dark teal on every surface it is placed on, so a re-themed
   // surface cannot reach into it (same reason as `.cta`'s colours). `.slim` restates the stack mirrored.
   background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 949 260' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.9'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-61.166 2.9637e-13 -0.00010378 -338.45 949 139.38)'><stop stop-color='rgba(0,27,38,1)' offset='0'/><stop stop-color='rgba(0,50,66,1)' offset='0.5'/><stop stop-color='rgba(0,73,93,1)' offset='1'/></radialGradient></defs></svg>"),
     linear-gradient(90deg, rgb(12, 45, 59) 0%, rgb(12, 45, 59) 100%),
@@ -119,27 +120,24 @@ $ado-face-rotation: 15deg;
 }
 
 .cta {
-  // Fixed to the design's teal on every surface the banner appears on, hence hex values and not theme tokens — the
-  // surrounding surface's button theme must not reach into the banner. The label and arrow colours cannot be set here
-  // at all and come from the component instead, see ADO_CTA_LABEL_COLOR.
+  // The see-through white button of Ado's dark surfaces. The label and arrow colours cannot be set here at all and come
+  // from the component instead, see ADO_CTA_LABEL_COLOR.
   //
+  // Without a host theme the label is white; the default look has no fallback of its own.
+  --agent-incentive-cta-ink: #ffffff;
+
+  @include default-look {
+    --agent-incentive-cta-ink: initial;
+  }
+
   // Declared as vanguard's own custom properties rather than as `background-color`: its `.button.button-secondary`
   // rule and the `:hover|:focus|:active` ones all outrank a plain `.cta` declaration, but a custom property declared
   // on the element itself beats the `:root` value inside every one of them — one place, no !important, all states.
-  --button-secondary-background-color: #49CDD4;
-  --button-secondary-hover-background-color: #B7E7F0;
-  --button-secondary-border-color: #49CDD4;
-  --button-secondary-hover-border-color: #B7E7F0;
-
-  // Design language (SWP-17 note 6): the banner keeps its own dark card; its CTA is the white pill of dark surfaces
-  // (GEN `.ui-btn.inv-sec`), the label white (AgentIncentiveBanner passes it), the dark focus ring.
-  @include design-language {
-    --button-secondary-background-color: var(--dl-on-dark-sec);
-    --button-secondary-hover-background-color: var(--dl-on-dark-sec-hov);
-    --button-secondary-border-color: transparent;
-    --button-secondary-hover-border-color: transparent;
-    --button-secondary-focus-outline-color: var(--ado-accent-on-dark, var(--fn-fg-on-dark));
-  }
+  --button-secondary-background-color: #{$agent-surface-tint};
+  --button-secondary-hover-background-color: #{$agent-surface-tint-hover};
+  --button-secondary-border-color: transparent;
+  --button-secondary-hover-border-color: transparent;
+  --button-secondary-focus-outline-color: var(--agent-base-accent-on-dark, var(--fn-fg-on-dark));
 
   // Mobile only — the design shows a normal-width button, not a stretched one. Must stay scoped, or it would also
   // centre the button inside the large variant's left-aligned desktop column.
@@ -228,10 +226,10 @@ $ado-face-rotation: 15deg;
 
 body[data-design-language]:where([data-design-language='default']) {
   .content {
-    --agent-incentive-host-title-ink: var(--ado-face-feature);
+    --agent-incentive-host-title-ink: var(--agent-face-feature);
   }
 
   .copy {
-    --ado-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--dl-background), var(--dl-fg)));
+    --agent-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--vgk-role-background), var(--vgk-role-fg)));
   }
 }

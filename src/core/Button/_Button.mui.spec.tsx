@@ -445,6 +445,30 @@ describe('Button (native button + MUI Grow contract)', () => {
       await vi.waitFor(async () => expect(await iconColor()).toBe('currentColor'));
     });
 
+    it.each([[ButtonTypes.primary], [ButtonTypes.shimmer]])('accent %s: icon follows currentColor', async (type) => {
+      render(
+        <Button testId="btn" type={type as ButtonTypes.primary} accent icon={IconNames.save} iconHoverColor="#fff">
+          {'Acc'}
+        </Button>,
+      );
+
+      expect(await iconColor()).toBe('currentColor');
+      hover();
+      await vi.waitFor(async () => expect(await iconColor()).toBe('currentColor'));
+    });
+
+    it('accent primary without iconHoverColor: icon follows currentColor on hover', async () => {
+      render(
+        <Button testId="btn" accent icon={IconNames.save}>
+          {'Acc'}
+        </Button>,
+      );
+
+      await findIconSvgs();
+      hover();
+      await vi.waitFor(async () => expect(await iconColor()).toBe('currentColor'));
+    });
+
     it('an unknown type with an icon leaves the icon on the Icon default colour', async () => {
       render(
         <Button testId="btn" type={'unknown' as ButtonTypes.primary} icon={IconNames.save}>

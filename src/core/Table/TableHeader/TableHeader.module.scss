@@ -92,32 +92,27 @@
   @include default-look.heading(
     var(--vgk-table-header-height, auto),
     var(--vgk-table-header-padding, 4px),
-    var(--vgk-table-header-weight, 700),
+    500,
     var(--vgk-table-header-divider-width, 2px)
   );
-  color: var(--fn-fg, var(--dl-fg));
-
-  .header-title {
-    // Text sets its legacy weight inline. Generated titles follow the modern header metric.
-    font-weight: inherit !important;
-  }
+  color: var(--fn-fg, var(--vgk-role-fg));
 
   &.grey-theme {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   &.table-sticky {
     left: var(--vanguard-table-sticky-left, 0);
-    background-color: var(--fn-bg, var(--dl-background));
+    background-color: var(--fn-bg, var(--vgk-role-background));
   }
 
   &.table-seam-shadow::after {
     background: linear-gradient(
       to right,
-      rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color)) 0,
-      rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color)) 0,
-      rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color)) $x0_25,
-      rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%
+      rc_transparent(--fn-shadow, 0.225, var(--vgk-role-overlay-color)) 0,
+      rc_transparent(--fn-shadow, 0.15, var(--vgk-role-overlay-color)) 0,
+      rc_transparent(--fn-shadow, 0.06, var(--vgk-role-overlay-color)) $x0_25,
+      rc_transparent(--fn-shadow, 0, var(--vgk-role-overlay-color)) 100%
     );
   }
 }
@@ -132,7 +127,7 @@
   }
 
   &:focus-visible {
-    outline: 3px solid var(--fn-brd-cta, var(--dl-ring-color));
+    outline: 3px solid var(--fn-brd-cta, var(--vgk-role-ring-color));
   }
 }
 
@@ -140,18 +135,18 @@ body:not([data-design-language='default']) .table-head[data-vg-table-rendering="
   @include default-look.heading(
     var(--vgk-table-header-height, 2.5rem),
     var(--vgk-table-header-padding, 0 8px),
-    var(--vgk-table-header-weight, 500),
+    500,
     var(--vgk-table-header-divider-width, 1px)
   );
-  border-bottom-color: var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
-  color: var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)));
+  border-bottom-color: var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));
+  color: var(--fn-fg, var(--vgk-role-fg, light-dark(#263349, #f6f9fc)));
 
   &.grey-theme {
-    background: var(--fn-bg-var, var(--dl-surface-variant, light-dark(#f6f9fc, #111827)));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant, light-dark(#f6f9fc, #111827)));
   }
 
   &.table-sticky {
-    background-color: var(--fn-bg, var(--dl-background, light-dark(#fff, #090d17)));
+    background-color: var(--fn-bg, var(--vgk-role-background, light-dark(#fff, #090d17)));
   }
 
   &.table-seam-shadow::after {
@@ -164,14 +159,14 @@ body:not([data-design-language='default']) .table-head[data-vg-table-rendering="
     border-radius: var(--vgk-table-sort-radius, 0.5rem);
 
     &:focus-visible {
-      outline-color: var(--fn-brd-cta, var(--dl-ring-color, currentColor));
+      outline-color: var(--fn-brd-cta, var(--vgk-role-ring-color, currentColor));
     }
   }
 }
 
 :where(body[data-design-language='default']) .table-head .table-cell {
-  border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
-  &.grey-theme { background: var(--fn-bg-var, var(--dl-surface-variant)); }
-  &.table-sticky { background-color: var(--fn-bg, var(--dl-background)); }
-  &.table-seam-shadow::after { background: linear-gradient(to right, rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color)) 0, rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color)) 0, rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color)) $x0_25, rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%); }
+  border-bottom: 2px solid var(--fn-divider-gl, var(--vgk-role-line));
+  &.grey-theme { background: var(--fn-bg-var, var(--vgk-role-surface-variant)); }
+  &.table-sticky { background-color: var(--fn-bg, var(--vgk-role-background)); }
+  &.table-seam-shadow::after { background: linear-gradient(to right, rc_transparent(--fn-shadow, 0.225, var(--vgk-role-overlay-color)) 0, rc_transparent(--fn-shadow, 0.15, var(--vgk-role-overlay-color)) 0, rc_transparent(--fn-shadow, 0.06, var(--vgk-role-overlay-color)) $x0_25, rc_transparent(--fn-shadow, 0, var(--vgk-role-overlay-color)) 100%); }
 }

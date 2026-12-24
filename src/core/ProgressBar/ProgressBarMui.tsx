@@ -29,12 +29,11 @@ export const ProgressBarMui = (props: ProgressBarProps) => {
         className={classNames(styles.root, className)}
         sx={{
           filter: isBlurred ? 'blur(15px)' : '',
-          backgroundColor: bgColor ? bgColor : 'var(--n200)',
+          backgroundColor: bgColor ? bgColor : 'var(--vanguard-progress-track)',
           height: { height },
           width: { width },
           '& .MuiLinearProgress-bar': {
-            backgroundColor: !isBlurred ? (color ? color : 'var(--i500)') : 'var(--n500)',
-            // backgroundColor: color ? color : `var(--i500)`,
+            backgroundColor: !isBlurred ? (color ? color : 'var(--vanguard-progress-indicator)') : 'var(--n500)',
           },
         }}
       />

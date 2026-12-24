@@ -106,4 +106,11 @@ describe('CustomerListTable', () => {
     const placeholder = screen.getByTestId('customer-list-placeholder');
     expect(placeholder.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4);
   });
+
+  it('ends without a closing message and puts name and date into the phone line', () => {
+    render(<CustomerListTable customers={customers} />);
+    expect(screen.queryByText('You’ve reached the end of the list.')).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('customer-list-row-5')).getByTestId('customer-list-row-meta'))
+      .toHaveTextContent('Alex · 12 December');
+  });
 });

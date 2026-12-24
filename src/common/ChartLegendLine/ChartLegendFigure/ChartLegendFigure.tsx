@@ -1,6 +1,7 @@
 import styles from '../ChartLegendLine.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { ChartLegendSeries } from '../chart-legend-line.types';
 
 export interface ChartLegendFigureProps {
@@ -16,10 +17,24 @@ export const ChartLegendFigure = (props: ChartLegendFigureProps) => {
 
   return (
     <div data-slot="chart-legend-figure" data-testid={testId} className={classNames(styles.figure, className)}>
-      <Text className={styles.figureLabel} translate={translateLabel} replacements={labelReplacements}>
+      <Text
+        type={TextTypes.textCaption}
+        fontWeight={FontWeights.regular}
+        color={TEXT_INK_LIGHT}
+        translate={translateLabel}
+        replacements={labelReplacements}
+      >
         {label}
       </Text>
-      <Text className={styles.figureValue} translate={false} testId={`${testId}-value`}>
+      <Text
+        type={TextTypes.heading4}
+        role="presentation"
+        fontWeight={FontWeights.bold}
+        color={TEXT_INK}
+        className={styles.figureValue}
+        translate={false}
+        testId={`${testId}-value`}
+      >
         {value}
       </Text>
     </div>

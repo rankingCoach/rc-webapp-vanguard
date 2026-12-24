@@ -1,3 +1,5 @@
+@import "@styles/shared-mixins";
+
 .container {
   position: relative;
 }
@@ -58,6 +60,25 @@
       .mobile-star {
         transform: translateX(100px);
       }
+    }
+  }
+}
+
+// The scale's stars: red for 1 to 3, yellow for 4, green for 5. The default look keeps them all yellow.
+.point {
+  color: var(--e500, light-dark(#f44034, #ff5242));
+
+  &:nth-child(4) {
+    color: var(--a2900, #ffc22b);
+  }
+
+  &:nth-child(5) {
+    color: var(--s400, light-dark(#36c34f, #1ba138));
+  }
+
+  &:nth-child(n) {
+    @include default-look {
+      color: var(--a2900, var(--fn-fg, var(--vgk-role-fg)));
     }
   }
 }

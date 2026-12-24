@@ -243,5 +243,5 @@ body[data-design-language]:where([data-design-language='default']) :has(> .ai-or
 }
 
 body[data-design-language]:where([data-design-language='default']) .ai-orb {
-    --p500: var(--ai-orb-host-base-color, var(--dl-data-alt));
+    --p500: var(--ai-orb-host-base-color, var(--vgk-role-data-alt));
 }

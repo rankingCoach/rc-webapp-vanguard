@@ -372,47 +372,47 @@ $sticky-column-right-bleed: $x5;
 
 body[data-design-language]:where([data-design-language='default']) {
   .cellFlex > [data-slot='icon'][data-icon='check'] {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   .cellFlex > [data-slot='icon'][data-icon='close'] {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 
   .stickyHeader {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   .stickyHeader,
   .row {
-    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+    border-bottom: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .headerCell,
   .searchClearBtn,
   .cellMuted,
   .indexCell {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 
   .headerButton:hover,
   .searchClearBtn:hover {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
   }
 
   .imageFallback {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
   }
 
   .stickyRight {
-    --entity-list-sticky-fill: var(--fn-bg, var(--dl-surface));
+    --entity-list-sticky-fill: var(--fn-bg, var(--vgk-role-surface));
     background: var(--entity-list-sticky-fill);
     box-shadow: $sticky-column-right-bleed 0 0 var(--entity-list-sticky-fill);
   }
 
   .rowClickable:hover {
     --entity-list-host-hover-tint: rgba(var(--fn-bg-hov-n-gl-rgb), 0.15);
-    --entity-list-hover-tint: var(--entity-list-host-hover-tint, var(--dl-tint-hov));
+    --entity-list-hover-tint: var(--entity-list-host-hover-tint, var(--vgk-role-tint-hov));
     background: var(--entity-list-hover-tint);
 
     .stickyRight {
@@ -426,12 +426,12 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .stickyEdge::after {
-    background: var(--fn-divider-gl, var(--dl-line));
+    background: var(--fn-divider-gl, var(--vgk-role-line));
   }
 
   .stickyEdge::before {
     --entity-list-host-edge-ink: rgb(var(--fn-shadow-rgb));
-    --entity-list-edge-ink: var(--entity-list-host-edge-ink, var(--dl-shadow-color));
+    --entity-list-edge-ink: var(--entity-list-host-edge-ink, var(--vgk-role-shadow-color));
     background: linear-gradient(
       to left,
       rc_transparent(--entity-list-edge-ink, 0.15) 0%,

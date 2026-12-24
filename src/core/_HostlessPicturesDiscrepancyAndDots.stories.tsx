@@ -21,18 +21,19 @@ export const HostlessLightAndDark: Story = {
           View
         </button>
       </div>
-      <div style={{ backgroundColor: 'var(--dl-overlay-color)' }}>
+      <div style={{ backgroundColor: 'var(--vgk-role-overlay-color)' }}>
         <div className={dots.dotsChartDotFilled} data-probe="dot" style={{ transition: 'none' }} />
         <div className={dots.dotsChartDotEmpty} data-probe="empty" style={{ transition: 'none' }} />
       </div>
       <span
         data-probe="roles"
         style={{
-          color: 'var(--dl-surface)',
-          backgroundColor: 'var(--dl-surface-variant)',
-          borderColor: 'var(--dl-line)',
-          outlineColor: 'light-dark(var(--dl-background), var(--dl-fg))',
-          textDecorationColor: 'color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 20%, transparent)',
+          color: 'var(--vgk-role-surface)',
+          backgroundColor: 'var(--vgk-role-surface-variant)',
+          borderColor: 'var(--vgk-role-line)',
+          outlineColor: 'light-dark(var(--vgk-role-background), var(--vgk-role-fg))',
+          textDecorationColor:
+            'color-mix(in srgb, light-dark(var(--vgk-role-background), var(--vgk-role-fg)) 20%, transparent)',
         }}
       />
     </>

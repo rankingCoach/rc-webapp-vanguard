@@ -36,15 +36,15 @@
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 .table-footer[data-vg-table-rendering="modern"] {
   .link-item {
-    color: var(--brand-color, var(--dl-accent));
+    color: var(--brand-color, var(--vgk-role-accent));
   }
 
   .disabled .link-item {
-    color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-lightest, var(--vgk-role-fg-muted)) !important;
   }
 }
 
 :where(body[data-design-language='default']) .table-footer {
-  .link-item { color: var(--brand-color, var(--dl-accent)); }
-  .disabled .link-item { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }
+  .link-item { color: var(--brand-color, var(--vgk-role-accent)); }
+  .disabled .link-item { color: var(--fn-fg-lightest, var(--vgk-role-fg-muted)) !important; }
 }

@@ -84,7 +84,7 @@
 body[data-design-language]:where([data-design-language='default']) {
   .featureSection .content {
     --landing-feature-host-tint: rgba(var(--fn-bg-var-rgb), 0.5);
-    --landing-feature-tint: var(--landing-feature-host-tint, color-mix(in srgb, var(--fn-bg-var, var(--dl-surface-variant)) 50%, transparent));
-    background: linear-gradient(146deg, var(--landing-feature-tint) 17.27%, var(--fn-bg-var, var(--dl-surface-variant)) 83.39%);
+    --landing-feature-tint: var(--landing-feature-host-tint, color-mix(in srgb, var(--fn-bg-var, var(--vgk-role-surface-variant)) 50%, transparent));
+    background: linear-gradient(146deg, var(--landing-feature-tint) 17.27%, var(--fn-bg-var, var(--vgk-role-surface-variant)) 83.39%);
   }
 }

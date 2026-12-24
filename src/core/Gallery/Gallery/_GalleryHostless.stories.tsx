@@ -31,7 +31,7 @@ export const MediaTilePaint: Story = {
       <style>{'.vg-gallery-probe * { transition: none !important; }'}</style>
       <GalleryMediaItem mediaItem={media} selectable isSelected />
       <GalleryMediaItem mediaItem={media} actions={[{ text: 'Open details', callback: fn(), icon: IconNames.image }]} />
-      <span data-testid="gallery-ink-roles" style={{ color: 'var(--dl-accent)', borderColor: 'light-dark(var(--dl-background), var(--dl-fg))' }} />
+      <span data-testid="gallery-ink-roles" style={{ color: 'var(--vgk-role-accent)', borderColor: 'light-dark(var(--vgk-role-background), var(--vgk-role-fg))' }} />
       <PhotoPlaceholder visible text="Add photos" icons={[IconNames.image, IconNames.media]} />
     </div>
   ),

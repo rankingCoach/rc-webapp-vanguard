@@ -1,9 +1,9 @@
+import extensionStyles from './AdPreviewExtensions/AdPreviewExtensions.module.scss';
+import callStyles from './CallAsset/CallAsset.module.scss';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 import { AdPreview, type AdPreviewProps } from './AdPreview';
-import callStyles from './CallAsset/CallAsset.module.scss';
-import extensionStyles from './AdPreviewExtensions/AdPreviewExtensions.module.scss';
 import type { AdPreviewAsset, AssetsProp } from './types';
 
 const adProps = {
@@ -29,17 +29,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const look = (enabled: boolean) => () => {
-  const { body } = document;
-  const previous = body.getAttribute('data-design-language');
-  if (enabled) body.setAttribute('data-design-language', '');
-  else body.removeAttribute('data-design-language');
-  return () => {
-    if (previous === null) body.removeAttribute('data-design-language');
-    else body.setAttribute('data-design-language', previous);
-  };
-};
-
 const checkText =
   (text: string): NonNullable<Story['play']> =>
   async ({ canvasElement }) => {
@@ -47,28 +36,34 @@ const checkText =
   };
 
 const withAsset = (type: AdPreviewAsset['type'], text: string): Story => ({
-  beforeEach: look(false),
   args: { assetsProps: { ...baseAssets, assetsList: baseAssets.assetsList.filter((asset) => asset.type === type) } },
   play: checkText(text),
 });
 
 export const WithAllAssets: Story = {
-  beforeEach: look(true),
   globals: { theme: 'dark' },
   args: {
     adProps: { ...adProps, headline3: 'Local care', path1: 'dentistry', path2: 'book', highlightedProp: 'headline2' },
     assetsProps: baseAssets,
     isBordered: true,
   } satisfies AdPreviewProps,
-  play: checkText('Local care'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Local care')).toBeVisible();
+    await expect(canvas.getByText('Book online')).toHaveStyle({
+      backgroundColor: 'color(srgb 1 0.721569 0 / 0.35)',
+      borderRadius: '3px',
+    });
+    await expectClassicPaint(canvasElement, 'highlighted headline');
+  },
 };
-export const OnlyMandatoryData: Story = { beforeEach: look(false), play: checkText('Book online') };
+export const HighlightedText: Story = { ...WithAllAssets, globals: { theme: 'light' } };
+export const OnlyMandatoryData: Story = { play: checkText('Book online') };
 export const WithCall: Story = withAsset('call', '+1 859-309-3039');
 export const WithCallouts: Story = withAsset('callout', 'Evening appointments');
 export const WithLocalAddress: Story = withAsset('location', '362 East Main Street');
 export const WithSitelinks: Story = withAsset('sitelink', 'Appointments');
 export const Mobile: Story = {
-  beforeEach: look(true),
   globals: { theme: 'dark' },
   args: { assetsProps: baseAssets, mobileView: true },
   play: async ({ canvasElement }) => {
@@ -82,7 +77,12 @@ export const HostlessPaint: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => (
     <div data-testid="ad-paint-probe">
-      <AdPreview adProps={adProps} isBordered mobileView assetsProps={{ ...baseAssets, highlightedProp: 'sitelinkText' }} />
+      <AdPreview
+        adProps={adProps}
+        isBordered
+        mobileView
+        assetsProps={{ ...baseAssets, highlightedProp: 'sitelinkText' }}
+      />
       <AdPreview adProps={adProps} mobileView assetsProps={{ ...baseAssets, highlightedProp: 'callPhoneNumber' }} />
     </div>
   ),
@@ -116,9 +116,14 @@ export const HostlessPaint: Story = {
     }
 
     for (const [name, value] of Object.entries({
-      '--i900': '#123456', '--fn-fg-cta': '#456789', '--a2-500': '#234567',
-      '--fn-bg-surface': '#345678', '--fn-shadow-rgb': '52, 86, 120', '--fn-divider-gl': '#56789a',
-    })) wrapper.style.setProperty(name, value);
+      '--i900': '#123456',
+      '--fn-fg-cta': '#456789',
+      '--a2-500': '#234567',
+      '--fn-bg-surface': '#345678',
+      '--fn-shadow-rgb': '52, 86, 120',
+      '--fn-divider-gl': '#56789a',
+    }))
+      wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
     expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
     expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);

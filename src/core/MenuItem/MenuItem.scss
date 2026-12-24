@@ -5,7 +5,7 @@
   background-clip: padding-box;
 }
 
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 // Menu actions use the compact preset. Select options keep their listbox sizing.
 #{$design-language-selector}[data-design-language='default'] .MuiMenuItem-root:where([data-vg-core][role='menuitem']) {
@@ -13,20 +13,15 @@
   min-height: auto;
   font-size: var(--vgk-menu-item-label-size, 1rem);
   line-height: var(--vgk-menu-item-label-line-height, 1.5);
-  color: var(--fn-fg, var(--dl-fg));
-
-  .rc-text.text {
-    font-size: inherit;
-    line-height: inherit;
-  }
+  color: var(--fn-fg, var(--vgk-role-fg));
 
   &:where(.MuiMenuItem-gutters) {
     padding-inline: var(--vgk-menu-item-inline-padding, 16px);
   }
 
   &.Mui-selected {
-    background-color: var(--dl-selected);
-    color: var(--fn-fg-cta, var(--dl-selected-fg));
+    background-color: var(--vgk-role-selected);
+    color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
 
     .rc-text.text {
       color: var(--text-color, currentColor);

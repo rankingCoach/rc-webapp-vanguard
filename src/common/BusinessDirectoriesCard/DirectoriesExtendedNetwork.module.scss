@@ -22,8 +22,8 @@
 
 body[data-design-language]:where([data-design-language='default']) .container[role='button']:hover {
   background: light-dark(
-    var(--n200, var(--dl-surface-variant)),
-    var(--fn-bg-var, var(--dl-surface-variant))
+    var(--n200, var(--vgk-role-surface-variant)),
+    var(--fn-bg-var, var(--vgk-role-surface-variant))
   );
 }
 

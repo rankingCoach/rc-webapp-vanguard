@@ -13,7 +13,7 @@
 
 .sheet {
   color: light-dark(
-    var(--n700, var(--dl-fg, CanvasText)),
-    var(--fn-fg, var(--dl-fg, CanvasText))
+    var(--n700, var(--vgk-role-fg, CanvasText)),
+    var(--fn-fg, var(--vgk-role-fg, CanvasText))
   );
 }

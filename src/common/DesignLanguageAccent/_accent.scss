@@ -1,20 +1,17 @@
 @import "@styles/spacings";
+@import "@styles/surfaces";
 
-// The accent parts of the design language (knowledge/reference/design-language-accent.md, board RC GST-33), copied
-// 1:1 from ACCENT_CSS in app/design/client-area/gen_design_language.py. Roles only: --dl-hi (fill), --dl-hi-on (text or
-// glyph on the fill), --dl-hi-soft (the quiet ground of ADO's icon tile and the soft band), --dl-hi-strong (text, ring
-// and glyph on white or -soft). The roles exist only under body[data-design-language]; every part renders nothing
-// without it, so the rules need no attribute scope.
+// The accent parts (knowledge/reference/design-language-accent.md, board RC GST-33), copied
+// 1:1 from ACCENT_CSS in app/design/client-area/gen_design_language.py. The parts read the theme's own variables:
+// --agent-accent (fill), --agent-accent-text (text or glyph on the fill), --agent-accent-light (the quiet ground of
+// ADO's icon tile and the soft band), --agent-accent-dark (text, ring and glyph on white or -light), each with the
+// look's fallback (the hi fallback roles) and a light and dark pair for a page without a host theme.
+$accent-fill: var(--agent-accent, var(--vgk-role-hi-fallback, light-dark(#ffb800, #ffcf5e)));
+$accent-ink: var(--agent-accent-text, var(--vgk-role-hi-on-fallback, light-dark(#2b1d00, #090d17)));
+$accent-soft: var(--agent-accent-light, light-dark(#fff1cc, #464438));
+$accent-strong: var(--agent-accent-dark, var(--vgk-role-hi-strong-fallback, light-dark(#8c6500, #ffe7ab)));
 
-// Vanguard's Text sets its own size, weight and colour; a part that shows text through Text overrides them here.
-@mixin accent-text($font-size, $line-height, $font-weight) {
-  font-size: $font-size !important;
-  line-height: $line-height !important;
-  font-weight: $font-weight !important;
-  color: inherit !important;
-}
-
-// GST-33 `.hi-pill`: 20 px high, 11 / 700 upper case, the fill with the on-text.
+// GST-33 `.hi-pill`: 20 px high, a bold upper-case caption (Text's props), the fill with the on-text.
 @mixin accent-pill {
   display: inline-flex;
   align-items: center;
@@ -22,19 +19,13 @@
   box-sizing: border-box;
   height: $x2_5;
   padding: 0 $x1;
-  border-radius: var(--dl-r-pill, 999px);
-  background: var(--dl-hi);
-  color: var(--dl-hi-on);
+  border-radius: $border-radius-full;
+  background: $accent-fill;
+  color: $accent-ink;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   flex: none;
   vertical-align: middle;
-}
-
-@mixin accent-pill-text {
-  @include accent-text(11px, $x2_5, 700);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 // GST-33 `.hi-peak > i`: the 10 px dot of the peak marker, a 1.5 px -strong ring and a 2 px ring in the surface colour
@@ -44,10 +35,10 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--dl-hi);
+  background: $accent-fill;
   box-shadow:
-    0 0 0 1.5px var(--dl-hi-strong),
-    0 0 0 3.5px var(--fn-bg-surface);
+    0 0 0 1.5px $accent-strong,
+    0 0 0 3.5px $bg-card;
   flex: none;
 }
 

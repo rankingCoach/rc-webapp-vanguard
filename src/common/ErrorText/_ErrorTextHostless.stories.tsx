@@ -11,7 +11,7 @@ export const ErrorInk: StoryObj = {
   render: () => (
     <>
       <ErrorText text="Enter a valid address" />
-      <span data-testid="role" style={{ color: 'var(--dl-err-fg)' }} />
+      <span data-testid="role" style={{ color: 'var(--vgk-role-err-fg)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

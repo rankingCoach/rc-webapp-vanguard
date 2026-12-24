@@ -341,7 +341,7 @@ export const DatePickerShell = ({
           {resolved?.hasError && (
             <Text
               testId="vanguard-input-error-text"
-              color="var(--e500, var(--dl-err-fg))"
+              color="var(--e500, var(--vgk-role-err-fg))"
               aria-live="polite"
               aria-atomic="true"
             >

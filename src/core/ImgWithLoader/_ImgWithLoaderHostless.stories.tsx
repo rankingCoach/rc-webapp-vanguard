@@ -19,7 +19,7 @@ export const MediaBadgePaint: StoryObj = {
         mediaType="video"
         additionalText="0:46"
       />
-      <span data-testid="inverse-ink" style={{ color: 'light-dark(var(--dl-background), var(--dl-fg))' }} />
+      <span data-testid="inverse-ink" style={{ color: 'light-dark(var(--vgk-role-background), var(--vgk-role-fg))' }} />
     </>
   ),
   play: async ({ canvasElement }) => {

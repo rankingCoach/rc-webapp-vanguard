@@ -24,7 +24,7 @@ export const DayCells: Story = {
     <div data-testid="calendar-preset">
       <style>{'[data-testid="calendar-preset"] .MuiPickerDay-root { transition: none }'}</style>
       <DateCalendar {...args} />
-      <span data-testid="focus-ring" style={{ boxShadow: 'var(--dl-ring)' }} />
+      <span data-testid="focus-ring" style={{ boxShadow: 'var(--vgk-role-ring)' }} />
     </div>
   ),
   play: ({ canvasElement }) => {

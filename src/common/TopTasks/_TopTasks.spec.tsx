@@ -60,39 +60,34 @@ describe("TopTasks", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Next on the page" }));
   });
 
-  describe("design language", () => {
+  describe("buttons", () => {
     const whiteCardTask = second;
     // Vanguard puts the test id on the button's container; the variant class sits on the button inside it.
-    const actionButtonOf = (task: TopTask) => {
-      const container = screen.getByTestId(`ado-top-tasks-action-${task.id}-${task.action?.kind}`);
+    const buttonIn = (testId: string) => {
+      const container = screen.getByTestId(testId);
       return container.querySelector("button") ?? container;
     };
+    const actionButtonOf = (task: TopTask) => buttonIn(`ado-top-tasks-action-${task.id}-${task.action?.kind}`);
+    const notNowButtonOf = (task: TopTask) => buttonIn(`ado-top-tasks-not-now-${task.id}`);
+    const looks: [string, string | null][] = [["classic", null], ["the design language", ""], ["the default look", "default"]];
 
     afterEach(() => {
       document.body.removeAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
     });
 
-    test("a white card's action is muted while the design language is off", () => {
-      expect(whiteCardTask).toBeDefined();
+    test.each(looks)("%s: accent shimmer on the recommended card, primary on a white one", (_name, look) => {
+      if (look !== null) document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, look);
       render(<TopTasks labels={labels} tasks={[first, second, third]} onAction={vi.fn()} onNotNow={vi.fn()} />);
 
-      expect(actionButtonOf(whiteCardTask)).toHaveClass(buttonStyles.buttonMuted);
-    });
-
-    test("a white card's action is the primary main action under the design language", () => {
-      document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, "");
-      render(<TopTasks labels={labels} tasks={[first, second, third]} onAction={vi.fn()} onNotNow={vi.fn()} />);
-
+      const recommendedAction = actionButtonOf(first);
+      expect(recommendedAction).toHaveClass(buttonStyles.buttonShimmer, buttonStyles.accent);
+      expect(recommendedAction).not.toHaveClass(buttonStyles.inverted);
       expect(actionButtonOf(whiteCardTask)).toHaveClass(buttonStyles.buttonPrimary);
-    });
 
-    test("the recommended tile keeps its shimmer action under the design language", () => {
-      const recommended = first;
-      expect(recommended).toBeDefined();
-      document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, "");
-      render(<TopTasks labels={labels} tasks={[first, second, third]} onAction={vi.fn()} onNotNow={vi.fn()} />);
-
-      expect(actionButtonOf(recommended)).toHaveClass(buttonStyles.buttonShimmer);
+      const recommendedNotNow = notNowButtonOf(first);
+      expect(recommendedNotNow).toHaveClass(buttonStyles.buttonMuted, buttonStyles.inverted);
+      expect(recommendedNotNow).not.toHaveClass(buttonStyles.accent);
+      expect(notNowButtonOf(whiteCardTask)).not.toHaveClass(buttonStyles.inverted);
     });
   });
 });

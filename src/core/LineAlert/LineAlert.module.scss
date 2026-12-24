@@ -47,7 +47,7 @@ $borderWidth: 3px;
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 body[data-design-language='default'] .line-alert {
   --vanguard-line-alert-host-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13)};
-  --vanguard-line-alert-legacy-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color))};
+  --vanguard-line-alert-legacy-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13, var(--vgk-role-overlay-color))};
 
   min-height: var(--vgk-line-alert-min-height, 50px);
   padding: var(--vgk-line-alert-padding, 8px 12px 8px 8px);
@@ -63,10 +63,6 @@ body[data-design-language='default'] .line-alert {
   box-shadow: var(--vanguard-line-alert-host-shadow, var(--vgk-line-alert-shadow, var(--vanguard-line-alert-legacy-shadow)));
   gap: var(--vgk-alert-gap, normal);
 
-  .text {
-    --vanguard-text-weight-default: var(--theme-weight-regular, var(--vgk-alert-text-weight, bold));
-  }
-
   &:not(.warning) > [data-slot='icon'] {
     // Keep Icon's semantic circle and 16px glyph inside the 20px text row.
     padding: var(--vgk-line-alert-circle-padding, 2px) !important;
@@ -81,7 +77,7 @@ body[data-design-language='default'] .line-alert {
     --vanguard-line-alert-status-edge: var(--#{$color}, var(#{$role}));
     border-left: solid var(--vanguard-line-alert-frame-ink);
     border-width: var(--vgk-line-alert-border-width, 0 0 0 3px);
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
 
     > [data-slot='icon'] {
       color: var(--#{$iconColor}, var(#{$role}));
@@ -93,19 +89,19 @@ body[data-design-language='default'] .line-alert {
   }
 
   &.info {
-    @include hostlessType('p500', 'p500', --dl-accent, 'i500');
+    @include hostlessType('p500', 'p500', --vgk-role-accent, 'i500');
   }
 
   &.success {
-    @include hostlessType('s500', 's900', --dl-ok-fg);
+    @include hostlessType('s500', 's900', --vgk-role-ok-fg);
   }
 
   &.danger {
-    @include hostlessType('e500', 'e500', --dl-err-fg);
+    @include hostlessType('e500', 'e500', --vgk-role-err-fg);
   }
 
   &.warning {
-    @include hostlessType('w500', 'w500', --dl-warn-fg);
+    @include hostlessType('w500', 'w500', --vgk-role-warn-fg);
   }
 }
 

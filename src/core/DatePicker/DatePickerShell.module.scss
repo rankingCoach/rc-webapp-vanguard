@@ -13,11 +13,11 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
   color: rgba(0, 0, 0, 0.87);
 
   @at-root body[data-design-language='default'] & {
-    color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--vgk-role-fg));
 
     :global([data-slot='date-calendar']) {
-      --vg-calendar-text: var(--fn-fg, var(--dl-fg));
-      --vg-calendar-secondary: var(--fn-fg-light, var(--dl-fg-muted));
+      --vg-calendar-text: var(--fn-fg, var(--vgk-role-fg));
+      --vg-calendar-secondary: var(--fn-fg-light, var(--vgk-role-fg-muted));
       --vg-calendar-disabled: color-mix(in srgb, var(--vg-calendar-secondary) 50%, transparent);
 
       :global(.MuiIconButton-root) {
@@ -141,10 +141,10 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
 }
 
 body[data-design-language]:where([data-design-language='default']) .desktopPaper {
-  background-color: var(--fn-bg-surface, var(--dl-surface));
+  background-color: var(--fn-bg-surface, var(--vgk-role-surface));
   border: var(--vgk-date-range-picker-panel-border-width, 1px) solid var(--vgk-overlay-surfaces-border-color, currentColor);
   // The legacy DatePicker paper marks the radius important.
-  border-radius: var(--vgk-date-range-picker-panel-radius, var(--dl-r-md)) !important;
+  border-radius: var(--vgk-date-range-picker-panel-radius, var(--vgk-role-r-md)) !important;
   padding: var(--vgk-date-range-picker-panel-padding, 0px);
 
   :global(.MuiDateCalendar-root[data-slot='date-calendar']) {
@@ -164,7 +164,7 @@ body[data-design-language]:where([data-design-language='default']) .desktopPaper
   }
 
   :global(.MuiPickersCalendarHeader-labelContainer) {
-    font: 500 var(--vgk-date-picker-calendar-caption-scale, 16px/24px) var(--text-typeface, var(--dl-font-sans));
+    font: 500 var(--vgk-date-picker-calendar-caption-scale, 16px/24px) var(--text-typeface, var(--vgk-role-font-sans));
   }
 
   &.legacyCaptionFont :global(.MuiPickersCalendarHeader-labelContainer) {
@@ -217,5 +217,5 @@ body[data-design-language]:where([data-design-language='default']) .desktopPaper
 }
 
 body[data-design-language]:where([data-design-language='default']) .mobilePaper {
-  color: var(--fn-fg, var(--dl-fg));
+  color: var(--fn-fg, var(--vgk-role-fg));
 }

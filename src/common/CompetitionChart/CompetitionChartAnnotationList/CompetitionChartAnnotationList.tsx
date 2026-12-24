@@ -1,12 +1,11 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import styles from './CompetitionChartAnnotationList.module.scss';
-import { CompetitionChartAnnotation } from './CompetitionChartAnnotation/CompetitionChartAnnotation';
-import { CompetitionChartProps } from '../CompetitionChart';
-import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { getPosition } from '../competition-chart-geometry';
-import { placeAnnotationCards } from './competition-chart-annotation-layout';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CompetitionChartProps } from '../CompetitionChart';
+import { getScoreRank } from '../competition-chart-geometry';
+import { CompetitionChartAnnotation } from './CompetitionChartAnnotation/CompetitionChartAnnotation';
+import { placeAnnotationCards } from './competition-chart-annotation-layout';
 
 export type CompetitionChartAnnotationListProps = Omit<CompetitionChartProps, 'competitors'> & {
   annotationsPosition: number[];
@@ -22,8 +21,6 @@ interface ChartMarker {
   position: number;
   companyName: string;
   scoreRating: number;
-  svg?: string;
-  logo?: string;
 }
 
 interface MeasuredCardSizes {
@@ -55,31 +52,11 @@ const areSameSizes = (first: MeasuredCardSizes, second: MeasuredCardSizes): bool
   first.containerWidth === second.containerWidth && first.cardWidths.join() === second.cardWidths.join();
 
 export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotationListProps) => {
-  const {
-    bestInClassScore,
-    industryStandardScore,
-    businessScore,
-    businessName,
-    businessLogo,
-    annotationsPosition,
-    isMobile,
-  } = props;
+  const { bestInClassScore, industryStandardScore, businessScore, businessName, annotationsPosition, isMobile } = props;
 
   const [clickedAnnotationIndex, setClickedAnnotationIndex] = useState<ClickedAnnotationIndex>(2);
   const [cardSizes, setCardSizes] = useState<MeasuredCardSizes>(EMPTY_SIZES);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-
-  const getColor = (value: number): string => {
-    let color: string = 'var(--e500)';
-    if (getPosition(value, industryStandardScore, businessScore, bestInClassScore) == 'position_mid') {
-      color = 'var(--a2900)';
-    }
-    if (getPosition(value, industryStandardScore, businessScore, bestInClassScore) == 'position_high') {
-      color = 'var(--s400)';
-    }
-    return color;
-  };
 
   const markers: ChartMarker[] = [
     {
@@ -89,7 +66,6 @@ export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotation
       position: annotationsPosition?.[0] ?? 0,
       companyName: 'Industry standard',
       scoreRating: industryStandardScore,
-      svg: getPosition(industryStandardScore, industryStandardScore, businessScore, bestInClassScore),
     },
     {
       key: 'business' as const,
@@ -98,7 +74,6 @@ export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotation
       position: annotationsPosition?.[1] ?? 0,
       companyName: businessName,
       scoreRating: businessScore,
-      logo: businessLogo,
     },
     {
       key: 'best-in-class' as const,
@@ -107,7 +82,6 @@ export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotation
       position: annotationsPosition?.[2] ?? 0,
       companyName: 'Best in class',
       scoreRating: bestInClassScore,
-      svg: getPosition(bestInClassScore, industryStandardScore, businessScore, bestInClassScore),
     },
   ].filter((marker) => marker.position > 0 && marker.scoreRating >= 1);
 
@@ -131,7 +105,7 @@ export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotation
     setCardSizes((previousSizes) => (areSameSizes(previousSizes, measuredSizes) ? previousSizes : measuredSizes));
   });
 
-  // Container width changes (chat resize) and card size changes (icon loaded) re-measure as well.
+  // Container width changes (chat resize) and card size changes (font loaded) re-measure as well.
   useEffect(() => {
     if (isMobile || typeof ResizeObserver === 'undefined' || !containerRef.current) return;
     const resizeObserver = new ResizeObserver(() => {
@@ -179,19 +153,9 @@ export const CompetitionChartAnnotationList = (props: CompetitionChartAnnotation
             <CompetitionChartAnnotation
               companyName={marker.companyName}
               scoreRating={marker.scoreRating}
-              // Design language (SWP-17 note 9): a thin quiet line, the own one in the accent; the stars gold.
-              color={
-                hasDesignLanguage
-                  ? marker.key === 'business'
-                    ? 'var(--dl-accent)'
-                    : 'var(--fn-fg-lightest)'
-                  : getColor(marker.scoreRating)
-              }
-              starColor={hasDesignLanguage ? 'var(--a2900)' : undefined}
               isOwn={marker.key === 'business'}
+              rank={getScoreRank(marker.scoreRating, [industryStandardScore, businessScore, bestInClassScore])}
               lineHeight={isMobile ? MOBILE_LINE_HEIGHT : DESKTOP_LINE_HEIGHT}
-              svg={marker.svg}
-              logo={marker.logo}
               clicked={clickedAnnotationIndex === marker.clickIndex}
               isMobile={isMobile}
               cardOffsetX={cardOffsetX}

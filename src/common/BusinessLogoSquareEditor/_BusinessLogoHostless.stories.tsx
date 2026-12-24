@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { CSSProperties } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { BusinessLogoSquareEditor } from './BusinessLogoSquareEditor';
@@ -35,17 +35,11 @@ export const CanvasAndTransparency: Story = {
   },
 };
 
-export const ClassicCropHintRgb: Story = {
+/** The hint over the crop reads the theme's dark surface as a colour, so it follows dark mode in every look. */
+export const CropHintFill: Story = {
   args: { ...wideWordmarkSource, hasExistingBusinessLogo: false, onCancel: fn(), onConfirm: fn(async () => {}) },
-  beforeEach: () => {
-    const activeLook = document.body.getAttribute('data-design-language');
-    document.body.removeAttribute('data-design-language');
-    return () => {
-      if (activeLook !== null) document.body.setAttribute('data-design-language', activeLook);
-    };
-  },
   render: (args) => (
-    <div style={{ '--fn-bg-dark-rgb': '18, 52, 86', '--fn-bg-dark': '#ab3210' } as CSSProperties}>
+    <div style={{ '--fn-bg-dark': '#ab3210' } as CSSProperties}>
       <BusinessLogoSquareEditor {...args} />
     </div>
   ),
@@ -53,13 +47,14 @@ export const ClassicCropHintRgb: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText('Cropped to fill'));
     const crop = await canvas.findByTestId('businessLogoCropStage');
-    const hint = crop.querySelector('.' + stage.dragHint)!;
-    expect(getComputedStyle(hint).backgroundColor).toBe('rgba(18, 52, 86, 0.7)');
+    const hint = crop.querySelector<HTMLElement>('.' + stage.dragHint)!;
+    expect(getComputedStyle(hint).backgroundColor).toBe('color(srgb 0.670588 0.196078 0.0627451 / 0.7)');
+    await expectClassicPaint(hint, 'crop hint');
   },
 };
 
 export const HostlessCropHintInk: Story = {
-  ...ClassicCropHintRgb,
+  ...CropHintFill,
   beforeEach: withoutStorybookTheme,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

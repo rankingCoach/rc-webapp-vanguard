@@ -221,7 +221,7 @@ export interface ShaderParams {
   // the scroll morph so the raster look crossfades in/out instead of snapping.
   rasterMix?: number;
   // CSS custom-property prefix for the live colors (theme tokens in default-theme.scss),
-  // e.g. "agent-shader-light-start" → `--ado-shader-light-start-{bg,col1,col2,col3}-rgb`.
+  // e.g. "agent-shader-light-start" → `--agent-shader-light-start-{bg,col1,col2,col3}-rgb`.
   // When set, `applyCssShaderColors` overrides bg/rasterBg/col1/col2/col3; preset values are the fallback.
   cssColorVarPrefix?: string;
 }

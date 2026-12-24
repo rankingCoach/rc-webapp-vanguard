@@ -1,7 +1,6 @@
 import styles from './FormAiAssistantButton.module.scss';
 import { useSparkleDiscButtonIcon } from '@common/DesignLanguageAccent';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
-import { IconNames } from '@vanguard/Icon/IconNames';
 import { type FormAiAssistant } from '../use-form-ai-assistant';
 
 export interface FormAiAssistantButtonProps {
@@ -9,6 +8,8 @@ export interface FormAiAssistantButtonProps {
   /** The button's label (translated), e.g. "Generate description". */
   label: string;
   disabled?: boolean;
+  /** Vanguard's round (pill) shape; unset keeps the Button's own default (theme knob `components.Button.rounded`). */
+  rounded?: boolean;
   testId: string;
 }
 
@@ -19,7 +20,7 @@ export interface FormAiAssistantButtonProps {
  * text), the button stays tinted.
  */
 export const FormAiAssistantButton = (props: FormAiAssistantButtonProps) => {
-  const { assistant, label, disabled = false, testId } = props;
+  const { assistant, label, disabled = false, rounded, testId } = props;
   const sparkleDisc = useSparkleDiscButtonIcon();
 
   if (assistant.status !== 'closed') {
@@ -32,10 +33,10 @@ export const FormAiAssistantButton = (props: FormAiAssistantButtonProps) => {
         testId={testId}
         type={ButtonTypes.muted}
         size={ButtonSizes.medium}
-        icon={IconNames.ai}
         {...sparkleDisc}
         htmlType={'button'}
         disabled={disabled}
+        rounded={rounded}
         onClick={assistant.open}
       >
         {label}

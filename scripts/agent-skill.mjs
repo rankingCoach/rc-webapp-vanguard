@@ -99,9 +99,9 @@ const stylesheetSection = (facts, theme) => {
       '```',
       '',
     );
-    if (theme?.roles?.some((r) => r.var === '--dl-font-sans'))
+    if (theme?.roles?.some((r) => r.var === '--vgk-role-font-sans'))
       lines.push(
-        "With the layered sheet, text that is not inside a Vanguard text component inherits the host's font: the sheet sets no font on the host's root. For one face across the page, set the host's root font and `--dl-font-sans` to the same family.",
+        "With the layered sheet, text that is not inside a Vanguard text component inherits the host's font: the sheet sets no font on the host's root. For one face across the page, set the host's root font and `--vgk-role-font-sans` to the same family.",
         '',
       );
   }
@@ -187,12 +187,12 @@ const themeSection = (facts, theme) => {
       '',
     );
   lines.push(
-    `The colours, radii and fonts of the default look are the ${theme.roles.length} design-language role tokens (\`--dl-*\`; the list with their light and dark values is in \`docs/llms.txt\`, "Theme tokens"). Vanguard declares them on \`${sw.element}[${sw.attribute}]\` in \`@layer vanguard.defaults\`. A host overrides them on that same element in \`@layer vanguard.config\`, after the layer statement:`,
+    `The colours, radii and fonts of the default look are the ${theme.roles.length} design-language tokens (\`--vgk-role-*\` and \`--vgk-ground-*\`; the list with their light and dark values is in \`docs/llms.txt\`, "Theme tokens"). Vanguard declares them on \`${sw.element}[${sw.attribute}]\` in \`@layer vanguard.defaults\`. A host overrides them on that same element in \`@layer vanguard.config\`, after the layer statement:`,
     '',
     '```css',
     ...((facts.sheets.layered?.layers ?? facts.sheets.flat?.layers) ? [`@layer ${(facts.sheets.layered?.layers ?? facts.sheets.flat.layers).join(', ')};`] : []),
     `@layer vanguard.config {`,
-    `  ${sw.element}[${sw.attribute}] { --dl-accent: …; --dl-fg: …; }`,
+    `  ${sw.element}[${sw.attribute}] { --vgk-role-accent: …; --vgk-role-fg: …; }`,
     '}',
     '```',
     '',
@@ -217,9 +217,9 @@ const themeSection = (facts, theme) => {
       `Dark mode: Vanguard reads the CSS \`color-scheme\` (its colours use \`light-dark()\`) and \`${scheme.element}[${scheme.attribute}=${scheme.dark}]\`. A host that switches with a class must set both (with next-themes: \`attribute={['class', '${scheme.attribute}']}\`).`,
       '',
       // Measured in Chromium by scripts/_agent-dark-wrapper.spec.ts (it pins each statement).
-      `Where the dark selector sits (measured in Chromium): a host mapping such as \`--dl-accent: var(--primary)\` on \`${sw.element}[${sw.attribute}]\` is resolved on \`${sw.element}\`, and so are the \`--vgk-*\` knobs that read it. With the dark class on \`<html>\` the mapping follows, because \`--primary\` changes above \`${sw.element}\`. A dark element inside \`${sw.element}\` inherits the light value, even when it declares the mapping again (its own \`--dl-accent\` changes, the knobs the components read do not).`,
+      `Where the dark selector sits (measured in Chromium): a host mapping such as \`--vgk-role-accent: var(--primary)\` on \`${sw.element}[${sw.attribute}]\` is resolved on \`${sw.element}\`, and so are the \`--vgk-*\` knobs that read it. With the dark class on \`<html>\` the mapping follows, because \`--primary\` changes above \`${sw.element}\`. A dark element inside \`${sw.element}\` inherits the light value, even when it declares the mapping again (its own \`--vgk-role-accent\` changes, the knobs the components read do not).`,
       '',
-      `A dark pane inside \`${sw.element}\`: write the mapping with \`light-dark()\` on the switch element (\`--dl-accent: light-dark(var(--primary-light), var(--primary-dark))\`) and put \`color-scheme: dark\` on the pane; Vanguard's own values use \`light-dark()\` and follow such a pane too.${facts.channels?.length ? ` The ${facts.channels.length} channel tokens (${list(facts.channels)}) switch only under \`${scheme.element}[${scheme.attribute}=${scheme.dark}]\`: \`light-dark()\` cannot hold a channel triplet, so a pane keeps their light values unless it declares them itself.` : ''}`,
+      `A dark pane inside \`${sw.element}\`: write the mapping with \`light-dark()\` on the switch element (\`--vgk-role-accent: light-dark(var(--primary-light), var(--primary-dark))\`) and put \`color-scheme: dark\` on the pane; Vanguard's own values use \`light-dark()\` and follow such a pane too.${facts.channels?.length ? ` The ${facts.channels.length} channel tokens (${list(facts.channels)}) switch only under \`${scheme.element}[${scheme.attribute}=${scheme.dark}]\`: \`light-dark()\` cannot hold a channel triplet, so a pane keeps their light values unless it declares them itself.` : ''}`,
       '',
     );
   return lines;
@@ -400,7 +400,7 @@ const forbiddenSection = (exported) => {
     '## Do not',
     '',
     ...swaps.map(([el, names]) => `- Render a raw \`${el}\` next to Vanguard controls: use ${names.join(' / ')}.`),
-    '- Write colour literals (hex, `rgb()`, `hsl()`, `oklch()`) in component code or styles: use the role tokens (`var(--dl-…)`) or the host\'s theme variables.',
+    '- Write colour literals (hex, `rgb()`, `hsl()`, `oklch()`) in component code or styles: use the role tokens (`var(--vgk-role-…)`) or the host\'s theme variables.',
     '- Select on `.Mui*` classes or on hashed CSS-module classes (`[class*="button_"]`): they are not a contract and change between builds. Style and test with `data-slot` and the state attributes on the same element (`[data-slot="switch"][data-checked]`); every component page lists its slots.',
     '- Import a path that is not in `exports` (see Imports), or copy Vanguard source into the host.',
     '- Re-draw a component that exists (a styled `div` as a button, a hand-made modal): pick it from the table above.',

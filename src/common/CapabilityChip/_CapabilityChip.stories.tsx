@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { CapabilityChip } from './CapabilityChip';
 
@@ -19,19 +20,16 @@ type Story = StoryObj<typeof meta>;
 
 const tones = (theme: 'light' | 'dark'): Story => ({
   globals: { theme },
-  beforeEach: () => {
-    const body = document.body;
-    const previous = body.getAttribute('data-design-language');
-    body.setAttribute('data-design-language', '');
-    return () => {
-      if (previous === null) body.removeAttribute('data-design-language');
-      else body.setAttribute('data-design-language', previous);
-    };
-  },
   render: (args) => (
     <div style={{ backgroundColor: 'var(--fn-bg-surface)', display: 'flex', gap: 8, padding: 16 }}>
       <CapabilityChip {...args} />
-      <CapabilityChip capabilityLabel="Mail" levelLabel="Write, asking first" icon={<span aria-hidden="true">M</span>} isAboveReading testId="write" />
+      <CapabilityChip
+        capabilityLabel="Mail"
+        levelLabel="Write, asking first"
+        icon={<span aria-hidden="true">M</span>}
+        isAboveReading
+        testId="write"
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -44,6 +42,7 @@ const tones = (theme: 'light' | 'dark'): Story => ({
       expect(getComputedStyle(read).color).toBe(theme === 'dark' ? 'rgb(185, 197, 216)' : 'rgb(80, 101, 134)');
       expect(getComputedStyle(write).color).toBe(theme === 'dark' ? 'rgb(109, 179, 255)' : 'rgb(0, 54, 158)');
     });
+    await expectClassicPaint(canvasElement, 'capability chips');
   },
 });
 

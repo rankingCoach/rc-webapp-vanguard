@@ -12,7 +12,7 @@ export interface AccentThemeFramesProps {
 
 /**
  * Stories only: the accent parts on the cloud, in a white card per theme: RC and two partner themes with another
- * `--ado-highlight` (IONOS cyan, united-domains red, the weakest contrast). Desktop puts the three side by side, the
+ * `--agent-accent` (IONOS cyan, united-domains red, the weakest contrast). Desktop puts the three side by side, the
  * phone stacks them.
  */
 export const AccentThemeFrames = (props: AccentThemeFramesProps) => {

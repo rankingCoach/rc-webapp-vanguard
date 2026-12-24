@@ -1,9 +1,7 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
-import { breakpoints } from '@config/breakpoints';
-import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { TEXT_INK } from '@helpers/text-ink';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
 import { Icon, IconNames, IconSize } from '@vanguard/Icon';
 import { Render } from '@vanguard/Render/Render';
@@ -38,11 +36,7 @@ export const ReputationTopicCard = ({
 }: ReputationTopicCardProps) => {
   const [expanded, setExpanded] = useState(false);
   const additionalSubtopicsId = useId();
-  const designLanguage = useHasDesignLanguageAttribute();
-  const windowWidth = useWindowResize();
   const isCards = layout === 'cards';
-  const isCardsPhone = isCards && windowWidth < breakpoints.mobile;
-  const artworkSize = designLanguage ? 24 : 32;
 
   return (
     <div
@@ -52,13 +46,15 @@ export const ReputationTopicCard = ({
       <div className={styles.topicCardContent}>
         {!isSimplifiedView && (
           <div className={styles.topicCardHeader}>
-            <div style={{ minWidth: 32 }} className={styles.topicCardHeaderIcon}>
-              {artworkSrc && <StyledSVG src={artworkSrc} width={artworkSize} height={artworkSize} />}
+            <div className={styles.topicCardHeaderIcon}>
+              {artworkSrc && <StyledSVG src={artworkSrc} width={24} height={24} />}
             </div>
             <Text
-              type={isCardsPhone ? TextTypes.heading4 : TextTypes.heading3}
+              type={TextTypes.textIntro}
               fontWeight={FontWeights.bold}
-              color="var(--p500, var(--dl-accent, LinkText))"
+              color={TEXT_INK}
+              role="heading"
+              aria-level={3}
               className={styles.topicCardHeaderText}
               translate={false}
             >
@@ -69,9 +65,9 @@ export const ReputationTopicCard = ({
         )}
 
         <div className={styles.topicCardSummary}>
-          <div className={styles.topicCardGauge} style={designLanguage ? undefined : { flex: 1, zoom: 0.8 }}>{gauge}</div>
+          <div className={styles.topicCardGauge}>{gauge}</div>
           <Text
-            type={TextTypes.textIntro}
+            type={TextTypes.text}
             fontWeight={isSimplifiedView ? FontWeights.bold : FontWeights.regular}
             translate={false}
             className={isSimplifiedView ? styles.styledSummary : undefined}
@@ -84,9 +80,9 @@ export const ReputationTopicCard = ({
 
         <Render if={!isSimplifiedView && subtopics.length > 0} className={styles.topicCardSubtopicsContainer} keepInDom>
           <Text
-            fontWeight={designLanguage ? FontWeights.bold : FontWeights.medium}
-            textAlign={designLanguage ? 'left' : 'center'}
-            className={styles.topicCardSubtopicsTitle}
+            type={TextTypes.textCaption}
+            fontWeight={FontWeights.bold}
+            textAlign="left"
             translate={false}
           >
             {escapeHtmlText(subtopicsTitle)}
@@ -106,11 +102,11 @@ export const ReputationTopicCard = ({
                 className={styles.topicCardShowMore}
               >
                 <span style={{ position: 'relative' }}>
-                  <Text textAlign="center" translate={false}>{escapeHtmlText(expanded ? showLessLabel : showMoreLabel)}</Text>
+                  <Text fontWeight={FontWeights.bold} color="inherit" textAlign="center" translate={false}>{escapeHtmlText(expanded ? showLessLabel : showMoreLabel)}</Text>
                 </span>
                 <Icon
                   className={classNames(styles.disclosureIcon, expanded && styles.disclosureIconExpanded)}
-                  color={designLanguage ? 'var(--dl-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
+                  color="var(--vgk-role-accent-strong, var(--p700, light-dark(#00495d, #6db3ff)))"
                 >
                   {IconNames.caretDown}
                 </Icon>
@@ -119,11 +115,6 @@ export const ReputationTopicCard = ({
           )}
         </Render>
       </div>
-      {!isSimplifiedView && (
-        <div className={styles.topicCardBackground}>
-          {artworkSrc && <StyledSVG src={artworkSrc} width={480} height={480} />}
-        </div>
-      )}
     </div>
   );
 };

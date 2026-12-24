@@ -57,7 +57,7 @@ export const Hostless: Story = {
       </span>
       <span className={showMore.linkColor} data-testid="show-more-link" />
       <span className={cx(showMore.disabled, showMore.linkColor)} data-testid="show-more-link-disabled" />
-      {['--dl-line', '--dl-surface-variant', '--dl-background', '--dl-accent', '--dl-fg-muted'].map((role) => (
+      {['--vgk-role-line', '--vgk-role-surface-variant', '--vgk-role-background', '--vgk-role-accent', '--vgk-role-fg-muted'].map((role) => (
         <span key={role} data-probe={role} style={{ color: `var(${role})` }} />
       ))}
     </div>
@@ -82,18 +82,18 @@ export const Hostless: Story = {
         showMoreLinkDisabled: css('show-more-link-disabled').color,
       },
       want: {
-        headBorder: role('--dl-line'),
-        cellBorder: role('--dl-line'),
-        headGrey: role('--dl-surface-variant'),
-        cellGrey: role('--dl-surface-variant'),
-        headSticky: role('--dl-background'),
-        cellSticky: role('--dl-background'),
-        footerLink: role('--dl-accent'),
-        footerLinkDisabled: role('--dl-fg-muted'),
-        paginationLink: role('--dl-accent'),
-        paginationLinkDisabled: role('--dl-fg-muted'),
-        showMoreLink: role('--dl-accent'),
-        showMoreLinkDisabled: role('--dl-fg-muted'),
+        headBorder: role('--vgk-role-line'),
+        cellBorder: role('--vgk-role-line'),
+        headGrey: role('--vgk-role-surface-variant'),
+        cellGrey: role('--vgk-role-surface-variant'),
+        headSticky: role('--vgk-role-background'),
+        cellSticky: role('--vgk-role-background'),
+        footerLink: role('--vgk-role-accent'),
+        footerLinkDisabled: role('--vgk-role-fg-muted'),
+        paginationLink: role('--vgk-role-accent'),
+        paginationLinkDisabled: role('--vgk-role-fg-muted'),
+        showMoreLink: role('--vgk-role-accent'),
+        showMoreLinkDisabled: role('--vgk-role-fg-muted'),
       },
       seams: [css('head-sticky', '::after').backgroundImage, css('cell-sticky', '::after').backgroundImage],
     });

@@ -3,5 +3,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .rc-divider {
-  border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  border-bottom: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
 }

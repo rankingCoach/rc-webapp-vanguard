@@ -129,11 +129,11 @@ body[data-design-language]:where([data-design-language='default']) {
     height: 36px;
     border-radius: 8px;
     padding-inline: 12px 4px;
-    background-color: var(--fn-bg-surface, var(--dl-surface));
-    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+    border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
 
     &:focus-within:not(.input-disabled) {
-      outline: 3px solid var(--fn-fg-light, var(--dl-fg-muted));
+      outline: 3px solid var(--fn-fg-light, var(--vgk-role-fg-muted));
       // The list starts at the frame edge and would cover the lower part of an outer ring.
       outline-offset: -3px;
 
@@ -155,11 +155,11 @@ body[data-design-language]:where([data-design-language='default']) {
       }
 
       :global(.MuiOutlinedInput-input)::placeholder {
-        color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+        color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
       }
 
       :global([data-slot='icon']) svg path {
-        fill: var(--fn-fg-light, var(--dl-fg-muted));
+        fill: var(--fn-fg-light, var(--vgk-role-fg-muted));
       }
     }
 
@@ -174,13 +174,13 @@ body[data-design-language]:where([data-design-language='default']) {
       }
 
       &:not(.adornment) svg path {
-        fill: var(--fn-fg, var(--dl-fg));
+        fill: var(--fn-fg, var(--vgk-role-fg));
       }
     }
 
     &.input-disabled {
       --search-input-host-disabled-fill: rgba(var(--fn-bg-disabled-rgb), 0.05);
-      background-color: var(--search-input-host-disabled-fill, var(--fn-bg-surface, var(--dl-tint)));
+      background-color: var(--search-input-host-disabled-fill, var(--fn-bg-surface, var(--vgk-role-tint)));
     }
 
     &.dropdown-open {
@@ -188,24 +188,24 @@ body[data-design-language]:where([data-design-language='default']) {
       border-radius: 8px 8px 0 0;
 
       fieldset {
-        @include dropdown-divider(var(--fn-fg-cta, var(--dl-accent-strong)));
+        @include dropdown-divider(var(--fn-fg-cta, var(--vgk-role-accent-strong)));
       }
     }
   }
 
   .suggestions-dropdown {
     --search-input-host-shadow: 0 #{$x0_5} 6px rgba(var(--fn-shadow-rgb), 0.1);
-    background-color: var(--fn-bg-surface, var(--dl-surface));
-    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    background-color: var(--fn-bg-surface, var(--vgk-role-surface));
+    border: 1px solid var(--fn-brd-gl, var(--vgk-role-line));
     border-top: none;
     border-radius: 0 0 8px 8px;
-    box-shadow: var(--search-input-host-shadow, var(--dl-sh-pop));
+    box-shadow: var(--search-input-host-shadow, var(--vgk-role-sh-pop));
   }
 
   .search-option:hover,
   .suggestion-item:hover {
     --search-input-host-highlight: rgba(var(--fn-bg-hov-n-gl-rgb), 0.15);
-    background-color: var(--search-input-host-highlight, var(--dl-tint));
+    background-color: var(--search-input-host-highlight, var(--vgk-role-tint));
   }
 }
 

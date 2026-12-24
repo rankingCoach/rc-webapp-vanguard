@@ -44,7 +44,7 @@
       min-width: var(--vanguard-table-selection-width);
       padding: var(--vgk-table-selection-cell-padding, 0);
       vertical-align: middle;
-      border-bottom: var(--vgk-table-row-divider-width, 1px) solid var(--fn-divider-gl, var(--dl-line));
+      border-bottom: var(--vgk-table-row-divider-width, 1px) solid var(--fn-divider-gl, var(--vgk-role-line));
     }
 
     > tbody:last-of-type > tr:last-child > [data-slot='table-selection-cell'] {
@@ -55,7 +55,7 @@
       position: sticky;
       left: 0;
       z-index: 1;
-      --vanguard-table-sticky-fill: var(--fn-bg, var(--dl-background));
+      --vanguard-table-sticky-fill: var(--fn-bg, var(--vgk-role-background));
       background-color: var(--vanguard-table-sticky-fill);
     }
 
@@ -78,7 +78,7 @@
 // These values are otherwise supplied by the shadcn overlay.
 body:not([data-design-language='default']) {
   .container[data-vg-table-rendering="modern"] {
-    border: var(--vgk-table-frame-border-width, 1px) solid var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
+    border: var(--vgk-table-frame-border-width, 1px) solid var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));
     border-radius: var(--vgk-table-frame-radius, 0.5rem);
   }
 
@@ -86,14 +86,14 @@ body:not([data-design-language='default']) {
     @include default-look.typography(
       var(--vgk-table-text-size, 0.875rem),
       var(--vgk-table-text-line-height, 1.25rem),
-      var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif)),
-      var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)))
+      var(--text-typeface, var(--vgk-role-font-sans, ui-sans-serif, system-ui, sans-serif)),
+      var(--fn-fg, var(--vgk-role-fg, light-dark(#263349, #f6f9fc)))
     );
     --vanguard-table-selection-width: var(--vgk-table-selection-column-width, 40px);
 
     > caption {
       margin-block-start: var(--vgk-table-caption-spacing, 1rem);
-      color: var(--fn-fg-light, var(--vgk-table-caption-ink, var(--dl-fg-muted, light-dark(#506586, #b9c5d8))));
+      color: var(--fn-fg-light, var(--vgk-table-caption-ink, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8))));
     }
 
     > tbody > tr > [data-slot='table-empty-cell'] {
@@ -102,7 +102,7 @@ body:not([data-design-language='default']) {
 
     > :is(thead, tbody) > tr > [data-slot='table-selection-cell'] {
       padding: var(--vgk-table-selection-cell-padding, 6px 8px);
-      border-bottom-color: var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
+      border-bottom-color: var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));
     }
 
     > tbody:last-of-type > tr:last-child > [data-slot='table-selection-cell'] {
@@ -110,7 +110,7 @@ body:not([data-design-language='default']) {
     }
 
     &[data-sticky-selection] > :is(thead, tbody) > tr > [data-slot='table-selection-cell'] {
-      --vanguard-table-sticky-fill: var(--fn-bg, var(--dl-background, light-dark(#fff, #090d17)));
+      --vanguard-table-sticky-fill: var(--fn-bg, var(--vgk-role-background, light-dark(#fff, #090d17)));
     }
 
     > tbody > tr[data-selected] > :is([data-slot='table-cell'], [data-slot='table-selection-cell']) {

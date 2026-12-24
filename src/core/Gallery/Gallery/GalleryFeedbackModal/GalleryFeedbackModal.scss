@@ -7,10 +7,10 @@
 
 body[data-design-language='default'] [data-slot='gallery-feedback-modal-body'] {
   [data-slot='gallery-feedback-modal-success'] > [data-slot='icon'] {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   [data-slot='error-images-list-summary'] > [data-slot='icon'] {
-    color: var(--e500, var(--dl-err-fg));
+    color: var(--e500, var(--vgk-role-err-fg));
   }
 }

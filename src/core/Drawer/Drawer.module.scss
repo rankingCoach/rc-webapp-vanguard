@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .drawer {
   display: grid;
@@ -18,7 +18,7 @@
   position: sticky;
   top: 0;
   z-index: 2; // keep above scrolling content
-  background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background, transparent)));
+  background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--vgk-role-background, transparent)));
 }
 
 .headerContainer {
@@ -81,32 +81,40 @@ h3 {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
-// Default look (knobs drawer.*, src/vanguard-config): the paper of this drawer (not the bare primitive) under the switch.
-// Unlayered like the ported paper CSS it overrides (:where, unlayered); the values come from the knobs, the classic
-// values are the fallbacks. Formerly rc-webapp's design-language-global.scss (P25, SWP-52).
+// The accepted look of every preset (knobs drawer.*, src/vanguard-config): the paper of this drawer, not the bare
+// primitive. Unlayered like the ported paper CSS it overrides (:where, unlayered); the values come from the knobs, the
+// fallbacks are classic's. Formerly rc-webapp's design-language-global.scss (P25, SWP-52).
+:global(.MuiDrawer-paper):has(> .drawer) {
+  @include every-look-values(drawer);
+}
+
 :global(.MuiDrawer-modal):has(> :global(.MuiDrawer-paper) > .drawer) > :global(.MuiBackdrop-root):not(:global(.MuiBackdrop-invisible)) {
-  @include design-language {
-    background-color: var(--vgk-drawer-veil, rgba(0, 0, 0, 0.5));
+  @include every-look {
+    background-color: var(--vgk-drawer-veil, color-mix(in srgb, light-dark(#263349, #090d17) 38%, transparent));
   }
 }
 
 :global(.MuiDrawer-paper):has(> .drawer) {
-  @include design-language {
+  @include every-look {
     overflow: hidden;
-    box-shadow: var(--vgk-drawer-paper-shadow, var(--Paper-shadow));
+    box-shadow: var(--vgk-drawer-paper-shadow, var(--drawer-panel-shadow));
 
     &[data-anchor="right"] {
-      border-radius: var(--vgk-drawer-paper-radius, 0) 0 0 var(--vgk-drawer-paper-radius, 0);
+      border-radius: var(--vgk-drawer-paper-radius, 1.5rem) 0 0 var(--vgk-drawer-paper-radius, 1.5rem);
     }
 
     &[data-anchor="left"] {
-      border-radius: 0 var(--vgk-drawer-paper-radius, 0) var(--vgk-drawer-paper-radius, 0) 0;
+      border-radius: 0 var(--vgk-drawer-paper-radius, 1.5rem) var(--vgk-drawer-paper-radius, 1.5rem) 0;
     }
 
     // below 768 px the whole screen, without a radius
     @media (max-width: 767px) {
       width: 100vw;
-      border-radius: 0;
+
+      &[data-anchor="right"],
+      &[data-anchor="left"] {
+        border-radius: 0;
+      }
 
       > .drawer {
         inline-size: 100vw;
@@ -116,15 +124,15 @@ h3 {
 }
 
 .closeButton {
-  @include design-language {
+  @include every-look {
     &:empty {
-      display: var(--vgk-drawer-empty-close-display, flex);
+      display: var(--vgk-drawer-empty-close-display, none);
     }
 
     &:not(:empty) {
       position: absolute;
-      top: var(--vgk-drawer-close-top, auto);
-      right: var(--vgk-drawer-close-right, auto);
+      top: var(--vgk-drawer-close-top, 16px);
+      right: var(--vgk-drawer-close-right, 16px);
       z-index: 2;
       width: auto;
       padding: 0;
@@ -132,56 +140,63 @@ h3 {
 
     button[data-slot="button"] {
       box-sizing: border-box;
-      width: var(--vgk-drawer-close-size, auto);
-      min-width: var(--vgk-drawer-close-size, auto);
-      height: var(--vgk-drawer-close-size, auto);
+      width: var(--vgk-drawer-close-size, 32px);
+      min-width: var(--vgk-drawer-close-size, 32px);
+      height: var(--vgk-drawer-close-size, 32px);
       padding: 0;
-      border-radius: var(--buttons-border-radius, var(--vgk-drawer-close-radius, 4px));
-      background: var(--button-muted-background-color, var(--vgk-drawer-close-fill, transparent));
+      border-radius: var(--buttons-border-radius, var(--vgk-drawer-close-radius, 50%));
+      background: var(--button-muted-background-color, var(--vgk-drawer-close-fill, var(--drawer-tint)));
       // The muted button normally paints a separate tinted layer. Here the close button owns the fill.
       --muted-fill: transparent;
       --muted-fill-hover: transparent;
 
       &:hover:not(:disabled) {
-        background: var(--button-muted-hover-background-color, var(--vgk-drawer-close-hover-fill, transparent));
+        background: var(--button-muted-hover-background-color, var(--vgk-drawer-close-hover-fill, var(--drawer-tint-hov)));
       }
 
       &:focus-visible {
         // Forced colors removes the shadow and paints this outline.
         outline: 2px solid transparent;
-        box-shadow: var(--vgk-drawer-close-focus-ring, 0 0 0 2px var(--dl-accent, #006a85));
+        box-shadow: var(--vgk-drawer-close-focus-ring, var(--drawer-focus-ring));
       }
 
       svg {
-        width: var(--vgk-drawer-close-icon-size, 16px);
-        height: var(--vgk-drawer-close-icon-size, 16px);
+        width: var(--vgk-drawer-close-icon-size, 18px);
+        height: var(--vgk-drawer-close-icon-size, 18px);
       }
     }
   }
 }
 
+// Room for the X beside a title: it no longer has a row of its own. The default look insets its header itself.
+.headerContainer:has(> .closeButton:not(:empty)) > .header {
+  @include every-look {
+    padding-right: calc(var(--vgk-drawer-close-right, 16px) + var(--vgk-drawer-close-size, 32px) + #{$x1});
+  }
+}
+
 .drawer:has([data-slot="drawer-layout"]) {
-  @include design-language {
-    row-gap: var(--vgk-drawer-layout-gap, #{$x1});
+  @include every-look {
+    row-gap: var(--vgk-drawer-layout-gap, 0);
 
     > .headerContainer {
-      display: var(--vgk-drawer-layout-header-display, block);
+      display: var(--vgk-drawer-layout-header-display, none);
     }
   }
 }
 
 .drawerContent > [data-slot="drawer-root-content"]:has(> :is([data-slot="drawer-layout"], [data-slot="text-edit-drawer"])) {
-  @include design-language {
-    --vanguard-drawer-root-inset: var(--vgk-drawer-managed-content-padding, 40px 48px);
+  @include every-look {
+    --vanguard-drawer-root-inset: var(--vgk-drawer-managed-content-padding, 0);
     box-sizing: border-box;
     height: 100%;
   }
 }
 
 #{$design-language-selector}[data-design-language='default'] :global(.MuiDrawer-paper):has(> .drawer) {
-  background-color: var(--fn-bg-surface, var(--dl-background));
-  color: var(--fn-fg, var(--dl-fg));
-  font-family: var(--text-typeface, var(--dl-font-sans));
+  background-color: var(--fn-bg-surface, var(--vgk-role-background));
+  color: var(--fn-fg, var(--vgk-role-fg));
+  font-family: var(--text-typeface, var(--vgk-role-font-sans));
 
   &:is([data-anchor='left'], [data-anchor='right']) {
     box-sizing: border-box;
@@ -197,7 +212,7 @@ h3 {
   }
 
   > .drawer {
-    background-color: var(--fn-bg-surface, var(--dl-background));
+    background-color: var(--fn-bg-surface, var(--vgk-role-background));
 
     // Managed layouts already own their header and content spacing.
     &:has(> .headerContainer > .header):not(:has([data-slot='drawer-layout'], [data-slot='text-edit-drawer'])) {
@@ -205,7 +220,7 @@ h3 {
     }
 
     > .headerSticky {
-      background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background)));
+      background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--vgk-role-background)));
     }
 
     > .headerContainer:has(> .header) {
@@ -218,24 +233,13 @@ h3 {
       > :global([data-slot='header']) {
         gap: var(--vgk-drawer-header-gap, 6px);
 
-        > :global([data-slot='text']):first-child {
-          font-family: var(--heading-typeface, var(--text-typeface, var(--dl-font-sans, system-ui)));
-          font-size: var(--vgk-drawer-title-size, 16px);
-          line-height: var(--vgk-drawer-title-line-height, 24px);
-          // Header sets its Text weight inline.
-          font-weight: var(--vgk-drawer-title-weight, 600) !important;
-          color: var(--heading-color, var(--fn-fg, var(--dl-fg)));
-
-          &[data-type='text-intro'] {
-            font-family: var(--text-typeface, var(--dl-font-sans, system-ui));
-            color: var(--text-color, var(--fn-fg, var(--dl-fg)));
-          }
+        // Text has no typeface prop.
+        > :global([data-slot='text']) {
+          font-family: var(--text-typeface, var(--vgk-role-font-sans, system-ui));
         }
 
-        > :global([data-slot='text']):nth-child(2) {
-          font-family: var(--text-typeface, var(--dl-font-sans, system-ui));
-          line-height: var(--vgk-drawer-description-line-height, 20px);
-          color: var(--text-color, var(--fn-fg-light, var(--dl-fg-muted)));
+        > :global([data-slot='text'][role='heading']) {
+          font-family: var(--heading-typeface, var(--text-typeface, var(--vgk-role-font-sans, system-ui)));
         }
       }
     }

@@ -71,13 +71,13 @@ export const StatusBadgeCompact: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The "New" badge from the args: 18px tall, 11px bold text, padding 1px 7px
+    // The "New" badge from the args: 18px tall, 12px / 600 text, padding 0 9px
     const newLabel = canvas.getByText("New");
     const newBadge = newLabel.parentElement as HTMLElement;
     await waitFor(() => {
       expect(newBadge.getBoundingClientRect().height, "New height").toBe(18);
-      expect(getComputedStyle(newBadge).padding, "New padding").toBe("1px 7px");
-      expect(getComputedStyle(newLabel).fontSize, "New font size").toBe("11px");
+      expect(getComputedStyle(newBadge).padding, "New padding").toBe("0px 9px");
+      expect(getComputedStyle(newLabel).fontSize, "New font size").toBe("12px");
       expect(getComputedStyle(newLabel).fontWeight, "New font weight").toBe("700");
     });
 

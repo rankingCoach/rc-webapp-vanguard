@@ -1,10 +1,11 @@
 @import "@styles/media-mixins";
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .container {
   box-sizing: border-box;
-  border: 1px solid var(--n200, var(--dl-line, GrayText));
+  border: 1px solid var(--n200, var(--vgk-role-line, var(--fn-divider-gl, light-dark(#e6eaf0, #263349))));
   width: 100%;
   border-radius: $x1;
   display: flex;
@@ -28,12 +29,12 @@
 
   &.selected {
     border-radius: $x1;
-    background-color: var(--p300, var(--dl-accent, #006a85));
-    border: $x0_25 solid var(--p300, var(--dl-accent, #006a85));
+    background-color: var(--p300, var(--vgk-role-accent, #006a85));
+    border: $x0_25 solid var(--p300, var(--vgk-role-accent, #006a85));
     cursor: pointer;
 
     .selected-icon-overlay {
-      background-color: var(--p300, var(--dl-accent, #006a85));
+      background-color: var(--p300, var(--vgk-role-accent, #006a85));
       position: relative;
 
       @include media("<mobile") {
@@ -88,7 +89,7 @@
     max-width: $x9 * 4;
     min-width: 192px;
     min-height: $x9 * 3;
-    border-radius: $x1;
+    border-radius: $border-radius-x1_5;
     display: block;
     flex-shrink: 0.1;
     object-fit: cover;
@@ -108,7 +109,6 @@
       // Styles for the description section
       flex: 1;
     }
-
   }
 }
 
@@ -120,7 +120,6 @@
     .bodyInnerImage {
       max-width: $x9 * 4;
       min-height: 153px;
-      border-radius: 4px;
       width: unset;
     }
   }
@@ -137,118 +136,127 @@
   }
 }
 
-// Status: a flat tag, 22 high, text in the tone's dark step (GEN rule 11). Inline Vanguard styles (the published fill,
-// the Text's weight) win over classes, so the weight is forced.
+// On a phone the picture takes the full width above the text.
+@include media("<mobile") {
+  .container .body .bodyInnerImage {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+// Status: a flat tag, 22 high, text in the tone's dark step (GEN rule 11). In every look, like StatusBadge; classic has
+// no role tokens, so each falls back to that token's own value.
 .status-tag {
-  @include design-language {
+  @include every-look {
     box-sizing: border-box;
     height: 22px;
     padding: 0 9px;
-    border-radius: var(--dl-r-pill);
+    border-radius: $border-radius-full;
     white-space: nowrap;
-
-    span {
-      font-size: 12px;
-      font-weight: 600 !important;
-      line-height: 22px;
-    }
   }
 }
 
 .status-tag-neutral {
-  @include design-language {
-    background: var(--dl-tint);
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+  @include every-look {
+    background: var(--vgk-role-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
   }
 }
 
 .status-tag-info {
-  @include design-language {
-    background: rgba(var(--dl-accent-rgb), 0.1);
-    color: var(--dl-accent-strong);
+  @include every-look {
+    background: var(--vgk-role-accent-soft, color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 10%, transparent));
+    color: var(--p700, var(--vgk-role-accent-strong-fallback, light-dark(#00495d, #6db3ff)));
   }
 }
 
 .status-tag-ok {
-  @include design-language {
-    background: var(--dl-ok-soft);
-    color: var(--s900, var(--dl-ok-fg));
+  @include every-look {
+    background: var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
+    color: var(--s900, var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f)));
   }
 }
 
 .status-tag-warn {
-  @include design-language {
-    background: var(--dl-warn-soft);
-    color: var(--w900, var(--dl-warn-fg));
+  @include every-look {
+    background: var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
+    color: var(--w900, var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700)));
   }
 }
 
 .status-tag-err {
-  @include design-language {
-    background: var(--dl-err-soft);
-    color: var(--e900, var(--dl-err-fg));
+  @include every-look {
+    background: var(--vgk-role-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
+    color: var(--e900, var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e)));
   }
 }
 
 .container {
-  @include design-language {
-    // the card's menu: a round tinted icon button, 32 (was a 40 px default button)
-    :global([data-slot="action-card-header-menu"] [data-slot="button"]) {
+  // the card's menu: a round tinted icon button; no padding, so the 24px glyph stays centred
+  :global([data-slot="action-card-header-menu"] [data-slot="button"]) {
+    // The Button's own rules weigh more than a class, hence `every-look`.
+    @include every-look {
       width: $x4;
       height: $x4;
-      border-radius: var(--dl-r-pill);
-      background: var(--dl-control-fill);
+      padding: 0;
+      border-radius: $border-radius-full;
+      background: $bg-tint;
 
       &:hover {
-        background: var(--dl-control-fill-hov);
+        background: $bg-tint-hover;
       }
 
       &:focus-visible {
         outline: 2px solid transparent;
-        box-shadow: var(--dl-ring);
+        box-shadow: $control-focus-ring;
       }
     }
 
-    // footer actions: 32 text buttons on the right above a 1 px divider (were full-width grey bars)
-    :global([data-slot="action-card-actions"]) {
-      justify-content: flex-end;
-      gap: $x1;
-      padding: $x1_5 $x2;
-    }
+    @include default-look {
+      background: var(--vgk-ground-control-fill);
 
-    :global([data-slot="action-card-action"]) {
+      &:hover {
+        background: var(--vgk-ground-control-fill-hov);
+      }
+    }
+  }
+
+  // footer actions: 32px text buttons at the right; long labels go to a second line
+  :global([data-slot="action-card-actions"]) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $x1;
+    padding: $x1_5 $x2;
+  }
+
+  :global([data-slot="action-card-action"]) {
+    // ActionCard's own rules for the default look weigh more than a class, hence `every-look`.
+    @include every-look {
       flex: none;
       width: auto !important;
       height: $x4;
       padding: 0 $x1_5;
-      border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
+      border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, $border-radius-full));
       background: transparent;
-      color: var(--dl-accent);
-
-      span {
-        color: inherit;
-        font-weight: 600 !important;
-      }
+      color: $text-link;
 
       &:hover {
-        background: var(--dl-tint);
-      }
-    }
-
-    .bodyInnerImage {
-      border-radius: var(--dl-r-md);
-    }
-
-    // phone (GST-81): the picture full width on top, the footer actions 48 high (phones use L controls, GST-10)
-    @include media("<mobile") {
-      .body .bodyInnerImage {
-        width: 100%;
-        max-width: 100%;
+        background: $bg-tint;
       }
 
-      :global([data-slot="action-card-action"]) {
+      @include media("<mobile") {
         height: $x6;
       }
+    }
+  }
+
+  @include default-look {
+    :global([data-slot="action-card-actions"]) {
+      flex-wrap: nowrap;
+    }
+
+    :global([data-slot="action-card-action"]) {
+      color: var(--p500, var(--vgk-role-accent-fallback));
     }
   }
 }
@@ -258,39 +266,23 @@
   display: contents;
 }
 
-// Design language, event cards (SWP-13): the title 16 / 700, below it one quiet date line with a clock.
-.container {
-  @include design-language {
-    .title {
-      font-size: 16px !important;
-      line-height: 22px !important;
-      font-weight: 700 !important;
-    }
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: $x0_5;
+  margin-bottom: $x1;
+}
 
-    .dates {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: $x0_5;
-      margin-bottom: $x1;
-    }
-
-    .dates-icon {
-      flex: none;
-      color: var(--fn-fg-light, var(--dl-fg-muted));
-    }
-  }
+.dates-icon {
+  flex: none;
+  color: $text-light;
 }
 
 .shortDescription {
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-}
-
-
-.muted:global(.rc-text) {
-  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
 }
 
 .schedule {

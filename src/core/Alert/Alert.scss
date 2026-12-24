@@ -1,4 +1,4 @@
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 .Alert-container {
   .rc-alert {
     position: relative;
@@ -39,8 +39,10 @@ $alert-tones: (
   "info": (var(--p500, var(--vgk-alert-info-icon-ink, #006a85)), "%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E"),
   "success": (var(--s500, var(--vgk-alert-success-icon-ink, #1ba138)), "%3Cpath d='M20 6 9 17l-5-5'/%3E"),
 );
+// The notice look (icon, fill, shape and regular text) is the default look's only: the empty attribute keeps the classic
+// alert (review point 29 "Alert", parked).
 .Alert-container .rc-alert {
-  @include design-language {
+  @include default-look {
     display: flex;
     align-items: flex-start;
     gap: var(--vgk-alert-gap, normal);
@@ -52,6 +54,7 @@ $alert-tones: (
     box-shadow: var(--vgk-alert-shadow, none);
     backdrop-filter: var(--vgk-alert-blur, none);
     -webkit-backdrop-filter: var(--vgk-alert-blur, none);
+    --vanguard-alert-text-ink: var(--fn-fg, var(--vgk-alert-text-ink, #263349));
 
     &::before {
       content: '';
@@ -59,22 +62,15 @@ $alert-tones: (
       width: var(--vgk-alert-icon-size, 0);
       height: var(--vgk-alert-icon-size, 0);
       margin-top: var(--vgk-alert-icon-offset, 0);
-      background-color: var(--dl-alert-tone);
-      mask: var(--dl-alert-icon) center / contain no-repeat;
-      -webkit-mask: var(--dl-alert-icon) center / contain no-repeat;
-    }
-
-    [data-slot="text"] {
-      --vanguard-alert-text-weight: var(--vgk-alert-text-weight, bold);
-      --vanguard-alert-text-color: var(--fn-fg, var(--vgk-alert-text-ink, #263349));
-      font-size: var(--vgk-alert-font-size, #{$x2});
-      line-height: var(--vgk-alert-line-height, calc(#{$x4} - #{$x0_5}));
+      background-color: var(--vanguard-alert-tone);
+      mask: var(--vanguard-alert-icon) center / contain no-repeat;
+      -webkit-mask: var(--vanguard-alert-icon) center / contain no-repeat;
     }
 
     @each $type, $tone in $alert-tones {
       &.rc-alert-#{$type} {
-        --dl-alert-tone: #{nth($tone, 1)};
-        --dl-alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E#{nth($tone, 2)}%3C/svg%3E");
+        --vanguard-alert-tone: #{nth($tone, 1)};
+        --vanguard-alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E#{nth($tone, 2)}%3C/svg%3E");
         border: var(--vgk-alert-border, 1px solid transparent);
         background-color: var(--vgk-alert-fill, transparent);
       }
@@ -88,22 +84,19 @@ body[data-design-language]:where([data-design-language='default']) .Alert-contai
   }
 
   &.rc-alert-danger {
-    color: var(--e900, var(--dl-err-fg));
-
-    [data-slot='text'] {
-      --vanguard-alert-text-color: var(--e900, var(--dl-err-fg));
-    }
+    --vanguard-alert-text-ink: var(--e900, var(--vgk-role-err-fg));
+    color: var(--e900, var(--vgk-role-err-fg));
   }
 
   &.rc-alert-info {
-    color: var(--p500, var(--dl-accent));
+    color: var(--p500, var(--vgk-role-accent));
   }
 
   &.rc-alert-success {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   &.rc-alert-warn {
-    color: var(--w900, var(--dl-warn-fg));
+    color: var(--w900, var(--vgk-role-warn-fg));
   }
 }

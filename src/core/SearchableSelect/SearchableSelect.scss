@@ -123,7 +123,7 @@
 body[data-design-language]:where([data-design-language='default']) {
   .vanguard-searchable-select-input {
     .MuiOutlinedInput-root:is(:focus, :hover, :target, :focus-visible, :visited) fieldset {
-      background-color: var(--fn-bg, var(--dl-surface));
+      background-color: var(--fn-bg, var(--vgk-role-surface));
     }
   }
 
@@ -132,7 +132,7 @@ body[data-design-language]:where([data-design-language='default']) {
     background-color: light-dark(transparent, var(--fn-bg, var(--vgk-field-fill, transparent))) !important;
 
     &:is(:focus, :hover, :target, :focus-visible, :visited) fieldset {
-      background-color: light-dark(var(--fn-bg, var(--dl-surface)), transparent);
+      background-color: light-dark(var(--fn-bg, var(--vgk-role-surface)), transparent);
     }
   }
 
@@ -146,28 +146,28 @@ body[data-design-language]:where([data-design-language='default']) {
     }
 
     &::-webkit-scrollbar-thumb {
-      background: rc_transparent(--fn-bg-dark, 0.3, var(--dl-fg-muted));
+      background: rc_transparent(--fn-bg-dark, 0.3, var(--vgk-role-fg-muted));
     }
 
     .vanguard-searchable-select-input-menu-list-footer {
-      background: var(--fn-bg-surface, var(--dl-surface));
-      border-top: 1px solid var(--fn-divider-gl, var(--dl-line));
+      background: var(--fn-bg-surface, var(--vgk-role-surface));
+      border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line));
     }
 
     .MuiMenuItem-root {
       padding-block: var(--vgk-searchable-select-option-padding-block, 8px);
       --searchable-select-host-hover: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
-      --searchable-select-interaction-fill: var(--searchable-select-host-hover, var(--fn-bg-surface, var(--dl-tint)));
-      background: var(--fn-bg-surface, var(--dl-surface));
-      color: var(--fn-fg, var(--dl-fg));
+      --searchable-select-interaction-fill: var(--searchable-select-host-hover, var(--fn-bg-surface, var(--vgk-role-tint)));
+      background: var(--fn-bg-surface, var(--vgk-role-surface));
+      color: var(--fn-fg, var(--vgk-role-fg));
 
       &:hover {
         background: var(--searchable-select-interaction-fill);
       }
 
       &.Mui-selected {
-        background-color: var(--fn-bg, var(--dl-selected));
-        color: var(--fn-fg-cta, var(--dl-selected-fg));
+        background-color: var(--fn-bg, var(--vgk-role-selected));
+        color: var(--fn-fg-cta, var(--vgk-role-selected-fg));
 
         &:is(:hover, :focus-visible, .Mui-focusVisible):not(.Mui-disabled) {
           // The shared Select stylesheet can also set an important fill on this listbox option.

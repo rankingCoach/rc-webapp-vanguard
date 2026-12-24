@@ -1,7 +1,7 @@
 @import "@styles/spacings";
 
-// The ring of P31 (the full-screen loader) without the veil. The tokens carry fallbacks: the wait shows before the
-// design language's attribute is known (a hard load, a project that loads).
+// The ring of P31 (the full-screen loader) without the veil, reading the theme's variables with fallbacks (the wait
+// shows before the design language's attribute is known: a hard load, a project that loads).
 .wait-ring {
   display: flex;
   flex-direction: column;
@@ -22,7 +22,7 @@
   border-radius: 50%;
   background: var(--fn-bg-surface, #ffffff);
   box-shadow: var(
-    --dl-sh-pop,
+    --vgk-role-sh-pop,
     0 12px 40px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.16),
     0 2px 6px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.07)
   );
@@ -32,21 +32,14 @@
   box-sizing: border-box;
   width: 28px;
   height: 28px;
-  border: 3px solid var(--dl-line, var(--fn-divider-gl, #e6eaf0));
-  border-top-color: var(--dl-accent, var(--p500, #006a85));
+  border: 3px solid var(--fn-divider-gl, var(--vgk-role-line-fallback, #e6eaf0));
+  border-top-color: var(--p500, var(--vgk-role-accent-fallback, #006a85));
   border-radius: 50%;
   animation: wait-ring-turn 1s linear infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation-duration: 2s;
   }
-}
-
-.label {
-  font-size: 14px !important;
-  line-height: 21px !important;
-  color: var(--fn-fg-light, #506586) !important;
-  text-align: center;
 }
 
 .visually-hidden {

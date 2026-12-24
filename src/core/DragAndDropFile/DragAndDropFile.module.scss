@@ -21,14 +21,14 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .dropzone {
-  border: 2px dashed var(--fn-brd-gl, var(--dl-line));
+  border: 2px dashed var(--fn-brd-gl, var(--vgk-role-line));
 
   &.dragging,
   &:hover {
-    border-color: var(--i400, var(--dl-accent));
+    border-color: var(--i400, var(--vgk-role-accent));
   }
 
   &:hover {
-    background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+    background-color: var(--fn-bg-hov-n-gl, var(--vgk-role-tint-hov));
   }
 }

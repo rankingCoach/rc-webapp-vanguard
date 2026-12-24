@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, readRenderedPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { InfoBox } from '../InfoBox/InfoBox';
 import { Alert } from './Alert';
@@ -16,12 +16,12 @@ export const AlertText: Story = {
       <Alert type="danger">Unable to update settings</Alert>
     </>
   ),
-  play: ({ canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const info = canvas.getByText('Settings updated');
     const danger = canvas.getByText('Unable to update settings');
     expect(getComputedStyle(danger).getPropertyValue('--e900').trim()).toBe('');
-    const styles = readPresetStyles(() => {
+    const styles = await readRenderedPresetStyles(() => {
       const title = getComputedStyle(info);
       return {
         type: [title.fontSize, title.fontWeight, title.lineHeight],
@@ -30,8 +30,10 @@ export const AlertText: Story = {
         family: title.fontFamily,
       };
     });
-    expect(styles.designLanguageLight).toMatchObject({ type: ['14px', '400', '21px'], danger: 'rgb(38, 51, 73)' });
-    expect(styles.designLanguageDark).toMatchObject({ type: ['14px', '400', '21px'], danger: 'rgb(246, 249, 252)' });
+    // The empty attribute keeps the classic alert: bold text in the inherited colour without a theme, and no glyph.
+    const classic = { type: ['16px', '700', '28px'], glyph: 'rgba(0, 0, 0, 0)' };
+    expect(styles.designLanguageLight).toMatchObject({ ...classic, danger: 'rgb(0, 0, 0)' });
+    expect(styles.designLanguageDark).toMatchObject({ ...classic, danger: 'rgb(255, 255, 255)' });
     const light = 'oklch(0.577 0.245 27.325)';
     const dark = 'oklch(0.704 0.191 22.216)';
     expect(styles.defaultLookLight).toEqual({ type: ['14px', '500', '20px'], danger: light, glyph: light, family: 'system-ui' });
@@ -66,10 +68,18 @@ export const InfoBoxInkAndBorder: Story = {
         glyphs: glyphs().map((glyph) => getComputedStyle(glyph!).fill),
       };
     });
-    expect(styles.designLanguageLight.border[0]).toBe('0px');
-    expect(styles.designLanguageDark.border[0]).toBe('0px');
-    expect(styles.designLanguageLight.titleHeight).toBe('21px');
-    expect(styles.designLanguageDark.titleHeight).toBe('21px');
+    // The empty attribute keeps the classic notice: its colours come from the host theme only, so without one there is no
+    // border, the glyphs have no fill and the texts take the inherited colour.
+    const classic = { border: '0px', titleHeight: '28px', glyph: 'none' };
+    const read = ({ border, titleHeight, glyphs }: typeof styles.designLanguageLight) => ({
+      border: border[0],
+      titleHeight,
+      glyph: [...new Set(glyphs)].join(),
+    });
+    expect(read(styles.designLanguageLight)).toEqual(classic);
+    expect(read(styles.designLanguageDark)).toEqual(classic);
+    expect(styles.designLanguageLight.descriptionInk).toBe('rgb(0, 0, 0)');
+    expect(styles.designLanguageDark.descriptionInk).toBe('rgb(255, 255, 255)');
     expect(styles.defaultLookLight).toEqual({
       border: ['1px', 'oklch(0.922 0 0)'],
       titleHeight: '20px',

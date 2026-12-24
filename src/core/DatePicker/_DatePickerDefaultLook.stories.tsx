@@ -23,8 +23,8 @@ export const DarkPopup: Story = {
     <>
       <DatePicker {...props} />
       <span data-testid="popup-theme" style={{
-        backgroundColor: 'var(--fn-bg-surface, var(--dl-surface))',
-        color: 'var(--fn-fg, var(--dl-fg))',
+        backgroundColor: 'var(--fn-bg-surface, var(--vgk-role-surface))',
+        color: 'var(--fn-fg, var(--vgk-role-fg))',
       }} />
       <span data-testid="calendar-day-ink" style={{ color: 'var(--vgk-date-calendar-day-ink)' }} />
     </>

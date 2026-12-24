@@ -1,5 +1,5 @@
 @import '@styles/spacings';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 @import '@styles/media-mixins';
 
 // Rounded triangle (each corner is a curve) for the warn icon, drawn in a 24x24 viewBox and stretched to its box
@@ -78,8 +78,10 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   }
 }
 
+// The notice look (a borderless strip, a bare tone glyph, buttons on the text's line) is the default look's only: the empty
+// attribute keeps the classic box (review point 28 "Notices (InfoBox)", parked).
 .InfoBoxComponent {
-  @include design-language {
+  @include default-look {
     box-sizing: border-box;
     min-height: var(--vgk-info-box-min-height, 0);
     padding: var(--vgk-info-box-padding, #{$x1} #{$x1} #{$x1} #{$x1_5});
@@ -108,17 +110,11 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
       align-items: center;
       column-gap: var(--vgk-info-box-body-column-gap, normal);
       row-gap: var(--vgk-info-box-body-row-gap, normal);
+      --vanguard-info-box-title-ink: var(--fn-fg, var(--vgk-info-box-title-ink, #263349));
 
       > :has(> .title) {
         flex: 0 0 100%;
         margin-bottom: var(--vgk-info-box-title-spacing, 0);
-      }
-
-      .title {
-        --vanguard-info-box-title-weight: var(--vgk-info-box-title-weight, 500);
-        font-size: var(--vgk-info-box-title-font-size, #{$x2});
-        line-height: var(--vgk-info-box-title-line-height, calc(#{$x4} - #{$x0_5}));
-        color: var(--fn-fg, var(--vgk-info-box-title-ink, #263349));
       }
 
       > :global(.MuiCollapse-root) {
@@ -129,12 +125,6 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
       .description {
         --vanguard-info-box-description-color: var(--fn-fg, var(--vgk-info-box-description-ink, #263349));
         margin-top: 0;
-
-        :global(.rc-text) {
-          font-size: var(--vgk-info-box-description-font-size, #{$x1_75});
-          line-height: var(--vgk-info-box-description-line-height, #{$x3});
-          color: var(--vanguard-info-box-description-color);
-        }
       }
 
       .actions {
@@ -170,18 +160,18 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 }
 
 body[data-design-language]:where([data-design-language='default']) .InfoBoxContainer {
-  --info-box-glyph-ink: var(--p500, var(--dl-accent));
+  --info-box-glyph-ink: var(--p500, var(--vgk-role-accent));
 
   &[data-type='warn'] {
-    --info-box-glyph-ink: var(--w500, var(--dl-warn-fg));
+    --info-box-glyph-ink: var(--w500, var(--vgk-role-warn-fg));
   }
 
   &[data-type='danger'] {
-    --info-box-glyph-ink: var(--e500, var(--dl-err-fg));
+    --info-box-glyph-ink: var(--e500, var(--vgk-role-err-fg));
   }
 
   &[data-type='success'] {
-    --info-box-glyph-ink: var(--s500, var(--dl-ok-fg));
+    --info-box-glyph-ink: var(--s500, var(--vgk-role-ok-fg));
   }
 
   .first-line > :global([data-slot='icon']) :global([data-slot='styled-svg']) path {
@@ -195,13 +185,13 @@ body[data-design-language]:where([data-design-language='default']) .InfoBoxConta
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --info-box-body-ink: var(--dl-fg-muted);
+  --info-box-body-ink: var(--vgk-role-fg-muted);
 
   .InfoBoxComponent {
-    border: var(--vgk-info-box-border-width, #{$x0_125}) solid var(--fn-divider-gl, var(--dl-line));
+    border: var(--vgk-info-box-border-width, #{$x0_125}) solid var(--fn-divider-gl, var(--vgk-role-line));
 
     .warn-triangle::before {
-      background: var(--w100, var(--dl-warn-soft));
+      background: var(--w100, var(--vgk-role-warn-soft));
     }
   }
 }

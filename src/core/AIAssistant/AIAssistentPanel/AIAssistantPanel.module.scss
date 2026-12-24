@@ -113,27 +113,27 @@ body[data-design-language]:where([data-design-language='default']) {
 
   .container,
   .dropdown {
-    background: var(--fn-bg-surface, var(--dl-surface));
+    background: var(--fn-bg-surface, var(--vgk-role-surface));
     box-shadow:
-      0 16px 64px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
-      0 12px 20px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
-      0 6px 8px rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color));
+      0 16px 64px rc_transparent(--fn-shadow, 0.08, var(--vgk-role-pop-shadow-color)),
+      0 12px 20px rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)),
+      0 6px 8px rc_transparent(--fn-shadow, 0.03, var(--vgk-role-pop-shadow-color));
   }
 
   .container {
-    --a1500: var(--ai-assistant-host-writing-ink, var(--dl-data-alt));
-    --n400: var(--ai-assistant-host-caption-ink, var(--dl-fg-muted));
-    --n500: var(--ai-assistant-host-option-ink, var(--dl-fg-muted));
+    --a1500: var(--ai-assistant-host-writing-ink, var(--vgk-role-data-alt));
+    --n400: var(--ai-assistant-host-caption-ink, var(--vgk-role-fg-muted));
+    --n500: var(--ai-assistant-host-option-ink, var(--vgk-role-fg-muted));
 
-    border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--dl-data-alt)));
+    border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--vgk-role-data-alt)));
   }
 
   .adjustItem :hover {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .animation path {
-    fill: var(--a1500, var(--dl-data-alt));
+    fill: var(--a1500, var(--vgk-role-data-alt));
   }
 }
 

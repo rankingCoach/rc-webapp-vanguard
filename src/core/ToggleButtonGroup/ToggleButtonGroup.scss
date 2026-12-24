@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .ToggleButtonGroup-container{
 }
@@ -27,7 +27,7 @@
       border: 0;
       border-radius: $x0_5;
       background-color: transparent;
-      font-family: var(--text-typeface, var(--dl-font-sans));
+      font-family: var(--text-typeface, var(--vgk-role-font-sans));
       font-size: $x1_5;
       line-height: $x2;
       font-weight: 500;
@@ -130,8 +130,10 @@
   }
 }
 
+// The restyled segmented control is the default look's only: the empty attribute keeps the classic one (review point 21
+// "Segmented control", rejected).
 .ToggleButtonGroup-segmented .MuiToggleButtonGroup-root {
-  @include design-language {
+  @include default-look {
     padding: var(--vgk-toggle-button-group-track-padding, #{$x0_25});
     background-color: var(--button-muted-background-color, var(--vgk-toggle-button-group-track-fill, transparent));
     box-shadow: var(--vgk-toggle-button-group-track-shadow, none);
@@ -161,7 +163,7 @@
 }
 
 .ToggleButtonGroup-segmented:not(.ToggleButtonGroup-segmented-rounded) .MuiToggleButtonGroup-root {
-  @include design-language {
+  @include default-look {
     border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-track-radius, #{$x0_5 + $x0_25}));
 
     .MuiToggleButton-root {
@@ -177,9 +179,9 @@
 
   .ToggleButtonGroup-container:not(.ToggleButtonGroup-segmented) {
     .MuiToggleButtonGroup-root {
-      --vanguard-toggle-outline-radius: var(--buttons-border-radius, var(--dl-r-md));
+      --vanguard-toggle-outline-radius: var(--buttons-border-radius, var(--vgk-role-r-md));
       border-radius: var(--vanguard-toggle-outline-radius);
-      box-shadow: var(--dl-sh-ctl);
+      box-shadow: var(--vgk-role-sh-ctl);
     }
 
     .MuiToggleButton-root {
@@ -190,7 +192,7 @@
       }
 
       &:not(.Mui-selected):where(:not(:hover)) {
-        color: var(--fn-fg, var(--dl-fg));
+        color: var(--fn-fg, var(--vgk-role-fg));
       }
 
       &.MuiToggleButton-sizeMedium {
@@ -203,7 +205,7 @@
       }
 
       &.Mui-disabled {
-        color: var(--fn-fg-light, var(--dl-fg-muted));
+        color: var(--fn-fg-light, var(--vgk-role-fg-muted));
         opacity: 0.5;
       }
 
@@ -217,7 +219,7 @@
 
       &:focus-visible:not(.Mui-disabled) {
         outline: 2px solid transparent;
-        box-shadow: var(--vanguard-toggle-invalid-ring, var(--dl-ring));
+        box-shadow: var(--vanguard-toggle-invalid-ring, var(--vgk-role-ring));
         z-index: 1;
 
         &:not([aria-invalid='true']) {
@@ -226,7 +228,7 @@
       }
 
       &[aria-invalid='true'] {
-        border-color: var(--e500, var(--dl-err-fg));
+        border-color: var(--e500, var(--vgk-role-err-fg));
       }
     }
 
@@ -268,10 +270,10 @@
 
   .ToggleButtonGroup-segmented .MuiToggleButtonGroup-root .MuiToggleButton-root {
     --segmented-pressed: var(--button-muted-inverted-on-dark-background-color, var(--vgk-toggle-button-group-selected-fill, transparent));
-    color: var(--button-muted-text-color, var(--dl-fg-muted));
+    color: var(--button-muted-text-color, var(--vgk-role-fg-muted));
 
     &.Mui-selected {
-      background: linear-gradient(var(--segmented-pressed), var(--segmented-pressed)), var(--fn-bg-surface, var(--dl-surface));
+      background: linear-gradient(var(--segmented-pressed), var(--segmented-pressed)), var(--fn-bg-surface, var(--vgk-role-surface));
       color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-ink, #263349));
     }
 
@@ -284,7 +286,7 @@
     }
 
     &.Mui-disabled {
-      color: var(--button-muted-text-color, var(--dl-fg-muted));
+      color: var(--button-muted-text-color, var(--vgk-role-fg-muted));
       opacity: 0.5;
     }
   }

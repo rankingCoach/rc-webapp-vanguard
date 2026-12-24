@@ -93,7 +93,8 @@ const checkSurfaces = (scheme: Scheme, designLanguage = false): Story['play'] =>
       const sheet = { ...common, backgroundColor: drawerFill, color: 'rgba(0, 0, 0, 0.87)', maxWidth: 'none' };
       expect(compute(standalone)).toEqual({ ...dialog, maxWidth: `${window.innerWidth}px` });
       expect(compute(confirm)).toEqual({ ...dialog, maxWidth: '480px' });
-      expect(compute(loading)).toEqual({ ...dialog, maxWidth: '360px' });
+      // the loading dialog keeps classic's full width outside the default look
+      expect(compute(loading)).toEqual({ ...dialog, maxWidth: `${window.innerWidth}px` });
       expect(compute(left)).toEqual({
         ...sheet, borderRadius: '0px 24px 24px 0px', borderLeftWidth: '0px', borderRightWidth: '1px',
       });

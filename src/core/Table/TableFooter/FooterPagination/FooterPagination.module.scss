@@ -18,25 +18,25 @@
   }
 
   &.page-summary {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
     font-size: var(--vgk-data-table-text-size, 0.875rem);
     line-height: var(--vgk-data-table-text-line-height, 1.25rem);
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
   }
 
   .link-color {
-    color: var(--brand-color, var(--dl-accent));
+    color: var(--brand-color, var(--vgk-role-accent));
   }
 
   .disabled .link-color {
-    color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important;
+    color: var(--fn-fg-lightest, var(--vgk-role-fg-muted)) !important;
   }
 }
 
 body:not([data-design-language='default']) {
   .page-summary[data-vg-table-rendering="modern"] {
-    font-family: var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif));
-    color: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans, ui-sans-serif, system-ui, sans-serif));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
   }
 
   .page-actions[data-vg-table-rendering="modern"] {
@@ -55,11 +55,11 @@ body:not([data-design-language='default']) {
       }
 
       &:focus-visible {
-        outline: 3px solid var(--button-secondary-focus-outline-color, var(--dl-ring-color, currentColor));
+        outline: 3px solid var(--button-secondary-focus-outline-color, var(--vgk-role-ring-color, currentColor));
       }
     }
   }
 }
 
-:where(body[data-design-language='default']) .link-color { color: var(--brand-color, var(--dl-accent)); }
-:where(body[data-design-language='default']) .disabled .link-color { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }
+:where(body[data-design-language='default']) .link-color { color: var(--brand-color, var(--vgk-role-accent)); }
+:where(body[data-design-language='default']) .disabled .link-color { color: var(--fn-fg-lightest, var(--vgk-role-fg-muted)) !important; }

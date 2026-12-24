@@ -12,7 +12,13 @@ const meta = { title: 'Vanguard/Hostless/C–D DropdownMenu, DataTable' } satisf
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const ROLES = ['--dl-surface', '--dl-surface-variant', '--dl-fg', '--dl-fg-muted', '--dl-line'] as const;
+const ROLES = [
+  '--vgk-role-surface',
+  '--vgk-role-surface-variant',
+  '--vgk-role-fg',
+  '--vgk-role-fg-muted',
+  '--vgk-role-line',
+] as const;
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
 export const HostlessLightAndDark: Story = {
@@ -54,13 +60,13 @@ export const HostlessLightAndDark: Story = {
         dtHead: css('dt-head-cell').backgroundColor,
       },
       want: {
-        arrowTop: role('--dl-surface'),
+        arrowTop: role('--vgk-role-surface'),
         arrowSide: TRANSPARENT,
-        dtInk: role('--dl-fg'),
-        dtCellBorder: role('--dl-line'),
-        dtCell: role('--dl-surface'),
-        dtHeadInk: role('--dl-fg-muted'),
-        dtHead: role('--dl-surface-variant'),
+        dtInk: role('--vgk-role-fg'),
+        dtCellBorder: role('--vgk-role-line'),
+        dtCell: role('--vgk-role-surface'),
+        dtHeadInk: role('--vgk-role-fg-muted'),
+        dtHead: role('--vgk-role-surface-variant'),
       },
     });
     const styles = readPresetStyles(read);

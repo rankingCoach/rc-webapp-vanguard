@@ -17,9 +17,8 @@ export interface ChartLegendLineProps {
 }
 
 /**
- * The design language's chart legend (sweep batch 2, P16; boards SWP-15 and SWP-16): it replaces Vanguard's big legend
- * under a chart. Render it only while the design language is on (`useHasDesignLanguageAttribute()`); with the switch
- * off each chart keeps its own legend.
+ * The compact chart legend (boards SWP-15 and SWP-16): it replaces Vanguard's big legend under a chart and looks the
+ * same in every look.
  */
 export const ChartLegendLine = (props: ChartLegendLineProps) => {
   const { series, variant = 'lines', className, testId = 'chart-legend-line' } = props;

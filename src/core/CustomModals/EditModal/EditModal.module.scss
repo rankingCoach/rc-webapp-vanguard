@@ -1,6 +1,6 @@
 @import '../../../styles/spacings';
 @import '../../../styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .modal {
   .body {
@@ -18,8 +18,8 @@
 }
 
 .modal:not(:global(.modal-fullscreen)) .body > div {
-  @include design-language {
-    padding: var(--vgk-edit-modal-body-child-inset, 16px 32px);
+  @include every-look {
+    padding: var(--vgk-edit-modal-body-child-inset, 0);
   }
 }
 
@@ -29,5 +29,5 @@
 }
 
 body[data-design-language='default'] .modal .body {
-  font-family: var(--text-typeface, var(--dl-font-sans));
+  font-family: var(--text-typeface, var(--vgk-role-font-sans));
 }

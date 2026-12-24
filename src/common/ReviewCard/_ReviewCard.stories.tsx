@@ -8,7 +8,6 @@ import { ReviewCardSkeleton } from './ReviewCardSkeleton/ReviewCardSkeleton';
 import { mockReview, mockReviewLowRating, mockReviewNeutral, Story } from './stories/_ReviewCard.default';
 import { Compact as _Compact } from './stories/Compact.story';
 import { Default as _Default } from './stories/Default.story';
-import { DesignLanguageQuietActions as _DesignLanguageQuietActions } from './stories/DesignLanguageQuietActions.story';
 import { HiddenReplies as _HiddenReplies } from './stories/HiddenReplies.story';
 import { LowRating as _LowRating } from './stories/LowRating.story';
 import { MinimalTheme as _MinimalTheme } from './stories/MinimalTheme.story';
@@ -16,6 +15,7 @@ import { NeutralRating as _NeutralRating } from './stories/NeutralRating.story';
 import { NoBorderTheme as _NoBorderTheme } from './stories/NoBorderTheme.story';
 import { NoRating as _NoRating } from './stories/NoRating.story';
 import { OnPageSurface as _OnPageSurface } from './stories/OnPageSurface.story';
+import { QuietReplyActions as _QuietReplyActions } from './stories/QuietReplyActions.story';
 import { ShortenedText as _ShortenedText } from './stories/ShortenedText.story';
 import { WithReplies as _WithReplies } from './stories/WithReplies.story';
 import { WithReplyPermissions as _WithReplyPermissions } from './stories/WithReplyPermissions.story';
@@ -42,7 +42,7 @@ export const NoBorderTheme: Story = { ..._NoBorderTheme };
 export const Compact: Story = { ..._Compact };
 export const WithReplyPermissions: Story = { ..._WithReplyPermissions };
 export const OnPageSurface: Story = { ..._OnPageSurface };
-export const DesignLanguageQuietActions: Story = { ..._DesignLanguageQuietActions };
+export const QuietReplyActions: Story = { ..._QuietReplyActions };
 
 export const HeaderAndRatingSpacing: Story = {
   render: () => (
@@ -109,6 +109,11 @@ export const HostlessReviewPaint: Story = {
       surfaces: [header, loading, embedded].map((node) => getComputedStyle(node).backgroundColor),
       skeletonShadows: [loading, embedded].map((node) => getComputedStyle(node).boxShadow),
     });
+    // the loading card has the frame of the card it stands for
+    const frame = (node: Element) => [getComputedStyle(node).boxShadow, getComputedStyle(node).borderRadius];
+    for (const [loaded, placeholder] of Object.values(readPresetStyles(() => [cards[0].parentElement!, loading].map(frame)))) {
+      expect(placeholder).toEqual(loaded);
+    }
     const paint = readPresetStyles(read);
     for (const [actual, surface] of [[paint.defaultLookLight, 'oklch(1 0 0)'], [paint.defaultLookDark, 'oklch(0.205 0 0)']] as const) {
       expect(actual.surfaces).toEqual([surface, surface, 'rgba(0, 0, 0, 0)']);
@@ -122,7 +127,10 @@ export const HostlessReviewPaint: Story = {
     for (const [name, value] of Object.entries({
       '--fn-bg-surface': '#123456', '--fn-shadow-rgb': '99, 88, 77', '--e500': '#234567', '--w500': '#345678', '--s500': '#456789',
     })) wrapper.style.setProperty(name, value);
-    const hosted = readPresetStyles(read);
+    const hosted = readPresetStyles(() => {
+      const { bars, surfaces } = read();
+      return { bars, surfaces };
+    });
     expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
     expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
@@ -136,7 +144,7 @@ export const ExcludedReviewSurfaces: Story = {
       <ReviewCard item={mockReview} canReply={false} theme="no-border" />
       <ReviewCard item={mockReview} canReply={false} theme="minimal" />
       <ReviewCard item={mockReview} canReply={false} insideSurfaceCard />
-      <span data-role="surface" style={{ backgroundColor: 'var(--dl-surface)', borderColor: 'var(--dl-line)', boxShadow: 'var(--dl-sh-card)' }} />
+      <span data-role="surface" style={{ backgroundColor: 'var(--vgk-role-surface)', borderColor: 'var(--vgk-role-line)', boxShadow: 'var(--vgk-role-sh-card)' }} />
     </div>
   ),
   play: ({ canvasElement }) => {

@@ -118,11 +118,11 @@ const WrapperModal = <ResponseModel,>(
         hideHeaderCloseBtn={hideHeaderCloseBtn}
         type={headerType}
       >
-        <Render if={!!title}>
+        {title ? (
           <Text type={TextTypes.heading4} fontWeight={FontWeights.bold}>
             {title}
           </Text>
-        </Render>
+        ) : null}
 
         <Render if={!!message && typeof message === 'string'}>
           <div className={styles.message}>

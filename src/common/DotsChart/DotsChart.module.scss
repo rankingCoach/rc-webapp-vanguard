@@ -28,10 +28,10 @@
 body[data-design-language]:where([data-design-language='default']) {
   .dotsChartDotEmpty {
     --dots-chart-host-empty-fill: rgba(var(--fn-bg-rgb), 0.2);
-    background: var(--dots-chart-host-empty-fill, color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 20%, transparent));
+    background: var(--dots-chart-host-empty-fill, color-mix(in srgb, light-dark(var(--vgk-role-background), var(--vgk-role-fg)) 20%, transparent));
   }
 
   .dotsChartDotFilled {
-    background: var(--fn-bg, light-dark(var(--dl-background), var(--dl-fg)));
+    background: var(--fn-bg, light-dark(var(--vgk-role-background), var(--vgk-role-fg)));
   }
 }

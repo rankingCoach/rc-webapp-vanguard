@@ -51,53 +51,49 @@ export const PresetStyles: Story = {
       const bodyStyle = () => getComputedStyle(panel.querySelector<HTMLElement>(".modal-body")!);
       const titleStyle = () => getComputedStyle(panel.querySelector<HTMLElement>(".modal-header-title-container")!);
       const managedClose = getComputedStyle(header.getByTestId("modal-close-cta").closest(".modal-close-btn")!);
-      const classicVeil = getComputedStyle(veil).backgroundColor;
-      const classicShadow = getComputedStyle(panel).boxShadow;
+      const shadows: string[] = [];
 
-      await expect(getComputedStyle(panel).borderRadius).toBe("8px");
-      await expect(headerStyle().padding).toBe("32px 18px 0px");
-      await expect(bodyStyle().padding).toBe("0px 32px");
-      await expect(titleStyle().gap).toBe("16px");
-      await expect([managedClose.top, managedClose.right]).toEqual([
-        "8px", "8px",
-      ]);
-
-      document.body.setAttribute(attribute, "");
-      await expect(getComputedStyle(panel).borderRadius).toBe("24px");
-      await expect(getComputedStyle(panel).borderWidth).toBe("0px");
-      await expect(getComputedStyle(panel).boxShadow).not.toBe(classicShadow);
-      const expectedVeil = document.createElement("span");
-      expectedVeil.hidden = true;
-      expectedVeil.style.backgroundColor = "color-mix(in srgb, var(--fn-shadow) 38%, transparent)";
-      veil.append(expectedVeil);
-      try {
-        await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
-        veil.style.setProperty("--fn-shadow", "#102030");
-        await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
-        veil.style.setProperty("--fn-shadow", "initial");
-        expectedVeil.style.backgroundColor = "color-mix(in srgb, #263349 38%, transparent)";
-        await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
-      } finally {
-        veil.style.removeProperty("--fn-shadow");
-        expectedVeil.remove();
+      // classic carries the design-language dialog since 5.0
+      for (const look of [null, ""]) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        await expect(getComputedStyle(panel).borderRadius).toBe("24px");
+        await expect(getComputedStyle(panel).borderWidth).toBe("0px");
+        shadows.push(getComputedStyle(panel).boxShadow);
+        const expectedVeil = document.createElement("span");
+        expectedVeil.hidden = true;
+        expectedVeil.style.backgroundColor = "color-mix(in srgb, var(--fn-shadow) 38%, transparent)";
+        veil.append(expectedVeil);
+        try {
+          await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
+          veil.style.setProperty("--fn-shadow", "#102030");
+          await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
+          veil.style.setProperty("--fn-shadow", "initial");
+          expectedVeil.style.backgroundColor = "color-mix(in srgb, #263349 38%, transparent)";
+          await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
+        } finally {
+          veil.style.removeProperty("--fn-shadow");
+          expectedVeil.remove();
+        }
+        await expect(headerStyle().padding).toBe("24px 64px 0px 24px");
+        await expect(bodyStyle().padding).toBe("0px 24px");
+        await expect(titleStyle().alignItems).toBe("flex-start");
+        await expect(titleStyle().gap).toBe("12px");
+        await waitFor(() =>
+          expect([managedClose.top, managedClose.right]).toEqual([
+            "16px", "16px",
+          ]),
+        );
       }
-      await expect(getComputedStyle(veil).backgroundColor).not.toBe(classicVeil);
-      await expect(headerStyle().padding).toBe("24px 64px 0px 24px");
-      await expect(bodyStyle().padding).toBe("0px 24px");
-      await expect(titleStyle().alignItems).toBe("flex-start");
-      await expect(titleStyle().gap).toBe("12px");
-      await waitFor(() =>
-        expect([managedClose.top, managedClose.right]).toEqual([
-          "16px", "16px",
-        ]),
-      );
+      await expect(shadows[0]).not.toBe("none");
+      await expect(shadows[1]).toBe(shadows[0]);
 
       await closeAllModals();
       document.body.removeAttribute(attribute);
       await userEvent.click(canvas.getByRole('button', { name: 'Open header-only dialog' }));
       const headerOnly = within(await screen.findByTestId('preset-modal'));
       const headerClose = getComputedStyle(headerOnly.getByTestId('modal-close-header-cta_button'));
-      expect([headerClose.top, headerClose.right]).toEqual(['8px', '8px']);
+      expect([headerClose.top, headerClose.right]).toEqual(['16px', '16px']);
       document.body.setAttribute(attribute, '');
       await waitFor(() => expect([headerClose.top, headerClose.right]).toEqual(['16px', '16px']));
 
@@ -112,7 +108,7 @@ export const PresetStyles: Story = {
       await userEvent.click(canvas.getByRole("button", { name: "Open wrapped bottom dialog" }));
       const wrappedBottomModal = await screen.findByTestId("preset-wrapped-bottom-modal");
       const wrappedPanel = wrappedBottomModal.querySelector<HTMLElement>(".modal-content-wrapper > .modal-content")!;
-      await expect(getComputedStyle(wrappedPanel).borderRadius).toBe("8px 8px 0px 0px");
+      await expect(getComputedStyle(wrappedPanel).borderRadius).toBe("24px 24px 0px 0px");
       document.body.setAttribute(attribute, "");
       await expect(getComputedStyle(wrappedPanel).borderRadius).toBe("24px 24px 0px 0px");
     } finally {

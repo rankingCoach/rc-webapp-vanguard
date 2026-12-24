@@ -51,18 +51,18 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .button {
-    color: var(--fn-fg-light, var(--dl-fg-muted));
+    color: var(--fn-fg-light, var(--vgk-role-fg-muted));
 
     &.disabled {
-      color: var(--fn-fg-lightest, var(--dl-fg-muted));
+      color: var(--fn-fg-lightest, var(--vgk-role-fg-muted));
     }
 
     &.active {
-      background: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-accent));
+      background: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--vgk-role-accent));
     }
   }
 
   .divider {
-    background-color: var(--fn-divider-gl, var(--dl-line));
+    background-color: var(--fn-divider-gl, var(--vgk-role-line));
   }
 }

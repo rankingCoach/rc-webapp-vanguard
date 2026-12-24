@@ -29,7 +29,7 @@ const NEEDED = ['vanguard.css', 'vanguard.layered.css', 'subpaths/Button.js'];
 const built = fs.existsSync(path.join(dist, 'index.js'));
 const hasBrowser = fs.existsSync(chromium.executablePath());
 
-const VANGUARD_FONT = 'var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif))';
+const VANGUARD_FONT = 'var(--text-typeface, var(--vgk-role-font-sans, ui-sans-serif, system-ui, sans-serif))';
 const HOST_FONT = 'Georgia, serif';
 const hostCss = (font: string) => `@layer properties, theme, base, vanguard, components, utilities;
 @layer base {

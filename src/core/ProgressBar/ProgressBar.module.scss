@@ -1,20 +1,27 @@
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
+
+// The accepted design-language bar (review point "Progress bars") in every look: a pill, at most 6px high, filled with the
+// theme's accent. The track keeps the theme's --n200: the same grey as the hairline in light, and visible on dark cards.
 .root {
-  border-radius: 88px;
-}
-.root {
-  @include design-language {
-    --vanguard-progress-track: var(--n200, var(--vgk-progress-bar-track-fill, transparent));
-    --vanguard-progress-indicator: var(--i500, var(--vgk-progress-bar-indicator-fill, transparent));
-    max-height: var(--vgk-progress-bar-max-height, none);
-    border-radius: var(--vgk-progress-bar-radius, 88px);
+  @include every-look {
+    --vanguard-progress-track: var(--n200, var(--vgk-progress-bar-track-fill, light-dark(#e6eaf0, #263349)));
+    --vanguard-progress-indicator: var(--p500, var(--vgk-progress-bar-indicator-fill, light-dark(#006a85, #358cff)));
+    max-height: var(--vgk-progress-bar-max-height, 6px);
+    border-radius: var(--vgk-progress-bar-radius, 999px);
 
     > :global(.MuiLinearProgress-bar) {
-      border-radius: var(--vgk-progress-bar-indicator-radius, 0);
+      border-radius: var(--vgk-progress-bar-indicator-radius, 999px);
     }
   }
 }
 
+// The default look keeps the theme's --i500 fill.
+.root {
+  @include default-look {
+    --vanguard-progress-indicator: var(--i500, var(--p500, var(--vgk-progress-bar-indicator-fill, light-dark(#006a85, #358cff))));
+  }
+}
+
 #{$design-language-selector}:where([data-design-language='default']) .root {
-  --vanguard-progress-blurred-indicator: var(--dl-fg-muted);
+  --vanguard-progress-blurred-indicator: var(--vgk-role-fg-muted);
 }

@@ -2,16 +2,16 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadgeStatus } from '@vanguard/StatusBadge/StatusBadge';
 
 const largeBadgeRoles: Record<string, readonly [string, string]> = {
-  '--s100': ['--dl-ok-fg', '--dl-ok-soft'],
-  '--w100': ['--dl-warn-fg', '--dl-warn-soft'],
-  '--e100': ['--dl-err-fg', '--dl-err-soft'],
-  '--i100': ['--dl-accent', '--dl-accent-soft'],
-  '--a1100': ['--dl-accent', '--dl-accent-soft'],
-  '--a3100': ['--dl-accent', '--dl-accent-soft'],
+  '--s100': ['--vgk-role-ok-fg', '--vgk-role-ok-soft'],
+  '--w100': ['--vgk-role-warn-fg', '--vgk-role-warn-soft'],
+  '--e100': ['--vgk-role-err-fg', '--vgk-role-err-soft'],
+  '--i100': ['--vgk-role-accent', '--vgk-role-accent-soft'],
+  '--a1100': ['--vgk-role-accent', '--vgk-role-accent-soft'],
+  '--a3100': ['--vgk-role-accent', '--vgk-role-accent-soft'],
 };
 
 export const getLargeBadgePaint = (statusInk: string, statusFill: string) => {
-  const [inkRole, discRole] = largeBadgeRoles[statusFill] ?? ['--dl-fg-muted', '--dl-tint'];
+  const [inkRole, discRole] = largeBadgeRoles[statusFill] ?? ['--vgk-role-fg-muted', '--vgk-role-tint'];
   return {
     ink: statusInk ? `var(${statusInk}, var(${inkRole}))` : `var(${inkRole})`,
     disc: statusFill ? `var(${statusFill}, var(${discRole}))` : `var(${discRole})`,
@@ -198,14 +198,14 @@ export const getColorsBasedOnStatus = (
         iconName: IconNames.ai,
       };
     case 'ado':
-      // Component-scoped variables declared in _status-badge-ado-colors.scss (12% --ado-base fill, --ado-text label).
+      // Component-scoped variables declared in _status-badge-ado-colors.scss (12% --agent-base fill, --agent-text label).
       // They have no -rgb sibling, so the glow names its token explicitly.
       return {
-        reverseColor: '--ado-base',
-        iconColor: '--ado-base',
+        reverseColor: '--agent-base',
+        iconColor: '--agent-base',
         textColor: '--status-badge-ado-text-color',
         bgColor: '--status-badge-ado-background-color',
-        glowColor: '--ado-base-rgb',
+        glowColor: '--agent-base-rgb',
         iconName: IconNames.ado,
       };
   }

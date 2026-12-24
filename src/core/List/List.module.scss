@@ -11,9 +11,9 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  --list-note-ink: var(--dl-fg-muted);
+  --list-note-ink: var(--vgk-role-fg-muted);
 
   [data-slot='list'] {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
   }
 }

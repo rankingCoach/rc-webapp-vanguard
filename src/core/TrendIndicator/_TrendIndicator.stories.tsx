@@ -35,7 +35,7 @@ export const DeltaPaint: Story = {
       <TrendDelta current={2} previous={1} format={() => 'Improved'} />
       <TrendDelta current={1} previous={2} format={() => 'Worsened'} />
       <TrendDelta current={1} previous={2} higherIsBetter={false} format={() => 'Inverse improvement'} />
-      <span data-testid="roles" style={{ color: 'var(--dl-ok-fg)', borderColor: 'var(--dl-err-fg)', fontFamily: 'var(--dl-font-sans)' }} />
+      <span data-testid="roles" style={{ color: 'var(--vgk-role-ok-fg)', borderColor: 'var(--vgk-role-err-fg)', fontFamily: 'var(--vgk-role-font-sans)' }} />
     </>
   ),
   play: ({ canvasElement }) => {
@@ -67,17 +67,17 @@ const indicators = [
   {
     id: 'improved',
     args: { current: testValues.improvedCurrent, previous: testValues.improvedPrevious },
-    ink: 'var(--dl-ok-fg)',
+    ink: 'var(--vgk-role-ok-fg)',
     host: '--s400',
   },
   {
     id: 'inverse',
     args: { current: testValues.worsenedCurrent, previous: testValues.worsenedPrevious, higherIsBetter: false },
-    ink: 'var(--dl-ok-fg)',
+    ink: 'var(--vgk-role-ok-fg)',
     host: '--s400',
   },
-  { id: 'worsened', args: { current: 1, previous: 2 }, ink: 'var(--dl-err-fg)', host: '--e400' },
-  { id: 'stable', args: { current: 1, previous: 1 }, ink: 'var(--dl-fg-muted)', host: '--n400' },
+  { id: 'worsened', args: { current: 1, previous: 2 }, ink: 'var(--vgk-role-err-fg)', host: '--e400' },
+  { id: 'stable', args: { current: 1, previous: 1 }, ink: 'var(--vgk-role-fg-muted)', host: '--n400' },
 ];
 
 export const IndicatorPaint: Story = {

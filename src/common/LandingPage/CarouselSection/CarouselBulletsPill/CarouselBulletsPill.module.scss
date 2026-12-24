@@ -23,6 +23,6 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .pill {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 }

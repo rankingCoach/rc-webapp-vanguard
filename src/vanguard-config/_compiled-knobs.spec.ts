@@ -23,8 +23,8 @@ describe('Button focus-ring knobs reach every focus outline', () => {
 });
 
 /**
- * R1-13 F4: a behaviour knob can turn a default-look control on in classic, where the --dl-* tokens are unset. Every
- * focus rule of such a component that suppresses the outline must leave a visible ring with no --dl-* set: its
+ * R1-13 F4: a behaviour knob can turn a default-look control on in classic, where the role tokens are unset. Every
+ * focus rule of such a component that suppresses the outline must leave a visible ring with no role token set: its
  * box-shadow / outline resolves to a value through fallbacks alone, and stays visible under forced colors (a transparent
  * outline instead of `outline: none`, or a forced-colors outline) (R1-15 F2).
  */
@@ -34,17 +34,34 @@ describe('controls a behaviour knob can show in classic keep a visible focus sty
     .filter((k) => k.kind === 'behaviour')
     .map((k) => path.dirname(k.source.file))
     .filter((dir) => !dir.endsWith('/Button'));
-  const resolvesWithoutTokens = (value: string): boolean => {
-    let v = value;
-    for (;;) {
-      const next = v
-        .replace(/var\(\s*--[\w-]+\s*\)/g, '')
-        .replace(/var\(\s*--[\w-]+\s*,\s*([^()]*(?:\([^()]*\))?[^()]*)\)/g, '$1');
-      if (next === v) break;
-      v = next;
+  /** Every `var()` replaced by its fallback, at any nesting depth; one without a fallback leaves nothing. */
+  const withFallbacksOnly = (value: string): string => {
+    const start = value.indexOf('var(');
+    if (start < 0) return value;
+    let depth = 0;
+    let comma = -1;
+    let end = start + 3;
+    for (; end < value.length; end++) {
+      if (value[end] === '(') depth++;
+      else if (value[end] === ')' && --depth === 0) break;
+      else if (value[end] === ',' && depth === 1 && comma < 0) comma = end;
     }
-    return v.trim() !== '' && v.trim() !== 'none' && !/var\(/.test(v);
+    const fallback = comma < 0 ? '' : value.slice(comma + 1, end).trim();
+    return withFallbacksOnly(value.slice(0, start) + fallback + value.slice(end + 1));
   };
+  const resolvesWithoutTokens = (value: string): boolean => {
+    const resolved = withFallbacksOnly(value).trim();
+    return resolved !== '' && resolved !== 'none';
+  };
+
+  test('the resolver reads nested fallbacks and finds a missing one', () => {
+    expect(resolvesWithoutTokens('var(--a)')).toBe(false);
+    expect(resolvesWithoutTokens('var(--a, var(--b))')).toBe(false);
+    expect(resolvesWithoutTokens('var(--a, none)')).toBe(false);
+    expect(withFallbacksOnly('var(--a, 0 0 0 2px color-mix(in srgb, var(--b, light-dark(#fff, #000)) 18%, red))')).toBe(
+      '0 0 0 2px color-mix(in srgb, light-dark(#fff, #000) 18%, red)',
+    );
+  });
 
   test.each(behaviourDirs.map((d) => [d]))('%s', (dir) => {
     const files = fs

@@ -1,7 +1,5 @@
-@import "@styles/design-language";
-@import "@styles/spacings";
+@import "@styles/surfaces";
 
-// Rendered only under the design language on the phone (see BusinessDirectoriesPhoneRow): no attribute scope needed.
 .line {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
@@ -18,54 +16,28 @@
 }
 
 .ok {
-  @include design-language {
-    background: var(--dl-ok-soft);
-    color: var(--dl-ok-fg);
-  }
+  background: var(--s100, #{$bg-success-tint});
+  color: var(--s500, var(--vgk-role-ok-soft-base, light-dark(#1ba138, #36c34f)));
 }
 
 .warn {
-  @include design-language {
-    background: var(--dl-warn-soft);
-    color: var(--dl-warn-fg);
-  }
+  background: var(--w100, #{$bg-warning-tint});
+  color: var(--w500, var(--vgk-role-warn-soft-base, light-dark(#db7d0a, #ef8700)));
 }
 
 .err {
-  @include design-language {
-    background: var(--dl-err-soft);
-    color: var(--dl-err-fg);
-  }
+  background: var(--e100, #{$bg-danger-tint});
+  color: var(--e500, var(--vgk-role-err-soft-base, light-dark(#f44034, #ff5242)));
 }
 
 .neutral {
-  @include design-language {
-    background: var(--dl-tint);
-  }
+  background: $bg-tint;
   color: var(--fn-fg-light, GrayText);
 }
 
-// Vanguard's Text sets its size, weight and colour inline: the light text, lead words (a bold Text) in the text colour
 .text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding-top: 5px;
-
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    color: var(--fn-fg-light, GrayText) !important;
-  }
-
-  .lead :global(.rc-text) {
-    font-weight: 600 !important;
-    color: var(--fn-fg, CanvasText) !important;
-  }
-}
-
-.warnText .text :global(.rc-text) {
-  @include design-language {
-    color: var(--fn-fg-light, var(--dl-warn-fg)) !important;
-  }
 }

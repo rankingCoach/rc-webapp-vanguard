@@ -14,5 +14,5 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) {
-  .calendar { border: 1px solid var(--fn-brd-gl, var(--dl-line)); }
+  .calendar { border: 1px solid var(--fn-brd-gl, var(--vgk-role-line)); }
 }

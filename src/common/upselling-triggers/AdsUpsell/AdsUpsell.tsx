@@ -31,8 +31,6 @@ export const AdsUpsell = (props: AdsUpsellProps) => {
           onStart?.();
         }}
         background={PageSectionBackground.transparent}
-        noDefaultPadding
-        className={styles.recommendation}
       />
     </SurfaceCard>
   );

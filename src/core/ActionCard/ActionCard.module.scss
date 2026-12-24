@@ -21,14 +21,14 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .card {
-    background-color: var(--fn-bg, var(--dl-surface));
-    font-family: var(--text-typeface, var(--dl-font-sans));
+    background-color: var(--fn-bg, var(--vgk-role-surface));
+    font-family: var(--text-typeface, var(--vgk-role-font-sans));
   }
 
   .card:not(.transparent) {
     box-sizing: border-box;
     border-radius: var(--vgk-action-card-radius, 8px);
-    border: var(--vgk-action-card-border-width, 0px) solid var(--fn-divider-gl, var(--dl-line));
+    border: var(--vgk-action-card-border-width, 0px) solid var(--fn-divider-gl, var(--vgk-role-line));
     box-shadow: var(--vgk-action-card-shadow, none);
 
     > .card-body {
@@ -37,6 +37,6 @@ body[data-design-language]:where([data-design-language='default']) {
   }
 
   .transparent {
-    background-color: rc_transparent(--fn-bg, 0.6, var(--dl-surface));
+    background-color: rc_transparent(--fn-bg, 0.6, var(--vgk-role-surface));
   }
 }

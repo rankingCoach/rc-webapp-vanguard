@@ -1,4 +1,5 @@
 import styles from './EntityListEmpty.module.scss';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
@@ -24,7 +25,7 @@ export const EntityListEmpty = (props: EntityListEmptyProps) => {
       </Render>
 
       <Render if={isSearchActive}>
-        <Text className={styles.title} type={TextTypes.text} fontWeight={FontWeights.bold}>
+        <Text className={styles.title} type={TextTypes.textIntro} fontWeight={FontWeights.bold} color={TEXT_INK}>
           {noResultsMessage}
         </Text>
         <div className={styles.actions}>
@@ -50,11 +51,11 @@ export const EntityListEmpty = (props: EntityListEmptyProps) => {
       </Render>
 
       <Render if={!isSearchActive}>
-        <Text className={styles.title} type={TextTypes.text} fontWeight={FontWeights.bold}>
+        <Text className={styles.title} type={TextTypes.textIntro} fontWeight={FontWeights.bold} color={TEXT_INK}>
           {noItemsMessage}
         </Text>
         <Render if={!!emptyState?.description}>
-          <Text className={styles.description} type={TextTypes.textHelp}>
+          <Text className={styles.description} type={TextTypes.textHelp} color={TEXT_INK_LIGHT}>
             {emptyState?.description}
           </Text>
         </Render>

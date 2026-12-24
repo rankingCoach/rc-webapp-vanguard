@@ -1,5 +1,7 @@
-@import 'src/styles/spacings';
+@import '@styles/spacings';
+@import '@styles/surfaces';
 
+// The digits sit on the field's own fill, with no grey box of their own.
 .mask {
   font-family: 'Courier';
   font-style: normal;
@@ -7,17 +9,12 @@
   font-size: $x4 + $x1;
   line-height: $x6;
   border: none;
-  background-color: var(--fn-bg-var);
-  color: var(--fn-fg);
+  background-color: transparent;
+  color: $text-default;
   width: $x6 * 3 + $x5;
 
   letter-spacing: 0.15em;
   &:focus-visible {
     outline: none;
   }
-}
-
-body[data-design-language='default'] .mask {
-  background-color: var(--fn-bg-var, var(--dl-surface-variant));
-  color: var(--fn-fg, var(--dl-fg));
 }

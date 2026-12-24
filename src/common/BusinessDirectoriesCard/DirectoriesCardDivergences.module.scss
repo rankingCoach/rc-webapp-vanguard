@@ -92,10 +92,10 @@
 
 body[data-design-language='default'] {
   :is(.status-icon, .value-container) > [data-slot='icon'][data-icon='check'] {
-    color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--vgk-role-ok-fg));
   }
 
   :is(.status-icon, .value-container) > [data-slot='icon'][data-icon='close'] {
-    color: var(--e500, var(--dl-err-fg));
+    color: var(--e500, var(--vgk-role-err-fg));
   }
 }

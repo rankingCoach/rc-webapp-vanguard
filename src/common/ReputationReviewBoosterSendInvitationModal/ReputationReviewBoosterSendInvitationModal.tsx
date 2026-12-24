@@ -1,11 +1,10 @@
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon';
 import { Modal } from '@vanguard/Modal/Modal';
 import { ModalBody } from '@vanguard/Modal/ModalBody/ModalBody';
-import { ModalFooter } from '@vanguard/Modal/ModalFooter/ModalFooter';
 import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { Select, type SelectOptionProp } from '@vanguard/Select/Select';
 import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
@@ -42,24 +41,15 @@ export interface ReputationReviewBoosterSendInvitationModalProps {
   onClose: () => void;
 }
 
-const footerAction = ({ label, onClick, disabled, loading }: InvitationAction) => ({
-  text: label,
-  cta: onClick,
-  disabled: disabled || loading,
-  isLoading: loading,
-});
-
 export const ReputationReviewBoosterSendInvitationModal = ({
   title, messageLabel, previewLabel, form, preview, previewLoading, tone, send,
   saveDefault, cancelLabel, cancelDisabled, onClose,
 }: ReputationReviewBoosterSendInvitationModalProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   const [phoneView, setPhoneView] = useState<'message' | 'preview'>('message');
   const toneSelector = tone && (
-    <div className={designLanguage ? styles.toneSelect : undefined} key={tone.value}>
+    <div className={styles.toneSelect} key={tone.value}>
       <Select
         testId="send-invitation-tone"
-        className={designLanguage ? undefined : styles.toneSelector}
         label={tone.label}
         labelType="hidden"
         options={tone.options}
@@ -72,45 +62,16 @@ export const ReputationReviewBoosterSendInvitationModal = ({
     </div>
   );
   const header = (
-    <ModalHeader closeFn={onClose} hideCloseButtonOnMobile={!designLanguage}>
+    <ModalHeader closeFn={onClose} hideCloseButtonOnMobile={false}>
       <Text fontWeight={FontWeights.bold} type={TextTypes.textIntro} translate={false}>{escapeHtmlText(title)}</Text>
     </ModalHeader>
   );
 
-  if (!designLanguage) {
-    return (
-      <Modal width="1000px" modalPosition="center" fullscreen={false}>
-        {header}
-        {tone && (
-          <ModalBody>
-            <div className={styles.toneSelectorContainer}>
-              <Text fontWeight={FontWeights.medium} type={TextTypes.text} translate={false}>{escapeHtmlText(tone.label)}</Text>
-              {toneSelector}
-            </div>
-          </ModalBody>
-        )}
-        <div className={styles.messageContainer}>
-          {form}
-          <div className={styles.message} aria-busy={previewLoading || undefined}>
-            {previewLoading ? <Skeleton type={SkeletonTypes.fill} /> : preview}
-          </div>
-        </div>
-        <ModalFooter
-          buttonsPosition={cancelLabel ? 'between' : 'center'}
-          padding="0px 32px 16px 32px"
-          positive={footerAction(send)}
-          negative={cancelLabel ? { text: cancelLabel, cta: onClose } : undefined}
-          neutral={saveDefault ? { ...footerAction(saveDefault), type: ButtonTypes.muted } : undefined}
-        />
-      </Modal>
-    );
-  }
-
   return (
-    <Modal width="1000px" modalPosition="center" testId="send-invitation-modal">
+    <Modal width="1000px" modalPosition="center" modalContentClassName={styles.content} testId="send-invitation-modal">
       {header}
       <ModalBody>
-        <div className={styles.designLanguageBody}>
+        <div className={styles.body}>
           <div className={styles.segment}>
             {(['message', 'preview'] as const).map((view) => (
               <button
@@ -121,13 +82,13 @@ export const ReputationReviewBoosterSendInvitationModal = ({
                 className={classNames(styles.option, phoneView === view && styles.selected)}
                 onClick={() => setPhoneView(view)}
               >
-                <Text translate={false}>{escapeHtmlText(view === 'message' ? messageLabel : previewLabel)}</Text>
+                <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit" translate={false}>{escapeHtmlText(view === 'message' ? messageLabel : previewLabel)}</Text>
               </button>
             ))}
           </div>
           {tone && (
             <div className={classNames(styles.toneRow, phoneView === 'preview' && styles.phoneHidden)}>
-              <Text className={styles.toneLabel} translate={false}>{escapeHtmlText(tone.label)}</Text>
+              <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} color={TEXT_INK} translate={false}>{escapeHtmlText(tone.label)}</Text>
               {toneSelector}
             </div>
           )}
@@ -137,7 +98,11 @@ export const ReputationReviewBoosterSendInvitationModal = ({
               data-testid="send-invitation-preview"
               className={classNames(styles.tile, phoneView === 'message' && styles.phoneHidden)}
             >
-              <Text className={styles.overline} translate={false}>{escapeHtmlText(previewLabel)}</Text>
+              <div className={styles.overline}>
+                <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} uppercase translate={false}>
+                  {escapeHtmlText(previewLabel)}
+                </Text>
+              </div>
               <div className={classNames(styles.email, previewLoading && styles.loading)} aria-busy={previewLoading || undefined}>
                 {previewLoading ? (
                   <>

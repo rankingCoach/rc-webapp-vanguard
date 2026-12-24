@@ -14,7 +14,7 @@ export const OverflowTile: StoryObj = {
         publicThumbnailUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAIBRAA7',
         objectType: 'MediaItemFile' as const,
       }))} />
-      <span data-testid="surface-role" style={{ backgroundColor: 'var(--dl-surface-variant)' }} />
+      <span data-testid="surface-role" style={{ backgroundColor: 'var(--vgk-role-surface-variant)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

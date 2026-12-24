@@ -18,13 +18,13 @@ export interface DetailsProps {
   onEdit?: () => void;
 }
 
-const mutedInk = 'var(--fn-fg-lightest, var(--dl-fg-muted, GrayText))';
+const mutedInk = 'var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText))';
 
 export const Details = ({
   type = 'default', title, editLabel, companyName, email, website, hideWebsiteUrl, onEdit,
 }: DetailsProps) => {
   const summary = type === 'businessSummary';
-  const iconColor = summary ? 'var(--p500, var(--dl-accent, #006a85))' : mutedInk;
+  const iconColor = summary ? 'var(--p500, var(--vgk-role-accent, #006a85))' : mutedInk;
 
   return (
     <EditableCard

@@ -4,6 +4,7 @@ import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React, { useEffect, useRef, useState } from 'react';
 import { a, useSpring } from 'react-spring';
 
+import { SplitViewLeftPaneContext } from '../SplitViewPaneContext';
 import type { ModalSplitViewCollapseToggle, ModalSplitViewResize, SplitViewElement } from '../ModalSplitView';
 import { SplitViewCollapseFab } from '../SplitViewCollapseFab';
 import { SplitViewResizeHandle } from '../SplitViewResizeHandle';
@@ -153,7 +154,7 @@ export const ModalSplitViewRightOverlay = (props: ModalSplitViewRightOverlayProp
         }}
         {...(activeResize ? splitResize.panelProps : undefined)}
       >
-        {firstElement?.component}
+        <SplitViewLeftPaneContext.Provider value>{firstElement?.component}</SplitViewLeftPaneContext.Provider>
       </a.div>
 
       <a.div

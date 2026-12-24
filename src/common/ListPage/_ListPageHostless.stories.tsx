@@ -38,7 +38,7 @@ export const FilterPaint: StoryObj = {
         showFilters
         onShowFiltersChange={() => undefined}
       />
-      <div data-testid="roles" style={{ background: 'var(--dl-surface-variant)', borderColor: 'var(--dl-line)' }} />
+      <div data-testid="roles" style={{ background: 'var(--vgk-role-surface-variant)', borderColor: 'var(--vgk-role-line)' }} />
     </>
   ),
   play: ({ canvasElement }) => {

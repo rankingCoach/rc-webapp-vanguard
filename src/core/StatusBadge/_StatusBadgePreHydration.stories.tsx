@@ -9,11 +9,11 @@ import { StatusBadge } from './StatusBadge';
 /**
  * Review 64b: paint before hydration. Server HTML carries the badge's look (`data-look`, from the provider preset);
  * the body switch is whatever the shell emitted until the client effect writes it. The badge must paint from its own
- * marker, never from the body state, with fill and ink from one source:
+ * marker, never from the body state, with fill and ink from one source. The default look:
  * 1. host pair, when both host tokens of the tone resolve;
- * 2. else the look's tone (`--dl-tag-*`), when the document defines it (any body switch value);
+ * 2. else the look's tone (`--status-badge-fill/-fg`), when the document defines it (any body switch value);
  * 3. else nothing (transparent fill, inherited ink).
- * Classic keeps its 4.0 inline fill and inherited ink. designLanguage puts 2 before 1 (D39.2, the declared change).
+ * Classic and designLanguage always paint the tone, also without a body switch (the accepted badge, 5.0).
  *
  * Every cell is also checked against package 10's inline formula: a cell may differ from it only for a declared reason.
  * Both sizes: the default-size danger badge has the paired danger paint, compact ones the plain host-first paint.
@@ -93,15 +93,14 @@ const cells: Cell[] = markers.flatMap((marker) =>
 
 const hostPair = (cell: Cell) => cell.tone.fill in hosts[cell.host] && cell.tone.ink in hosts[cell.host];
 const NOTHING: Formula = { 'background-color': 'transparent', color: 'inherit' };
-const TONE: Formula = { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' };
+const TONE: Formula = { 'background-color': 'var(--status-badge-fill)', color: 'var(--status-badge-fg)' };
 
 /** The contract above. */
 const expected = (cell: Cell): Formula => {
   const { fill, ink } = cell.tone;
   const host = { 'background-color': `var(${fill})`, color: `var(${ink})` };
   const toned = cell.body !== null;
-  if (cell.marker === 'classic') return { 'background-color': `var(${fill})`, color: 'inherit' };
-  if (cell.marker === 'designLanguage') return toned ? TONE : hostPair(cell) ? host : NOTHING;
+  if (cell.marker !== 'default') return TONE;
   return hostPair(cell) ? host : toned ? TONE : NOTHING;
 };
 
@@ -114,14 +113,13 @@ const packageTen = (cell: Cell, body = cell.body): Formula =>
     packageTenBody(body),
   );
 
-const DL_TONE = 'D39.2 designLanguage tone wins';
+const DL_TONE = 'the tone wins in classic and designLanguage';
 const LONE = 'one host token alone never paints';
 const MARKER_PAIR = 'default danger pair from the marker, not the body';
-/** Why a cell may paint differently from package 10. Classic has no reason: it must never differ. */
+/** Why a cell may paint differently from package 10. */
 const declared = (cell: Cell) => {
   const partial = !hostPair(cell) && (cell.tone.fill in hosts[cell.host] || cell.tone.ink in hosts[cell.host]);
-  if (cell.marker === 'classic') return null;
-  if (cell.marker === 'designLanguage' && cell.body !== null) return DL_TONE;
+  if (cell.marker !== 'default') return DL_TONE;
   if (partial) return LONE;
   const paired = cell.size === 'default' && cell.tone.tone === 'danger';
   if (cell.marker === 'default' && paired && hostPair(cell) && cell.body !== 'default') return MARKER_PAIR;
@@ -138,7 +136,7 @@ const rgba = (color: string) => {
   return Array.from(probe.getImageData(0, 0, 1, 1).data).join(',');
 };
 /**
- * Paint comparison: classic must match byte for byte. The opted-in looks may write a host pair as color(srgb …) (the
+ * Paint comparison: the tone must match byte for byte. The default look may write a host pair as color(srgb …) (the
  * 0 % srgb pairing gate, review 64b), so there the same pixel counts, and is tallied as a serialisation-only match.
  */
 const SERIALISATION = 'same pixels, computed value written differently';
@@ -193,7 +191,7 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
           const label = `${cell.marker}/body:${cell.bodyName}/host:${cell.host}/own:${cell.ownSwitch}/${cell.tone.tone}/${cell.size}/${scheme}`;
           visited.push(
             JSON.stringify([
-              badge.dataset.look ?? 'classic',
+              badge.dataset.look,
               body.getAttribute('data-design-language'),
               cell.host,
               cell.ownSwitch,
@@ -283,7 +281,8 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
     // (srgb pairing gate), package 10's paired danger (srgb) against the contract, the settled host pair against package 10.
     const S = SERIALISATION;
     expect(tally).toEqual({
-      classic: { checks: 480, 'equal to package 10': 480 },
+      // Package 10's classic ink was inherited, so every cell differs.
+      classic: { checks: 480, [DL_TONE]: 480 },
       default: {
         checks: 480,
         'equal to package 10': 428,
@@ -300,23 +299,23 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
         'settled equal to package 10': 288,
         [`settled: ${S}`]: 240,
       },
-      designLanguage: { checks: 480, 'equal to package 10': 232, [DL_TONE]: 240, [LONE]: 8, [S]: 72 },
+      // Equal where the host supplies neither token: host none (96) and unpaired success and neutral (64).
+      designLanguage: { checks: 480, 'equal to package 10': 160, [DL_TONE]: 320 },
     });
-    // The watchdog's acceptance terms: classic never differs; default-look host pairs differ only where the pair now
+    // The watchdog's acceptance terms: default-look host pairs differ only where the pair now
     // comes from the marker; the default look otherwise differs only for a lone host token.
     // Serialisation-only matches (same pixels) are tallied apart and are not a reason of their own.
     const reasons = (group: string) =>
       Object.keys(tally[group])
         .filter((key) => !key.includes(SERIALISATION))
         .sort();
-    expect(tally.classic['equal to package 10']).toBe(tally.classic.checks);
-    expect(Object.keys(tally.classic).sort()).toEqual(['checks', 'equal to package 10']);
     expect(reasons('default host pair')).toEqual(
       ['checks', 'equal to package 10', 'settled equal to package 10', MARKER_PAIR].sort(),
     );
     expect(tally['default host pair']['settled equal to package 10']).toBe(tally['default host pair'].checks);
     expect(reasons('default')).toEqual(['checks', 'equal to package 10', LONE, MARKER_PAIR].sort());
-    expect(reasons('designLanguage')).toEqual(['checks', 'equal to package 10', DL_TONE, LONE].sort());
+    expect(reasons('classic')).toEqual(['checks', DL_TONE].sort());
+    expect(reasons('designLanguage')).toEqual(['checks', 'equal to package 10', DL_TONE].sort());
   },
 };
 
@@ -367,7 +366,6 @@ const unsupportedPaint: Record<string, string[]> = {
 const missingLooks = [
   ['default', null],
   ['default', 'default'],
-  ['designLanguage', null],
 ] as const;
 
 export const MissingHostChannelsPaintAsPackageTen: Story = {
@@ -426,9 +424,9 @@ export const MissingHostChannelsPaintAsPackageTen: Story = {
       restoreTheme();
     }
     expect(failures).toEqual([]);
-    // 30 palettes × 3 look/body states × 3 tones × 2 sizes, each once.
-    expect(visited.size).toBe(540);
-    // 4 unsupported palettes × 18 cells, less the 8 default-size danger cells that equal package 10's own color-mix.
-    expect(tally).toEqual({ 'equal to package 10': 476, [UNSUPPORTED]: 64 });
+    // 30 palettes × 2 body states × 3 tones × 2 sizes, each once. Only the default look reads the host pair.
+    expect(visited.size).toBe(360);
+    // 4 unsupported palettes × 12 cells, less the 8 default-size danger cells that equal package 10's own color-mix.
+    expect(tally).toEqual({ 'equal to package 10': 320, [UNSUPPORTED]: 40 });
   },
 };

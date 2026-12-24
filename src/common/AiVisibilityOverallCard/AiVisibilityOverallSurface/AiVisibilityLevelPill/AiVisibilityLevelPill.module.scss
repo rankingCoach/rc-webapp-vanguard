@@ -9,7 +9,7 @@
   height: $x3 + $x0_25;
   padding: 0 $x1_5 0 ($x1 + $x0_125);
   border-radius: 999px;
-  background: light-dark(var(--fn-fg-on-dark), var(--fn-bg-surface));
+  background: light-dark(var(--fn-fg-on-dark, #ffffff), var(--fn-bg-surface, #18212f));
   box-shadow:
     0 0 0 1px rgba(var(--fn-shadow-rgb), 0.08),
     0 1px 3px rgba(var(--fn-shadow-rgb), 0.16);
@@ -26,45 +26,39 @@
   background: var(--level);
 }
 
-.label {
-  font-size: 12.5px !important;
-  line-height: 16px !important;
-  font-weight: 700 !important;
-  color: inherit !important;
-}
-
-// The score scale (src/styles/_design-language.scss `--dl-score-*`), the same steps as the category cards.
+// The score scale (the score role tokens in knobs.registry.json, with their values where no look sets them), the same
+// steps as the category cards.
 .bad {
-  --level: var(--dl-score-bad);
-  --level-fg: var(--dl-score-bad-fg);
+  --level: var(--vgk-role-score-bad, var(--score-bad, light-dark(#f44034, #ff5242)));
+  --level-fg: var(--vgk-role-score-bad-fg, var(--score-bad-fg, light-dark(#c0271c, #fe6b5e)));
 }
 
 .unstable {
-  --level: var(--dl-score-unstable);
-  --level-fg: var(--dl-score-unstable-fg);
+  --level: var(--vgk-role-score-unstable, var(--score-unstable, light-dark(#e14d12, #f76d21)));
+  --level-fg: var(--vgk-role-score-unstable-fg, var(--score-unstable-fg, light-dark(#a8380b, #f76d21)));
 }
 
 .stable {
-  --level: var(--dl-score-stable);
-  --level-fg: var(--dl-score-stable-fg);
+  --level: var(--vgk-role-score-stable, var(--score-stable, light-dark(#db7d0a, #ffcf5e)));
+  --level-fg: var(--vgk-role-score-stable-fg, var(--score-stable-fg, light-dark(#9a5806, #ffcf5e)));
 }
 
 .good {
-  --level: var(--dl-score-good);
-  --level-fg: var(--dl-score-good-fg);
+  --level: var(--vgk-role-score-good, var(--score-good, light-dark(#259a87, #6accb8)));
+  --level-fg: var(--vgk-role-score-good-fg, var(--score-good-fg, light-dark(#17695c, #6accb8)));
 }
 
 .excellent {
-  --level: var(--dl-score-excellent);
-  --level-fg: var(--dl-score-excellent-fg);
+  --level: var(--vgk-role-score-excellent, var(--score-excellent, light-dark(#1ba138, #36c34f)));
+  --level-fg: var(--vgk-role-score-excellent-fg, var(--score-excellent-fg, light-dark(#137a2a, #36c34f)));
 }
 
 body[data-design-language]:where([data-design-language='default']) {
   .pill {
-    background: light-dark(var(--fn-fg-on-dark, var(--dl-background)), var(--fn-bg-surface, var(--dl-surface)));
+    background: light-dark(var(--fn-fg-on-dark, var(--vgk-role-background)), var(--fn-bg-surface, var(--vgk-role-surface)));
     --ai-pill-host-shadow:
       0 0 0 1px rgba(var(--fn-shadow-rgb), 0.08),
       0 1px 3px rgba(var(--fn-shadow-rgb), 0.16);
-    box-shadow: var(--ai-pill-host-shadow, var(--dl-sh-card));
+    box-shadow: var(--ai-pill-host-shadow, var(--vgk-role-sh-card));
   }
 }

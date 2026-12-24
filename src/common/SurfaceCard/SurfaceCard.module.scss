@@ -3,9 +3,6 @@
 
 .card {
   @include surface-card;
-  // A page can round its cards differently (e.g. 24px on the Social dashboard) by setting --surface-card-radius on
-  // an ancestor; without it the card keeps the mixin's radius.
-  border-radius: var(--surface-card-radius, #{$x2});
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -30,6 +27,10 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='default']) .card {
-  background: var(--fn-bg-surface, var(--dl-surface));
+// A Text or an EditableCard that brings no padding of its own would lose its first letters to the card's corners. It gets
+// the padding of a padded card. `:where` weighs nothing, so any padding the content sets wins.
+:where(body:not([data-design-language='default']) .card:not(.padded, .unclipped))
+  > :where([data-slot='text'], [data-slot='editable-card']) {
+  box-sizing: border-box;
+  padding: var(--surface-card-padding, #{$x3});
 }

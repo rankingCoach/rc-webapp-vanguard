@@ -1,8 +1,10 @@
 import styles from './FormAiAssistantAdjustMenu.module.scss';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { type AIAssistantAdjustOptions } from '@vanguard/AIAssistant/AIAssistant';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Menu, type MenuItemConfig } from '@vanguard/Menu/Menu';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { useRef, useState } from 'react';
 import { type FormAiAssistant } from '../use-form-ai-assistant';
 
@@ -21,6 +23,11 @@ const TONES: { option: AIAssistantAdjustOptions; label: string }[] = [
   { option: 'bold', label: 'Bold' },
   { option: 'witty', label: 'Witty' },
 ];
+const TONE_GROUP_LABEL = (
+  <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT}>
+    {'Change tone'}
+  </Text>
+);
 const MENU_ANCHOR_ORIGIN = { vertical: 'bottom', horizontal: 'left' } as const;
 const MENU_TRANSFORM_ORIGIN = { vertical: 'top', horizontal: 'left' } as const;
 
@@ -48,7 +55,7 @@ export const FormAiAssistantAdjustMenu = (props: FormAiAssistantAdjustMenuProps)
       divider: true,
       onClick: () => choose('shorten'),
     },
-    { key: 'tone', children: 'Change tone', disabled: true, className: styles.groupLabel },
+    { key: 'tone', children: TONE_GROUP_LABEL, disabled: true, className: styles.groupLabel },
     ...TONES.map((tone, index) => ({
       key: tone.option,
       children: tone.label,

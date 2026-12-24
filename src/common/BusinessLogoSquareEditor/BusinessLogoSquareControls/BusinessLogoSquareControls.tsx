@@ -4,6 +4,7 @@ import { ColorPicker } from '@vanguard/ColorPicker/ColorPicker';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
+import { TEXT_INK } from '@helpers/text-ink';
 import { LineAlert } from '@vanguard/LineAlert/LineAlert';
 import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
@@ -212,11 +213,13 @@ export const BusinessLogoSquareControls = (props: BusinessLogoSquareControlsProp
           {/* Shape-neutral on purpose: this same hint carries a 16:9 wordmark, a tall lockup and an SVG
               of unknown proportions, and a key that claims "wider than it is tall" is wrong for two of
               the three. */}
-          <LineAlert type={'info'}>
-            {
-              'This logo is not square. Padding keeps every letter, but a square version reads better as a profile picture.'
-            }
-          </LineAlert>
+          <div className={styles.notice}>
+            <LineAlert type={'info'} textType={TextTypes.textHelp} textColor={TEXT_INK}>
+              {
+                'This logo is not square. Padding keeps every letter, but a square version reads better as a profile picture.'
+              }
+            </LineAlert>
+          </div>
           <Button
             type={ButtonTypes.muted}
             size={ButtonSizes.extraLarge}

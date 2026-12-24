@@ -47,18 +47,18 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .container {
-  background: var(--fn-bg-surface, var(--dl-surface));
-  border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--dl-fg-muted)));
+  background: var(--fn-bg-surface, var(--vgk-role-surface));
+  border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--vgk-role-fg-muted)));
   box-shadow:
-    0 16px 64px 0 rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
-    0 12px 20px 0 rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
-    0 6px 8px 0 rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color));
+    0 16px 64px 0 rc_transparent(--fn-shadow, 0.08, var(--vgk-role-pop-shadow-color)),
+    0 12px 20px 0 rc_transparent(--fn-shadow, 0.05, var(--vgk-role-pop-shadow-color)),
+    0 6px 8px 0 rc_transparent(--fn-shadow, 0.03, var(--vgk-role-pop-shadow-color));
 
   a {
-    color: var(--fn-fg-cta, var(--dl-accent));
+    color: var(--fn-fg-cta, var(--vgk-role-accent));
 
     :hover {
-      color: var(--fn-fg-cta-hov, var(--dl-accent-strong));
+      color: var(--fn-fg-cta-hov, var(--vgk-role-accent-strong));
     }
   }
 }

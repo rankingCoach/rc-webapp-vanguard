@@ -39,11 +39,11 @@
 }
 
 body[data-design-language]:where([data-design-language='default']) .tabs {
-  border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+  border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
 
   .tab {
-    border-left: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
-    border-right: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    border-left: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
+    border-right: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
 
     &:first-child {
       border-left: unset;

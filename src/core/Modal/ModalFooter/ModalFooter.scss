@@ -1,5 +1,5 @@
 @import "@styles/color-functions";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 @import "@styles/spacings";
 @import "@styles/media-mixins";
 
@@ -81,42 +81,42 @@
 }
 
 .rc-modal:not(.modal-fullscreen, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
-  @include design-language {
+  @include every-look {
     > .modal-content,
     > .modal-content-wrapper > .modal-content {
       &:not(:has(.SplitView-left-component)) > .modal-footer {
-        --modal-footer-default-padding: var(--vgk-modal-footer-padding, 16px 32px 32px 32px);
+        --modal-footer-default-padding: var(--vgk-modal-footer-padding, 8px 24px 24px);
       }
     }
   }
 }
 
 .modal-footer {
-  @include design-language {
+  @include every-look {
     --modal-footer-default-padding: initial;
-    border-top: var(--vgk-modal-footer-border, none);
+    border-top: var(--vgk-modal-footer-border, 0);
     box-shadow: var(--vgk-modal-footer-shadow, none);
 
     > .modal-footer-buttons {
       justify-content: var(--vgk-modal-footer-justify, flex-end);
-      gap: var(--vgk-modal-footer-gap, 16px);
+      gap: var(--vgk-modal-footer-gap, 8px);
 
       .modal-footer-group {
-        gap: var(--vgk-modal-footer-gap, 16px);
+        gap: var(--vgk-modal-footer-gap, 8px);
       }
 
       button[data-slot="button"] {
-        --padding-y: var(--vgk-modal-footer-button-padding-y, 1rem);
-        --padding-x: var(--vgk-modal-footer-button-padding-x, 1.25rem);
-        --text-size: var(--vgk-modal-footer-button-text-size, 1rem);
-        --border-radius: var(--buttons-border-radius, var(--vgk-modal-footer-button-radius, 0.25rem));
-        min-height: var(--vgk-modal-footer-button-min-height, auto);
+        --padding-y: var(--vgk-modal-footer-button-padding-y, 0.75rem);
+        --padding-x: var(--vgk-modal-footer-button-padding-x, 1rem);
+        --text-size: var(--vgk-modal-footer-button-text-size, 0.875rem);
+        --border-radius: var(--buttons-border-radius, var(--vgk-modal-footer-button-radius, 999px));
+        min-height: var(--vgk-modal-footer-button-min-height, 40px);
       }
 
       .modal-footer-default-secondary-action:not(:disabled):not(.disabled) {
-        background-color: var(--button-default-background-color, var(--vgk-modal-footer-secondary-fill, transparent));
+        background-color: var(--button-default-background-color, var(--vgk-modal-footer-secondary-fill, var(--modal-tint)));
         border-color: var(--vgk-modal-footer-secondary-border-color, transparent);
-        color: var(--button-default-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-ink, #263349)));
+        color: var(--button-default-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-ink, light-dark(#263349, #f6f9fc))));
 
         [data-slot="text"] {
           color: inherit;
@@ -132,27 +132,27 @@
 
         &:hover,
         &:active {
-          background-color: var(--button-default-hover-background-color, var(--vgk-modal-footer-secondary-hover-fill, transparent));
+          background-color: var(--button-default-hover-background-color, var(--vgk-modal-footer-secondary-hover-fill, var(--modal-tint-hov)));
           border-color: var(--vgk-modal-footer-secondary-hover-border-color, transparent);
-          color: var(--button-default-hover-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-hover-ink, #263349)));
+          color: var(--button-default-hover-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-hover-ink, light-dark(#263349, #f6f9fc))));
         }
       }
 
       @media (max-width: 767px) {
         .modal-footer-group {
-          flex-direction: var(--vgk-modal-footer-phone-group-direction, row);
+          flex-direction: var(--vgk-modal-footer-phone-group-direction, column-reverse);
         }
 
         > :has(> button[data-slot="button"]),
         .modal-footer-group,
         .modal-footer-group > *,
         button[data-slot="button"] {
-          width: var(--vgk-modal-footer-phone-width, auto);
+          width: var(--vgk-modal-footer-phone-width, 100%);
         }
 
         button[data-slot="button"] {
-          --padding-y: var(--vgk-modal-footer-phone-button-padding-y, 0.75rem);
-          min-height: var(--vgk-modal-footer-phone-button-min-height, auto);
+          --padding-y: var(--vgk-modal-footer-phone-button-padding-y, 1rem);
+          min-height: var(--vgk-modal-footer-phone-button-min-height, 48px);
         }
       }
     }
@@ -161,5 +161,5 @@
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 #{$design-language-selector}[data-design-language='default'] .modal-fullscreen .modal-footer {
-  background-color: rc_transparent(--fn-bg, 0.8, var(--dl-background));
+  background-color: rc_transparent(--fn-bg, 0.8, var(--vgk-role-background));
 }

@@ -1,4 +1,4 @@
-import { fireClickEvent, render, renderWithDesignLanguage, screen } from '@test-utils/test-utils';
+import { fireClickEvent, render, screen } from '@test-utils/test-utils';
 import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { ListingUpsellDashboardCard } from './ListingUpsellDashboardCard/ListingUpsellDashboardCard';
@@ -22,18 +22,11 @@ describe('ListingsUpsellPageSection', () => {
     );
     expect(screen.getByText(/not found in 22 directories/)).toBeInTheDocument();
     expect(screen.getByText(/Upgrade to RankingCoach 360.*up to 54 top directories/)).toBeInTheDocument();
-    expect(screen.getByText('Recommendation')).toBeInTheDocument();
+    expect(screen.getByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Recommended');
     await fireClickEvent(screen.getByTestId('PageSectionRecommended_Button'));
     expect(cta).toHaveBeenCalledTimes(1);
   });
 
-  test('design language: the accent pill in place of the ribbon', () => {
-    renderWithDesignLanguage(
-      true,
-      <ListingsUpsellPageSection totalDirectoriesCount={54} unlistedDirectoriesCount={22} />,
-    );
-    expect(screen.getByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Recommended');
-  });
 });
 
 describe('ListingUpsellDashboardCard', () => {

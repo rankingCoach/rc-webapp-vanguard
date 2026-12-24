@@ -81,24 +81,24 @@
 
 body[data-design-language]:where([data-design-language='default']) {
   .container {
-    background: var(--fn-bg, var(--dl-surface));
-    box-shadow: var(--shadow-large, var(--dl-sh-card));
+    background: var(--fn-bg, var(--vgk-role-surface));
+    box-shadow: var(--shadow-large, var(--vgk-role-sh-card));
   }
 
   .componentCard {
-    background: var(--fn-bg, var(--dl-surface));
+    background: var(--fn-bg, var(--vgk-role-surface));
   }
 
   .line {
-    background-color: var(--fn-brd-gl, var(--dl-line));
+    background-color: var(--fn-brd-gl, var(--vgk-role-line));
 
     &.active {
-      background-color: var(--fn-bg-cta, var(--dl-accent));
+      background-color: var(--fn-bg-cta, var(--vgk-role-accent));
     }
   }
 
   .benefits {
-    background: var(--fn-fg, var(--dl-fg));
+    background: var(--fn-fg, var(--vgk-role-fg));
   }
 }
 

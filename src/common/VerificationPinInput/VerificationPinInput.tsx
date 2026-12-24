@@ -1,6 +1,5 @@
 import { VerificationPinInputIMask } from '@common/VerificationPinInput/VerificationPinInputIMask/VerificationPinInputIMask';
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
-import { classNames } from '@helpers/classNames';
 import {
   InputBase,
   InputCounterProps,
@@ -36,9 +35,10 @@ export const VerificationPinInput = (props: VerificationPinInputProps) => {
         type={'text'}
         multiline={false}
         placeholder={'12345'}
-        className={classNames(styles.input, pinIsIncorrect ? styles.error : '')}
+        className={styles.input}
         adornment={adornment}
         textFieldProps={{
+          ...(pinIsIncorrect ? { error: true } : {}),
           InputProps: {
             inputComponent: VerificationPinInputIMask as any,
           },

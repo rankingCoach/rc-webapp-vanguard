@@ -65,7 +65,7 @@ export const TogglerWithTextControl = (props: TogglerWithTextControlProps) => {
   } = props;
   const [state, setState] = useState<TogglerState>(togglerState);
   const trackColor = useIsDefaultVanguardLook()
-    ? `var(${bgColor}, var(--fn-bg-var, var(--dl-tint)))`
+    ? `var(${bgColor}, var(--fn-bg-var, var(--vgk-role-tint)))`
     : `var(${bgColor})`;
 
   const handleOptionClick = (side: TogglerState, option: TogglerOption, event: React.MouseEvent) => {

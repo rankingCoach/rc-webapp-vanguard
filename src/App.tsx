@@ -35,7 +35,7 @@ const ToggleWithNodeRender = (props: TogglerWithTextProps): React.ReactElement =
       return (
         <div className={layoutStyles.annualOption}>
           <Text>Annual</Text>
-          <Text color={'var(--a3500, var(--dl-accent))'} type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
+          <Text color={'var(--a3500, var(--vgk-role-accent))'} type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
             Save 33%
           </Text>
         </div>

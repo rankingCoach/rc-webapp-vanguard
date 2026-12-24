@@ -16,9 +16,12 @@ import { Persistent as _Persistent, Temporary as _Temporary } from './stories/Va
 import { WithWideContent as _WithWideContent, WithTallContent as _WithTallContent } from './stories/WideAndTall.story';
 import { CompactWithCloseButtonRightAnchor as _CompactWithCloseButtonRightAnchor } from './stories/CompactWithCloseButtonRightAnchor.story';
 
+import { AcceptedLook as _AcceptedLook, AcceptedLookOnPhone as _AcceptedLookOnPhone } from './stories/AcceptedLook.story';
 import { CloseFocus as _CloseFocus } from './stories/CloseFocus.story';
 
 export const CloseFocus: Story = { ..._CloseFocus };
+export const AcceptedLook: Story = { ..._AcceptedLook };
+export const AcceptedLookOnPhone: Story = { ..._AcceptedLookOnPhone };
 export const Default: Story = { ..._Default };
 export const WithCloseButton: Story = { ..._WithCloseButton };
 export const WithZIndex: Story = { ..._WithZIndex };

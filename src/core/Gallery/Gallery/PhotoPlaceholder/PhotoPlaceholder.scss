@@ -51,14 +51,14 @@
   }
 }
 body[data-design-language]:where([data-design-language='default']) {
-  --gallery-placeholder-ink: var(--dl-accent);
+  --gallery-placeholder-ink: var(--vgk-role-accent);
 
   .PhotoPlaceholder-container,
   .PhotoPlaceholder-container:hover {
-    background: var(--fn-bg-var, var(--dl-surface-variant));
+    background: var(--fn-bg-var, var(--vgk-role-surface-variant));
   }
 
   .PhotoPlaceholder-container .PhotoPlaceholder-multiple-icons-container {
-    background-color: var(--fn-bg-cta, var(--dl-accent));
+    background-color: var(--fn-bg-cta, var(--vgk-role-accent));
   }
 }

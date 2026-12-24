@@ -33,7 +33,7 @@ export const SelectedRange: Story = {
             { label: 'Selected range', range: () => date, isSelected: () => true, hasCustomRendering: true },
           ]}
         />
-        <span data-testid="selected-role" style={{ color: 'var(--dl-accent)' }} />
+        <span data-testid="selected-role" style={{ color: 'var(--vgk-role-accent)' }} />
       </>
     );
   },
