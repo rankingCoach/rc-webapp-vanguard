@@ -91,5 +91,9 @@ export const ReputationYouVsCompetitors = ({
     </div>
   );
 
-  return useDashboardCard ? <DashboardCard title={cardTitle}>{content}</DashboardCard> : content;
+  return useDashboardCard ? (
+    <DashboardCard title={cardTitle}>
+      {content}
+    </DashboardCard>
+  ) : content;
 };

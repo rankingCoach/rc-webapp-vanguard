@@ -1,3 +1,4 @@
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import React from 'react';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { Modal } from '@vanguard/Modal/Modal';
@@ -29,7 +30,7 @@ export const BusinessLogoSquareEditorModal = (props: BusinessLogoSquareEditorMod
   return (
     <Modal width={'880px'} fullscreen={isFullscreen} onClose={close} closeOnOutsideClick={false}>
       <ModalHeader>
-        <Text type={TextTypes.textCaption} fontWeight={FontWeights.medium} className={styles.modalTitle}>
+        <Text type={TextTypes.textCaption} fontWeight={FontWeights.medium} color={TEXT_INK_LIGHT}>
           {editorProps.hasExistingBusinessLogo ? 'Replace business logo' : 'Use as business logo'}
         </Text>
       </ModalHeader>

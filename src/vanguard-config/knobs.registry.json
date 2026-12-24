@@ -417,7 +417,7 @@
       "verifiedAlone": false,
       "standaloneReason": "preset-only",
       "kind": "behaviour",
-      "classic": false,
+      "classic": true,
       "designLanguage": true,
       "source": {
         "file": "src/common/FlatPage/FlatPage.tsx",
@@ -513,7 +513,7 @@
       "kind": "prop",
       "component": "PageSectionRecommended",
       "prop": "pictureWidth",
-      "classic": 204,
+      "classic": 132,
       "designLanguage": 132,
       "source": {
         "file": "src/common/PageSectionRecommended/PageSectionRecommended.tsx",
@@ -755,30 +755,6 @@
       },
       "overridesTheme": [
         {
-          "var": "--fn-bg-var",
-          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
-          "selector": "body[data-design-language] .neutral",
-          "property": "background"
-        },
-        {
-          "var": "--fn-divider-gl",
-          "file": "src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss",
-          "selector": "body[data-design-language] .iconCircle",
-          "property": "background"
-        },
-        {
-          "var": "--fn-bg-hov-p-gl",
-          "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
-          "selector": "body[data-design-language] .button.button:focus-visible",
-          "property": "background"
-        },
-        {
-          "var": "--fn-bg-hov-p-gl",
-          "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
-          "selector": "body[data-design-language] .button.button:hover",
-          "property": "background"
-        },
-        {
           "var": "--fn-bg-surface",
           "file": "src/core/DataTable/DataTable.module.scss",
           "selector": "body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell",
@@ -825,33 +801,6 @@
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "overridesTheme": [
-        {
-          "var": "--fn-bg-var",
-          "file": "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss",
-          "selector": "body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover",
-          "property": "background-color"
-        },
-        {
-          "var": "--fn-bg",
-          "file": "src/common/HoverableCard/HoverableCard.module.scss",
-          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
-          "property": "background-color"
-        },
-        {
-          "var": "--fn-bg-hov-n-gl",
-          "file": "src/common/HoverableCard/HoverableCard.module.scss",
-          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
-          "property": "background-color",
-          "restore": "color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"
-        },
-        {
-          "var": "--fn-bg-var",
-          "file": "src/common/HoverableCard/HoverableCard.module.scss",
-          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
-          "property": "background-color"
-        }
-      ],
       "default": "oklch(0.97 0 0 / 80%)",
       "defaultDark": "oklch(0.269 0 0 / 80%)"
     },
@@ -1076,15 +1025,7 @@
       "designLanguage": "color-mix(in srgb, var(--vgk-role-warn-theme-color, var(--w500, var(--vgk-role-warn-soft-base))) 14%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
-      },
-      "overridesTheme": [
-        {
-          "var": "--w100",
-          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
-          "selector": "body[data-design-language] .warning",
-          "property": "background"
-        }
-      ]
+      }
     },
     {
       "id": "role.okFg",
@@ -1134,15 +1075,7 @@
       "designLanguage": "color-mix(in srgb, var(--vgk-role-ok-theme-color, var(--s500, var(--vgk-role-ok-soft-base))) 12%, transparent)",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
-      },
-      "overridesTheme": [
-        {
-          "var": "--s100",
-          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
-          "selector": "body[data-design-language] .success",
-          "property": "background"
-        }
-      ]
+      }
     },
     {
       "id": "role.neutralThemeColor",
@@ -1609,15 +1542,6 @@
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
       },
-      "overridesTheme": [
-        {
-          "var": "--fn-shadow",
-          "file": "src/common/DashboardCard/DashboardCard.module.scss",
-          "selector": "body[data-design-language] .container",
-          "property": "box-shadow",
-          "restore": "0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"
-        }
-      ],
       "default": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
@@ -2012,16 +1936,9 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-fill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
-        {
-          "var": "--a1100",
-          "file": "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss",
-          "selector": "body[data-design-language] .recommendationTag",
-          "property": "background"
-        },
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
@@ -2033,6 +1950,13 @@
           "file": "src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss",
           "selector": "body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]",
           "property": "background"
+        },
+        {
+          "var": "--n500",
+          "file": "src/common/EngagementCard/EngagementCard.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .container [data-slot=\"action-card-header-menu\"] [data-slot=\"button\"]",
+          "property": "background",
+          "restore": "color-mix(in srgb, var(--n500) 8%, transparent)"
         }
       ]
     },
@@ -2045,21 +1969,21 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass-hov)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-fill-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
-        {
-          "var": "--a1100",
-          "file": "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss",
-          "selector": "body[data-design-language] .recommendationTag:hover",
-          "property": "background"
-        },
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
           "selector": "body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
           "property": "background"
+        },
+        {
+          "var": "--n500",
+          "file": "src/common/EngagementCard/EngagementCard.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .container [data-slot=\"action-card-header-menu\"] [data-slot=\"button\"]:hover",
+          "property": "background",
+          "restore": "color-mix(in srgb, var(--n500) 14%, transparent)"
         }
       ]
     },
@@ -2072,8 +1996,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-ctl)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2085,8 +2008,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-ctl-hov)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-shadow-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2098,8 +2020,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-field-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2111,8 +2032,7 @@
       "classic": "unset",
       "designLanguage": "none",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-blur:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2124,8 +2044,7 @@
       "classic": "unset",
       "designLanguage": "var(--fn-fg, var(--vgk-role-fg))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-control-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2137,8 +2056,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-skeleton-fill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "var(--vgk-role-tint)"
     },
@@ -2151,8 +2069,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-skeleton-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "none"
     },
@@ -2165,10 +2082,17 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-glass)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-fill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
-      "default": "var(--vgk-role-surface)"
+      "default": "var(--vgk-role-surface)",
+      "overridesTheme": [
+        {
+          "var": "--fn-bg-var",
+          "file": "src/common/PermissionNotice/PermissionNotice.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=default]) .notice",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "ground.noticeRadius",
@@ -2179,8 +2103,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-radius:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "var(--vgk-role-r-lg)"
     },
@@ -2193,8 +2116,7 @@
       "classic": "unset",
       "designLanguage": "var(--vgk-role-sh-field)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-shadow:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "none"
     },
@@ -2207,8 +2129,7 @@
       "classic": "unset",
       "designLanguage": "none",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--vgk-ground-notice-blur:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2300,62 +2221,6 @@
       "classic": "unset",
       "designLanguage": "unset",
       "default": "6px",
-      "overlayOnly": "Sheet typography and spacing in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "drawer.titleSize",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-drawer-title-size",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "16px",
-      "overlayOnly": "Sheet typography and spacing in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "drawer.titleLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-drawer-title-line-height",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "24px",
-      "overlayOnly": "Sheet typography and spacing in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "drawer.titleWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-drawer-title-weight",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "600",
-      "overlayOnly": "Sheet typography and spacing in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "drawer.descriptionLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-drawer-description-line-height",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "20px",
       "overlayOnly": "Sheet typography and spacing in the default preset.",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
@@ -2896,18 +2761,6 @@
       }
     },
     {
-      "id": "modal.emptyTitleDisplay",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-modal-empty-title-display",
-      "classic": "none",
-      "designLanguage": "none",
-      "source": {
-        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      }
-    },
-    {
       "id": "modal.mobileInset",
       "verifiedAlone": true,
       "kind": "token",
@@ -3253,44 +3106,6 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       }
-    },
-    {
-      "id": "modal.headerTitleWeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-modal-header-title-weight",
-      "classic": "700",
-      "designLanguage": "700",
-      "source": {
-        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      },
-      "default": "600"
-    },
-    {
-      "id": "modal.headerTitleSize",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-modal-header-title-size",
-      "classic": "20px",
-      "designLanguage": "20px",
-      "source": {
-        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      },
-      "default": "18px"
-    },
-    {
-      "id": "modal.headerTitleLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-modal-header-title-line-height",
-      "classic": "28px",
-      "designLanguage": "28px",
-      "source": {
-        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      },
-      "default": "1"
     },
     {
       "id": "modal.headerTitleInk",
@@ -3793,30 +3608,6 @@
       }
     },
     {
-      "id": "textEditDrawer.titleFontSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-text-edit-drawer-title-font-size",
-      "classic": "20px",
-      "designLanguage": "20px",
-      "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
-      }
-    },
-    {
-      "id": "textEditDrawer.titleLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-text-edit-drawer-title-line-height",
-      "classic": "28px",
-      "designLanguage": "28px",
-      "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
-      }
-    },
-    {
       "id": "textEditDrawer.titleInk",
       "verifiedAlone": false,
       "standaloneReason": "failed-unclassified",
@@ -3837,30 +3628,6 @@
       "var": "--vgk-text-edit-drawer-description-padding",
       "classic": "4px 64px 0 24px",
       "designLanguage": "4px 64px 0 24px",
-      "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
-      }
-    },
-    {
-      "id": "textEditDrawer.descriptionFontSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-text-edit-drawer-description-font-size",
-      "classic": "14px",
-      "designLanguage": "14px",
-      "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
-      }
-    },
-    {
-      "id": "textEditDrawer.descriptionLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-text-edit-drawer-description-line-height",
-      "classic": "21px",
-      "designLanguage": "21px",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       }
@@ -4382,45 +4149,6 @@
       "default": "-8px"
     },
     {
-      "id": "infoBox.titleWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-info-box-title-weight",
-      "classic": "500",
-      "designLanguage": "500",
-      "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
-      },
-      "default": "500"
-    },
-    {
-      "id": "infoBox.titleFontSize",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-info-box-title-font-size",
-      "classic": "#{$x2}",
-      "designLanguage": "#{$x2}",
-      "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
-      },
-      "default": "14px"
-    },
-    {
-      "id": "infoBox.titleLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-info-box-title-line-height",
-      "classic": "calc(#{$x4} - #{$x0_5})",
-      "designLanguage": "calc(#{$x4} - #{$x0_5})",
-      "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
-      },
-      "default": "20px"
-    },
-    {
       "id": "infoBox.titleInk",
       "verifiedAlone": false,
       "standaloneReason": "no-witness",
@@ -4449,32 +4177,6 @@
       },
       "cobrandVar": "--fn-fg",
       "default": "var(--vgk-role-fg-muted)"
-    },
-    {
-      "id": "infoBox.descriptionFontSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-info-box-description-font-size",
-      "classic": "#{$x1_75}",
-      "designLanguage": "#{$x1_75}",
-      "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
-      },
-      "default": "14px"
-    },
-    {
-      "id": "infoBox.descriptionLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-info-box-description-line-height",
-      "classic": "#{$x3}",
-      "designLanguage": "#{$x3}",
-      "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
-      },
-      "default": "21px"
     },
     {
       "id": "infoBox.actionsInset",
@@ -4716,18 +4418,6 @@
       "default": "1.5px"
     },
     {
-      "id": "alert.textWeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-alert-text-weight",
-      "classic": "bold",
-      "designLanguage": "bold",
-      "source": {
-        "file": "src/core/Alert/Alert.scss"
-      },
-      "default": "500"
-    },
-    {
       "id": "alert.textInk",
       "verifiedAlone": false,
       "standaloneReason": "failed-unclassified",
@@ -4741,32 +4431,6 @@
       },
       "cobrandVar": "--fn-fg",
       "default": "var(--vgk-role-fg)"
-    },
-    {
-      "id": "alert.fontSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-alert-font-size",
-      "classic": "#{$x2}",
-      "designLanguage": "#{$x2}",
-      "source": {
-        "file": "src/core/Alert/Alert.scss"
-      },
-      "default": "14px"
-    },
-    {
-      "id": "alert.lineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-alert-line-height",
-      "classic": "calc(#{$x4} - #{$x0_5})",
-      "designLanguage": "calc(#{$x4} - #{$x0_5})",
-      "source": {
-        "file": "src/core/Alert/Alert.scss"
-      },
-      "default": "20px"
     },
     {
       "id": "alert.dangerIconInk",
@@ -5142,42 +4806,6 @@
       "default": "var(--vgk-role-tint)"
     },
     {
-      "id": "tagList.labelWeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-tag-list-label-weight",
-      "classic": "400",
-      "designLanguage": "400",
-      "source": {
-        "file": "src/core/TagList/Tag/Tag.scss"
-      },
-      "default": "500"
-    },
-    {
-      "id": "tagList.labelSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-tag-list-label-size",
-      "classic": "16px",
-      "designLanguage": "16px",
-      "source": {
-        "file": "src/core/TagList/Tag/Tag.scss"
-      },
-      "default": "12px"
-    },
-    {
-      "id": "tagList.labelLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-tag-list-label-line-height",
-      "classic": "28px",
-      "designLanguage": "28px",
-      "source": {
-        "file": "src/core/TagList/Tag/Tag.scss"
-      },
-      "default": "16px"
-    },
-    {
       "id": "tagList.primaryFill",
       "verifiedAlone": true,
       "kind": "token",
@@ -5204,8 +4832,8 @@
         {
           "var": "--fn-fg-light",
           "file": "src/core/TagList/Tag/Tag.scss",
-          "selector": "body[data-design-language]:where([data-design-language=default]) .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]",
-          "property": "color"
+          "selector": "body[data-design-language]:where([data-design-language=default]) .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary",
+          "property": "--vanguard-tag-label-ink"
         }
       ],
       "default": "var(--vgk-role-accent-on)"
@@ -5236,34 +4864,6 @@
         "file": "src/core/Avatar/Avatar.module.scss"
       },
       "default": "0px"
-    },
-    {
-      "id": "avatar.initialsSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-avatar-initials-size",
-      "classic": "var(--vanguard-avatar-proportional-size, 14px)",
-      "designLanguage": "var(--vanguard-avatar-proportional-size, 14px)",
-      "source": {
-        "file": "src/core/Avatar/Avatar.module.scss"
-      },
-      "default": "14px",
-      "description": "Size of plain medium Avatar initials. Set initial to use the proportional size again."
-    },
-    {
-      "id": "avatar.initialsWeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-avatar-initials-weight",
-      "classic": "700",
-      "designLanguage": "600",
-      "source": {
-        "file": "src/core/Avatar/Avatar.module.scss",
-        "classicFallback": "600",
-        "omitDefault": true
-      },
-      "default": "400"
     },
     {
       "id": "avatar.initialsInk",
@@ -5321,42 +4921,6 @@
       "var": "--vgk-status-badge-height",
       "classic": "22px",
       "designLanguage": "22px",
-      "source": {
-        "file": "src/core/StatusBadge/StatusBadge.module.scss"
-      }
-    },
-    {
-      "id": "statusBadge.labelWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-status-badge-label-weight",
-      "classic": "600",
-      "designLanguage": "600",
-      "source": {
-        "file": "src/core/StatusBadge/StatusBadge.module.scss"
-      },
-      "default": "500"
-    },
-    {
-      "id": "statusBadge.labelSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-status-badge-label-size",
-      "classic": "12px",
-      "designLanguage": "12px",
-      "source": {
-        "file": "src/core/StatusBadge/StatusBadge.module.scss"
-      }
-    },
-    {
-      "id": "statusBadge.labelLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-status-badge-label-line-height",
-      "classic": "16px",
-      "designLanguage": "16px",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
@@ -5603,7 +5167,7 @@
       "standaloneReason": "companion",
       "kind": "token",
       "var": "--vgk-button-muted-focus-ring-color",
-      "classic": "#0062ff",
+      "classic": "light-dark(#006a85, #358cff)",
       "designLanguage": "var(--vgk-role-accent)",
       "source": {
         "file": "src/core/Button/Button.module.scss"
@@ -6021,32 +5585,6 @@
       "default": "1.5rem"
     },
     {
-      "id": "button.labelSize",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-button-label-size",
-      "classic": "var(--text-size)",
-      "designLanguage": "var(--text-size)",
-      "source": {
-        "file": "src/core/Button/Button.module.scss"
-      },
-      "default": "0.875rem"
-    },
-    {
-      "id": "button.labelLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "failed-unclassified",
-      "kind": "token",
-      "var": "--vgk-button-label-line-height",
-      "classic": "calc(var(--label-height) + 7px)",
-      "designLanguage": "calc(var(--label-height) + 7px)",
-      "source": {
-        "file": "src/core/Button/Button.module.scss"
-      },
-      "default": "1.25rem"
-    },
-    {
       "id": "menu.itemRadius",
       "verifiedAlone": false,
       "standaloneReason": "no-witness",
@@ -6153,48 +5691,6 @@
       "default": "var(--vgk-role-sh-pop)"
     },
     {
-      "id": "cardSurfaces.titleSize",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-card-surfaces-title-size",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "16px",
-      "overlayOnly": "DashboardCard and HoverableCard title typography in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "cardSurfaces.titleLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-card-surfaces-title-line-height",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "16px",
-      "overlayOnly": "DashboardCard and HoverableCard title typography in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "cardSurfaces.titleWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-card-surfaces-title-weight",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "600",
-      "overlayOnly": "DashboardCard and HoverableCard title typography in the default preset.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
       "id": "cardSurfaces.borderStyle",
       "verifiedAlone": false,
       "standaloneReason": "failed-unclassified",
@@ -6249,12 +5745,10 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-hoverable-card-padding",
-      "classic": "1rem 1.5rem",
+      "classic": "20px",
       "designLanguage": "20px",
       "source": {
-        "file": "src/common/HoverableCard/HoverableCard.module.scss",
-        "classicFallback": "20px",
-        "omitDefault": true
+        "file": "src/common/HoverableCard/HoverableCard.module.scss"
       },
       "default": "24px"
     },
@@ -6288,7 +5782,7 @@
       "verifiedAlone": true,
       "kind": "token",
       "var": "--vgk-review-card-radius",
-      "classic": "8px",
+      "classic": "24px",
       "designLanguage": "var(--vgk-role-r2xl)",
       "source": {
         "file": "src/common/ReviewCard/ReviewCard.module.scss"
@@ -6470,6 +5964,18 @@
       }
     },
     {
+      "id": "actionBar.zIndex",
+      "verifiedAlone": false,
+      "standaloneReason": "no-witness",
+      "kind": "token",
+      "var": "--vgk-action-bar-z-index",
+      "classic": "9",
+      "designLanguage": "9",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
       "id": "actionBar.messageGap",
       "verifiedAlone": true,
       "kind": "token",
@@ -6598,65 +6104,6 @@
       "var": "--vgk-action-bar-icon-size",
       "classic": "20px",
       "designLanguage": "20px",
-      "source": {
-        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
-    },
-    {
-      "id": "actionBar.titleWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-action-bar-title-weight",
-      "classic": "600",
-      "designLanguage": "600",
-      "source": {
-        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      },
-      "default": "500"
-    },
-    {
-      "id": "actionBar.titleSize",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-action-bar-title-size",
-      "classic": "14px",
-      "designLanguage": "14px",
-      "source": {
-        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
-    },
-    {
-      "id": "actionBar.titleLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-action-bar-title-line-height",
-      "classic": "21px",
-      "designLanguage": "21px",
-      "source": {
-        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
-    },
-    {
-      "id": "actionBar.descriptionSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-action-bar-description-size",
-      "classic": "13px",
-      "designLanguage": "13px",
-      "source": {
-        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
-    },
-    {
-      "id": "actionBar.descriptionLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-action-bar-description-line-height",
-      "classic": "19px",
-      "designLanguage": "19px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
       }
@@ -7078,18 +6525,6 @@
       "default": "var(--vgk-role-fg)"
     },
     {
-      "id": "loadingModal.titleWeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-loading-modal-title-weight",
-      "classic": "normal",
-      "designLanguage": "normal",
-      "source": {
-        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
-      },
-      "default": "600"
-    },
-    {
       "id": "loadingModal.titleMarginTop",
       "verifiedAlone": true,
       "kind": "token",
@@ -7100,30 +6535,6 @@
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
       "default": "8px"
-    },
-    {
-      "id": "loadingModal.titleSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-loading-modal-title-size",
-      "classic": "1.25rem",
-      "designLanguage": "1.25rem",
-      "source": {
-        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
-      },
-      "default": "16px"
-    },
-    {
-      "id": "loadingModal.titleLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-loading-modal-title-line-height",
-      "classic": "1.75rem",
-      "designLanguage": "1.75rem",
-      "source": {
-        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
-      },
-      "default": "24px"
     },
     {
       "id": "loadingModal.emptyTitleDisplay",
@@ -7137,30 +6548,6 @@
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
       "default": "none"
-    },
-    {
-      "id": "loadingModal.messageSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-loading-modal-message-size",
-      "classic": "1rem",
-      "designLanguage": "1rem",
-      "source": {
-        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
-      },
-      "default": "14px"
-    },
-    {
-      "id": "loadingModal.messageLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-loading-modal-message-line-height",
-      "classic": "1.75rem",
-      "designLanguage": "1.75rem",
-      "source": {
-        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
-      },
-      "default": "21px"
     },
     {
       "id": "loadingModal.messageInk",
@@ -7190,28 +6577,6 @@
       "default": "min(512px, calc(100vw - 32px))"
     },
     {
-      "id": "standardModal.messageSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-standard-modal-message-size",
-      "classic": "14px",
-      "designLanguage": "14px",
-      "source": {
-        "file": "src/core/StandardModals/StandardModal.scss"
-      }
-    },
-    {
-      "id": "standardModal.messageLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-standard-modal-message-line-height",
-      "classic": "21px",
-      "designLanguage": "21px",
-      "source": {
-        "file": "src/core/StandardModals/StandardModal.scss"
-      }
-    },
-    {
       "id": "standardModal.messageInk",
       "verifiedAlone": false,
       "standaloneReason": "failed-unclassified",
@@ -7225,17 +6590,6 @@
       },
       "cobrandVar": "--fn-fg",
       "default": "var(--vgk-role-fg-muted)"
-    },
-    {
-      "id": "standardModal.messageAlign",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-standard-modal-message-align",
-      "classic": "left",
-      "designLanguage": "left",
-      "source": {
-        "file": "src/core/StandardModals/StandardModal.scss"
-      }
     },
     {
       "id": "confirmModal.dangerFill",
@@ -7308,18 +6662,6 @@
       "default": "min(512px, calc(100vw - 32px))"
     },
     {
-      "id": "errorModal.messageWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-observable-effect",
-      "kind": "token",
-      "var": "--vgk-error-modal-message-weight",
-      "classic": "400",
-      "designLanguage": "400",
-      "source": {
-        "file": "src/core/StandardModals/ErrorModal/ErrorModal.tsx"
-      }
-    },
-    {
       "id": "errorModal.contentAlign",
       "verifiedAlone": true,
       "kind": "token",
@@ -7343,28 +6685,6 @@
       }
     },
     {
-      "id": "errorModal.messageSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-error-modal-message-size",
-      "classic": "14px",
-      "designLanguage": "14px",
-      "source": {
-        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
-      }
-    },
-    {
-      "id": "errorModal.messageLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-error-modal-message-line-height",
-      "classic": "21px",
-      "designLanguage": "21px",
-      "source": {
-        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
-      }
-    },
-    {
       "id": "errorModal.messageInk",
       "verifiedAlone": false,
       "standaloneReason": "failed-unclassified",
@@ -7380,17 +6700,6 @@
       "default": "var(--vgk-role-fg-muted)"
     },
     {
-      "id": "errorModal.messageAlign",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-error-modal-message-align",
-      "classic": "left",
-      "designLanguage": "left",
-      "source": {
-        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
-      }
-    },
-    {
       "id": "errorModal.codeMargin",
       "verifiedAlone": false,
       "standaloneReason": "no-witness",
@@ -7398,30 +6707,6 @@
       "var": "--vgk-error-modal-code-margin",
       "classic": "8px",
       "designLanguage": "8px",
-      "source": {
-        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
-      }
-    },
-    {
-      "id": "errorModal.codeSize",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-error-modal-code-size",
-      "classic": "12px",
-      "designLanguage": "12px",
-      "source": {
-        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
-      }
-    },
-    {
-      "id": "errorModal.codeLineHeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-error-modal-code-line-height",
-      "classic": "16px",
-      "designLanguage": "16px",
       "source": {
         "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
       }
@@ -8775,19 +8060,6 @@
       "default": "none"
     },
     {
-      "id": "tabs.selectedWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "no-witness",
-      "kind": "token",
-      "var": "--vgk-tabs-selected-weight",
-      "classic": "500",
-      "designLanguage": "500",
-      "source": {
-        "file": "src/core/Tabs/Tabs.module.scss"
-      },
-      "default": "500"
-    },
-    {
       "id": "tabs.selectedFocusRingColor",
       "verifiedAlone": false,
       "standaloneReason": "no-witness",
@@ -9956,29 +9228,6 @@
       "default": "8px"
     },
     {
-      "id": "textarea.counterFontSize",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-textarea-counter-font-size",
-      "classic": "12px",
-      "designLanguage": "12px",
-      "source": {
-        "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
-    },
-    {
-      "id": "textarea.counterLineHeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-textarea-counter-line-height",
-      "classic": "14px",
-      "designLanguage": "14px",
-      "source": {
-        "file": "src/core/_internal/InputBase/InputBase.scss"
-      },
-      "default": "16px"
-    },
-    {
       "id": "pagination.itemSize",
       "verifiedAlone": true,
       "kind": "token",
@@ -10203,21 +9452,6 @@
       "darkFixed": "classic radio colour, one value in both schemes; only default-look rules read the knob"
     },
     {
-      "id": "radioButton.optionLabelWeight",
-      "verifiedAlone": false,
-      "standaloneReason": "preset-only",
-      "kind": "token",
-      "var": "--vgk-radio-button-option-label-weight",
-      "description": "Font weight for unselected standard RadioButtonGroup labels. In the default look, the host medium weight supplies the value when the override is unset.",
-      "classic": "unset",
-      "designLanguage": "unset",
-      "default": "initial",
-      "overlayOnly": "Only default-look standard group labels read this override. The host medium weight is resolved on the label.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
       "id": "radioButton.focusRing",
       "verifiedAlone": false,
       "standaloneReason": "no-witness",
@@ -10391,18 +9625,6 @@
       "classic": "4px",
       "designLanguage": "4px",
       "default": "0 8px",
-      "source": {
-        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
-      }
-    },
-    {
-      "id": "table.headerWeight",
-      "verifiedAlone": true,
-      "kind": "token",
-      "var": "--vgk-table-header-weight",
-      "classic": "700",
-      "designLanguage": "700",
-      "default": "500",
       "source": {
         "file": "src/core/Table/TableHeader/TableHeader.module.scss"
       }

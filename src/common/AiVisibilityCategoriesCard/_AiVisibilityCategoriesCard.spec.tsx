@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, renderWithDesignLanguage, screen } from '@test-utils/test-utils';
+import { fireEvent, render, screen } from '@test-utils/test-utils';
 import { act } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AiVisibilityCategoriesCard } from './AiVisibilityCategoriesCard';
@@ -20,11 +20,10 @@ it.each([
   expect(screen.queryByTestId('ai-visibility-category-recommendations')).not.toBeInTheDocument();
 });
 
-it.each([false, true])('animates the score and exposes recommendations with design language %s', (designLanguage) => {
+it('animates the score and exposes recommendations', () => {
   vi.useFakeTimers();
   const onRecommendationsClick = vi.fn();
-  renderWithDesignLanguage(
-    designLanguage,
+  render(
     <AiVisibilityCategoriesCard
       {...copy}
       score={72.5}

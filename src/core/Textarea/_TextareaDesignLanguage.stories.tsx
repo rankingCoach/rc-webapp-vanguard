@@ -67,7 +67,7 @@ export const CounterInsideField: StoryObj<typeof Textarea> = {
       right: '16px',
       pointerEvents: 'none',
       fontSize: '12px',
-      lineHeight: '16px',
+      lineHeight: '14px',
       color: '#465768',
     });
     await expect(inputBox.getBoundingClientRect().bottom - counter.getBoundingClientRect().bottom).toBeCloseTo(8);

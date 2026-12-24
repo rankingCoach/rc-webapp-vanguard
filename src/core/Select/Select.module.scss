@@ -33,11 +33,6 @@ body[data-design-language]:where([data-design-language='default']) {
         padding-inline: var(--vgk-menu-item-inline-padding, 16px);
       }
 
-      .rc-text.text {
-        font-size: inherit;
-        line-height: inherit;
-      }
-
       &:is(:hover, :focus-visible, .Mui-focusVisible):not(.Mui-disabled) {
         background-color: var(--vgk-role-tint);
         color: var(--fn-fg, var(--vgk-role-selected-fg));

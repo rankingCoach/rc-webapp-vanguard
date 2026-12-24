@@ -1,6 +1,6 @@
 @import "@styles/spacings";
 @import "@styles/media-mixins";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 /**
  * Compact (ADO chat, owner 2026-10-26): icon + name + stars on one row, wrapping the rating under the row when the
@@ -51,6 +51,7 @@
   gap: $x1;
 }
 
+// One row at every width: the source logo, the author with "From …" and, at the right, the status tag over the date.
 .header {
   background: var(--fn-bg-surface);
   border-radius: 8px 8px 0 0;
@@ -58,8 +59,8 @@
   margin-bottom: 16px;
 
   @include media("<tablet") {
-    flex-direction: column;
-    margin-bottom: 24px;
+    align-items: center;
+    gap: $x1_5;
   }
 
   .headerAvatar {
@@ -67,9 +68,7 @@
     justify-content: center;
 
     @include media("<tablet") {
-      justify-content: flex-start;
-      margin-bottom: 10px;
-      order: 2;
+      flex: none;
     }
   }
 
@@ -81,8 +80,8 @@
     padding-right: 12px;
 
     @include media("<tablet") {
+      min-width: 0;
       padding: 0;
-      order: 3;
     }
 
     &.inside-surface-card {
@@ -106,51 +105,15 @@
     flex-direction: column;
 
     @include media("<tablet") {
-      order: 1;
-      justify-content: space-between;
-      flex-direction: row-reverse;
-      margin-bottom: 20px;
-      align-items: center;
-      gap: 10px;
+      flex: none;
+      gap: $x0_5;
     }
 
     .ReputationReviewsDate {
       margin-top: 4px;
-    }
-  }
 
-  // Design language below 1025 px (SWP-23, GST-80): one row as on desktop, the source logo, the author with "From …"
-  // and, at the right, the status tag over the date (today three stacked rows).
-  @include design-language {
-    @include media("<tablet") {
-      flex-direction: row;
-      align-items: center;
-      gap: $x1_5;
-      margin-bottom: $x2;
-
-      .headerAvatar {
-        order: 0;
-        flex: none;
-        margin-bottom: 0;
-      }
-
-      .sourceContainer {
-        order: 0;
-        min-width: 0;
-        padding: 0;
-      }
-
-      .statusContainer {
-        order: 0;
-        flex: none;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: $x0_5;
-        margin-bottom: 0;
-
-        .ReputationReviewsDate {
-          margin-top: 0;
-        }
+      @include media("<tablet") {
+        margin-top: 0;
       }
     }
   }

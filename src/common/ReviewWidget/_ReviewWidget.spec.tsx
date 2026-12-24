@@ -62,3 +62,10 @@ test('simplified panel hides advanced settings while retaining the preview and c
   expect(screen.queryByRole('slider')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: labels.save })).not.toBeInTheDocument();
 });
+
+test('shows the opacity as a value next to its label in every layout', () => {
+  const { rerender } = render(<ReviewWidget labels={labels} ready={ready} />);
+  expect(within(screen.getByTestId('review-widget-transparency')).getByText('30%')).toBeInTheDocument();
+  rerender(<ReviewWidget labels={labels} ready={ready} layout="cards" />);
+  expect(within(screen.getByTestId('review-widget-transparency')).getByText('30%')).toBeInTheDocument();
+});

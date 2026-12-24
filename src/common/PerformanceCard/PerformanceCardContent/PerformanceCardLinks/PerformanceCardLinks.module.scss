@@ -1,7 +1,8 @@
 @import "@styles/spacings";
 @import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
-// Rendered only under the design language.
+// Rendered only with `designLanguageLook`.
 .links {
   display: flex;
   flex-direction: column;
@@ -18,31 +19,11 @@
   overflow-wrap: anywhere;
 }
 
-.title {
-  font-size: 16px !important;
-  line-height: 22px !important;
-  font-weight: 700 !important;
-  color: var(--fn-fg, #263349) !important;
-}
-
 .field {
   display: flex;
   flex-direction: column;
   gap: $x0_5;
   min-width: 0;
-}
-
-.label {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
-  color: var(--fn-fg-light, #506586) !important;
-}
-
-.value {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  color: var(--fn-fg, #263349) !important;
 }
 
 .link {
@@ -51,9 +32,13 @@
   gap: $x1;
   min-width: 0;
   max-width: 100%;
-  color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  color: $text-accent;
   text-decoration: none;
   border-radius: $border-radius-x0_75;
+
+  @include default-look {
+    color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  }
 
   &:hover .link-text {
     text-decoration: underline !important;
@@ -61,16 +46,12 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--vgk-role-ring);
+    box-shadow: $control-focus-ring;
   }
 }
 
 .link-text {
   min-width: 0;
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  color: inherit !important;
 }
 
 .link-icon {
@@ -84,18 +65,11 @@
   gap: $x1;
   padding: $x1_5 $x2;
   border-radius: $border-radius-x1_5;
-  background: var(--vgk-role-tint, var(--fn-bg-var));
+  background: $bg-tint;
 }
 
 .error-icon {
   flex: none;
   margin-top: $x0_25;
   color: var(--e500, #f44034);
-}
-
-.error-text {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  color: var(--fn-fg, #263349) !important;
 }

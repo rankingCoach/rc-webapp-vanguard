@@ -1,14 +1,9 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { Text } from '@vanguard/Text/Text';
 import { expect, within } from 'storybook/test';
 import { TabCount } from './TabCount';
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
 
 type Story = StoryObj<typeof TabCount>;
 
@@ -33,23 +28,20 @@ const renderLabels = () => (
   </div>
 );
 
-/** Design language on: an 18 px pill, 11 / 700, warning tone and neutral tone; 0 renders nothing. */
-export const DesignLanguageOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** An 18 px pill, 11 / 700, warning tone and neutral tone; 0 renders nothing. */
+export const Tones: Story = {
   render: renderLabels,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const warn = canvas.getByTestId('tab-count-warn');
+    const neutral = canvas.getByTestId('tab-count-neutral');
     await expect(getComputedStyle(warn).height).toBe('18px');
     await expect(warn.textContent).toContain('2');
+    await expect(getComputedStyle(neutral).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     await expect(canvas.queryByTestId('tab-count-zero')).toBeNull();
+    await expectClassicPaint(warn, 'warning');
+    await expectClassicPaint(neutral, 'neutral');
   },
 };
 
-/** Design language off: the component renders the same (callers render it only under the design language). */
-export const DesignLanguageOff: Story = {
-  render: renderLabels,
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByTestId('tab-count-neutral')).toBeInTheDocument();
-  },
-};
+export const Dark: Story = { ...Tones, globals: { theme: 'dark' } };

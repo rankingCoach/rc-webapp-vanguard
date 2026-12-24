@@ -1,11 +1,10 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 // The drawer shell (sweep P25, SWP-52): the paper's own surface, a column as high as the paper; the body grows and the
 // footer stays pinned at the bottom of the paper's scroller (Vanguard's `drawer_` grid scrolls).
 .drawer {
-  @include every-look-values(drawer);
-  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -13,6 +12,10 @@
   max-width: 100vw;
   background: var(--fn-bg-surface, #ffffff);
   color: var(--fn-fg, #263349);
+
+  @include default-look {
+    @include card-ground;
+  }
 }
 
 .small {
@@ -43,24 +46,11 @@
 
 .title {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-  color: var(--heading-color, var(--fn-fg, #263349));
 
-  // Vanguard's Text writes an inline `font-weight: normal`
-  :global(.rc-text) {
-    font-size: inherit !important;
-    line-height: inherit !important;
-    font-weight: inherit !important;
-    color: inherit !important;
+  body:not([data-design-language='default']) & {
+    // a long word wraps instead of widening the page on phones
+    overflow-wrap: anywhere;
   }
-}
-
-.description :global(.rc-text) {
-  font-size: 14px !important;
-  line-height: 21px !important;
-  color: var(--fn-fg-light, #506586) !important;
 }
 
 .close {
@@ -69,34 +59,26 @@
   right: $x2;
 
   :global(button) {
-    @include tinted-icon-button;
-
-    // The same round X without a look attribute, where `tinted-icon-button` does not apply.
-    body:not([data-design-language]) & {
-      --muted-fill: transparent;
-      --muted-fill-hover: transparent;
+    @include default-look {
+      @include card-ground;
+      --vgk-button-medium-height: #{$x4};
       box-sizing: border-box;
       width: $x4;
       min-width: $x4;
       height: $x4;
       padding: 0;
       border-radius: 50%;
-      background: var(--drawer-tint);
+      background: var(--vgk-role-tint);
 
       &:hover:not(:disabled) {
-        background: var(--drawer-tint-hov);
+        background: var(--vgk-role-tint-hov);
       }
 
       &:focus-visible {
-        // Forced colors removes the shadow and paints this outline.
-        outline: 2px solid transparent;
-        box-shadow: var(--drawer-focus-ring);
-      }
-    }
+        outline: none;
+        box-shadow: var(--vgk-role-ring);
 
-    @include design-language {
-      @media (forced-colors: active) {
-        &:focus-visible {
+        @media (forced-colors: active) {
           outline: 2px solid Highlight;
         }
       }
@@ -104,8 +86,10 @@
   }
 
   :global(svg) {
-    width: 18px;
-    height: 18px;
+    @include default-look {
+      width: 18px;
+      height: 18px;
+    }
   }
 }
 
@@ -127,7 +111,7 @@
   align-items: center;
   gap: $x1;
   padding: $x2 $x3;
-  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
+  border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback, light-dark(#e6eaf0, #263349)));
   background: var(--fn-bg-surface, #ffffff);
 
   :global(button.material-ripple) {

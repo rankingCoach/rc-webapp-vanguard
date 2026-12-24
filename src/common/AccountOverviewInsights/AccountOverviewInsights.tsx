@@ -1,7 +1,6 @@
 import { InsightsReportCard } from '@common/InsightsReportCard/InsightsReportCard';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import type { ReactNode } from 'react';
 
 import styles from './AccountOverviewInsights.module.scss';
@@ -23,8 +22,6 @@ export interface AccountOverviewInsightsProps {
 export const AccountOverviewInsights = ({
   layout = 'panel', isReport, labels, header, summary, upsell, performance, keywords, searchTerms, budget, taxes,
 }: AccountOverviewInsightsProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
-
   if (layout === 'cards') {
     return (
       <div className={styles.cardsLayout} data-testid="ga-insights">
@@ -33,7 +30,7 @@ export const AccountOverviewInsights = ({
           <SurfaceCard padded>{summary}</SurfaceCard>
         </div>
         {!isReport && upsell}
-        <InsightsReportCard title={labels.performance} card={!designLanguage} testId="ga-report-performance">
+        <InsightsReportCard title={labels.performance} card={false} testId="ga-report-performance">
           {performance}
         </InsightsReportCard>
         {keywords}

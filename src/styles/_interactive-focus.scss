@@ -1,8 +1,21 @@
-// Match the Muted Button outline, including the host override and classic fallback.
+@import '@styles/shared-mixins';
+
+// The outline of small interactive parts: the host's muted button outline if it sets one, then the brand colour. The
+// default look keeps its own ring colour instead of the brand colour.
 @mixin interactive-focus($offset: var(--vgk-button-focus-ring-offset, 2px)) {
   &:focus-visible {
     outline: var(--vgk-button-focus-ring-width, 2px) solid
-      var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-ring-color, #0062ff));
+      var(
+        --button-muted-focus-outline-color,
+        var(--p500, var(--vgk-button-muted-focus-ring-color, light-dark(#006a85, #358cff)))
+      );
     outline-offset: $offset;
+
+    @include default-look {
+      outline-color: var(
+        --button-muted-focus-outline-color,
+        var(--vgk-button-muted-focus-ring-color, light-dark(#006a85, #358cff))
+      );
+    }
   }
 }

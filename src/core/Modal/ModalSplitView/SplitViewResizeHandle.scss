@@ -1,5 +1,5 @@
 @import '@styles/color-functions';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 // The pull tab (useSplitViewResize), ported from the mocks' ChatWindow.module.css: the grab area (col-resize), a 12px
 // strip down the right panel's visible left edge plus, while the tab shows, a 16px safe area round it on the panel's

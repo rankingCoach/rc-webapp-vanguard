@@ -41,12 +41,6 @@
   "tagList.fill": {
     "background-color": "transparent"
   },
-  "tagList.labelWeight": {
-    "font-weight": "400"
-  },
-  "tagList.labelSize": {
-    "font-size": "16px"
-  },
   "tagList.primaryFill": {
     "background-color": "transparent"
   },
@@ -86,14 +80,8 @@
   "loadingModal.spinnerRadius": {
     "border-radius": "0"
   },
-  "loadingModal.titleWeight": {
-    "font-weight": "normal"
-  },
   "loadingModal.titleMarginTop": {
     "margin-top": "0"
-  },
-  "loadingModal.messageSize": {
-    "font-size": "1rem"
   },
   "switch.thumbFill": {
     "background-color": "transparent"

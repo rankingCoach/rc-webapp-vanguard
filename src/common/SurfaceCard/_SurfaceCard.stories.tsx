@@ -2,7 +2,7 @@ import { CardSection, cardSectionFullWidth } from '@common/CardSection/CardSecti
 import { EditableCard } from '@common/EditableCard/EditableCard';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Text } from '@vanguard/Text/Text';
 import React from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -18,9 +18,23 @@ export default {
 
 type Story = StoryObj<typeof SurfaceCard>;
 
+/** The text is there, clear of the 24px corners that cut the card's content, and the card is the same in classic. */
 const expectText = async (canvasElement: HTMLElement, text: string) => {
   const canvas = within(canvasElement);
   await waitFor(() => expect(canvas.getByText(text)).toBeVisible(), { timeout: 5000 });
+  const range = document.createRange();
+  for (const card of canvasElement.querySelectorAll<HTMLElement>('[data-slot="surface-card"]')) {
+    const box = card.getBoundingClientRect();
+    await expect(getComputedStyle(card).borderRadius).toBe('24px');
+    for (const part of card.querySelectorAll('[data-slot="text"]')) {
+      range.selectNodeContents(part);
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      // A box at least 8px inside a 24px corner on both sides never touches its curve.
+      const inside = [left - box.left, box.right - right, top - box.top, box.bottom - bottom];
+      await expect(Math.min(...inside), part.textContent ?? '').toBeGreaterThanOrEqual(8);
+    }
+    await expectClassicPaint(card, text);
+  }
 };
 
 export const Padded: Story = {
@@ -33,9 +47,10 @@ export const Padded: Story = {
 
 export const PlainContent: Story = {
   args: {
-    children: <Text>Content without padding sits flush against the card edge.</Text>,
+    children: <Text>A text directly in the card gets the padding of a padded card.</Text>,
   },
-  play: ({ canvasElement }) => expectText(canvasElement, 'Content without padding sits flush against the card edge.'),
+  play: ({ canvasElement }) =>
+    expectText(canvasElement, 'A text directly in the card gets the padding of a padded card.'),
 };
 
 export const HostlessSurface: Story = {

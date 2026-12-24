@@ -69,8 +69,10 @@ export const ErrorModal = (props: Props) => {
         <div className={styles.content}>
           <img className={styles.icon} src={SvgIcon || undefined} alt="" />
           <Text
-            type={TextTypes.textIntro}
-            style={{ display: 'block', fontWeight: 'var(--vgk-error-modal-message-weight, 400)' }}
+            type={TextTypes.textHelp}
+            textAlign={'left'}
+            color={'var(--vanguard-error-modal-message-ink)'}
+            display={'block'}
             replacements={replacements}
           >
             {message}
@@ -79,6 +81,8 @@ export const ErrorModal = (props: Props) => {
             <Text
               className={styles.errorCodes}
               type={TextTypes.textCaption}
+              textAlign={'left'}
+              color={'var(--vanguard-error-modal-code-ink)'}
               translate={false}
             >
               {errorCodes.join(', ')}

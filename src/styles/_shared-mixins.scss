@@ -1,0 +1,147 @@
+@import "spacings";
+@import "surfaces";
+
+// Mixins that several components share, whatever the look. New shared mixins go here.
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The default look
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The attribute selector, usable in plain SCSS and in CSS modules (modules hash classes, not attribute selectors).
+$design-language-selector: "body[data-design-language]";
+
+// Applies the content only in Vanguard's default look (`data-design-language="default"`). The value sits in `:where`, so
+// the selector weighs as much as the attribute alone and the co-brand check (scripts/_cobrand-overrides.ts) reads it.
+@mixin default-look {
+  #{$design-language-selector}:where([data-design-language='default']) & {
+    @content;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Every look
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Rules that started as design language and are now the look of every preset. The selector always matches and keeps the weight of the look attribute, so the default look's own rules still win over them.
+@mixin every-look {
+  body:not([data-design-language]) &,
+  #{$design-language-selector} & {
+    @content;
+  }
+}
+
+// The accepted look's theme-bound values for the components that carry it in every look: the host theme's colour first,
+// then a light and dark pair. The knobs fall back to them where no look attribute sets the role tokens.
+@mixin every-look-values($name) {
+  --#{$name}-panel-shadow: 0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent);
+  --#{$name}-focus-ring: 0 0 0 2px var(--fn-bg-surface, light-dark(#ffffff, #f6f9fc)), 0 0 0 4px var(--p500, light-dark(#006a85, #358cff)), 0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent);
+  --#{$name}-tint: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent);
+  --#{$name}-tint-hov: color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Controls inside a white card
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The ddd-agents package (0.33.1) reads its own variables. An alias resolves where it is declared, so every ground
+// that re-points the ground knobs re-declares these aliases on the same element. With data-agents-design-language the
+// level switch's track (Short / Normal / Verbose) takes the fill, the shadow and the blur.
+@mixin agents-ground-aliases {
+  --agents-control-fill: var(--vgk-ground-control-fill);
+  --agents-control-fill-hover: var(--vgk-ground-control-fill-hov);
+  --agents-control-shadow: var(--vgk-ground-control-shadow);
+  --agents-control-blur: var(--vgk-ground-control-blur);
+}
+
+// Controls inside a white surface (card, dialog, menu, pane): flat tinted, no shadow (GEN rule 4).
+@mixin card-ground($switch-scoped: true) {
+  $foreground: var(--fn-fg, var(--vgk-role-fg));
+  $notice: var(--fn-bg-var, var(--vgk-role-surface-variant));
+  @if not $switch-scoped {
+    $foreground: var(--fn-fg, #263349);
+    $notice: var(--fn-bg-var, #f2f5f9);
+  }
+
+  --vgk-ground-control-fill: var(--vgk-role-tint);
+  --vgk-ground-control-fill-hov: var(--vgk-role-tint-hov);
+  --vgk-ground-control-shadow: none;
+  --vgk-ground-control-shadow-hov: none;
+  --vgk-ground-field-shadow: none;
+  --vgk-ground-control-blur: none;
+  --vgk-ground-control-fg: #{$foreground};
+  --button-muted-background-color: var(--vgk-role-tint);
+  --button-muted-hover-background-color: var(--vgk-role-tint-hov);
+  --button-muted-blend-mode: normal;
+  --button-muted-text-color: #{$foreground};
+  // skeletons: the hover tint, flat
+  --vgk-ground-skeleton-fill: var(--vgk-role-tint-hov);
+  --vgk-ground-skeleton-shadow: none;
+  // notices: a flat tile on the variant ground
+  --vgk-ground-notice-fill: #{$notice};
+  --vgk-ground-notice-radius: var(--vgk-role-r-md);
+  --vgk-ground-notice-shadow: none;
+  --vgk-ground-notice-blur: none;
+  @include agents-ground-aliases;
+  @if not $switch-scoped {
+    #{$design-language-selector} & {
+      --vgk-ground-control-fg: var(--fn-fg, var(--vgk-role-fg));
+      --button-muted-text-color: var(--fn-fg, var(--vgk-role-fg));
+      --vgk-ground-notice-fill: var(--fn-bg-var, var(--vgk-role-surface-variant));
+    }
+  }
+}
+
+// The round edit button of a card (EditableCard, HoverableCard): the grey tint, darker on hover. It goes on the Button
+// itself, whose own rules weigh more than a class, hence `every-look`.
+@mixin round-tinted-button($size: $x4) {
+  @include every-look {
+    box-sizing: border-box;
+    width: $size;
+    min-width: $size;
+    height: $size;
+    padding: 0;
+    border-radius: 50%;
+    background: $bg-tint;
+
+    &:hover:not(:disabled) {
+      background: $bg-tint-hover;
+    }
+
+    &:focus-visible {
+      // The ring is a shadow, which forced-colors mode removes; there the outline shows.
+      outline: 2px solid transparent;
+      box-shadow: $control-focus-ring;
+    }
+  }
+
+  @include default-look {
+    @include card-ground;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The empty block
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The one empty and error block of every look: a 64 px disc with the icon, the title 18 / 24 / 700, one sentence of at
+// most 440 px in the light text colour, the action below.
+@mixin empty-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: $x1_5;
+  padding: $x4 $x3;
+}
+
+// $tone: neutral (the grey tint) or danger (the red tint)
+@mixin empty-block-disc($tone: neutral) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: $x8;
+  height: $x8;
+  border-radius: 50%;
+  background: if($tone == danger, $bg-danger-tint, $bg-tint);
+  color: $text-light;
+}

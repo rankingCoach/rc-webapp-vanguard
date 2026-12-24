@@ -80,6 +80,89 @@ $bg-surface-translucent-hover: rgba(var(--fn-bg-surface-rgb), 0.94);
 $bg-primary-subtle: rgba(var(--p500-rgb), 0.1);
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Values that hold in every look and without a host theme: the look's role if one is set, then the theme's colour, then
+// a light and dark pair. Set them as plain properties; they need no attribute scope.
+// ---------------------------------------------------------------------------------------------------------------------
+
+$text-default: var(--fn-fg, var(--vgk-role-fg, light-dark(#263349, #f6f9fc)));
+$text-light: var(--fn-fg-light, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
+// A white card, and the quiet grey tile inside it.
+$bg-card: var(--fn-bg-surface, var(--vgk-role-surface, light-dark(#ffffff, #18212f)));
+$bg-card-tile: var(--fn-bg-var, var(--vgk-role-surface-variant, light-dark(#f2f5f9, #01040b)));
+// Grey and red tints: icon discs, reply bubbles, quiet icon buttons.
+$bg-tint: var(--vgk-role-tint, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 8%, transparent));
+$bg-tint-hover: var(--vgk-role-tint-hov, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 14%, transparent));
+$bg-danger-tint: var(--vgk-role-err-soft, color-mix(in srgb, var(--e500, light-dark(#f44034, #ff5242)) 12%, transparent));
+// State tags and lines: the light fill, and the text on it or on a white card.
+$bg-success-tint: var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent));
+$bg-neutral-tint: var(--vgk-role-neutral-soft, color-mix(in srgb, var(--n500, light-dark(#506586, #b9c5d8)) 10%, transparent));
+$text-success: var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f));
+$text-warning: var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700));
+$text-danger: var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e));
+// The soft shadow of a standalone card (`$card-shadow` keeps the Vanguard 4 one in classic).
+$card-shadow-soft: var(--vgk-role-sh-card, 0 $x0_5 $x1_5 color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent));
+// The orange tint of counts and icons that ask for attention.
+$bg-warning-tint: var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent));
+// The light accent fill of chips and icon tiles.
+$bg-accent-tint: rgba(var(--vgk-role-accent-rgb, var(--p500-rgb, 0, 106, 133)), 0.1);
+// The selected state of a filter, tab or row, and accent text. Host themes keep one light step and one dark accent for
+// both colour schemes, so dark takes a tint of the accent and the light link colour instead.
+$bg-selected: light-dark(
+  var(--p100, var(--vgk-role-selection-surface, #ddf0f5)),
+  color-mix(in srgb, var(--p500, #358cff) 14%, transparent)
+);
+$bg-selected-hover: light-dark(
+  var(--p200, var(--vgk-role-selection-pressed, #c8e6ee)),
+  color-mix(in srgb, var(--p500, #358cff) 24%, transparent)
+);
+$text-accent: light-dark(var(--p700, var(--vgk-role-selection-ink, #00495d)), var(--fn-fg-cta, #6db3ff));
+// A link or text button on a white card.
+$text-link: light-dark(var(--p500, var(--vgk-role-accent-fallback, #006a85)), var(--fn-fg-cta, #6db3ff));
+// Controls on the page background: the see-through white fill and the soft shadow, and both under the mouse.
+$bg-control: var(--vgk-role-glass, color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 72%, transparent));
+$bg-control-hover: var(--vgk-role-glass-hov, color-mix(in srgb, var(--fn-bg-surface, light-dark(#ffffff, #18212f)) 94%, transparent));
+$control-shadow-soft: var(
+  --vgk-role-sh-ctl,
+  0 1px 2px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 5%, transparent),
+  0 4px 14px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent)
+);
+$control-shadow-soft-hover: var(
+  --vgk-role-sh-ctl-hov,
+  0 2px 4px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 6%, transparent),
+  0 10px 24px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 9%, transparent)
+);
+// The faint shadow of a notice strip.
+$field-shadow-soft: var(
+  --vgk-role-sh-field,
+  0 1px 2px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 4%, transparent),
+  0 3px 10px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 4.5%, transparent)
+);
+// The soft shadow of a bar or panel that floats above the page (`$overlay-shadow` keeps the host theme's one).
+$overlay-shadow-soft: var(
+  --vgk-role-sh-pop,
+  0 12px 40px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 16%, transparent),
+  0 2px 6px color-mix(in srgb, var(--fn-shadow, light-dark(#01040b, #ffffff)) 7%, transparent)
+);
+// Ado's dark surface: its text, the quiet white fill of tiles and small controls on it, its shadow, and its focus ring.
+$agent-surface-ink: var(--agent-surface-text, var(--fn-fg-on-dark, #ffffff));
+$agent-surface-tint: var(--agent-surface-secondary, var(--vgk-role-on-dark-sec, rgba(255, 255, 255, 0.16)));
+$agent-surface-tint-hover: var(--vgk-role-on-dark-sec-hov, rgba(255, 255, 255, 0.26));
+$agent-surface-base: var(--agent-surface-start, var(--agent-face-gradient-start, #00495d));
+$agent-surface-soft-shadow: var(--vgk-role-sh-dark, 0 16px 32px -16px color-mix(in srgb, #{$agent-surface-base} 70%, transparent));
+$agent-surface-focus-ring: var(
+  --vgk-role-ring-dark,
+  0 0 0 2px #{$agent-surface-base},
+  0 0 0 4px var(--agent-base-accent-on-dark, #7cffff)
+);
+// The focus ring of a quiet icon button. In px like `role.ring`, so that classic and the design language stay equal.
+$control-focus-ring: var(
+  --vgk-role-ring,
+  0 0 0 2px var(--fn-bg-surface, light-dark(#ffffff, #f6f9fc)),
+  0 0 0 4px var(--p500, light-dark(#006a85, #358cff)),
+  0 0 0 7px color-mix(in srgb, var(--p500, light-dark(#006a85, #358cff)) 18%, transparent)
+);
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Backdrops: the layer that covers the page behind something on top of it.
 // ---------------------------------------------------------------------------------------------------------------------
 

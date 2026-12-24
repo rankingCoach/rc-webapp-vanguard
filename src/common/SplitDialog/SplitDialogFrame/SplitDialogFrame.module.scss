@@ -1,11 +1,11 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 // The full-screen split dialog (sweep P24, P31). The rules below reach into Vanguard's ModalSplitView, ModalStepper and
 // ModalFooter through their stable global class names (`SplitView-left-component`, `SplitView-right-component`,
-// `modal-body`, `modal-footer`, `right-btn`); the frame renders only while the design language is on.
+// `modal-body`, `modal-footer`, `right-btn`).
 .frame {
-  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -14,6 +14,10 @@
   min-height: 0;
   background: var(--fn-bg-surface, #ffffff);
   color: var(--fn-fg, #263349);
+
+  @include default-look {
+    @include card-ground;
+  }
 }
 
 .body {
@@ -79,7 +83,7 @@
     position: relative !important;
     flex: none;
     padding: $x2_5 $x5 !important;
-    border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback));
+    border-top: 1px solid var(--fn-divider-gl, var(--vgk-role-line-fallback, light-dark(#e6eaf0, #263349)));
     background: var(--fn-bg-surface, #ffffff);
     box-shadow: none;
     backdrop-filter: none;
@@ -104,12 +108,11 @@
       min-height: $x5;
     }
 
-    // the way back (Vanguard's negative button) is tinted
+    // the way back (Vanguard's negative button) is tinted; ModalFooter paints it from these variables
     :global(.right-btn button.material-ripple),
     :global(button.material-ripple.right-btn) {
-      --button-default-background-color: var(--vgk-role-tint);
-      --button-default-hover-background-color: var(--vgk-role-tint-hov);
-      background: var(--vgk-role-tint);
+      --button-default-background-color: #{$bg-tint};
+      --button-default-hover-background-color: #{$bg-tint-hover};
       color: var(--fn-fg, #263349);
       box-shadow: none;
     }

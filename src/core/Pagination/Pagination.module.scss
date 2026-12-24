@@ -1,4 +1,4 @@
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .pagination {
   :global(.MuiPaginationItem-root) {
@@ -19,7 +19,7 @@
     background: var(--fn-bg-cta-hov);
   }
 
-  @include design-language {
+  @include every-look {
     &[data-size="medium"] [data-slot="pagination-item"] {
       min-width: var(--vgk-pagination-item-size, 32px);
       height: var(--vgk-pagination-item-size, 32px);

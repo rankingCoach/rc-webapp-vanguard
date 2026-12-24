@@ -1,11 +1,8 @@
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
-.rc-modal:is(.confirm-modal, .accept-modal) .modal-body .rc-text {
+.rc-modal:is(.confirm-modal, .accept-modal) .modal-body {
   @include every-look {
-    font-size: var(--vgk-standard-modal-message-size, 14px);
-    line-height: var(--vgk-standard-modal-message-line-height, 21px);
-    color: var(--fn-fg, var(--vgk-standard-modal-message-ink, light-dark(#263349, #f6f9fc)));
-    text-align: var(--vgk-standard-modal-message-align, left);
+    --vanguard-standard-modal-message-ink: var(--fn-fg, var(--vgk-standard-modal-message-ink, light-dark(#263349, #f6f9fc)));
   }
 }
 

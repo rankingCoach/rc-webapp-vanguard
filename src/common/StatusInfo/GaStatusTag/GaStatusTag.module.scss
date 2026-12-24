@@ -1,6 +1,6 @@
 @import '@styles/spacings';
+@import '@styles/surfaces';
 
-// Rendered under the design language only (see GaStatusTag.tsx), so the rules need no attribute scope.
 .tag {
   box-sizing: border-box;
   display: inline-flex;
@@ -10,35 +10,25 @@
   min-height: 22px;
   max-width: 100%;
   padding: 0 9px;
-  border-radius: var(--vgk-role-r-pill);
+  border-radius: 999px;
   background: var(--status-badge-fill);
   color: var(--status-badge-fg);
   white-space: nowrap;
-
-  // Vanguard's Text sets its weight and colour inline
-  :global(.rc-text) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 12px !important;
-    line-height: 16px !important;
-    font-weight: 600 !important;
-    color: inherit !important;
-  }
 }
 
 .ok {
-  --status-badge-fill: var(--vgk-role-ok-soft);
-  --status-badge-fg: var(--vgk-role-ok-fg);
+  --status-badge-fill: #{$bg-success-tint};
+  --status-badge-fg: #{$text-success};
 }
 
 .neutral {
-  --status-badge-fill: var(--vgk-role-neutral-soft);
+  --status-badge-fill: #{$bg-neutral-tint};
   --status-badge-fg: var(--fn-fg-light);
 }
 
 .err {
-  --status-badge-fill: var(--vgk-role-err-soft);
-  --status-badge-fg: var(--vgk-role-err-fg);
+  --status-badge-fill: #{$bg-danger-tint};
+  --status-badge-fg: #{$text-danger};
 }
 
 .dot {

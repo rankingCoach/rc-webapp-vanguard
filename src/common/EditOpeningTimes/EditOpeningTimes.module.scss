@@ -1,24 +1,14 @@
 @import '@styles/spacings';
 @import '@styles/surfaces';
-@import '@styles/design-language';
 
 // The days lay out by the room the form gets, not the screen: the same form sits in a wide dialog and in a chat widget.
 .business-profile-edit-ot {
-  --edit-opening-times-divider: var(--fn-divider-gl, currentColor);
-  --edit-opening-times-border: var(--fn-brd-gl, currentColor);
-  --edit-opening-times-accent: var(--fn-fg-cta, currentColor);
-  --edit-opening-times-accent-on: var(--fn-bg-surface, Canvas);
-  --edit-opening-times-muted: var(--fn-fg-light, currentColor);
-  --edit-opening-times-surface: var(--fn-bg-var, transparent);
-
-  @include design-language {
-    --edit-opening-times-divider: var(--fn-divider-gl, var(--vgk-role-line));
-    --edit-opening-times-border: var(--fn-brd-gl, var(--vgk-role-line));
-    --edit-opening-times-accent: var(--fn-fg-cta, var(--vgk-role-accent));
-    --edit-opening-times-accent-on: var(--fn-bg-surface, var(--vgk-role-background));
-    --edit-opening-times-muted: var(--fn-fg-light, var(--vgk-role-fg-muted));
-    --edit-opening-times-surface: var(--fn-bg-var, var(--vgk-role-surface-variant));
-  }
+  --edit-opening-times-divider: var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));
+  --edit-opening-times-border: var(--fn-brd-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));
+  --edit-opening-times-accent: var(--fn-fg-cta, var(--vgk-role-accent, light-dark(#006a85, #358cff)));
+  --edit-opening-times-accent-on: var(--fn-bg-surface, var(--vgk-role-background, light-dark(#ffffff, #090d17)));
+  --edit-opening-times-muted: #{$text-light};
+  --edit-opening-times-surface: #{$bg-card-tile};
 
   container: opening-times / inline-size;
   width: 100%;

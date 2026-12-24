@@ -1,3 +1,4 @@
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { type Story, StoryHost } from './_EntityListPage.default';
@@ -11,7 +12,7 @@ export const ErrorState: Story = {
     docs: {
       description: {
         story:
-          "Forces the mock query hook to fail on every page so you can see the built-in error state. No extra work is needed in the consuming page — the component renders the illustrated error state (with a 'Try again' button wired to refetch) automatically when the query reports an error.",
+          "Forces the mock query hook to fail on every page so you can see the built-in error state. No extra work is needed in the consuming page — the component renders the error block (with a 'Try again' button wired to refetch) automatically when the query reports an error.",
       },
     },
   },
@@ -24,5 +25,6 @@ export const ErrorState: Story = {
       timeout: 2500,
     });
     await expect(errorTitle).toBeInTheDocument();
+    await expectClassicPaint(canvas.getByTestId('entity-list-error'), 'error state');
   },
 };

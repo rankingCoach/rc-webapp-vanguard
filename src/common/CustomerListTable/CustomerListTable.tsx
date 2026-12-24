@@ -1,6 +1,6 @@
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Select, type SelectOptionProp } from '@vanguard/Select/Select';
@@ -21,8 +21,11 @@ export interface CustomerListRow {
   selected?: boolean;
   status?: {
     label: string;
-    classic: StatusBadgeStatus;
+    /** The badge's status, in every look. */
     designLanguage: StatusBadgeStatus;
+    /** @deprecated No effect: every look shows `designLanguage`. */
+    classic?: StatusBadgeStatus;
+    /** @deprecated No effect: every look shows the badge's icon. */
     hideClassicIcon?: boolean;
   };
 }
@@ -45,6 +48,7 @@ export interface CustomerListTableProps {
   displayStatus?: boolean;
   displayDate?: boolean;
   showCustomersTableTop?: boolean;
+  /** @deprecated No effect: no look shows a message at the end of the list. */
   showEndOfListMessage?: boolean;
   hasMore?: boolean;
   onLoadMore?: () => void;
@@ -87,11 +91,11 @@ function TableHeader({
           translate={false}
         />
       ) : title}
-      <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} className={styles.nameHeader}>Customer name</Text>
-      {displayDate && <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} className={styles.dateHeader}>Date</Text>}
+      <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} className={styles.nameHeader}>Customer name</Text>
+      {displayDate && <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} className={styles.dateHeader}>Date</Text>}
       {displayStatus && (
-        <div className={styles.statusHeader}>
-          <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} textAlign="center">Status</Text>
+        <div>
+          <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK_LIGHT} textAlign="right">Status</Text>
         </div>
       )}
     </div>
@@ -104,12 +108,10 @@ function TableRow({
   showSelector,
   displayStatus,
   displayDate,
-  designLanguage,
   onRowSelectionChange,
 }: Pick<CustomerListTableProps, 'showSelector' | 'displayStatus' | 'displayDate' | 'onRowSelectionChange'> & {
   customer: CustomerListRow;
   index: number;
-  designLanguage: boolean;
 }) {
   const { email, name, date, selected, status } = customer;
   const escapedName = name ? escapeHtmlText(name) : undefined;
@@ -132,7 +134,7 @@ function TableRow({
       ) : (
         <Text textWrap="no-wrap" type={TextTypes.textHelp} className={styles.emailCell}>{escapedEmail}</Text>
       )}
-      {designLanguage && phoneLine && (
+      {phoneLine && (
         <Text
           className={classNames(styles.phoneLine, showSelector && styles.indented)}
           type={TextTypes.textCaption}
@@ -153,8 +155,7 @@ function TableRow({
       {displayStatus && status && (
         <div className={styles.statusItem} data-testid="customer-list-row-status">
           <StatusBadge
-            status={designLanguage ? status.designLanguage : status.classic}
-            hideIcon={!designLanguage && status.hideClassicIcon}
+            status={status.designLanguage}
             text={status.label}
             iconVariant="reverse"
             capitalizeStatus
@@ -178,13 +179,11 @@ export function CustomerListTable({
   displayStatus = true,
   displayDate = true,
   showCustomersTableTop = true,
-  showEndOfListMessage = true,
   hasMore = false,
   onLoadMore,
   onRefresh,
   scrollableTargetId,
 }: CustomerListTableProps) {
-  const designLanguage = useHasDesignLanguageAttribute();
   return (
     <ComponentContainer className={styles.tableContainer} data-slot="customer-list-table">
       {showCustomersTableTop && (
@@ -195,7 +194,7 @@ export function CustomerListTable({
             <Text
               testId="customer-list-count"
               type={TextTypes.textHelp}
-              color="var(--customer-list-ink)"
+              color="var(--fn-fg, var(--vgk-role-fg, light-dark(#263349, #f6f9fc)))"
               replacements={{ noOfCustomers: customersCount }}
             >
               {'Total contacts <b>%noOfCustomers%</b>'}
@@ -234,11 +233,6 @@ export function CustomerListTable({
           loader={<CustomerListTablePlaceholder />}
           initialScrollY={0}
           scrollableTarget={scrollableTargetId}
-          endMessage={showEndOfListMessage && !designLanguage ? (
-            <ComponentContainer className={styles.endText}>
-              <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold}>You’ve reached the end of the list.</Text>
-            </ComponentContainer>
-          ) : undefined}
           refreshFunction={onRefresh}
           className={styles.overflow}
         >
@@ -253,7 +247,6 @@ export function CustomerListTable({
                 displayDate={displayDate}
                 displayStatus={displayStatus}
                 onRowSelectionChange={onRowSelectionChange}
-                designLanguage={designLanguage}
               />
             );
           })}

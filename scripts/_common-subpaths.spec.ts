@@ -11,6 +11,7 @@ import {
   exportStatements,
   rootIndexClashes,
   scssPartialSubpaths,
+  scssSubpaths,
   wordpressDrift,
 } from './common-subpaths.mjs';
 import { subpathPlan } from '../codemods/lib/subpath-plan.mjs';
@@ -44,6 +45,16 @@ describe('common subpaths', () => {
     expect(byName['upselling-triggers'].entries).toContain('src/common/upselling-triggers/AdsUpsell/AdsUpsell.tsx');
     expect(byName.LiteralModalHeader).toMatchObject({ entries: [], scss: 'src/common/LiteralModalHeader/LiteralModalHeader.module.scss' });
     expect(plan.flatMap((item) => item.entries).filter((file) => /(^|\/)_|\.(spec|stories)\./.test(file))).toEqual([]);
+  });
+
+  // rc's BusinessProfileBodyPlaceholder builds a CardSection skeleton from its classes
+  test('CardSection ships its CSS modules by file', () => {
+    expect(scssSubpaths(root).map((item: { subpath: string }) => item.subpath)).toEqual(
+      expect.arrayContaining([
+        './common/CardSection/CardSection.module.scss',
+        './common/CardSection/CardSectionStack/CardSectionStack.module.scss',
+      ]),
+    );
   });
 
   // W3 swap of rc `_common` (export gaps): side modules rc-webapp imports next to the component.
@@ -114,6 +125,10 @@ describe('common subpaths', () => {
         'CompetitionChartAnnotationListProps',
       ],
     ],
+    // rc-webapp imports these from the package instead of keeping its own copies
+    ['CardSection', ['CardSection', 'CardSectionProps', 'cardSectionFullWidth', 'CardSectionStack', 'CardSectionStackProps']],
+    ['ReviewCard', ['ReviewCardFormUpsellMessage', 'ReviewCardFormUpsellMessageProps']],
+    ['FBAndIGConnectModal', ['FBAndIGConnectModal', 'FBAndIGConnectModalProps', 'FBAnsIGConnectModal', 'FBAnsIGConnectModalProps']],
   ])('the %s subpath exports %j', (name, names) => {
     const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];
     const program = ts.createProgram(entries, {

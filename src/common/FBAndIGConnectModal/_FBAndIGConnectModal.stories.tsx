@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { FBAnsIGConnectModal } from './FBAndIGConnectModal';
+import { FBAndIGConnectModal } from './FBAndIGConnectModal';
 
 const meta = {
   title: 'Components/FBAndIGConnectModal',
-  component: FBAnsIGConnectModal,
+  component: FBAndIGConnectModal,
   args: { close: fn(), ctaPositive: fn() },
-} satisfies Meta<typeof FBAnsIGConnectModal>;
+} satisfies Meta<typeof FBAndIGConnectModal>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

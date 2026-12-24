@@ -1,6 +1,7 @@
 @import "@styles/media-mixins";
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .header {
   display: flex;
@@ -46,37 +47,82 @@
 .tabs.tabs {
   margin-inline: 0 auto;
 
-  // Design language (GST-26 note 4, GST-43 note 2, GST-12): inside the card the floating tabs are a tinted segment, the
-  // chosen tab the theme's light step with its dark text, no blend. Vanguard's floating tab paints its selected pill
-  // from the muted inverted on-dark variables, so they are re-pointed for this bar only.
-  @include design-language {
+  // Inside the card the floating tabs are a tinted segment, the chosen tab the theme's light step with its dark text, no
+  // blend (GST-26 note 4, GST-43 note 2, GST-12). Vanguard's floating tab paints its selected pill from the muted
+  // inverted on-dark variables, so they are re-pointed for this bar only.
+  --button-muted-inverted-on-dark-background-color: #{$bg-selected};
+  --button-muted-inverted-on-dark-text-color: #{$text-accent};
+  --button-muted-inverted-on-dark-focus-outline-color: var(--p500, var(--vgk-role-accent-fallback, light-dark(#006a85, #358cff)));
+  --button-muted-inverted-blend-mode: normal;
+
+  // The default look takes the track's fill from the ground (below).
+  body:not([data-design-language='default']) & {
+    background-color: $bg-tint;
+  }
+
+  [role="tab"][aria-selected="true"] {
+    font-weight: 600;
+  }
+
+  // Phones (SWP-96 note 2, SWP-99 rule 3): the two sources are one segment over the card's whole width; nothing scrolls,
+  // so no arrow button and no scroll shadows (the bar's only direct `span` children). A long label wraps and the segment
+  // grows with it.
+  @media (max-width: 767px) {
+    width: 100%;
+
+    > span {
+      display: none;
+    }
+
+    > div,
+    [role="tablist"] {
+      width: 100%;
+    }
+
+    [role="tab"] {
+      flex: 1 1 auto;
+      min-width: min-content;
+      height: auto;
+      padding: 0.75 * $x1;
+
+      > * {
+        gap: $x0_5;
+      }
+    }
+
+    [data-tab-label] {
+      font-size: 13px;
+      line-height: 16px;
+      letter-spacing: 0;
+    }
+  }
+
+  @include default-look {
     background-color: var(--vgk-ground-control-fill);
     --button-muted-inverted-on-dark-background-color: var(--p100, var(--vgk-role-selection-surface));
     --button-muted-inverted-on-dark-text-color: var(--p700, var(--vgk-role-selection-ink));
-    --button-muted-inverted-on-dark-focus-outline-color: var(--p500, var(--vgk-role-accent-fallback));
-    --button-muted-inverted-blend-mode: normal;
 
     [role="tab"][aria-selected="true"] {
       font-weight: 600;
     }
 
-    // Phones (SWP-96 note 2, SWP-99 rule 3): the two sources are one segment over the card's whole width, each half
-    // the same size; nothing scrolls, so no arrow button and no scroll shadows (the bar's only direct `span` children).
+    // Two equal halves of one height.
     @media (max-width: 767px) {
-      width: 100%;
-
-      > span {
-        display: none;
-      }
-
-      > div,
-      [role="tablist"] {
-        width: 100%;
-      }
-
       [role="tab"] {
         flex: 1 1 0;
         min-width: 0;
+        height: 36px;
+        padding: var(--vgk-tabs-trigger-padding, #{$x1} #{$x2});
+
+        > * {
+          gap: $x1;
+        }
+      }
+
+      [data-tab-label] {
+        font-size: var(--vgk-tabs-label-size, #{$x2});
+        line-height: var(--vgk-tabs-label-line-height, #{$x4 - $x0_5});
+        letter-spacing: inherit;
       }
     }
   }

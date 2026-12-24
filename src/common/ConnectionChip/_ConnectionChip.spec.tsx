@@ -16,7 +16,6 @@ it.each([false, true])('keeps chip content and tone when design language is %s',
         tone="accent"
         icon={IconNames.lock}
         leading={<span data-testid="custom-mark" aria-hidden="true" />}
-        isStrong
         testId="private"
       />
     </>,
@@ -25,7 +24,7 @@ it.each([false, true])('keeps chip content and tone when design language is %s',
   expect(screen.getByTestId('team')).toHaveClass(styles.neutral);
   const privateChip = screen.getByTestId('private');
   expect(privateChip).toHaveTextContent('Example owner only');
-  expect(privateChip).toHaveClass(styles.accent, styles.strong);
+  expect(privateChip).toHaveClass(styles.accent);
   expect(within(privateChip).getByTestId('custom-mark')).toBe(privateChip.firstElementChild);
   await waitFor(() => {
     expect(privateChip.querySelector('[data-slot="icon"]')).toHaveAttribute('data-icon', IconNames.lock);

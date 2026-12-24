@@ -23,7 +23,7 @@ test.each([false, true])('shows the count and separate actions with design langu
   expect(screen.getByText('Posts')).toBeVisible();
   expect(screen.getByText('17')).toBeVisible();
   expect(screen.getByText('Published this month')).toBeVisible();
-  expect(Boolean(screen.queryByTestId('posts_IconTile'))).toBe(designLanguage);
+  expect(screen.getByTestId('posts_IconTile')).toBeInTheDocument();
 
   fireEvent.click(screen.getByText('See posts'));
   expect(onLinkClick).toHaveBeenCalledOnce();

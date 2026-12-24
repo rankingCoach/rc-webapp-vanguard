@@ -1,4 +1,4 @@
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AgentIncentiveBanner, type AgentIncentiveBannerProps } from './AgentIncentiveBanner';
@@ -18,17 +18,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const look = (enabled: boolean) => () => {
-  const { body } = document;
-  const previous = body.getAttribute('data-design-language');
-  if (enabled) body.setAttribute('data-design-language', '');
-  else body.removeAttribute('data-design-language');
-  return () => {
-    if (previous === null) body.removeAttribute('data-design-language');
-    else body.setAttribute('data-design-language', previous);
-  };
-};
-
 const wrap = (maxWidth: number) => (args: AgentIncentiveBannerProps) => (
   <div style={{ maxWidth, width: '100%' }}><AgentIncentiveBanner {...args} /></div>
 );
@@ -42,8 +31,8 @@ const play: Story['play'] = async ({ canvasElement, args }) => {
 
 const mobile = { viewport: { value: 'mobile', isRotated: false } };
 
-export const LargeDesktop: Story = { args: { variant: 'large' }, beforeEach: look(false), render: wrap(1000), play };
-export const SlimDesktop: Story = { args: { variant: 'slim' }, beforeEach: look(false), render: wrap(1000), play };
+export const LargeDesktop: Story = { args: { variant: 'large' }, render: wrap(1000), play };
+export const SlimDesktop: Story = { args: { variant: 'slim' }, render: wrap(1000), play };
 export const LargeMobile: Story = { ...LargeDesktop, globals: mobile };
 export const SlimMobile: Story = { ...SlimDesktop, globals: mobile };
 
@@ -54,7 +43,6 @@ export const LongTitleAndDescription: Story = {
     description: 'I can compare every listing with your profile, correct what is wrong, publish you to the directories you are still missing and keep them in sync from now on. It takes a few minutes of your time and nothing goes live before you approve it.',
     buttonText: 'Publish my listings everywhere',
   },
-  beforeEach: look(false),
   render: wrap(700),
   play,
 };
@@ -63,13 +51,25 @@ export const LongTitleAndDescriptionMobile: Story = { ...LongTitleAndDescription
 
 export const NoAgentAccess: Story = {
   args: { canOpenAgent: false },
-  beforeEach: look(false),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByText('Publish listings')).toBeNull();
   },
 };
 
-export const DesignLanguage: Story = { ...SlimDesktop, beforeEach: look(true), globals: { theme: 'dark' } };
+const classicBanner = (dark: boolean): Story => ({
+  args: { variant: dark ? 'slim' : 'large' },
+  ...(dark && { globals: { theme: 'dark' } }),
+  render: wrap(1000),
+  play: async ({ canvasElement, args }) => {
+    const button = within(canvasElement).getByRole('button', { name: args.buttonText });
+    await expect(getComputedStyle(within(button).getByText(args.buttonText)).color).toBe('rgb(255, 255, 255)');
+    await expectClassicPaint(canvasElement, 'banner');
+  },
+});
+
+/** The button is see-through white with a white label. */
+export const Classic: Story = classicBanner(false);
+export const Dark: Story = classicBanner(true);
 
 export const HostlessBannerTitle: Story = {
   ...LargeDesktop,

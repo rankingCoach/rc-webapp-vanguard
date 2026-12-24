@@ -1,6 +1,6 @@
-import { DrawerLayout } from '@common/DrawerLayout/DrawerLayout';
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
 import { EntityListEmpty } from '@common/EntityListPage/EntityListEmpty/EntityListEmpty';
+import cardGroundStyles from '@common/FormAiAssistant/FormAiAssistant.stories.module.scss';
 import assistantStyles from '@common/FormAiAssistant/FormAiAssistantPanel/FormAiAssistantPanel.module.scss';
 import type { StoryObj } from '@storybook/react-vite';
 import { FileText } from 'lucide-react';
@@ -30,9 +30,9 @@ const colours = (scheme: 'light' | 'dark', ink: string, muted: string, variant: 
       <div className={assistantStyles.tile}>
         <span data-testid="cloud" style={probeStyle}>Cloud controls</span>
       </div>
-      <DrawerLayout>
+      <div className={cardGroundStyles.pane}>
         <span data-testid="card" style={probeStyle}>Card controls</span>
-      </DrawerLayout>
+      </div>
       <EntityListEmpty
         isSearchActive={false}
         onClearSearch={() => undefined}

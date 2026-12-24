@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/shared-mixins";
 
 .details {
   display: flex;
@@ -7,15 +8,21 @@
 }
 
 .row {
-  display: flex;
+  // a long translated label wraps before the number does
+  display: grid;
+  grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: $x2;
   min-width: 0;
+
+  @include default-look {
+    display: flex;
+    justify-content: space-between;
+  }
 }
 
 .caption:global(.rc-text) {
   flex: 0 0 auto;
   text-align: right;
-  color: var(--fn-fg-lightest, var(--vgk-role-fg-muted, GrayText));
+  color: var(--fn-fg-lightest, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)));
 }

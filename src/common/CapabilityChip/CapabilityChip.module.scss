@@ -1,4 +1,4 @@
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 .accent,
 .neutral {
@@ -6,7 +6,7 @@
 }
 
 .accent > span {
-  @include design-language {
+  @include default-look {
     color: light-dark(var(--vgk-role-accent-strong), var(--fn-fg-cta, var(--vgk-role-accent-strong-fallback)));
   }
 }

@@ -1,6 +1,7 @@
 import styles from './WaitRing.module.scss';
 import { classNames } from '@helpers/classNames';
-import { Text } from '@vanguard/Text/Text';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
+import { Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
 export interface WaitRingProps {
@@ -23,7 +24,14 @@ export const WaitRing = (props: WaitRingProps) => {
       <span className={styles.disc} aria-hidden={true}>
         <span className={styles.ring} />
       </span>
-      <Text className={label ? styles.label : styles.visuallyHidden}>{label ?? 'Loading...'}</Text>
+      <Text
+        type={TextTypes.textHelp}
+        color={TEXT_INK_LIGHT}
+        textAlign="center"
+        className={label ? undefined : styles.visuallyHidden}
+      >
+        {label ?? 'Loading...'}
+      </Text>
     </div>
   );
 };

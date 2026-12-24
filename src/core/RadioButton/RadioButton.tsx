@@ -95,8 +95,7 @@ export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<Va
               capitalize={capitalizeOption}
               translate={translate}
               replacements={replacements}
-              className={compactLabel ? 'RadioButton-standard-group-label' : undefined}
-              fontWeight={checked ? FontWeights.medium : FontWeights.regular}
+              fontWeight={checked || compactLabel ? FontWeights.medium : FontWeights.regular}
             >
               {labelText}
             </Text>

@@ -1,9 +1,9 @@
 import styles from './FormAiAssistantAnswer.module.scss';
-import { classNames } from '@helpers/classNames';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Text } from '@vanguard/Text/Text';
+import { Text, TextTypes } from '@vanguard/Text/Text';
 import { FormAiAssistantAdjustMenu } from '../FormAiAssistantAdjustMenu/FormAiAssistantAdjustMenu';
 import { type FormAiAssistant } from '../use-form-ai-assistant';
 
@@ -38,8 +38,12 @@ export const FormAiAssistantAnswer = (props: FormAiAssistantAnswerProps) => {
           onChange={(event) => assistant.setAnswer(event.target.value)}
         />
         {maxLength !== undefined && (
-          <span className={classNames(styles.counter, isOverLimit && styles.counterOver)}>
-            <Text translate={false}>{`${length} / ${maxLength}`}</Text>
+          <span className={styles.counter}>
+            <Text
+              type={TextTypes.textCaption}
+              color={isOverLimit ? 'var(--vgk-role-err-fg, light-dark(#c0271c, #fe6b5e))' : TEXT_INK_LIGHT}
+              translate={false}
+            >{`${length} / ${maxLength}`}</Text>
           </span>
         )}
       </div>

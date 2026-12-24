@@ -15,9 +15,8 @@ export interface ListPageNoMatchProps {
 }
 
 /**
- * A filter without a match (P12, SWP-13, 16, 23): the design language's empty block in a white card, with one tinted
- * button that resets the filters, in place of the bare end message "You’ve reached the end of the list.". Rendered by
- * ListPage only under the design language.
+ * A filter without a match (P12, SWP-13, 16, 23): the empty block in a white card, with one tinted
+ * button that resets the filters, in place of the bare end message "You’ve reached the end of the list.".
  */
 export const ListPageNoMatch = (props: ListPageNoMatchProps) => {
   const { title, text, actionLabel = 'Reset filters', onResetFilters } = props;

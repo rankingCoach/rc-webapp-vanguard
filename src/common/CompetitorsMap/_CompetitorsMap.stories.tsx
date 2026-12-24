@@ -1,7 +1,7 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { page, userEvent } from '@test-utils/storybook-browser-events';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React, { type CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { CompetitorsMap, type CompetitorsMapCompetitor } from './CompetitorsMap';
@@ -16,12 +16,6 @@ export default {
     title: 'BuildingBlocks/CompetitorsMap',
     component: CompetitorsMap,
   }),
-};
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
 };
 
 const ownRow = async (canvasElement: HTMLElement) =>
@@ -97,29 +91,44 @@ export const Empty: Story = {
     expect(await within(canvasElement).findByTestId('CompetitorsMap')).toBeInTheDocument(),
 };
 
-/**
- * Design language: the own row is a flat tile on the selected tint (`--vgk-role-selected`) instead of the accent mix. The
- * Storybook emits no role tokens, so the play compares the row with the body attribute on and off.
- */
-export const DesignLanguageOn: Story = {
+/** The stars grow in: wait for them before comparing the looks. */
+const expectSameListPaint = async (list: HTMLElement, state: string) => {
+  const star = await waitFor(() => list.querySelector<SVGPathElement>('li path')!);
+  await waitFor(() => expect(getComputedStyle(star).width).toBe('13px'), { timeout: 3000 });
+  await waitFor(() => expect(list.getAnimations({ subtree: true })).toHaveLength(0), { timeout: 3000 });
+  await expectClassicPaint(list, state);
+};
+
+/** The list card, its rows and the own row's flat highlight, without the wave edge. */
+export const ListPaint: Story = {
   ...Floating,
-  beforeEach: withDesignLanguageAttribute,
   play: async ({ canvasElement }) => {
     const row = await ownRow(canvasElement);
-    const withDesignLanguage = getComputedStyle(row).backgroundColor;
-    document.body.removeAttribute('data-design-language');
-    const withoutDesignLanguage = getComputedStyle(row).backgroundColor;
-    document.body.setAttribute('data-design-language', '');
-    await expect(withDesignLanguage).not.toBe(withoutDesignLanguage);
+    await expect(getComputedStyle(row).maskImage).toBe('none');
+    await expect(getComputedStyle(row).borderTopLeftRadius).toBe('12px');
+    const sidebar = canvasElement.querySelector<HTMLElement>('[data-competitors-map-sidebar]')!.parentElement!;
+    await expectSameListPaint(sidebar, 'list');
   },
 };
 
-/** Design language off: the own row on the accent mix. */
-export const DesignLanguageOff: Story = {
-  ...Floating,
+export const ListPaintDark: Story = { ...ListPaint, globals: { theme: 'dark' } };
+
+/** On a phone the list is as high as its rows, and the own row says "You". */
+export const Phone: Story = {
+  args: { ...baseArgs, cardRows: true },
   play: async ({ canvasElement }) => {
-    const row = await ownRow(canvasElement);
-    await expect(getComputedStyle(row).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(360, 844);
+    try {
+      const row = await ownRow(canvasElement);
+      await expect(within(row).getByText('You')).toBeVisible();
+      const list = canvasElement.querySelector<HTMLElement>(`.${sidebarStyles.itemsList}`)!;
+      await expect(list.scrollHeight).toBeLessThanOrEqual(list.clientHeight);
+      await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+      await expectSameListPaint(list, 'list on a phone');
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
   },
 };
 
@@ -190,8 +199,7 @@ export const ClassicRgbOverrides: Story = {
       position: 'relative',
       '--fn-shadow-rgb': '255, 0, 0', '--fn-shadow': '#000000',
       '--fn-bg-disabled-rgb': '0, 255, 0', '--fn-bg-disabled': '#000000',
-      '--n300-rgb': '0, 0, 255', '--n300': '#000000',
-      '--i500-rgb': '6, 90, 120', '--i500': '#000000',
+      '--fn-bg-var': 'rgb(0, 0, 255)', '--p100': 'rgb(6, 90, 120)',
     } as CSSProperties}>
       <CompetitorsMap {...args} />
       <div className={markerStyles.infoBox} data-testid="marker-info-box">
@@ -205,14 +213,15 @@ export const ClassicRgbOverrides: Story = {
     const marker = canvas.getByTestId('marker-info-box');
     const row = (await canvas.findByText('Bean There')).closest('li')!;
     const rank = row.querySelector(`.${sidebarStyles.left_content_circle}`)!;
-    expect(getComputedStyle(sidebar).boxShadow).toContain('rgba(255, 0, 0, 0.03)');
+    expect(getComputedStyle(sidebar).boxShadow).toContain('color(srgb 1 0 0 / 0.16)');
     expect(getComputedStyle(marker).boxShadow).toContain('rgba(255, 0, 0, 0.1)');
     expect(getComputedStyle(rank).backgroundColor).toBe('rgba(0, 255, 0, 0.05)');
-    expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 255, 0.15)');
+    expect(getComputedStyle(row).backgroundColor).toBe('rgb(0, 0, 255)');
 
     await userEvent.hover(row);
-    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 255, 0.3)'));
+    // The grey hover tint: 14% of the theme's neutral.
+    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe('color(srgb 0.313726 0.396078 0.52549 / 0.14)'));
     await userEvent.click(row);
-    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe('rgba(6, 90, 120, 0.15)'));
+    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe('rgb(6, 90, 120)'));
   },
 };

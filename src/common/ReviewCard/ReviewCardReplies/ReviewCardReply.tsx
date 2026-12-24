@@ -3,8 +3,6 @@ import { getReplyState } from '@common/ReviewCard/use-get-reply-state';
 import { useGetRight } from '@custom-hooks/use-account-rights';
 import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
-import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button';
 import { Icon, IconNames } from '@vanguard/Icon';
 import { Render } from '@vanguard/Render';
 import { StatusBadge } from '@vanguard/StatusBadge';
@@ -26,8 +24,7 @@ export type ReviewCardReplyProps = {
   actionsWrapper?: React.ComponentType<React.PropsWithChildren>;
   /**
    * The ADO chat presentation (`ReviewCard` theme `"compact"`, owner 2026-10-26): a small icon instead of the large
-   * status circle, "Your reply" instead of the business's own name on a human reply, and Edit/Delete as small
-   * icon buttons on the header row instead of labelled buttons below the text.
+   * status circle and "Your reply" instead of the business's own name on a human reply.
    */
   compact?: boolean;
 };
@@ -47,7 +44,6 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
   const replyState = getReplyState(reply);
   const formatDateBasedOnLocale = useFormatDateBasedOnLocale();
   const canManageReputation = useGetRight('manageReputation');
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
 
   const parsedDate: string | undefined = useMemo(() => {
     if (!reply) return '';
@@ -76,7 +72,7 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
     const compactLabel = isAIGenerated ? replyState.text : 'Your reply';
     return (
       <div className={styles.reply}>
-        <div className={classNames(styles.replyAuthor, styles.replyAuthorCompact)}>
+        <div className={styles.replyAuthor}>
           <Icon color={replyState.color === '--n000' ? '--fn-fg-lightest' : replyState.color} forceSize={14}>
             {replyState.iconName}
           </Icon>
@@ -126,7 +122,9 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
           {replyState.iconName}
         </Icon>
 
-        <Text fontWeight={FontWeights.bold}>{replyState.text}</Text>
+        <Text className={styles.replyAuthorName} fontWeight={FontWeights.bold}>
+          {replyState.text}
+        </Text>
         <Render if={!!replyState.pillVariant}>
           <StatusBadge status="ai" text={replyState.pillText ?? ''} iconVariant={'reverse'} />
         </Render>
@@ -135,7 +133,7 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
             {parsedDate}
           </Text>
         </Render>
-        {showActions && hasDesignLanguage && (
+        {showActions && (
           <ReviewCardReplyHeaderActions
             canEditReply={canEditReply}
             canDeleteReply={canDeleteReply}
@@ -151,39 +149,6 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
           {text}
         </Text>
       </div>
-      {!isEmailRender && !hasDesignLanguage && (
-        <ActionsWrapper>
-          <div className={styles.replyControls}>
-            <Render if={canEditReply}>
-              <Button
-                type={ButtonTypes.default}
-                iconLeft={IconNames.edit}
-                iconColor={'--fn-fg-lightest'}
-                color={'--fn-fg-lightest'}
-                hoverColor={'--fn-fg-lightest'}
-                size={ButtonSizes.medium}
-                onClick={onEditButtonCallback}
-                testId={'review-card-reply-edit-button'}
-              >
-                Edit reply
-              </Button>
-            </Render>
-            <Render if={canDeleteReply}>
-              <Button
-                type={ButtonTypes.default}
-                iconLeft={IconNames.trash}
-                iconColor={'--fn-fg-lightest'}
-                color={'--fn-fg-lightest'}
-                hoverColor={'--fn-fg-lightest'}
-                size={ButtonSizes.medium}
-                onClick={onDeleteButtonCallback}
-              >
-                Delete
-              </Button>
-            </Render>
-          </div>
-        </ActionsWrapper>
-      )}
     </div>
   );
 };

@@ -3,7 +3,7 @@ import React from "react";
 import type { StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { HoverableCard } from "@common/HoverableCard/HoverableCard";
-import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expectClassicPaint, readRenderedPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import { FontWeights } from "@vanguard/Text/Text";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
@@ -34,6 +34,24 @@ export const DashboardCardStory = (props: DashboardCardProps) => {
   );
 };
 
+/** The soft shadow, also on a flat card's neighbour: `flat` keeps none. */
+export const Shadows: StoryObj<typeof DashboardCard> = {
+  render: () => (
+    <div style={{ display: "grid", gap: 24, maxWidth: 400 }}>
+      <div data-testid="raised"><DashboardCard {...defaultProps} title="Local visibility compared to your competitors" /></div>
+      <div data-testid="flat"><DashboardCard {...defaultProps} title="Flat" flat /></div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shadow = (name: string) => getComputedStyle(canvas.getByTestId(name).firstElementChild!).boxShadow;
+    await expect(shadow("raised")).toContain("0px 4px 12px");
+    await expect(shadow("flat")).toBe("none");
+    await expectClassicPaint(canvas.getByTestId("raised"), "raised");
+    await expectClassicPaint(canvas.getByTestId("flat"), "flat");
+  },
+};
+
 export const CardTitleTypography: StoryObj<typeof DashboardCard> = {
   beforeEach: withoutStorybookTheme,
   render: () => (
@@ -45,7 +63,7 @@ export const CardTitleTypography: StoryObj<typeof DashboardCard> = {
       </HoverableCard>
     </>
   ),
-  play: ({ canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const names = ['Dashboard title', 'Hoverable title', 'Medium title'];
     const read = () => names.map((name) => {
@@ -58,11 +76,11 @@ export const CardTitleTypography: StoryObj<typeof DashboardCard> = {
       ['16px', '28px', '500', null],
     ];
     const defaultLook = [
-      ['16px', '16px', '600', 'rgb(18, 52, 86)'],
-      ['16px', '16px', '600', null],
-      ['16px', '16px', '500', null],
+      ['14px', '20px', '600', 'rgb(18, 52, 86)'],
+      ['14px', '20px', '600', null],
+      ['14px', '20px', '500', null],
     ];
-    expect(readPresetStyles(read)).toEqual({
+    expect(await readRenderedPresetStyles(read)).toEqual({
       designLanguageLight: legacy, designLanguageDark: legacy,
       defaultLookLight: defaultLook, defaultLookDark: defaultLook,
     });

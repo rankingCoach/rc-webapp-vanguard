@@ -1,8 +1,8 @@
 @import '@styles/spacings';
 @import '@styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/surfaces';
+@import '@styles/shared-mixins';
 $ad-preview-blue-color: light-dark(var(--i900), var(--fn-fg-cta));
-$ad-preview-highlight-color: var(--a2-500);
 
 .container {
   display: flex;
@@ -39,16 +39,14 @@ $ad-preview-highlight-color: var(--a2-500);
   }
 
   .highlight {
-    background-color: $ad-preview-highlight-color;
+    background-color: color-mix(
+      in srgb,
+      var(--agent-accent, var(--vgk-role-hi-fallback, light-dark(#ffb800, #ffcf5e))) 35%,
+      transparent
+    );
+    border-radius: 3px;
     padding-left: 2px;
     padding-right: 2px;
-
-    // Design language (SWP-55 note 5): the text in focus takes the highlight fill (yellow at 35 %, radius 3) in
-    // place of the violet mark.
-    @include design-language {
-      background-color: color-mix(in srgb, var(--agent-accent, var(--vgk-role-hi-fallback)) 35%, transparent);
-      border-radius: 3px;
-    }
   }
 }
 

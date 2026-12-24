@@ -9,6 +9,7 @@ import {
   DefaultLook as _DefaultLook,
   DesignLanguageDesktop as _DesignLanguageDesktop,
   DesignLanguagePhone as _DesignLanguagePhone,
+  HostLayer as _HostLayer,
 } from "./stories/DesignLanguage.story";
 import { Default as _Default } from "./stories/Default.story";
 import { MessageTemplate as _MessageTemplate } from "./stories/MessageTemplate.story";
@@ -45,6 +46,7 @@ export const ClassicPhoneWithoutTitle: Story = { ..._ClassicPhoneWithoutTitle };
 export const DefaultLook: Story = { ..._DefaultLook };
 export const DesignLanguageDesktop: Story = { ..._DesignLanguageDesktop };
 export const DesignLanguagePhone: Story = { ..._DesignLanguagePhone };
+export const HostLayer: Story = { ..._HostLayer };
 
 export default {
   ...SbDecorator({

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { InfoBox } from '@vanguard/InfoBox/InfoBox';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
@@ -44,6 +44,67 @@ export const WithMedia: Story = {
   },
 };
 
+const eventArgs = {
+  item: {
+    ...defaultItem,
+    ...WithMedia.args?.item,
+    kind: 'event',
+    typeLabel: 'Event',
+    content: 'Join us for the opening of our second bakery.',
+    event: {
+      title: 'Opening day at the new bakery',
+      dateLine: 'From May 3 to May 4',
+      designLanguageDateLine: 'May 3, 10:00 to May 4, 18:00',
+    },
+  },
+  actions: [
+    { label: 'Edit', cta: fn() },
+    { label: 'Create', cta: fn() },
+    { label: 'Delete', cta: fn(), type: 'secondary' },
+  ],
+} satisfies Story['args'];
+
+const eventCard = (dark: boolean): Story => ({
+  ...(dark && { globals: { theme: 'dark' } }),
+  args: eventArgs,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('engagement-card-event-date')).toHaveTextContent('May 3, 10:00 to May 4, 18:00');
+    const create = canvas.getByText('Create').closest<HTMLElement>('[data-slot="action-card-action"]')!;
+    await waitFor(() =>
+      expect(getComputedStyle(create).color).toBe(dark ? 'rgb(109, 179, 255)' : 'rgb(0, 98, 255)'),
+    );
+    const menu = canvasElement.querySelector('[data-slot="action-card-header-menu"] [data-slot="button"]')!;
+    await expect(menu).toHaveStyle({ width: '32px', height: '32px' });
+    await expectClassicPaint(canvasElement, 'event card');
+  },
+});
+export const Event: Story = eventCard(false);
+export const EventDark: Story = eventCard(true);
+export const EventForceMobile: Story = { args: { ...eventArgs, forceMobile: true } };
+
+/** On a phone, long labels go to a second line instead of running out of the card. */
+export const LongActionLabels: Story = {
+  args: {
+    ...eventArgs,
+    actions: ['Beitrag bearbeiten', 'Veröffentlichung planen', 'Beitrag löschen'].map((label) => ({ label, cta: fn() })),
+  },
+  render: (args) => (
+    <div style={{ width: 328 }}>
+      <EngagementCard {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const footer = canvasElement.querySelector('[data-slot="action-card-actions"]')!;
+    const { left, right } = footer.getBoundingClientRect();
+    for (const action of footer.children) {
+      const box = action.getBoundingClientRect();
+      await expect(box.left).toBeGreaterThanOrEqual(left);
+      await expect(box.right).toBeLessThanOrEqual(right);
+    }
+  },
+};
+
 export const Create: Story = { args: { actions: [{ label: 'Create', cta: fn() }] } };
 export const Edit: Story = { args: { actions: [{ label: 'Edit', cta: fn() }] } };
 export const Refine: Story = { args: { actions: [{ label: 'Refine', cta: fn() }] } };
@@ -75,18 +136,6 @@ export const Scheduled: Story = {
     ...scheduled.args,
     item: { ...defaultItem, status: 'scheduled', statusLabel: 'Scheduled', scheduledStatusLabel: `Scheduled · ${scheduledDate}` },
     scheduleNotice: <span>This post is set to go live on: <b>{scheduledDate}</b>.</span>,
-  },
-};
-export const ScheduledDesignLanguage: Story = {
-  args: Scheduled.args,
-  beforeEach: () => {
-    const attribute = 'data-design-language';
-    const previous = document.body.getAttribute(attribute);
-    document.body.setAttribute(attribute, '');
-    return () => {
-      if (previous === null) document.body.removeAttribute(attribute);
-      else document.body.setAttribute(attribute, previous);
-    };
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

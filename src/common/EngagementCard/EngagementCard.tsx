@@ -3,7 +3,7 @@ import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { ActionCard, type ActionCardProps } from '@vanguard/ActionCard/ActionCard';
 import { ActionCardBody } from '@vanguard/ActionCard/ActionCardBody/ActionCardBody';
 import { ActionCardHeader } from '@vanguard/ActionCard/ActionCardHeader/ActionCardHeader';
@@ -25,11 +25,18 @@ export interface EngagementCardItem {
   typeLabel: string;
   status: string;
   statusLabel: string;
+  /** The status label of a scheduled post with its date, e.g. "Scheduled · May 3, 10:00". It replaces `scheduleNotice`. */
   scheduledStatusLabel?: string;
   createdLabel?: string;
   instagramStoryLabel?: string;
   content: string;
-  event?: { title: string; dateLine: string; designLanguageDateLine: string };
+  event?: {
+    title: string;
+    /** @deprecated Has no effect: every look shows `designLanguageDateLine`. */
+    dateLine?: string;
+    /** The one date line below the title. */
+    designLanguageDateLine: string;
+  };
   image?: { src: string; alt: string; kind: 'photo' | 'video'; additionalText?: string };
 }
 
@@ -42,7 +49,7 @@ export interface EngagementCardFailure {
 
 export interface EngagementCardProps {
   item?: EngagementCardItem;
-  /** Rendered as a classic scheduled line or as a draft proposal. */
+  /** A line above the content, e.g. the proposed date of a draft. Not shown on a scheduled post with `scheduledStatusLabel`. */
   scheduleNotice?: ReactNode;
   failureNotices?: readonly EngagementCardFailure[];
   actions?: ActionCardProps['actions'];
@@ -97,7 +104,6 @@ export const EngagementCard = ({
   maxContentLength,
   shortDescription,
 }: EngagementCardProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   const wide = useWindowResize(100) > breakpoints.mobile;
   const selectable = !isEmailRender && isSelectable;
   const overlayAnimation = useSpring({
@@ -115,8 +121,11 @@ export const EngagementCard = ({
   if (!item) return null;
 
   const { status, typeLabel, statusLabel, scheduledStatusLabel, createdLabel, instagramStoryLabel, event, image, kind, content } = item;
-  const cardActions = isEmailRender || simple || isSelectable ? undefined : actions;
-  const scheduledLabel = designLanguage && status === 'scheduled' ? scheduledStatusLabel : undefined;
+  const cardActions =
+    isEmailRender || simple || isSelectable
+      ? undefined
+      : actions?.map((action) => ({ labelWeight: FontWeights.bold, labelColor: 'inherit', ...action }));
+  const scheduledLabel = status === 'scheduled' ? scheduledStatusLabel : undefined;
   const lineClamp = !forceMobile || kind === 'other' ? 6 : kind === 'event' ? (image ? 3 : 10) : (image ? 5 : 12);
 
   return (
@@ -168,6 +177,7 @@ export const EngagementCard = ({
                       translate={false}
                       capitalizeStatus={false}
                       hideIcon={status !== 'publishing' && status !== 'publishing_queued'}
+                      fontWeight={FontWeights.bold}
                       className={classNames(styles.statusTag, STATUS_TONE.get(status) ?? styles.statusTagNeutral)}
                     />
                   </span>
@@ -178,6 +188,7 @@ export const EngagementCard = ({
                       translate={false}
                       capitalizeStatus={false}
                       hideIcon
+                      fontWeight={FontWeights.bold}
                       className={classNames(styles.publishedStories, styles.statusTag, styles.statusTagNeutral)}
                     />
                   )}
@@ -186,7 +197,7 @@ export const EngagementCard = ({
             </div>
             <div>
               {createdLabel && (
-                <Text className={styles.muted} textTight textWrap="no-wrap" type={TextTypes.textCaption} translate={false}>
+                <Text color={TEXT_INK_LIGHT} textWrap="no-wrap" type={TextTypes.textCaption} translate={false}>
                   {createdLabel}
                 </Text>
               )}
@@ -223,17 +234,19 @@ export const EngagementCard = ({
             <div className={styles.rightBodySection}>
               {event?.title && (
                 <>
-                  <div className={styles.title}>
-                    <Text className={styles.title} translate={false} testId="engagement-card-event-title"
-                      type={forceMobile ? TextTypes.text : TextTypes.textIntro}
-                      fontWeight={FontWeights.bold} textTight allowNewLines>
-                      {escapeHtmlText(event.title)}
-                    </Text>
-                  </div>
+                  <Text
+                    type={TextTypes.text}
+                    fontWeight={FontWeights.bold}
+                    translate={false}
+                    testId="engagement-card-event-title"
+                    allowNewLines
+                  >
+                    {escapeHtmlText(event.title)}
+                  </Text>
                   <div className={styles.dates} data-testid="engagement-card-event-date">
-                    {designLanguage && <Clock size={14} strokeWidth={2} aria-hidden className={styles.datesIcon} />}
-                    <Text className={styles.muted} type={designLanguage || forceMobile ? TextTypes.textHelp : TextTypes.text} translate={false}>
-                      {designLanguage ? event.designLanguageDateLine : event.dateLine}
+                    <Clock size={14} strokeWidth={2} aria-hidden className={styles.datesIcon} />
+                    <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} translate={false}>
+                      {event.designLanguageDateLine}
                     </Text>
                   </div>
                 </>

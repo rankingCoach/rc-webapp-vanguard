@@ -1,3 +1,5 @@
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -24,6 +26,8 @@ export type ActionBarMessageProps = {
  */
 export const ActionBarMessage = (props: ActionBarMessageProps) => {
   const { type, title, description, button } = props;
+  const defaultLook = useIsDefaultVanguardLook();
+
   return (
     <ComponentContainer data-slot={'action-bar-message'} testId={'ActionBarMessage_Container'} className={styles.container}>
       <div data-slot={'action-bar-message-info'} className={styles.infoBox}>
@@ -34,9 +38,10 @@ export const ActionBarMessage = (props: ActionBarMessageProps) => {
         <div>
           <Render if={!!title}>
             <Text
-              type={TextTypes.text}
-              fontWeight={FontWeights.medium}
-              style={{ display: 'block', fontWeight: 'var(--vanguard-action-bar-title-weight, 600)' }}
+              type={TextTypes.textHelp}
+              fontWeight={defaultLook ? FontWeights.medium : FontWeights.bold}
+              color={TEXT_INK}
+              display={'block'}
             >
               {title}
             </Text>
@@ -44,7 +49,9 @@ export const ActionBarMessage = (props: ActionBarMessageProps) => {
 
           <Render if={!!description}>
             <div data-slot={'action-bar-message-description'} className={styles.description}>
-              <Text type={TextTypes.textHelp}>{description}</Text>
+              <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT}>
+                {description}
+              </Text>
             </div>
           </Render>
         </div>

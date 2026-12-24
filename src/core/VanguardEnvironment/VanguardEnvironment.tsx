@@ -19,7 +19,10 @@ export interface VanguardEnvironment {
   timeZone?: string;
   /** The account's rights by key; null or undefined = not answered yet (nothing granted, nothing denied). */
   rights: Readonly<Record<string, boolean | undefined>> | null;
-  /** True while the host is still fetching the rights (`rights` is not answered yet); default false. */
+  /**
+   * True while the host is still fetching the rights (`rights` is not answered yet); default false. Set it: without it
+   * `PermissionNotice` takes empty rights for a failed request and shows until they arrive.
+   */
   rightsLoading?: boolean;
   /** Feature flag lookup; unknown flags are off. */
   features: (key: string) => boolean;

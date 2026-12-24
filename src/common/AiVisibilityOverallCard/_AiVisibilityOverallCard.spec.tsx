@@ -11,7 +11,6 @@ const base: AiVisibilityOverallCardProps = {
   enginesCount: 2,
   areasCount: 4,
   singleModelName: '',
-  lastAuditedAt: '2026-01-01T10:00:00Z',
   auditState: { kind: 'available' },
   isAuditingWithExistingAudit: false,
   onInfoClick: vi.fn(),
@@ -21,8 +20,8 @@ const base: AiVisibilityOverallCardProps = {
 test('shows no cooldown and forwards a manual audit exactly once when available', () => {
   const onRunAudit = vi.fn();
   render(<AiVisibilityOverallCard {...base} onRunAudit={onRunAudit} />);
-  expect(screen.queryByText('Next audit available')).not.toBeInTheDocument();
-  const button = screen.getByRole('button', { name: 'Run audit' });
+  expect(screen.queryByText(/Next analysis available/)).not.toBeInTheDocument();
+  const button = screen.getByRole('button', { name: 'Start analysis' });
   expect(button).toBeInTheDocument();
   expect(button).toBeEnabled();
   fireEvent.click(button);
@@ -35,21 +34,21 @@ test('shows the next available date and suppresses the audit action in cooldown 
     <AiVisibilityOverallCard
       {...base}
       onRunAudit={onRunAudit}
-      auditState={{ kind: 'cooldown', nextAvailableAt: '2026-02-01T10:00:00Z' }}
+      auditState={{ kind: 'cooldown', nextAnalysis: { text: 'tomorrow', absoluteTitle: '1 February 2026' } }}
     />,
   );
-  expect(screen.getByText('Next audit available')).toBeInTheDocument();
-  const button = screen.getByRole('button', { name: 'Run audit' });
+  expect(screen.getByText('Next analysis available tomorrow')).toBeInTheDocument();
+  const button = screen.getByRole('button', { name: 'Start analysis' });
   expect(button).toBeDisabled();
   fireEvent.click(button);
   expect(onRunAudit).not.toHaveBeenCalled();
 
   rerender(<AiVisibilityOverallCard {...base} isAuditingWithExistingAudit onRunAudit={onRunAudit} />);
-  expect(screen.getByRole('button', { name: 'Run audit' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Start analysis' })).toBeDisabled();
   expect(screen.getByText('A new audit is currently being generated')).toBeVisible();
 });
 
-test('uses the supplied name for the keyboard-accessible classic info action', async () => {
+test('uses the supplied name for the keyboard-accessible info action', async () => {
   const onInfoClick = vi.fn();
   const user = userEvent.setup();
   render(<AiVisibilityOverallCard {...base} infoLabel="Über KI-Sichtbarkeit" onInfoClick={onInfoClick} />);

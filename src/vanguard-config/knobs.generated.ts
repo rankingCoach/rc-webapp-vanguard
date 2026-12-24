@@ -163,10 +163,6 @@ export type VanguardKnobId =
   | 'drawer.paperMaxWidth'
   | 'drawer.headerPadding'
   | 'drawer.headerGap'
-  | 'drawer.titleSize'
-  | 'drawer.titleLineHeight'
-  | 'drawer.titleWeight'
-  | 'drawer.descriptionLineHeight'
   | 'drawer.paperShadow'
   | 'drawer.veil'
   | 'drawer.emptyCloseDisplay'
@@ -210,7 +206,6 @@ export type VanguardKnobId =
   | 'modal.headerBorderWidth'
   | 'modal.headerTextAlign'
   | 'modal.headerCloseInset'
-  | 'modal.emptyTitleDisplay'
   | 'modal.mobileInset'
   | 'modal.mobilePanelWidth'
   | 'modal.mobilePanelMargin'
@@ -240,9 +235,6 @@ export type VanguardKnobId =
   | 'modal.fullscreenFooterActionWidth'
   | 'modal.fullscreenFooterActionPaddingY'
   | 'modal.fullscreenFooterActionMinHeight'
-  | 'modal.headerTitleWeight'
-  | 'modal.headerTitleSize'
-  | 'modal.headerTitleLineHeight'
   | 'modal.headerTitleInk'
   | 'modal.headerDiscDisplay'
   | 'modal.headerDiscPlacement'
@@ -281,12 +273,8 @@ export type VanguardKnobId =
   | 'textEditDrawer.minHeight'
   | 'textEditDrawer.maxWidth'
   | 'textEditDrawer.titlePadding'
-  | 'textEditDrawer.titleFontSize'
-  | 'textEditDrawer.titleLineHeight'
   | 'textEditDrawer.titleInk'
   | 'textEditDrawer.descriptionPadding'
-  | 'textEditDrawer.descriptionFontSize'
-  | 'textEditDrawer.descriptionLineHeight'
   | 'textEditDrawer.descriptionInk'
   | 'textEditDrawer.bodyGap'
   | 'textEditDrawer.bodyPadding'
@@ -329,13 +317,8 @@ export type VanguardKnobId =
   | 'infoBox.bodyColumnGap'
   | 'infoBox.bodyRowGap'
   | 'infoBox.titleSpacing'
-  | 'infoBox.titleWeight'
-  | 'infoBox.titleFontSize'
-  | 'infoBox.titleLineHeight'
   | 'infoBox.titleInk'
   | 'infoBox.descriptionInk'
-  | 'infoBox.descriptionFontSize'
-  | 'infoBox.descriptionLineHeight'
   | 'infoBox.actionsInset'
   | 'infoBox.actionsGap'
   | 'infoBox.dismissFill'
@@ -352,10 +335,7 @@ export type VanguardKnobId =
   | 'alert.blur'
   | 'alert.iconSize'
   | 'alert.iconOffset'
-  | 'alert.textWeight'
   | 'alert.textInk'
-  | 'alert.fontSize'
-  | 'alert.lineHeight'
   | 'alert.dangerIconInk'
   | 'alert.warnIconInk'
   | 'alert.infoIconInk'
@@ -383,23 +363,15 @@ export type VanguardKnobId =
   | 'tagList.gap'
   | 'tagList.radius'
   | 'tagList.fill'
-  | 'tagList.labelWeight'
-  | 'tagList.labelSize'
-  | 'tagList.labelLineHeight'
   | 'tagList.primaryFill'
   | 'tagList.primaryInk'
   | 'avatar.initialsBorderWidth'
   | 'avatar.initialsPadding'
-  | 'avatar.initialsSize'
-  | 'avatar.initialsWeight'
   | 'avatar.initialsInk'
   | 'statusBadge.gap'
   | 'statusBadge.radius'
   | 'statusBadge.padding'
   | 'statusBadge.height'
-  | 'statusBadge.labelWeight'
-  | 'statusBadge.labelSize'
-  | 'statusBadge.labelLineHeight'
   | 'statusBadge.dotSize'
   | 'statusBadge.outlineFillOpacity'
   | 'statusBadge.dangerFill'
@@ -449,8 +421,6 @@ export type VanguardKnobId =
   | 'button.mediumInlinePadding'
   | 'button.smallInlinePadding'
   | 'button.largeInlinePadding'
-  | 'button.labelSize'
-  | 'button.labelLineHeight'
   | 'menu.itemRadius'
   | 'menu.itemInlinePadding'
   | 'menu.itemLabelSize'
@@ -459,9 +429,6 @@ export type VanguardKnobId =
   | 'menu.itemFocusFill'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
-  | 'cardSurfaces.titleSize'
-  | 'cardSurfaces.titleLineHeight'
-  | 'cardSurfaces.titleWeight'
   | 'cardSurfaces.borderStyle'
   | 'dashboardCard.padding'
   | 'dashboardCard.radius'
@@ -484,6 +451,7 @@ export type VanguardKnobId =
   | 'actionCard.shadow'
   | 'actionCard.bodyPadding'
   | 'actionBar.phoneInset'
+  | 'actionBar.zIndex'
   | 'actionBar.messageGap'
   | 'actionBar.buttonPaddingY'
   | 'actionBar.buttonPaddingX'
@@ -495,11 +463,6 @@ export type VanguardKnobId =
   | 'actionBar.phoneButtonHeight'
   | 'actionBar.iconGap'
   | 'actionBar.iconSize'
-  | 'actionBar.titleWeight'
-  | 'actionBar.titleSize'
-  | 'actionBar.titleLineHeight'
-  | 'actionBar.descriptionSize'
-  | 'actionBar.descriptionLineHeight'
   | 'loader.veilOpacity'
   | 'loader.veilBackdrop'
   | 'loader.veilFadeDuration'
@@ -532,34 +495,20 @@ export type VanguardKnobId =
   | 'loadingModal.imageDisplay'
   | 'loadingModal.reducedMotionDuration'
   | 'loadingModal.titleInk'
-  | 'loadingModal.titleWeight'
   | 'loadingModal.titleMarginTop'
-  | 'loadingModal.titleSize'
-  | 'loadingModal.titleLineHeight'
   | 'loadingModal.emptyTitleDisplay'
-  | 'loadingModal.messageSize'
-  | 'loadingModal.messageLineHeight'
   | 'loadingModal.messageInk'
   | 'standardModal.maxWidth'
-  | 'standardModal.messageSize'
-  | 'standardModal.messageLineHeight'
   | 'standardModal.messageInk'
-  | 'standardModal.messageAlign'
   | 'confirmModal.dangerFill'
   | 'confirmModal.dangerLabel'
   | 'confirmModal.dangerShadow'
   | 'confirmModal.dangerHoverWeight'
   | 'errorModal.maxWidth'
-  | 'errorModal.messageWeight'
   | 'errorModal.contentAlign'
   | 'errorModal.imageDisplay'
-  | 'errorModal.messageSize'
-  | 'errorModal.messageLineHeight'
   | 'errorModal.messageInk'
-  | 'errorModal.messageAlign'
   | 'errorModal.codeMargin'
-  | 'errorModal.codeSize'
-  | 'errorModal.codeLineHeight'
   | 'errorModal.codeInk'
   | 'editModal.bodyChildInset'
   | 'confirmModal.dangerSolid'
@@ -659,7 +608,6 @@ export type VanguardKnobId =
   | 'tabs.trackFill'
   | 'tabs.trackShadow'
   | 'tabs.trackBlur'
-  | 'tabs.selectedWeight'
   | 'tabs.selectedFocusRingColor'
   | 'tabs.trackPadding'
   | 'tabs.trackRadius'
@@ -747,8 +695,6 @@ export type VanguardKnobId =
   | 'textarea.counterClearance'
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
-  | 'textarea.counterFontSize'
-  | 'textarea.counterLineHeight'
   | 'pagination.itemSize'
   | 'pagination.numeralFontSize'
   | 'pagination.smallNumeralFontSize'
@@ -766,7 +712,6 @@ export type VanguardKnobId =
   | 'radioButton.checkedDot'
   | 'radioButton.checkedInk'
   | 'radioButton.checkedHoverInk'
-  | 'radioButton.optionLabelWeight'
   | 'radioButton.focusRing'
   | 'overlaySurfaces.borderColor'
   | 'popover.radius'
@@ -781,7 +726,6 @@ export type VanguardKnobId =
   | 'table.textLineHeight'
   | 'table.headerHeight'
   | 'table.headerPadding'
-  | 'table.headerWeight'
   | 'table.headerDividerWidth'
   | 'table.rowPadding'
   | 'table.rowDividerWidth'
@@ -963,10 +907,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.paperMaxWidth': '--vgk-drawer-paper-max-width',
   'drawer.headerPadding': '--vgk-drawer-header-padding',
   'drawer.headerGap': '--vgk-drawer-header-gap',
-  'drawer.titleSize': '--vgk-drawer-title-size',
-  'drawer.titleLineHeight': '--vgk-drawer-title-line-height',
-  'drawer.titleWeight': '--vgk-drawer-title-weight',
-  'drawer.descriptionLineHeight': '--vgk-drawer-description-line-height',
   'drawer.paperShadow': '--vgk-drawer-paper-shadow',
   'drawer.veil': '--vgk-drawer-veil',
   'drawer.emptyCloseDisplay': '--vgk-drawer-empty-close-display',
@@ -1010,7 +950,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.headerBorderWidth': '--vgk-modal-header-border-width',
   'modal.headerTextAlign': '--vgk-modal-header-text-align',
   'modal.headerCloseInset': '--vgk-modal-header-close-inset',
-  'modal.emptyTitleDisplay': '--vgk-modal-empty-title-display',
   'modal.mobileInset': '--vgk-modal-mobile-inset',
   'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
   'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
@@ -1040,9 +979,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.fullscreenFooterActionWidth': '--vgk-modal-fullscreen-footer-action-width',
   'modal.fullscreenFooterActionPaddingY': '--vgk-modal-fullscreen-footer-action-padding-y',
   'modal.fullscreenFooterActionMinHeight': '--vgk-modal-fullscreen-footer-action-min-height',
-  'modal.headerTitleWeight': '--vgk-modal-header-title-weight',
-  'modal.headerTitleSize': '--vgk-modal-header-title-size',
-  'modal.headerTitleLineHeight': '--vgk-modal-header-title-line-height',
   'modal.headerTitleInk': '--vgk-modal-header-title-ink',
   'modal.headerDiscDisplay': '--vgk-modal-header-disc-display',
   'modal.headerDiscPlacement': '--vgk-modal-header-disc-placement',
@@ -1080,12 +1016,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
   'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
   'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',
-  'textEditDrawer.titleFontSize': '--vgk-text-edit-drawer-title-font-size',
-  'textEditDrawer.titleLineHeight': '--vgk-text-edit-drawer-title-line-height',
   'textEditDrawer.titleInk': '--vgk-text-edit-drawer-title-ink',
   'textEditDrawer.descriptionPadding': '--vgk-text-edit-drawer-description-padding',
-  'textEditDrawer.descriptionFontSize': '--vgk-text-edit-drawer-description-font-size',
-  'textEditDrawer.descriptionLineHeight': '--vgk-text-edit-drawer-description-line-height',
   'textEditDrawer.descriptionInk': '--vgk-text-edit-drawer-description-ink',
   'textEditDrawer.bodyGap': '--vgk-text-edit-drawer-body-gap',
   'textEditDrawer.bodyPadding': '--vgk-text-edit-drawer-body-padding',
@@ -1128,13 +1060,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'infoBox.bodyColumnGap': '--vgk-info-box-body-column-gap',
   'infoBox.bodyRowGap': '--vgk-info-box-body-row-gap',
   'infoBox.titleSpacing': '--vgk-info-box-title-spacing',
-  'infoBox.titleWeight': '--vgk-info-box-title-weight',
-  'infoBox.titleFontSize': '--vgk-info-box-title-font-size',
-  'infoBox.titleLineHeight': '--vgk-info-box-title-line-height',
   'infoBox.titleInk': '--vgk-info-box-title-ink',
   'infoBox.descriptionInk': '--vgk-info-box-description-ink',
-  'infoBox.descriptionFontSize': '--vgk-info-box-description-font-size',
-  'infoBox.descriptionLineHeight': '--vgk-info-box-description-line-height',
   'infoBox.actionsInset': '--vgk-info-box-actions-inset',
   'infoBox.actionsGap': '--vgk-info-box-actions-gap',
   'infoBox.dismissFill': '--vgk-info-box-dismiss-fill',
@@ -1150,10 +1077,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'alert.blur': '--vgk-alert-blur',
   'alert.iconSize': '--vgk-alert-icon-size',
   'alert.iconOffset': '--vgk-alert-icon-offset',
-  'alert.textWeight': '--vgk-alert-text-weight',
   'alert.textInk': '--vgk-alert-text-ink',
-  'alert.fontSize': '--vgk-alert-font-size',
-  'alert.lineHeight': '--vgk-alert-line-height',
   'alert.dangerIconInk': '--vgk-alert-danger-icon-ink',
   'alert.warnIconInk': '--vgk-alert-warn-icon-ink',
   'alert.infoIconInk': '--vgk-alert-info-icon-ink',
@@ -1181,23 +1105,15 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tagList.gap': '--vgk-tag-list-gap',
   'tagList.radius': '--vgk-tag-list-radius',
   'tagList.fill': '--vgk-tag-list-fill',
-  'tagList.labelWeight': '--vgk-tag-list-label-weight',
-  'tagList.labelSize': '--vgk-tag-list-label-size',
-  'tagList.labelLineHeight': '--vgk-tag-list-label-line-height',
   'tagList.primaryFill': '--vgk-tag-list-primary-fill',
   'tagList.primaryInk': '--vgk-tag-list-primary-ink',
   'avatar.initialsBorderWidth': '--vgk-avatar-initials-border-width',
   'avatar.initialsPadding': '--vgk-avatar-initials-padding',
-  'avatar.initialsSize': '--vgk-avatar-initials-size',
-  'avatar.initialsWeight': '--vgk-avatar-initials-weight',
   'avatar.initialsInk': '--vgk-avatar-initials-ink',
   'statusBadge.gap': '--vgk-status-badge-gap',
   'statusBadge.radius': '--vgk-status-badge-radius',
   'statusBadge.padding': '--vgk-status-badge-padding',
   'statusBadge.height': '--vgk-status-badge-height',
-  'statusBadge.labelWeight': '--vgk-status-badge-label-weight',
-  'statusBadge.labelSize': '--vgk-status-badge-label-size',
-  'statusBadge.labelLineHeight': '--vgk-status-badge-label-line-height',
   'statusBadge.dotSize': '--vgk-status-badge-dot-size',
   'statusBadge.outlineFillOpacity': '--vgk-status-badge-outline-fill-opacity',
   'statusBadge.dangerFill': '--vgk-status-badge-danger-fill',
@@ -1247,8 +1163,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.mediumInlinePadding': '--vgk-button-medium-inline-padding',
   'button.smallInlinePadding': '--vgk-button-small-inline-padding',
   'button.largeInlinePadding': '--vgk-button-large-inline-padding',
-  'button.labelSize': '--vgk-button-label-size',
-  'button.labelLineHeight': '--vgk-button-label-line-height',
   'menu.itemRadius': '--vgk-menu-item-radius',
   'menu.itemInlinePadding': '--vgk-menu-item-inline-padding',
   'menu.itemLabelSize': '--vgk-menu-item-label-size',
@@ -1257,9 +1171,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'menu.itemFocusFill': '--vgk-menu-item-focus-fill',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
-  'cardSurfaces.titleSize': '--vgk-card-surfaces-title-size',
-  'cardSurfaces.titleLineHeight': '--vgk-card-surfaces-title-line-height',
-  'cardSurfaces.titleWeight': '--vgk-card-surfaces-title-weight',
   'cardSurfaces.borderStyle': '--vgk-card-surfaces-border-style',
   'dashboardCard.padding': '--vgk-dashboard-card-padding',
   'dashboardCard.radius': '--vgk-dashboard-card-radius',
@@ -1282,6 +1193,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'actionCard.shadow': '--vgk-action-card-shadow',
   'actionCard.bodyPadding': '--vgk-action-card-body-padding',
   'actionBar.phoneInset': '--vgk-action-bar-phone-inset',
+  'actionBar.zIndex': '--vgk-action-bar-z-index',
   'actionBar.messageGap': '--vgk-action-bar-message-gap',
   'actionBar.buttonPaddingY': '--vgk-action-bar-button-padding-y',
   'actionBar.buttonPaddingX': '--vgk-action-bar-button-padding-x',
@@ -1293,11 +1205,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'actionBar.phoneButtonHeight': '--vgk-action-bar-phone-button-height',
   'actionBar.iconGap': '--vgk-action-bar-icon-gap',
   'actionBar.iconSize': '--vgk-action-bar-icon-size',
-  'actionBar.titleWeight': '--vgk-action-bar-title-weight',
-  'actionBar.titleSize': '--vgk-action-bar-title-size',
-  'actionBar.titleLineHeight': '--vgk-action-bar-title-line-height',
-  'actionBar.descriptionSize': '--vgk-action-bar-description-size',
-  'actionBar.descriptionLineHeight': '--vgk-action-bar-description-line-height',
   'loader.veilOpacity': '--vgk-loader-veil-opacity',
   'loader.veilBackdrop': '--vgk-loader-veil-backdrop',
   'loader.veilFadeDuration': '--vgk-loader-veil-fade-duration',
@@ -1330,34 +1237,20 @@ export const VANGUARD_TOKEN_KNOBS = {
   'loadingModal.imageDisplay': '--vgk-loading-modal-image-display',
   'loadingModal.reducedMotionDuration': '--vgk-loading-modal-reduced-motion-duration',
   'loadingModal.titleInk': '--vgk-loading-modal-title-ink',
-  'loadingModal.titleWeight': '--vgk-loading-modal-title-weight',
   'loadingModal.titleMarginTop': '--vgk-loading-modal-title-margin-top',
-  'loadingModal.titleSize': '--vgk-loading-modal-title-size',
-  'loadingModal.titleLineHeight': '--vgk-loading-modal-title-line-height',
   'loadingModal.emptyTitleDisplay': '--vgk-loading-modal-empty-title-display',
-  'loadingModal.messageSize': '--vgk-loading-modal-message-size',
-  'loadingModal.messageLineHeight': '--vgk-loading-modal-message-line-height',
   'loadingModal.messageInk': '--vgk-loading-modal-message-ink',
   'standardModal.maxWidth': '--vgk-standard-modal-max-width',
-  'standardModal.messageSize': '--vgk-standard-modal-message-size',
-  'standardModal.messageLineHeight': '--vgk-standard-modal-message-line-height',
   'standardModal.messageInk': '--vgk-standard-modal-message-ink',
-  'standardModal.messageAlign': '--vgk-standard-modal-message-align',
   'confirmModal.dangerFill': '--vgk-confirm-modal-danger-fill',
   'confirmModal.dangerLabel': '--vgk-confirm-modal-danger-label',
   'confirmModal.dangerShadow': '--vgk-confirm-modal-danger-shadow',
   'confirmModal.dangerHoverWeight': '--vgk-confirm-modal-danger-hover-weight',
   'errorModal.maxWidth': '--vgk-error-modal-max-width',
-  'errorModal.messageWeight': '--vgk-error-modal-message-weight',
   'errorModal.contentAlign': '--vgk-error-modal-content-align',
   'errorModal.imageDisplay': '--vgk-error-modal-image-display',
-  'errorModal.messageSize': '--vgk-error-modal-message-size',
-  'errorModal.messageLineHeight': '--vgk-error-modal-message-line-height',
   'errorModal.messageInk': '--vgk-error-modal-message-ink',
-  'errorModal.messageAlign': '--vgk-error-modal-message-align',
   'errorModal.codeMargin': '--vgk-error-modal-code-margin',
-  'errorModal.codeSize': '--vgk-error-modal-code-size',
-  'errorModal.codeLineHeight': '--vgk-error-modal-code-line-height',
   'errorModal.codeInk': '--vgk-error-modal-code-ink',
   'editModal.bodyChildInset': '--vgk-edit-modal-body-child-inset',
   'charts.seriesOneColor': '--vgk-charts-series-one-color',
@@ -1456,7 +1349,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tabs.trackFill': '--vgk-tabs-track-fill',
   'tabs.trackShadow': '--vgk-tabs-track-shadow',
   'tabs.trackBlur': '--vgk-tabs-track-blur',
-  'tabs.selectedWeight': '--vgk-tabs-selected-weight',
   'tabs.selectedFocusRingColor': '--vgk-tabs-selected-focus-ring-color',
   'tabs.trackPadding': '--vgk-tabs-track-padding',
   'tabs.trackRadius': '--vgk-tabs-track-radius',
@@ -1542,8 +1434,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textarea.counterClearance': '--vgk-textarea-counter-clearance',
   'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
-  'textarea.counterFontSize': '--vgk-textarea-counter-font-size',
-  'textarea.counterLineHeight': '--vgk-textarea-counter-line-height',
   'pagination.itemSize': '--vgk-pagination-item-size',
   'pagination.numeralFontSize': '--vgk-pagination-numeral-font-size',
   'pagination.smallNumeralFontSize': '--vgk-pagination-small-numeral-font-size',
@@ -1561,7 +1451,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'radioButton.checkedDot': '--vgk-radio-button-checked-dot',
   'radioButton.checkedInk': '--vgk-radio-button-checked-ink',
   'radioButton.checkedHoverInk': '--vgk-radio-button-checked-hover-ink',
-  'radioButton.optionLabelWeight': '--vgk-radio-button-option-label-weight',
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
   'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
   'popover.radius': '--vgk-popover-radius',
@@ -1576,7 +1465,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'table.textLineHeight': '--vgk-table-text-line-height',
   'table.headerHeight': '--vgk-table-header-height',
   'table.headerPadding': '--vgk-table-header-padding',
-  'table.headerWeight': '--vgk-table-header-weight',
   'table.headerDividerWidth': '--vgk-table-header-divider-width',
   'table.rowPadding': '--vgk-table-row-padding',
   'table.rowDividerWidth': '--vgk-table-row-divider-width',
@@ -1620,39 +1508,23 @@ export const VANGUARD_TOKEN_KNOBS = {
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */
 export const VANGUARD_THEME_OVERRIDES = {
   'role.tint': [
-    {"var":"--fn-bg-var","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .neutral","property":"background"},
-    {"var":"--fn-divider-gl","file":"src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss","selector":"body[data-design-language] .iconCircle","property":"background"},
-    {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:focus-visible","property":"background"},
-    {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:hover","property":"background"},
     {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .selected > .content","property":"background"},
     {"var":"--p500","file":"src/common/MediaOptionTiles/MediaOptionTiles.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .tileSelected","property":"background","restore":"color-mix(in srgb, var(--p500) 10%, transparent)"},
     {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill","restore":null},
   ],
-  'role.tintHov': [
-    {"var":"--fn-bg-var","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color"},
-    {"var":"--fn-bg","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
-    {"var":"--fn-bg-hov-n-gl","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color","restore":"color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"},
-    {"var":"--fn-bg-var","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
-  ],
-  'role.warnSoft': [
-    {"var":"--w100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .warning","property":"background"},
-  ],
-  'role.okSoft': [
-    {"var":"--s100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .success","property":"background"},
-  ],
-  'role.shCard': [
-    {"var":"--fn-shadow","file":"src/common/DashboardCard/DashboardCard.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"},
-  ],
   'ground.controlFill': [
-    {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
     {"var":"--fn-bg-surface","file":"src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .infoBox.infoBox [data-testid=info-box-content]","property":"background"},
+    {"var":"--n500","file":"src/common/EngagementCard/EngagementCard.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .container [data-slot=\"action-card-header-menu\"] [data-slot=\"button\"]","property":"background","restore":"color-mix(in srgb, var(--n500) 8%, transparent)"},
   ],
   'ground.controlFillHov': [
-    {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag:hover","property":"background"},
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
+    {"var":"--n500","file":"src/common/EngagementCard/EngagementCard.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .container [data-slot=\"action-card-header-menu\"] [data-slot=\"button\"]:hover","property":"background","restore":"color-mix(in srgb, var(--n500) 14%, transparent)"},
+  ],
+  'ground.noticeFill': [
+    {"var":"--fn-bg-var","file":"src/common/PermissionNotice/PermissionNotice.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .notice","property":"background"},
   ],
   'modal.closeFocusRing': [
     {"var":"--p500","file":"src/core/Modal/Modal.scss","selector":"body[data-design-language]:where([data-design-language=default]) .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot=button]:focus-visible","property":"box-shadow","restore":null},
@@ -1670,7 +1542,7 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--w100","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-warn","property":"background-color"},
   ],
   'tagList.primaryInk': [
-    {"var":"--fn-fg-light","file":"src/core/TagList/Tag/Tag.scss","selector":"body[data-design-language]:where([data-design-language=default]) .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]","property":"color"},
+    {"var":"--fn-fg-light","file":"src/core/TagList/Tag/Tag.scss","selector":"body[data-design-language]:where([data-design-language=default]) .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary","property":"--vanguard-tag-label-ink"},
   ],
   'slider.primaryRailFill': [
     {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language]:where([data-design-language=default]) .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill"},
@@ -1718,7 +1590,7 @@ export const VANGUARD_PRESETS = {
     behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'avatarStack.layout': 'compact', 'verificationCodeInput.layout': 'segmented', 'emptyStateBlock.layout': 'modern', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.calendarSlideLayout': 'flow', 'datePicker.legacyCaptionFont': false },
   },
   classic: {
-    components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
+    components: {},
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'verificationCodeInput.layout': 'separate', 'emptyStateBlock.layout': 'legacy', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.calendarSlideLayout': 'stacked', 'datePicker.legacyCaptionFont': true },
   },
 } as const;

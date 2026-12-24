@@ -1,5 +1,5 @@
 @import '../../../styles/spacings';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .content {
   display: flex;
@@ -25,23 +25,15 @@ body[data-design-language]:where([data-design-language='default']) .content {
 .content {
   @include every-look {
     align-items: var(--vgk-error-modal-content-align, flex-start);
+    --vanguard-error-modal-message-ink: var(--fn-fg, var(--vgk-error-modal-message-ink, light-dark(#263349, #f6f9fc)));
+    --vanguard-error-modal-code-ink: var(--fn-fg-lightest, var(--vgk-error-modal-code-ink, light-dark(#869cc0, #b9c5d8)));
 
     > .icon {
       display: var(--vgk-error-modal-image-display, none);
     }
 
-    > :global(.rc-text) {
-      font-size: var(--vgk-error-modal-message-size, 14px);
-      line-height: var(--vgk-error-modal-message-line-height, 21px);
-      color: var(--fn-fg, var(--vgk-error-modal-message-ink, light-dark(#263349, #f6f9fc)));
-      text-align: var(--vgk-error-modal-message-align, left);
-    }
-
     > .errorCodes {
       margin-top: var(--vgk-error-modal-code-margin, 8px);
-      font-size: var(--vgk-error-modal-code-size, 12px);
-      line-height: var(--vgk-error-modal-code-line-height, 16px);
-      color: var(--fn-fg-lightest, var(--vgk-error-modal-code-ink, light-dark(#869cc0, #b9c5d8)));
     }
   }
 }

@@ -1,25 +1,36 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
-// Rendered only under the design language (see EmptyStateBlock.tsx), so the rules need no attribute scope.
 .block {
   @include empty-block;
 }
 
 .disc {
-  @include empty-block-disc(neutral, $switch-scoped: false);
+  @include empty-block-disc(neutral);
 }
 
 .danger {
   @include empty-block-disc(danger);
 }
 
-.title {
-  @include empty-block-title($switch-scoped: false);
+.title,
+.text {
+  max-width: 440px;
 }
 
-.text {
-  @include empty-block-text($switch-scoped: false);
+// A title or a text that is a node: Text sets its own type, a plain node takes the same type as the strings.
+.titleNode {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: $text-default;
+}
+
+.textNode {
+  font-size: 14px;
+  line-height: 24px;
+  color: $text-light;
 }
 
 .actions {
@@ -44,17 +55,14 @@
     border-radius: 10px;
   }
 
-  .title {
-    line-height: 28px !important;
-    font-weight: 500 !important;
+  .titleNode {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
   }
 
   .title + .text {
     margin-block-start: -8px;
-  }
-
-  .text {
-    line-height: 22.75px !important;
   }
 
   .actions {

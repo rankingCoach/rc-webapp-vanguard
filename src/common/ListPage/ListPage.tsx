@@ -13,7 +13,6 @@ import {
   hasActiveListPageFilters,
 } from '@common/ListPage/list-page-active-filters';
 import { PageSection, PageSectionRoundedEdges } from '@common/PageSection/PageSection';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { useScrollToTop } from '@helpers/scroll-to-top';
 import { AssetPreloader } from '@vanguard/AssetPreloader/AssetPreloader';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -55,7 +54,7 @@ export type ListPageCheckboxes = {
 export type ListPageListState = {
   initialLoad?: boolean;
   itemsRequestLoading?: boolean;
-  /** The last list request failed (P13: under the design language ListPage shows the list error with "Try again"). */
+  /** The last list request failed (P13: ListPage shows the list error with "Try again"). */
   itemsRequestError?: boolean;
   filters?: Record<string, any>;
   filtersModified?: boolean;
@@ -115,14 +114,14 @@ export type ListPageProps<ItemType> = {
     loading?: boolean;
     /**
      * `primary` (default): the page's main action. `secondary`: a header action that is not the page's main task (the
-     * mentions' search terms): a muted button, glass on the cloud under the design language.
+     * mentions' search terms): a muted button.
      */
     type?: 'primary' | 'secondary';
     testId?: string;
   };
   /**
    * A refresh of the list (e.g. importing new posts) as a round icon button at the end of the filter row, next to the
-   * filters (GST-56); glass on the cloud under the design language. Shown with the filter row, i.e. when the page has
+   * filters (GST-56). Shown with the filter row, i.e. when the page has
    * filters. `label` is the translation key of its tooltip and accessible name.
    */
   headerRefreshAction?: ListPageRefreshAction;
@@ -130,13 +129,13 @@ export type ListPageProps<ItemType> = {
     filterSlot?: React.ReactNode;
     aboveListSection?: React.ReactNode;
     /**
-     * A one-tap filter (a segment) above the filter row, only under the design language and below 768 px (P11, SWP-23).
+     * A one-tap filter (a segment) above the filter row, only below 768 px (P11, SWP-23).
      * A component, like `Card`: ListPage passes it the list's state and `applyFilters`.
      */
     quickFilter?: (props: ListPageQuickFilterProps) => React.ReactNode;
   };
   /**
-   * Under the design language the filter button reads "Filter" at every width (GST-56, SWP-13). Without it the short
+   * The filter button reads "Filter" at every width (GST-56, SWP-13). Without it the short
    * label is used only below 768 px (P11), wider screens keep "Open filters" / "Close filters".
    */
   compactFilterButton?: boolean;
@@ -148,7 +147,7 @@ export type ListPageProps<ItemType> = {
    */
   onShowFiltersChange?: (showFilters: boolean) => void;
   /**
-   * A filter without a match (P12, design language only): when a narrowing filter is set and the list came back empty,
+   * A filter without a match (P12): when a narrowing filter is set and the list came back empty,
    * this title (a translation key, e.g. "No reviews match your filter") shows in the empty block with "Reset filters"
    * in place of the end message. Without it the end message stays.
    */
@@ -229,7 +228,6 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
   const scrollToTopFn = useScrollToTop();
   const ref = useRef(null);
   const applyFilters = useApplyListPageFilters(refreshFunction, listActions);
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
   const listState = props.listState ?? NO_LIST_PAGE_STATE;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
@@ -262,13 +260,12 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
     </div>
   ));
 
-  // Design language (P13): a failed list request shows the list error with "Try again" in place of the loader, which
+  // P13: a failed list request shows the list error with "Try again" in place of the loader, which
   // would turn forever (hasMore stays true after a failure).
-  const showsRequestError = hasDesignLanguage && !!listState?.itemsRequestError && !listState?.itemsRequestLoading;
+  const showsRequestError = !!listState?.itemsRequestError && !listState?.itemsRequestLoading;
 
-  // Design language (P12): an empty answer to a narrowing filter is "no match", not "the end of the list".
+  // P12: an empty answer to a narrowing filter is "no match", not "the end of the list".
   const showsNoMatch =
-    hasDesignLanguage &&
     !!noMatchTitle &&
     !showsRequestError &&
     !hasMore &&

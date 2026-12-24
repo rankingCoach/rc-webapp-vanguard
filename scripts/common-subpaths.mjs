@@ -71,6 +71,7 @@ export const EXTRA_ENTRY_MODULES = {
   ReviewCard: [
     'ReviewCardSkeleton/ReviewCardSkeleton.tsx',
     'ReviewCardForm/ReviewCardFormAskExtraPermissions/ReviewCardFormAskExtraPermissions.tsx',
+    'ReviewCardForm/ReviewCardFormUpsellMessage/ReviewCardFormUpsellMessage.tsx',
   ],
   ChartLegendLine: ['chart-legend-line.types.ts'],
   EntityListPage: [
@@ -86,6 +87,7 @@ export const EXTRA_ENTRY_MODULES = {
   ListingServiceConnectionStatus: ['ListingServiceConnectionPlaceholder/ListingServiceConnectionPlaceholder.tsx'],
   ShortenUrlModal: ['ShortenUrlModal.formConfig.ts'],
   Tutorial: ['TutorialStep/TutorialStep.tsx'],
+  CardSection: ['CardSectionStack/CardSectionStack.tsx'],
 };
 
 const entriesOfDir = (root, dir) => {
@@ -140,7 +142,7 @@ export const commonSubpathPlan = (root) => {
  * Folders whose CSS modules rc-webapp imports by file (its own markup uses the classes): every `*.module.scss` below
  * them gets a subpath, like a scss-only folder's file.
  */
-export const CSS_MODULE_DIRS = ['upselling-triggers/ListingsUpsell'];
+export const CSS_MODULE_DIRS = ['CardSection', 'upselling-triggers/ListingsUpsell'];
 
 const scssBelow = (root, dir) =>
   fs

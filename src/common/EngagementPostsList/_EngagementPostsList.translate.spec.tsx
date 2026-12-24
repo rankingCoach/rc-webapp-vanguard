@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { EngagementPostsList } from './EngagementPostsList';
 
-// W3 F5 family: `refresh.label` is caller text, already translated, for the classic button and for the design-language
+// W3 F5 family: `refresh.label` is caller text, already translated, for the classic button and for the default look's
 // header refresh (tooltip and accessible name). A two-step dictionary shows a second translation as the wrong word.
 const translationsWindow = window as unknown as { TranslationsData?: Record<string, string> };
 beforeEach(() => {
@@ -24,14 +24,21 @@ const renderList = ({ aboveListSection, headerRefreshAction }: Slots) => (
 );
 const refresh = { label: 'Refresh posts', successMessage: 'Posts are up to date', onRefresh: () => {} };
 
+test('the empty attribute keeps the classic refresh link above the list', () => {
+  document.body.setAttribute('data-design-language', '');
+  render(<EngagementPostsList refresh={refresh} renderList={renderList} />);
+  expect(screen.getByRole('button', { name: 'Refresh posts' })).toHaveTextContent('Refresh posts');
+  expect(document.querySelector('[data-testid="engagement-posts-refresh-button"]')).toBeNull();
+});
+
 test('classic: the refresh button prints the label as given', () => {
   render(<EngagementPostsList refresh={refresh} renderList={renderList} />);
   expect(screen.getByRole('button', { name: 'Refresh posts' })).toBeInTheDocument();
   expect(screen.queryByText('Translated twice')).not.toBeInTheDocument();
 });
 
-test('design language: the header refresh names and labels itself with the label as given', async () => {
-  document.body.setAttribute('data-design-language', 'designLanguage');
+test('default look: the header refresh names and labels itself with the label as given', async () => {
+  document.body.setAttribute('data-design-language', 'default');
   render(<EngagementPostsList refresh={refresh} renderList={renderList} />);
   const button = screen.getByRole('button');
   expect(button).toHaveAccessibleName('Refresh posts');
@@ -51,8 +58,8 @@ test('classic: the refresh button renders a markup label as markup', () => {
   expect(button).toHaveAccessibleName('EU updates');
 });
 
-test('design language: the header refresh renders the markup tooltip and names itself with the text content', async () => {
-  document.body.setAttribute('data-design-language', 'designLanguage');
+test('default look: the header refresh renders the markup tooltip and names itself with the text content', async () => {
+  document.body.setAttribute('data-design-language', 'default');
   render(<EngagementPostsList refresh={markupRefresh} renderList={renderList} />);
   const button = screen.getByRole('button');
   expect(button).toHaveAccessibleName('EU updates');

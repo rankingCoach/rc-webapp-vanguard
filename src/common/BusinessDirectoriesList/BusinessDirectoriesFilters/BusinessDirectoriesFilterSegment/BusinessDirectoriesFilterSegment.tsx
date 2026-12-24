@@ -1,4 +1,4 @@
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text } from '@vanguard/Text/Text';
 import { TabCount } from '@common/TabCount/TabCount';
 import { classNames } from '@helpers/classNames';
 import type { BusinessDirectoriesFilter } from '../BusinessDirectoriesFilters';
@@ -40,7 +40,9 @@ export const BusinessDirectoriesFilterSegment = ({
         data-testid={'directories-filter-all'}
         onClick={() => onSelectFilter?.()}
       >
-        <Text className={styles.label}>{'All'}</Text>
+        <Text fontWeight={FontWeights.bold} color="inherit" textWrap="no-wrap">
+          {'All'}
+        </Text>
         <TabCount count={directoriesCount ?? 0} />
       </button>
       {available.map(({ key, title, count }) => (
@@ -53,7 +55,9 @@ export const BusinessDirectoriesFilterSegment = ({
           data-testid={`directories-filter-${key}`}
           onClick={() => onSelectFilter?.(key)}
         >
-          <Text className={styles.label}>{title}</Text>
+          <Text fontWeight={FontWeights.bold} color="inherit" textWrap="no-wrap">
+            {title}
+          </Text>
           <TabCount count={count} tone={PROBLEM_FILTER_KEYS.includes(key) ? 'warn' : 'neutral'} />
         </button>
       ))}

@@ -1,6 +1,5 @@
 import { useSparkleDiscButtonIcon } from '@common/DesignLanguageAccent/SparkleDisc/use-sparkle-disc-button-icon';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
@@ -17,16 +16,15 @@ import adoFaceSvg from './images/incentive_banner.svg';
 export type AgentIncentiveBannerVariant = "slim" | "large";
 
 /**
- * The CTA's three colours are fixed hex values, not theme tokens: the banner sits on its own dark teal gradient on
- * every surface it appears on, so the surrounding surface's button theme must not reach it.
+ * The CTA is see-through on the banner's own dark teal gradient, its label and arrow in the text colour of Ado's dark
+ * surfaces.
  *
  * The button's BACKGROUND is set in the stylesheet (`.cta`) — the vanguard secondary-button rules outrank a class
  * declaration, so it is overridden through their own custom properties. Label and arrow colours have to come from
  * these props instead: vanguard resolves the icon's colour in JS against `document.documentElement`, so a token
  * scoped to `.cta` would not reach it.
  */
-const ADO_CTA_LABEL_COLOR = "#0c2d3b";
-const ADO_CTA_LABEL_COLOR_ON_DARK = "var(--agent-surface-text, var(--fn-fg-on-dark))";
+const ADO_CTA_LABEL_COLOR = "var(--agent-surface-text, var(--fn-fg-on-dark, var(--agent-incentive-cta-ink)))";
 const ADO_DESCRIPTION_COLOR = "#c6d8e2";
 
 export interface AgentIncentiveBannerProps {
@@ -42,8 +40,8 @@ export interface AgentIncentiveBannerProps {
   variant?: AgentIncentiveBannerVariant;
   className?: string;
   /**
-   * Under the design language the CTA leads with ADO's sparkle disc instead of the trailing arrow (the accent: an action
-   * ADO carries out). Opt-in per placement, because each mark counts against its screen's three (SWP-17 "Close the
+   * The CTA leads with ADO's sparkle disc instead of the trailing arrow (the accent: an action ADO carries out).
+   * Opt-in per placement, because each mark counts against its screen's three (SWP-17 "Close the
    * gap").
    */
   ctaWithSparkleDisc?: boolean;
@@ -61,13 +59,10 @@ export const AgentIncentiveBanner = (props: AgentIncentiveBannerProps) => {
     className,
     ctaWithSparkleDisc = false,
   } = props;
-  // Design language (SWP-17 note 6): the CTA is the white pill of dark surfaces, its label white (`.cta` sets the fill).
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-  const ctaLabelColor = hasDesignLanguage ? ADO_CTA_LABEL_COLOR_ON_DARK : ADO_CTA_LABEL_COLOR;
   // A Vanguard Button draws one icon: with the sparkle disc it leads the label and the arrow goes.
   const sparkleDiscIcon = useSparkleDiscButtonIcon();
   const ctaIcon =
-    ctaWithSparkleDisc && sparkleDiscIcon.icon
+    ctaWithSparkleDisc
       ? { ...sparkleDiscIcon, iconPosition: "left" as const }
       : { icon: IconNames.arrowRight, iconPosition: "right" as const };
 
@@ -91,7 +86,7 @@ export const AgentIncentiveBanner = (props: AgentIncentiveBannerProps) => {
           >
             {title}
           </Text>
-          {/* Hardcoded per design — see ADO_CTA_LABEL_COLOR on the Button below for why these three are not tokens. */}
+          {/* Hardcoded per design: the banner keeps its own dark teal on every surface. */}
           <Text type={TextTypes.textHelp} color={ADO_DESCRIPTION_COLOR}>
             {description}
           </Text>
@@ -104,8 +99,8 @@ export const AgentIncentiveBanner = (props: AgentIncentiveBannerProps) => {
           {...ctaIcon}
           // `color` sets the label AND the arrow; `hoverColor` repeats it so neither flips to the theme's hover
           // token when the pointer is over the button.
-          color={ctaLabelColor}
-          hoverColor={ctaLabelColor}
+          color={ADO_CTA_LABEL_COLOR}
+          hoverColor={ADO_CTA_LABEL_COLOR}
           testId={"agent-incentive-banner-cta"}
           onClick={onOpen}
         >

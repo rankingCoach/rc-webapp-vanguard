@@ -9,7 +9,7 @@ import React from 'react';
 import { Modal, ModalProps } from '../../Modal/Modal';
 import { ModalBody } from '../../Modal/ModalBody/ModalBody';
 import { StandardModalProps } from '../../Modal/ModalRoot/ModalRoot';
-import { Text, TextTypes } from '../../Text/Text';
+import { FontWeights, Text, TextTypes } from '../../Text/Text';
 import styles from './LoadingModal.module.scss';
 
 type Props = StandardModalProps<null> & ModalProps & {
@@ -58,15 +58,20 @@ export const LoadingModal = (props: Props) => {
         <Text
           className={styles.title}
           type={TextTypes.textIntro}
-          style={{
-            color: 'var(--loading-modal-title-color, var(--fn-fg-cta, var(--vgk-role-fg)))',
-            fontWeight: 'var(--loading-modal-title-weight, normal)',
-            display: 'var(--loading-modal-title-display, block)',
-          }}
+          fontWeight={defaultLook ? FontWeights.bold : undefined}
+          color={defaultLook ? 'var(--vanguard-loading-modal-title-ink, var(--vgk-role-fg))' : 'var(--fn-fg-cta, var(--vgk-role-fg))'}
+          // An empty title takes its display from the styles.
+          display={title ? 'block' : undefined}
         >
           {title}
         </Text>
-        <Text className={styles.message} type={TextTypes.text}>{message ? message : 'Loading...'}</Text>
+        <Text
+          className={styles.message}
+          type={TextTypes.text}
+          color={defaultLook ? 'var(--vanguard-loading-modal-message-ink, var(--vgk-role-fg-muted))' : undefined}
+        >
+          {message ? message : 'Loading...'}
+        </Text>
       </ModalBody>
     </Modal>
   );

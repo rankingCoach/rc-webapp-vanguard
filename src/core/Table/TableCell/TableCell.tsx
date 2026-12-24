@@ -5,10 +5,11 @@ import {
   TableOptionsProps,
   TableRowProps,
 } from '@vanguard/Table/Table';
-import React from 'react';
+import React, { useContext } from 'react';
 
 import { Text, TextTypes } from '../../Text/Text';
 import { useTableRendering } from '../table-rendering';
+import { TableTextContext } from '../TableTextContext';
 import styles from './TableCell.module.scss';
 
 const ObjectCellRender = (cellOption: TableOptionsPostOrPrefixProps) => <>{cellOption.value}</>;
@@ -73,6 +74,7 @@ export const TableCellContent = (props: TableCellContentProps) => {
 export const TableCell = (props: TableCellProps) => {
   const { row, column, options, rowIndex, colIndex, isBlurred, hasGreyBody } = props;
   const modern = useTableRendering() === 'modern';
+  const text = useContext(TableTextContext);
   return (
     <td
       data-slot={'table-cell'}
@@ -99,7 +101,14 @@ export const TableCell = (props: TableCellProps) => {
           typeof row[column.alias] === 'object' ? (
             row[column.alias]
           ) : (
-            <Text type={TextTypes.textHelp} isBlurred={isBlurred} translate={false} className={styles.value}>
+            <Text
+              type={TextTypes.textHelp}
+              {...text.cell}
+              {...(colIndex === 0 ? text.firstCell : undefined)}
+              isBlurred={isBlurred}
+              translate={false}
+              className={styles.value}
+            >
               {row[column.alias]}
             </Text>
           )

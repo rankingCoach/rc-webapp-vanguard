@@ -1,6 +1,6 @@
 @use "@styles/spacings" as *;
 @use "@styles/media-mixins" as *;
-@use "@styles/design-language" as dl;
+@use "@styles/surfaces";
 
 .container {
   display: flex;
@@ -79,14 +79,49 @@
 
 // Cards layout (Collect page). The panel rules above stay untouched.
 
-// Row 1 stretches to the preview height so the cards align.
+// The preview card at the left, the three settings cards stacked at the right, each as tall as its content; one column
+// on tablets and phones, the preview first.
 .cards-grid {
   display: grid;
-  gap: $x3;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $x3;
+  align-items: start;
 
   @include media("<tablet") {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The preview card ends below the widget. The doubled class beats SurfaceCard's own height.
+.preview-card.preview-card {
+  height: auto;
+}
+
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+  min-width: 0;
+
+  // A label above its control is 14 / 700 in the text colour.
+  :global(.vanguard-label-outer) :global(.MuiInputLabel-root) {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    color: surfaces.$text-default;
+  }
+
+  // The colour fields two per row, the slider across the row, 24 px between rows.
+  .form-input-group {
+    gap: $x3 $x2;
+  }
+
+  .form-input-stack {
+    display: contents;
+  }
+
+  .cards-slider {
+    grid-column: 1 / -1;
   }
 }
 
@@ -95,7 +130,7 @@
   min-width: 0;
 }
 
-// Save pinned to the bottom-right of the (stretched) card.
+// Save at the bottom-right of the card.
 .cards-actions {
   display: flex;
   justify-content: flex-end;
@@ -107,81 +142,11 @@
   padding: 0 $x1;
 }
 
-// Design language (SWP-19 note 2; rendered only under the attribute): the preview card at the left, the three settings
-// cards stacked at the right, each as tall as its content; one column below 1025 px, the preview first.
-.dl-cards-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: $x3;
-  align-items: start;
-
-  @include media("<1025px") {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-// The preview card ends below the widget instead of taking the height of the settings column (SurfaceCard fills its
-// grid cell by default).
-.dl-preview-card.dl-preview-card {
-  height: auto;
-}
-
-.dl-settings-stack {
-  display: flex;
-  flex-direction: column;
-  gap: $x3;
-  min-width: 0;
-
-  // Board note 1 (controls as SWP-18): a label above its control is 14 / 700 in the text colour.
-  :global(.vanguard-label-outer) :global(.MuiInputLabel-root) {
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 700;
-    color: var(--fn-fg, var(--vgk-role-fg, CanvasText));
-  }
-}
-
-// Design language: the colour fields two per row, the slider across the row (as SWP-18), 24 px between rows.
-.dl-settings-stack .form-input-group {
-  @include dl.design-language {
-    row-gap: $x3;
-    column-gap: $x2;
-
-    .form-input-stack {
-      display: contents;
-    }
-
-    .cards-slider {
-      grid-column: 1 / -1;
-    }
-  }
-}
-
-// The label row of the slider (design language only): the label, its value at the right.
+// The label row of the slider: the label, its value at the right.
 .slider-label-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: $x2;
   margin-bottom: $x1;
-}
-
-.slider-value {
-  color: var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText)) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-}
-
-.field-label {
-  @include dl.design-language {
-    font-size: 14px !important;
-    line-height: 20px !important;
-  }
-}
-
-// The preview card centres the real widget (424 × 680, not restyled).
-.preview-card {
-  @include dl.design-language {
-    align-items: center;
-  }
 }

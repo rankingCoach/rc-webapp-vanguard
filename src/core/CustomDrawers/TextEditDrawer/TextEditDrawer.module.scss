@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 @import "@styles/media-mixins";
 
 // The accepted layout of every look (knobs textEditDrawer.*): head, body and a footer at the bottom. The input inside is
@@ -41,20 +41,18 @@
     flex-direction: column;
     min-height: var(--vgk-text-edit-drawer-min-height, 100%);
     max-width: var(--vgk-text-edit-drawer-max-width, 100vw);
+    --vanguard-text-edit-drawer-title-ink: var(--heading-color, var(--vgk-text-edit-drawer-title-ink, light-dark(#263349, #f6f9fc)));
+    --vanguard-text-edit-drawer-description-ink: var(--fn-fg-light, var(--vgk-text-edit-drawer-description-ink, light-dark(#506586, #b9c5d8)));
 
     > .text-edit-drawer-title {
       margin: 0;
       padding: var(--vgk-text-edit-drawer-title-padding, 24px 64px 0 24px);
-      font-size: var(--vgk-text-edit-drawer-title-font-size, 20px);
-      line-height: var(--vgk-text-edit-drawer-title-line-height, 28px);
-      color: var(--heading-color, var(--vgk-text-edit-drawer-title-ink, light-dark(#263349, #f6f9fc)));
+      // Text has no typeface prop; the title keeps the heading typeface.
+      font-family: var(--heading-typeface, var(--vgk-role-font-sans));
     }
 
     > .text-edit-drawer-description {
       padding: var(--vgk-text-edit-drawer-description-padding, 4px 64px 0 24px);
-      font-size: var(--vgk-text-edit-drawer-description-font-size, 14px);
-      line-height: var(--vgk-text-edit-drawer-description-line-height, 21px);
-      color: var(--fn-fg-light, var(--vgk-text-edit-drawer-description-ink, light-dark(#506586, #b9c5d8)));
     }
 
     > .text-box-container {

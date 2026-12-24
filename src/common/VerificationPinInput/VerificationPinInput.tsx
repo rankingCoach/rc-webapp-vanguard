@@ -1,7 +1,5 @@
 import { VerificationPinInputIMask } from '@common/VerificationPinInput/VerificationPinInputIMask/VerificationPinInputIMask';
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
-import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import {
   InputBase,
   InputCounterProps,
@@ -29,7 +27,6 @@ export type VerificationPinInputProps = {
 
 export const VerificationPinInput = (props: VerificationPinInputProps) => {
   const { adornment, pinMask, formConfig, pinInputEvents, pinIsIncorrect } = props;
-  const isDesignLanguage = useHasDesignLanguageAttribute();
 
   return (
     <ComponentContainer>
@@ -38,11 +35,10 @@ export const VerificationPinInput = (props: VerificationPinInputProps) => {
         type={'text'}
         multiline={false}
         placeholder={'12345'}
-        className={classNames(styles.input, pinIsIncorrect ? styles.error : '')}
+        className={styles.input}
         adornment={adornment}
         textFieldProps={{
-          // design language: the field's own error ring (the box around it, red in the old look, is gone)
-          ...(isDesignLanguage && pinIsIncorrect ? { error: true } : {}),
+          ...(pinIsIncorrect ? { error: true } : {}),
           InputProps: {
             inputComponent: VerificationPinInputIMask as any,
           },

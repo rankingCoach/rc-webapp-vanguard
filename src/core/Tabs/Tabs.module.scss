@@ -1,6 +1,6 @@
 @import '@styles/color-functions';
 @import 'src/styles/spacings';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 $floating-padding: $x0_25;
 // Floating theme: the selected tab is a muted inverted + onDark button (design decision), so the chip takes its
@@ -204,9 +204,8 @@ body[data-design-language='default'] .scroll-shadow {
     }
 
     [data-slot="tab"][aria-selected="true"] {
-      --vanguard-tabs-selected-weight: var(--vgk-tabs-selected-weight, 500);
       color: var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink));
-      font-weight: var(--vanguard-tabs-selected-weight);
+      font-weight: 500;
 
       &:focus-visible {
         outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-ring-color, #0062ff));

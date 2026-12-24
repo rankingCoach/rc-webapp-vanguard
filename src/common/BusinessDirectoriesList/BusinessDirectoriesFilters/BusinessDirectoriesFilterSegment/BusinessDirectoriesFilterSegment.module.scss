@@ -1,22 +1,18 @@
 @import "@styles/spacings";
 @import "@styles/surfaces";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
-// Rendered only under the design language on the phone (SWP-22), on the cloud: a glass track.
+// The phone's filter (SWP-22), straight on the page background: a see-through track.
 .track {
   box-sizing: border-box;
-  @include cloud-ground;
   display: flex;
   gap: $x0_5;
   max-width: 100%;
   padding: $x0_5;
   overflow-x: auto;
-  @include design-language {
-    border-radius: $border-radius-full;
-    background: var(--vgk-ground-control-fill);
-    box-shadow: var(--vgk-ground-control-shadow);
-    backdrop-filter: var(--vgk-ground-control-blur);
-  }
+  border-radius: $border-radius-full;
+  background: $bg-control;
+  box-shadow: $control-shadow-soft;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -32,39 +28,30 @@
   min-height: $x5;
   padding: 0 $x1_5 0 $x2;
   border: 0;
-  @include design-language {
-    border-radius: $border-radius-full;
-  }
+  border-radius: $border-radius-full;
   background: transparent;
   color: var(--fn-fg-light, GrayText);
   cursor: pointer;
 
   &:hover {
-    @include design-language {
-      background: var(--vgk-role-tint);
-    }
+    background: $bg-tint;
   }
 
   &:focus-visible {
+    // The ring is a shadow, which forced-colors mode removes; there the outline shows.
     outline: $x0_25 solid transparent;
     outline-offset: $x0_25;
-    @include design-language {
-      box-shadow: var(--vgk-role-ring);
-    }
+    box-shadow: $control-focus-ring;
   }
 }
 
 .selected,
 .selected:hover {
-  @include design-language {
+  background: $bg-selected;
+  color: $text-accent;
+
+  @include default-look {
     background: var(--p100, var(--vgk-role-selection-surface));
     color: var(--p700, var(--vgk-role-selection-ink));
   }
-}
-
-// Vanguard's Text sets its colour and weight inline
-.label {
-  color: inherit !important;
-  font-weight: 600 !important;
-  white-space: nowrap;
 }

@@ -1,6 +1,5 @@
 import { classNames } from '@helpers/classNames';
-import { parseCssVariable } from '@helpers/css-variables-parser';
-import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadgeIcon } from '@vanguard/StatusBadge/StatusBadgeIcon/StatusBadgeIcon';
@@ -98,7 +97,6 @@ export const StatusBadge = (props: StatusBadgeProps) => {
     borderRadius,
   } = props;
 
-  const designLanguage = useHasDesignLanguageAttribute();
   const defaultLook = useIsDefaultVanguardLook();
   const glassInk = defaultLook
     ? 'var(--fn-fg-on-dark, var(--status-badge-glass-ink))'
@@ -182,22 +180,8 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   const tone = spinning ? 'accent' : badgeTones[bgColor];
   // Toned badges paint from the module sheet by data-tone + data-status (D39.2).
   const useTone = Boolean(tone);
-  const valueStyle = {
-    display: 'block',
-    color: useTone ? 'inherit' : parseCssVariable(textColor),
-    fontWeight: 'var(--vanguard-status-badge-weight, 400)',
-  };
-  const labelStyle = {
-    ...valueStyle,
-    fontWeight: fontWeight ? { regular: 400, medium: 500, bold: 700 }[fontWeight] : valueStyle.fontWeight,
-    ...(isCompact && {
-      whiteSpace: 'nowrap' as const,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      wordBreak: 'initial' as const,
-      maxWidth: '100%',
-    }),
-  };
+  const ink = useTone ? 'inherit' : textColor;
+  const badgeWeight = defaultLook ? FontWeights.medium : FontWeights.bold;
 
   return (
     <div
@@ -214,7 +198,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-status={status}
       data-tone={tone}
       // The look from context at render, so server HTML paints before the client writes the body switch (review 64 F2).
-      data-look={defaultLook ? 'default' : designLanguage ? 'designLanguage' : 'classic'}
+      data-look={defaultLook ? 'default' : 'classic'}
       style={{
         backgroundColor: useTone ? undefined : `var(${bgColor})`,
         border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',
@@ -234,14 +218,14 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       <Text
         type={TextTypes.textCaption}
         isBlurred={isBlurred}
-        fontWeight={fontWeight ?? (isCompact ? FontWeights.bold : undefined)}
+        fontWeight={fontWeight ?? badgeWeight}
         capitalize={capitalizeStatus}
-        color={textColor}
+        color={ink}
+        display={'block'}
         textWrap={isCompact ? 'no-wrap' : 'wrap'}
         ellipsis={isCompact}
         className={isCompact ? styles.compactLabel : undefined}
         translate={translate}
-        style={labelStyle}
       >
         {text}
       </Text>
@@ -249,11 +233,11 @@ export const StatusBadge = (props: StatusBadgeProps) => {
         <div className={classNames(hasNumberValue ? styles.ml1 : '')} data-slot={'status-badge-value'}>
           <Text
             isBlurred={isBlurred}
-            fontWeight={FontWeights.bold}
+            fontWeight={badgeWeight}
             translate={false}
-            color={textColor}
+            color={ink}
+            display={'block'}
             type={TextTypes.textCaption}
-            style={valueStyle}
           >
             {numberValue}
           </Text>

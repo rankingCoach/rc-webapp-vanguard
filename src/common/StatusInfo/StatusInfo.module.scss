@@ -1,5 +1,6 @@
 @import '@styles/spacings';
 @import '@styles/media-mixins';
+@import '@styles/shared-mixins';
 
 .statusInfoContainer {
   padding-bottom: 24px;
@@ -87,8 +88,8 @@
   }
 }
 
-// Design language (SWP-56 note 3; rendered only under it): one row inside the caller's white card.
-.dlRow {
+// `statusRow` (SWP-56 note 3): one row inside the caller's white card.
+.row {
   display: flex;
   align-items: center;
   gap: 20px;
@@ -101,11 +102,11 @@
   }
 }
 
-.dlTag {
+.rowTag {
   flex: none;
 }
 
-.dlTexts {
+.rowTexts {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -113,56 +114,22 @@
   min-width: 0;
 }
 
-@mixin status-ink($ink) {
-  color: $ink !important;
-}
-
-// Vanguard's Text sets its weight inline
-.dlTitle {
-  font-size: 16px !important;
-  line-height: 22px !important;
-  font-weight: 700 !important;
-  @include status-ink(var(--fn-fg));
-}
-
-.dlSentence {
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 400 !important;
-  @include status-ink(var(--fn-fg-light));
-}
-
-body[data-design-language]:where([data-design-language='default']) {
-  .dlTitle {
-    @include status-ink(var(--fn-fg, var(--vgk-role-fg)));
-  }
-
-  .dlSentence {
-    @include status-ink(var(--fn-fg-light, var(--vgk-role-fg-muted)));
-  }
-
-  .disapprovalLink {
+.disapprovalLink {
+  @include default-look {
     --disapproval-link-ink: var(--vgk-role-accent);
   }
 }
 
-// The requested status: 13 / 600 in the warning text colour with the alert icon.
-.dlRequested {
+// The requested status in the warning text colour with the alert icon.
+.rowRequested {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--vgk-role-warn-fg);
-
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    font-weight: 600 !important;
-    color: inherit !important;
-  }
+  color: $text-warning;
 }
 
 // Two actions stack at the right, each the full width of the column; on the phone full width, 48 px.
-.dlActions {
+.rowActions {
   display: flex;
   flex: none;
   flex-direction: column;

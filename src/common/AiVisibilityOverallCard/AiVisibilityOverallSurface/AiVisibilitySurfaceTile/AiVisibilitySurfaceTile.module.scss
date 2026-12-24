@@ -1,4 +1,5 @@
 @import '@styles/spacings';
+@import '@styles/surfaces';
 
 // GST-24A `.aivd-tile`: the surface's quiet fill (`--agent-surface-secondary`, RC white 12 %), text in the surface's text
 // colour.
@@ -6,18 +7,13 @@
   display: flex;
   flex-direction: column;
   gap: $x0_25;
-  min-width: 0;
+  // Two tiles share the row in equal halves; a count too long for its half moves the second tile below.
+  flex: 1 1 0;
+  min-width: min-content;
   padding: $x1_5 $x2;
   border-radius: $x2;
-  background: var(--agent-surface-secondary, var(--vgk-role-on-dark-sec));
-  color: var(--agent-surface-text, var(--fn-fg-on-dark));
-}
-
-.label {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  white-space: nowrap;
-  color: inherit !important;
+  background: $agent-surface-tint;
+  color: $agent-surface-ink;
 }
 
 .value {
@@ -27,15 +23,17 @@
 }
 
 .number {
-  font-size: 22px !important;
-  line-height: 28px !important;
-  font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
-  color: inherit !important;
+
+  // A count never breaks: the tile takes the width it needs.
+  body:not([data-design-language='default']) & {
+    white-space: nowrap;
+  }
 }
 
 body[data-design-language]:where([data-design-language='default']) {
   .tile {
+    min-width: 0;
     color: var(--agent-surface-text, var(--fn-fg-on-dark, light-dark(var(--vgk-role-background), var(--vgk-role-fg))));
   }
 }

@@ -16,19 +16,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const look = (enabled: boolean) => () => {
-  const { body } = document;
-  const previous = body.getAttribute('data-design-language');
-  if (enabled) body.setAttribute('data-design-language', '');
-  else body.removeAttribute('data-design-language');
-  return () => {
-    if (previous === null) body.removeAttribute('data-design-language');
-    else body.setAttribute('data-design-language', previous);
-  };
-};
-
 export const Classic: Story = {
-  beforeEach: look(false),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('AI visibility categories')).toBeVisible();
@@ -37,4 +25,4 @@ export const Classic: Story = {
     await expect(args.onRecommendationsClick).toHaveBeenCalledWith('reviews');
   },
 };
-export const DesignLanguage: Story = { ...Classic, beforeEach: look(true), globals: { theme: 'dark' } };
+export const Dark: Story = { ...Classic, globals: { theme: 'dark' } };

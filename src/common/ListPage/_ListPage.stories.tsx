@@ -20,6 +20,7 @@ import layoutStyles from "./_ListPage.stories.module.scss";
 import { translationService } from '@services/translation.service';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint, useLook } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon';
 import { Text, TextTypes } from '@vanguard/Text/Text';
@@ -64,6 +65,12 @@ const expectVisible = async (canvasElement: HTMLElement, text: string) => {
   await waitFor(() => expect(canvas.getByText(text)).toBeVisible(), { timeout: 5000 });
 };
 
+/** The whole page paints the same in Classic and with the empty attribute; the buttons' colour fades are off. */
+const expectListInClassic = async (canvasElement: HTMLElement, state: string) => {
+  for (const button of canvasElement.querySelectorAll('button')) button.style.transition = 'none';
+  await expectClassicPaint(canvasElement, state);
+};
+
 // Story-local stand-ins for rc-webapp's Post enums (the swagger models stay in rc-webapp).
 const PostType = { POST: 'POST', EVENT: 'EVENT' } as const;
 const PostStatus = {
@@ -73,12 +80,6 @@ const PostStatus = {
   DRAFT: 'DRAFT',
   ERROR: 'ERROR',
 } as const;
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
 
 /** ListPage bound to the story's list state, as an rc-webapp container binds it to a slice. */
 const StoryListPage = (props: ListPageProps<unknown>) => <ListPage {...props} {...useListPageStoryBinding()} />;
@@ -597,7 +598,10 @@ export const _ListPageCardsLayout: Story = {
     nextFunction: fn(),
     refreshFunction: fn(),
   },
-  play: ({ canvasElement }) => expectVisible(canvasElement, 'Summer sale starts Friday'),
+  play: async ({ canvasElement }) => {
+    await expectVisible(canvasElement, 'Summer sale starts Friday');
+    await expectListInClassic(canvasElement, 'cards layout');
+  },
 };
 
 /**
@@ -663,12 +667,11 @@ const QUICK_FILTER_STORY_ARGS = {
 const isPhoneViewport = () => window.matchMedia('(max-width:767px)').matches;
 
 /**
- * P11 with the design language on: below 768 px the quick filter sits above one line of "Filter" and the date range
+ * P11: below 768 px the quick filter sits above one line of "Filter" and the date range
  * (check at 390 px); wider, the filter row is unchanged ("Open filters" and the date range). A quick filter tap
  * refreshes the list at once.
  */
-export const _ListPageQuickFilterDesignLanguageOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+export const _ListPageQuickFilter: Story = {
   args: { ...QUICK_FILTER_STORY_ARGS, nextFunction: fn(), refreshFunction: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -688,20 +691,8 @@ export const _ListPageQuickFilterDesignLanguageOn: Story = {
   },
 };
 
-/** P11 with the design language off: no quick filter at any width, the filter row as today. */
-export const _ListPageQuickFilterDesignLanguageOff: Story = {
-  args: { ...QUICK_FILTER_STORY_ARGS, nextFunction: fn(), refreshFunction: fn() },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expectVisible(canvasElement, 'Summer sale starts Friday');
-    await expect(canvas.queryByTestId('list-page-quick-filter')).toBeNull();
-    await expect(await canvas.findByTestId('list-page-open-filters')).toHaveTextContent('Open filters');
-  },
-};
-
-/** The short "Filter" label at every width (`compactFilterButton`, GST-56 / SWP-13), design language on. */
-export const _ListPageCompactFilterButtonDesignLanguageOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** The short "Filter" label at every width (`compactFilterButton`, GST-56 / SWP-13). */
+export const _ListPageCompactFilterButton: Story = {
   args: { ...QUICK_FILTER_STORY_ARGS, slots: {}, compactFilterButton: true, nextFunction: fn(), refreshFunction: fn() },
   play: async ({ canvasElement }) => {
     await expect(await within(canvasElement).findByTestId('list-page-open-filters')).toHaveTextContent(/^Filter$/);
@@ -724,15 +715,16 @@ const seedPublishedStatusFilter = () => {
 };
 
 /**
- * P12 with the design language on: a filter without a match shows the empty block with "Reset filters" in place of the
+ * P12: a filter without a match shows the empty block with "Reset filters" in place of the
  * end message; the reset clears the status filter and loads the list again.
  */
-export const _ListPageNoMatchDesignLanguageOn: Story = {
-  beforeEach: [withDesignLanguageAttribute, seedPublishedStatusFilter],
+export const _ListPageNoMatch: Story = {
+  beforeEach: seedPublishedStatusFilter,
   args: { ...NO_MATCH_STORY_ARGS, nextFunction: fn(), refreshFunction: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('list-page-no-match', {}, { timeout: 5000 })).toBeVisible();
+    await expectListInClassic(canvasElement, 'no match');
     await expect(canvas.queryByText('You’ve reached the end of the list.')).toBeNull();
     const refreshCallsBefore = (args.refreshFunction as ReturnType<typeof fn>).mock.calls.length;
     canvas.getByTestId('list-page-filter-reset').click();
@@ -740,17 +732,6 @@ export const _ListPageNoMatchDesignLanguageOn: Story = {
       expect((args.refreshFunction as ReturnType<typeof fn>).mock.calls.length).toBeGreaterThan(refreshCallsBefore),
     );
     await expect(getListPageStoryState().filters.status).toBeUndefined();
-  },
-};
-
-/** P12 with the design language off: the same empty, filtered list keeps today's end message. */
-export const _ListPageNoMatchDesignLanguageOff: Story = {
-  beforeEach: seedPublishedStatusFilter,
-  args: { ...NO_MATCH_STORY_ARGS, nextFunction: fn(), refreshFunction: fn() },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expectVisible(canvasElement, 'You’ve reached the end of the list.');
-    await expect(canvas.queryByTestId('list-page-no-match')).toBeNull();
   },
 };
 
@@ -767,15 +748,16 @@ const seedFailedListRequest = () => {
 };
 
 /**
- * P13 with the design language on: a failed list request shows the list error with "Try again" in place of the loader;
+ * P13: a failed list request shows the list error with "Try again" in place of the loader;
  * "Try again" loads the list again.
  */
-export const _ListPageRequestErrorDesignLanguageOn: Story = {
-  beforeEach: [withDesignLanguageAttribute, seedFailedListRequest],
+export const _ListPageRequestError: Story = {
+  beforeEach: seedFailedListRequest,
   args: { ...REQUEST_ERROR_STORY_ARGS, nextFunction: fn(), refreshFunction: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('list-page-error', {}, { timeout: 5000 })).toBeVisible();
+    await expectListInClassic(canvasElement, 'request error');
     const refreshCallsBefore = (args.refreshFunction as ReturnType<typeof fn>).mock.calls.length;
     (await canvas.findByTestId('entity-list-error-retry')).click();
     await waitFor(() =>
@@ -784,24 +766,20 @@ export const _ListPageRequestErrorDesignLanguageOn: Story = {
   },
 };
 
-/** P13 with the design language off: the failed request keeps today's turning loader, no error block. */
-export const _ListPageRequestErrorDesignLanguageOff: Story = {
-  beforeEach: seedFailedListRequest,
+/** The default look with the same error block. */
+export const _ListPageRequestErrorDefaultLook: Story = {
+  beforeEach: [useLook('default'), seedFailedListRequest],
   args: { ...REQUEST_ERROR_STORY_ARGS, nextFunction: fn(), refreshFunction: fn() },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(await canvas.findByTestId('list-page-open-filters')).toBeInTheDocument();
-    await expect(canvas.queryByTestId('list-page-error')).toBeNull();
+    await expect(await within(canvasElement).findByTestId('list-page-error', {}, { timeout: 5000 })).toBeVisible();
   },
 };
 
 /**
  * A page whose header action is not its main task (the mentions' search terms): the `secondary` action type, a muted
- * button. The list's refresh as the round icon button at the end of the filter row (GST-56). Pinned to the design
- * language: glass pills on the cloud.
+ * button. The list's refresh as the round icon button at the end of the filter row (GST-56).
  */
 export const _ListPageWithSecondaryActionAndRefresh: Story = {
-  beforeEach: withDesignLanguageAttribute,
   args: {
     testId: 'list-page-secondary-action',
     title: 'Mentions',

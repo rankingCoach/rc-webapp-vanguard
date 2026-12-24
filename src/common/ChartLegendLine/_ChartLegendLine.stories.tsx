@@ -1,14 +1,9 @@
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 import { ChartLegendLine, type ChartLegendLineProps } from './ChartLegendLine';
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
 
 type Story = StoryObj<typeof ChartLegendLine>;
 
@@ -43,45 +38,33 @@ const renderInCard = (args: ChartLegendLineProps, width = 720) => (
   </div>
 );
 
-/** Design language on: one line per series at the card's top right. */
-export const LinesOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** One line per series at the card's top right. */
+export const Lines: Story = {
   render: () => renderInCard({ series: reachSeries, testId: 'engagement-insights-chart-reach-legend' }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByTestId('engagement-insights-chart-reach-legend')).toBeInTheDocument();
+    const legend = await canvas.findByTestId('engagement-insights-chart-reach-legend');
     await expect(canvas.getByTestId('engagement-insights-chart-reach-legend-instagram-value')).toHaveTextContent(
       '1.284',
     );
+    await expectClassicPaint(legend, 'lines');
   },
 };
 
-/** Design language on, a narrow card: three series wrap onto a second line. */
-export const LinesWrapOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** A narrow card: three series wrap onto a second line. */
+export const LinesWrap: Story = {
   render: () => renderInCard({ series: followerSeries }, 360),
   play: async ({ canvasElement }) => {
     await expect(await within(canvasElement).findByTestId('chart-legend-line-facebook-lost')).toBeInTheDocument();
   },
 };
 
-/** Design language on: a single-series card's total, the label above the 28 px figure. */
-export const FigureOn: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** A single-series card's total, the label above the 28 px figure. */
+export const Figure: Story = {
   render: () => renderInCard({ series: clicksSeries, variant: 'figure', testId: 'performance-card-total' }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('performance-card-total-value')).toHaveTextContent('1.482');
-  },
-};
-
-/**
- * Design language off: the part has no switch-off look of its own; the callers render Vanguard's legend instead and
- * mount this part only under the attribute. The story pins that the markup renders without the attribute as well.
- */
-export const LinesOff: Story = {
-  render: () => renderInCard({ series: reachSeries }),
-  play: async ({ canvasElement }) => {
-    await expect(await within(canvasElement).findByTestId('chart-legend-line')).toBeInTheDocument();
+    await expectClassicPaint(canvas.getByTestId('performance-card-total'), 'figure');
   },
 };

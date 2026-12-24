@@ -1,7 +1,6 @@
 import { EditableCard } from '@common/EditableCard/EditableCard';
 import { TextIcon } from '@common/TextIcon/TextIcon';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
@@ -18,6 +17,8 @@ const phoneKinds = [
 
 export type PhoneNumberKind = (typeof phoneKinds)[number]['kind'];
 
+const iconColor = 'var(--fn-fg-lightest, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)))';
+
 export interface PhoneNumbersProps {
   type?: 'default' | 'businessSummary' | 'generalSettings';
   numbers: Partial<Record<PhoneNumberKind, string>>;
@@ -26,11 +27,7 @@ export interface PhoneNumbersProps {
 }
 
 export const PhoneNumbers = ({ type = 'default', numbers, labels, onEdit }: PhoneNumbersProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   const summary = type === 'businessSummary';
-  const iconColor = designLanguage
-    ? 'var(--fn-fg-lightest, var(--vgk-role-fg-muted))'
-    : summary ? 'var(--p500, var(--vgk-role-accent, #006a85))' : 'var(--n400, var(--vgk-role-fg-muted, GrayText))';
 
   return (
     <EditableCard
@@ -51,11 +48,11 @@ export const PhoneNumbers = ({ type = 'default', numbers, labels, onEdit }: Phon
           const number = numbers[kind];
           if (kind !== 'primary' && !number) return null;
           const testId = `business-profile-phone-numbers-icon-${testSuffix}`;
-          const label = <TextIcon key={kind} icon={icon} iconColor={iconColor} testId={testId} plainText>{number}</TextIcon>;
-          if (!designLanguage) return label;
           return (
             <div className={styles.row} key={kind}>
-              {label}
+              <TextIcon icon={icon} iconColor={iconColor} testId={testId} plainText>
+                {number}
+              </TextIcon>
               <Text type={TextTypes.textCaption} translate={false} className={styles.caption} testId={`${testId}-kind`}>
                 {escapeHtmlText(labels[kind])}
               </Text>

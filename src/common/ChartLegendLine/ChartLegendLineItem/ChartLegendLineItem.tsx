@@ -1,6 +1,7 @@
 import styles from '../ChartLegendLine.module.scss';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { withChartSeriesFallback } from '@vanguard/Charts/chart-series-colors';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { CSSProperties } from 'react';
 import type { ChartLegendSeries } from '../chart-legend-line.types';
 
@@ -19,10 +20,23 @@ export const ChartLegendLineItem = (props: ChartLegendLineItemProps) => {
   return (
     <li data-slot="chart-legend-line-item" data-testid={testId} className={styles.item}>
       <span className={styles.dot} style={dotStyle} aria-hidden={true} />
-      <Text className={styles.name} translate={translateLabel} replacements={labelReplacements}>
+      <Text
+        type={TextTypes.textCaption}
+        fontWeight={FontWeights.regular}
+        color={TEXT_INK_LIGHT}
+        translate={translateLabel}
+        replacements={labelReplacements}
+      >
         {label}
       </Text>
-      <Text className={styles.value} translate={false} testId={`${testId}-value`}>
+      <Text
+        type={TextTypes.textHelp}
+        fontWeight={FontWeights.bold}
+        color={TEXT_INK}
+        className={styles.value}
+        translate={false}
+        testId={`${testId}-value`}
+      >
         {value}
       </Text>
     </li>

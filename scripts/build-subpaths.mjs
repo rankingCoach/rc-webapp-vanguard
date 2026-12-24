@@ -110,12 +110,12 @@ export const writeCommonSubpaths = (root) => {
   return plan.length;
 };
 
-const VANGUARD_STYLES = ['_spacings.scss', '_surfaces.scss', '_design-language.scss'];
+const VANGUARD_STYLES = ['_spacings.scss', '_surfaces.scss', '_shared-mixins.scss'];
 
 /**
  * A mixin partial for consumers that `@import` it (SurfaceCard): its `@import "@styles/…"` lines become one namespaced
  * `@use` of shipped copies of Vanguard's style partials, and its references to their members are prefixed, so the
- * consumer's file gets the partial's own mixin and nothing else of Vanguard's (no global `$x2`, `card-surface`, …).
+ * consumer's file gets the partial's own mixin and nothing else of Vanguard's (no global `$x2`, `card-ground`, …).
  */
 export const scssPartialSource = (root, file) => {
   const styles = VANGUARD_STYLES.map((name) => fs.readFileSync(path.join(root, 'src/styles', name), 'utf8')).join('\n');
@@ -126,7 +126,7 @@ export const scssPartialSource = (root, file) => {
     .replace(/^@import\s+["']@styles\/[^"']+["'];\s*\n/gm, '')
     .replace(/\$([\w-]+)(?![\w-])/g, (match, name) => (variables.has(name) ? `vg.$${name}` : match))
     .replace(/@include\s+([\w-]+)(?![\w-])/g, (match, name) => (mixins.has(name) ? `@include vg.${name}` : match));
-  return `@use "./_vanguard-styles/design-language" as vg;\n${body}`;
+  return `@use "./_vanguard-styles/shared-mixins" as vg;\n${body}`;
 };
 
 export const writeScssPartial = (root, file, out = path.join(root, 'dist/subpaths')) => {

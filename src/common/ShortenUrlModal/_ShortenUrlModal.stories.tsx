@@ -1,7 +1,7 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { ShortenUrlModal } from './ShortenUrlModal';
@@ -19,29 +19,23 @@ type Story = StoryObj<typeof ShortenUrlModal>;
 /** Fixture: no request, a fixed short link after a short delay. */
 const fakeShorten = () => new Promise<string>((resolve) => setTimeout(() => resolve('https://rcl.ink/abc'), 300));
 
-/** Classic: 672 px, the sentence centred, Shorten disabled until a valid long link. */
-export const Classic: Story = {
+/** 480 px, the sentence at the left, Shorten disabled until a valid long link. */
+export const Form: Story = {
   render: () => <ShortenUrlModal close={() => undefined} onShorten={fakeShorten} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
-    await expect(await canvas.findByPlaceholderText('Enter your link here')).toBeInTheDocument();
+    const input = await canvas.findByPlaceholderText('Enter your link here');
     await expect(canvas.getByRole('button', { name: /Shorten URL/ })).toBeDisabled();
+    const body = canvas.getByTestId('shorten-url');
+    await expect(body.closest('.modal-content')!.getBoundingClientRect().width).toBe(
+      Math.min(480, window.innerWidth - 32),
+    );
+    input.blur();
+    await expectClassicPaint(body, 'form');
   },
 };
 
-/** Design language (SWP-51 note 12): the 480 px form dialog, the sentence at the left. */
-export const DesignLanguage: Story = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
-  },
-  render: () => <ShortenUrlModal close={() => undefined} onShorten={fakeShorten} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement.ownerDocument.body);
-    await expect(await canvas.findByTestId('shorten-url')).toBeInTheDocument();
-    await expect(canvas.getByTestId('shorten-url-input')).toBeInTheDocument();
-  },
-};
+export const FormDark: Story = { ...Form, globals: { theme: 'dark' } };
 
 /** The result dialog: the short link to copy and the long link. */
 export const UrlShortened: Story = {

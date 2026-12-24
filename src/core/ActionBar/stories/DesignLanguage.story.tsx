@@ -77,8 +77,8 @@ const desktopPlay: Story['play'] = async ({ canvasElement }) => {
   await expect(bar).toHaveStyle({ bottom: '24px', padding: '14px 16px 14px 20px', borderRadius: '24px' });
   await expect(getComputedStyle(bar).boxShadow).toContain('0px 12px 40px 0px');
   await expect(message).toHaveStyle({ display: 'flex', flexDirection: 'row', gap: '16px' });
-  await expect(title).toHaveStyle({ fontSize: '14px', lineHeight: '21px', fontWeight: '600' });
-  await expect(description).toHaveStyle({ fontSize: '13px', lineHeight: '19px' });
+  await expect(title).toHaveStyle({ fontSize: '14px', lineHeight: '24px', fontWeight: '700' });
+  await expect(description).toHaveStyle({ fontSize: '14px', lineHeight: '24px' });
   const messageInfo = message.querySelector<HTMLElement>('[data-slot="action-bar-message-info"]')!;
   const icon = await within(messageInfo).findByRole('figure');
   await expect(icon).toHaveStyle({ width: '20px', height: '20px' });
@@ -167,5 +167,21 @@ export const DefaultLook: Story = {
     await expect(getComputedStyle(bar).boxShadow).toContain('0px 1px 3px 0px');
     await expect(canvas.getByText('Changes ready')).toHaveStyle({ fontWeight: '500' });
     await expect(canvas.getByRole('button', { name: 'Publish' })).toHaveStyle({ minHeight: '36px' });
+  },
+};
+
+/** A host with layers of its own moves the bar between them. */
+export const HostLayer: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    const property = '--vgk-action-bar-z-index';
+    const bar = within(canvasElement).getByTestId('ActionBar_Container');
+    await expect(bar).toHaveStyle({ zIndex: '9' });
+    document.body.style.setProperty(property, '900');
+    try {
+      await expect(bar).toHaveStyle({ zIndex: '900' });
+    } finally {
+      document.body.style.removeProperty(property);
+    }
   },
 };

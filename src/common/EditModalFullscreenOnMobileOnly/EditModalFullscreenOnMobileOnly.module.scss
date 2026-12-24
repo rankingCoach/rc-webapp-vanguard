@@ -1,6 +1,6 @@
 @import "@styles/spacings";
 @import "@styles/media-mixins";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 // `.modal` lands on the `.rc-modal` overlay and exists only to give `.body` and `.headerText` a two-class
 // selector. `.modal-body` carries its own padding as a single class and vanguard's stylesheet is imported LAST

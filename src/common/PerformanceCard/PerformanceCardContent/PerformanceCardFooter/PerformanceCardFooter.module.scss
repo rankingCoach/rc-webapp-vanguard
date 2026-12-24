@@ -1,8 +1,9 @@
 @import "@styles/spacings";
 @import "@styles/surfaces";
+@import "@styles/shared-mixins";
 @import "@styles/media-mixins";
 
-// Rendered only under the design language.
+// Rendered only with `designLanguageLook`.
 .footer {
   display: flex;
   align-items: center;
@@ -23,32 +24,23 @@
   border: 0;
   border-radius: $border-radius-x1;
   background: transparent;
-  color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  color: $text-accent;
   cursor: pointer;
 
+  @include default-look {
+    color: var(--p700, var(--vgk-role-accent-strong-fallback));
+  }
+
   &:hover {
-    background: var(--vgk-role-tint);
+    background: $bg-tint;
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--vgk-role-ring);
+    box-shadow: $control-focus-ring;
   }
 
   @include media("<=mobile") {
     min-height: $x6;
   }
-}
-
-.source-link-text {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  color: inherit !important;
-}
-
-.created {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  color: var(--fn-fg-light, #506586) !important;
 }

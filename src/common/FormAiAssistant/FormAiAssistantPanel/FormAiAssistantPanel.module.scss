@@ -1,18 +1,21 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 // The tile (GEN `.asst`): the variant ground, radius 12, padding 12, 10 px between its rows. Its buttons stand on the
-// flat tile: white glass with the control shadow (the cloud ground's muted fill), the main actions primary.
+// flat tile: white glass (the muted fill set here), the main actions primary.
 .tile {
-  @include cloud-ground($switch-scoped: false);
+  --button-muted-background-color: #{$bg-control};
+  --button-muted-hover-background-color: #{$bg-control-hover};
+  --button-muted-blend-mode: normal;
+  --button-muted-text-color: #{$text-default};
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: $x1_5;
-  border-radius: var(--vgk-role-r-md, 12px);
-  background: var(--fn-bg-var, #f2f5f9);
-  color: var(--fn-fg, #263349);
+  border-radius: var(--vgk-role-r-md, #{$border-radius-x1_5});
+  background: var(--fn-bg-var, light-dark(#f2f5f9, #01040b));
+  color: var(--fn-fg, light-dark(#263349, #f6f9fc));
 
   // the buttons S (GEN `.ui-btn.sm`): 32 px, 13 / 600
   :global(button.material-ripple) {
@@ -39,17 +42,6 @@
   min-width: 0;
 }
 
-// the words only: the sparkle disc before them keeps its own colours
-.title-text {
-  :global(.rc-text),
-  span {
-    font-size: 13px !important;
-    line-height: 20px !important;
-    font-weight: 600 !important;
-    color: var(--fn-fg, #263349) !important;
-  }
-}
-
 // the round close button: white glass, 32 px
 .close {
   display: grid;
@@ -60,18 +52,19 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--vgk-role-glass, rgba(255, 255, 255, 0.72));
-  box-shadow: var(--vgk-role-sh-ctl);
-  color: var(--fn-fg, #263349);
+  background: $bg-control;
+  box-shadow: $control-shadow-soft;
+  color: var(--fn-fg, light-dark(#263349, #f6f9fc));
   cursor: pointer;
 
   &:hover {
-    background: var(--vgk-role-glass-hov, rgba(255, 255, 255, 0.94));
+    background: $bg-control-hover;
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--vgk-role-ring);
+    // The ring is a shadow, which forced-colors mode removes; there the outline shows.
+    outline: 2px solid transparent;
+    box-shadow: $control-focus-ring;
   }
 }
 
@@ -84,7 +77,7 @@
 
 .spinner {
   flex: none;
-  color: var(--vgk-role-accent, #006a85);
+  color: var(--vgk-role-accent, #{$text-link});
   animation: form-ai-assistant-spin 0.9s linear infinite;
 
   @media (prefers-reduced-motion: reduce) {
@@ -101,13 +94,6 @@
 .writingText {
   flex: 1 1 auto;
   min-width: 0;
-
-  :global(.rc-text),
-  span {
-    font-size: 13px !important;
-    line-height: 20px !important;
-    color: var(--fn-fg-light, #506586) !important;
-  }
 }
 
 // "Cancel" as a text button (GEN `.ui-btn.ghost`)
@@ -116,25 +102,17 @@
   height: $x4;
   padding: 0 $x1_5;
   border: 0;
-  border-radius: var(--vgk-role-ctl-radius, 999px);
-  @include control-radius;
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$border-radius-full}));
   background: none;
   cursor: pointer;
 
-  :global(.rc-text),
-  span {
-    font-size: 13px !important;
-    line-height: 20px !important;
-    font-weight: 600 !important;
-    color: var(--vgk-role-accent-strong, #00495d) !important;
-  }
-
   &:hover {
-    background: var(--vgk-role-selected);
+    background: var(--vgk-role-selected, #{$bg-selected});
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--vgk-role-ring);
+    // The ring is a shadow, which forced-colors mode removes; there the outline shows.
+    outline: 2px solid transparent;
+    box-shadow: $control-focus-ring;
   }
 }

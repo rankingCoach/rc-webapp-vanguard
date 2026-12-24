@@ -1,10 +1,9 @@
 import { EditableCard } from '@common/EditableCard/EditableCard';
 import { TextIcon } from '@common/TextIcon/TextIcon';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { TagList } from '@vanguard/TagList/TagList';
-import { FontWeights, TextTypes } from '@vanguard/Text/Text';
+import { FontWeights } from '@vanguard/Text/Text';
 
 import styles from './ServiceAreas.module.scss';
 
@@ -12,7 +11,9 @@ export interface ServiceAreasProps {
   type?: 'default' | 'businessSummary' | 'generalSettings';
   title: string;
   editLabel: string;
-  subtitle: string;
+  /** @deprecated No effect: every look shows `designLanguageSubtitle`. */
+  subtitle?: string;
+  /** The line above the areas, in every look. */
   designLanguageSubtitle: string;
   areas: readonly { id?: number | string; name?: string }[];
   onEdit?: () => void;
@@ -20,13 +21,9 @@ export interface ServiceAreasProps {
 }
 
 export const ServiceAreas = ({
-  type = 'default', title, editLabel, subtitle, designLanguageSubtitle, areas, onEdit, testId,
+  type = 'default', title, editLabel, designLanguageSubtitle, areas, onEdit, testId,
 }: ServiceAreasProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
   const summary = type === 'businessSummary';
-  const iconColor = designLanguage
-    ? 'var(--fn-fg-lightest, var(--vgk-role-fg-muted))'
-    : summary ? 'var(--p500, var(--vgk-role-accent, #006a85))' : 'var(--n400, var(--vgk-role-fg-muted, GrayText))';
 
   return (
     <EditableCard
@@ -46,12 +43,10 @@ export const ServiceAreas = ({
         <TextIcon
           testId={testId ? `${testId}-subtitle` : undefined}
           icon={IconNames.queriesTarget}
-          iconColor={iconColor}
-          textType={designLanguage ? undefined : TextTypes.textHelp}
-          fontWeight={designLanguage ? undefined : FontWeights.medium}
+          iconColor={'var(--fn-fg-lightest, var(--vgk-role-fg-muted, light-dark(#506586, #b9c5d8)))'}
           plainText
         >
-          {designLanguage ? designLanguageSubtitle : subtitle}
+          {designLanguageSubtitle}
         </TextIcon>
         <TagList
           className={styles.areas}

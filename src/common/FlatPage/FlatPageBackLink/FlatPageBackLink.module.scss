@@ -1,9 +1,8 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
-// Rendered under the design language, or in classic when a project turns knob flatPage.backLink on: every value keeps
-// a classic fallback.
-// GEN `.ui-btn.ghost.sm`: 32 px, 13 / 600, the link colour; hover the selected step. The chevron sits on the title's
+// GEN `.ui-btn.ghost.sm`: 32 px, a bold caption, the link colour; hover the selected step. The chevron sits on the title's
 // left edge (the button's own padding is pulled back), the title follows 4 px below (SWP-24, 25 `.lead-in`).
 .row {
   display: flex;
@@ -19,37 +18,41 @@
   margin-left: -$x1_5;
   padding: 0 $x1_5;
   border: 0;
-  border-radius: var(--vgk-role-ctl-radius, 999px);
-  @include control-radius;
+  // the corners of the host theme's buttons
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$border-radius-full}));
   background: transparent;
-  color: var(--vgk-role-accent, #006a85);
+  color: $text-link;
   cursor: pointer;
 
   &:hover {
-    background: var(--vgk-role-selected);
-    color: var(--vgk-role-selected-fg);
+    background: $bg-selected;
+    color: $text-accent;
   }
 
   &:active {
-    background: var(--vgk-role-selected-press);
+    background: $bg-selected-hover;
   }
 
-  // a classic project can show the link (knob flatPage.backLink), where --vgk-role-ring is unset: a ring of its own (R1-13 F4)
   // a transparent outline, not none: forced colors drop the box-shadow and paint this outline instead (R1-15 F2)
   &:focus-visible {
     outline: 2px solid transparent;
-    box-shadow: var(--vgk-role-ring, 0 0 0 2px var(--p500, #006a85));
+    box-shadow: $control-focus-ring;
+  }
+
+  @include default-look {
+    color: var(--vgk-role-accent);
+
+    &:hover {
+      background: var(--vgk-role-selected);
+      color: var(--vgk-role-selected-fg);
+    }
+
+    &:active {
+      background: var(--vgk-role-selected-press);
+    }
   }
 }
 
 .icon {
   flex: none;
-}
-
-// Vanguard's Text sets its size, weight and colour inline
-.label {
-  font-size: 13px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
-  color: inherit !important;
 }

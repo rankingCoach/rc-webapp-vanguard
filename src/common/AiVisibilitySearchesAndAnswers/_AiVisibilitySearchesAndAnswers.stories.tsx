@@ -1,5 +1,6 @@
 import type { StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expectClassicPaint, useLook } from '@test-utils/storybook-preset-styles';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { AiVisibilitySearchesAndAnswers } from './AiVisibilitySearchesAndAnswers';
 
@@ -16,18 +17,9 @@ const questions = Array.from({ length: 11 }, (_, index) => ({
 }));
 const onSeeFull = fn();
 
-const fixture = (look: 'classic' | 'default', compact = false): StoryObj => ({
-  beforeEach: () => {
-    const body = document.body;
-    const attribute = 'data-design-language';
-    const previous = body.getAttribute(attribute);
-    if (look === 'classic') body.removeAttribute(attribute);
-    else body.setAttribute(attribute, 'default');
-    return () => {
-      if (previous === null) body.removeAttribute(attribute);
-      else body.setAttribute(attribute, previous);
-    };
-  },
+const fixture = (look: 'classic' | 'default', { compact = false, dark = false } = {}): StoryObj => ({
+  ...(look === 'default' && { beforeEach: useLook('default') }),
+  ...(dark && { globals: { theme: 'dark' } }),
   render: () => (
     <AiVisibilitySearchesAndAnswers
       categories={categories}
@@ -50,9 +42,18 @@ const fixture = (look: 'classic' | 'default', compact = false): StoryObj => ({
     await expect(canvas.getByRole('button', { name: 'Services' })).toHaveAttribute('aria-pressed', 'true');
     await expect(canvas.getByText('Question 11')).toBeVisible();
     await expect(canvas.queryByText('Question 1')).not.toBeInTheDocument();
+    if (look === 'classic') {
+      const selected = canvas.getByRole('button', { name: 'Services' });
+      await waitFor(() => expect(selected.getAnimations({ subtree: true })).toHaveLength(0));
+      await expectClassicPaint(canvasElement, 'selected category');
+      if (!dark) await expect(getComputedStyle(selected, '::after').backgroundColor).toBe('rgb(184, 217, 255)');
+      // Light text on the dark tint, dark text on the light step.
+      await expect(getComputedStyle(selected).color).toBe(dark ? 'rgb(109, 179, 255)' : 'rgb(0, 54, 158)');
+    }
   },
 });
 
 export const Classic = fixture('classic');
 export const Default = fixture('default');
-export const Compact = fixture('default', true);
+export const Dark = fixture('classic', { dark: true });
+export const Compact = fixture('default', { compact: true });

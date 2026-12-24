@@ -1,6 +1,6 @@
 @import '../../../styles/spacings';
 @import '../../../styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 $modal-header-icon-tones: (
   danger: (var(--vgk-modal-header-danger-disc, var(--modal-danger-disc)), var(--e500, var(--vgk-modal-header-danger-ink, light-dark(#c0271c, #fe6b5e)))),
@@ -49,22 +49,11 @@ $modal-header-icon-tones: (
     @include every-look {
       align-items: var(--vgk-modal-title-alignment, flex-start);
       gap: var(--vgk-modal-title-gap, 12px);
+      --vanguard-modal-title-ink: var(--heading-color, var(--fn-fg, var(--vgk-modal-header-title-ink, light-dark(#263349, #f6f9fc))));
 
-      > .rc-text:empty {
-        --modal-header-title-display: var(--vgk-modal-empty-title-display, none);
-      }
-
-      > .rc-text {
-        text-align: var(--vgk-modal-header-text-align, left);
-      }
-
-      > .rc-text:is(.heading-2, .heading-3, .heading-4, .heading-5):not(:empty),
-      > .rc-text:empty + .rc-text {
-        --modal-header-title-weight: var(--vgk-modal-header-title-weight, 700);
-        font-size: var(--vgk-modal-header-title-size, 20px);
-        line-height: var(--vgk-modal-header-title-line-height, 28px);
-        font-weight: var(--modal-header-title-weight);
-        color: var(--heading-color, var(--fn-fg, var(--vgk-modal-header-title-ink, light-dark(#263349, #f6f9fc))));
+      // Text has no typeface prop; a title keeps the heading typeface.
+      > .rc-text[role='heading'] {
+        font-family: var(--heading-typeface, var(--vgk-role-font-sans));
       }
     }
 

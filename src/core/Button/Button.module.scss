@@ -76,7 +76,7 @@
  @import "../../styles/spacings";
  @import "../../styles/mixins";
  @import "./button-props";
- @import "@styles/design-language";
+ @import "@styles/shared-mixins";
 
  // The design-language button (shadows, softer blur, accent focus ring) is the default look's only: the empty attribute
  // keeps the classic button (review point "Buttons", parked).
@@ -311,7 +311,7 @@
      --muted-ring: var(--button-muted-focus-outline-color, #0062ff);
 
      &:not(.inverted, .on-dark) {
-       @include default-look-focus-color(var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-ring-color, #0062ff)));
+       @include default-look-focus-color(var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-ring-color, light-dark(#006a85, #358cff))));
 
        &:not(:disabled):not(.disabled) {
          @include default-look {
@@ -775,11 +775,6 @@
    &.button-text-wrap {
      height: auto;
      min-height: var(--vanguard-button-default-look-height);
-   }
-
-   .button-text {
-     font-size: var(--vgk-button-label-size, var(--text-size));
-     line-height: var(--vgk-button-label-line-height, calc(var(--label-height) + 7px));
    }
 
    &:is(.button-primary, .button-shimmer, .button-muted).inverted {

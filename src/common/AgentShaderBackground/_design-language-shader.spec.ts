@@ -1,4 +1,3 @@
-import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '@helpers/is-design-language';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { P_ADO_MODE } from './agentShader';
@@ -76,29 +75,28 @@ describe('buildDesignLanguageShaderParams', () => {
 
 describe('useAdoModeShaderParams', () => {
   afterEach(() => {
-    document.body.removeAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
+    document.documentElement.removeAttribute('data-color-scheme');
     for (const name of CLOUD_VARIABLES) {
       document.body.style.removeProperty(name);
     }
   });
 
-  it("is today's P_ADO_MODE without the design language", () => {
-    setThemeCloud('#f5fbfe', '#e0f6ff', '#e4f7ff', '#f6f0ff');
-    expect(renderHook(() => useAdoModeShaderParams()).result.current).toBe(P_ADO_MODE);
+  it('is P_ADO_MODE where the theme gives no cloud colours', () => {
+    expect(renderHook(() => useAdoModeShaderParams()).result.current).toEqual(P_ADO_MODE);
   });
 
-  it('is the light cloud under the design language, and back to P_ADO_MODE when it switches off', async () => {
+  it("is the light cloud in the theme's colours without any look attribute, and follows the colour scheme", async () => {
     setThemeCloud('#f5fbfe', '#e0f6ff', '#e4f7ff', '#f6f0ff');
     expect(readCloudColors().brand).toEqual([224, 246, 255]);
-    document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, '');
     const { result } = renderHook(() => useAdoModeShaderParams());
     expect(result.current.bg).toEqual([245, 251, 254]);
     expect(result.current.col3).toEqual([246, 240, 255]);
 
     await act(async () => {
-      document.body.removeAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
+      setThemeCloud('#090d17', '#18212f', '#263349', '#01040b');
+      document.documentElement.setAttribute('data-color-scheme', 'dark');
       await Promise.resolve();
     });
-    expect(result.current).toBe(P_ADO_MODE);
+    expect(result.current.bg).toEqual([9, 13, 23]);
   });
 });

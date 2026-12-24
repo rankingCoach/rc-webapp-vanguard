@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 // One picture shape whatever the source, so a card without a picture reads as the same card missing one.
 .picture {
@@ -48,30 +48,22 @@
   );
 }
 
+// A light see-through pill, 22px high, with dark text.
 .categoryChip {
   position: absolute;
   top: $x1;
   left: $x1;
   display: inline-flex;
+  align-items: center;
   max-width: calc(100% - #{$x2});
   min-width: 0;
-  padding: $x0_25 $x1;
-  border-radius: $x2;
-  background: rgba(var(--fn-bg-dark-rgb), 0.6);
+  height: 22px;
+  padding: 0 9px;
+  border-radius: $border-radius-full;
+  background: $bg-control;
+  box-shadow: $control-shadow-soft;
+  color: $text-default;
   box-sizing: border-box;
-}
-
-// Design language (GST-73 note 4, GEN `.ui-tag`): a glass pill tag 22 high over the picture, dark text.
-.categoryChip {
-  @include design-language {
-    align-items: center;
-    height: 22px;
-    padding: 0 9px;
-    border-radius: var(--vgk-role-r-pill);
-    background: var(--vgk-role-glass);
-    box-shadow: var(--vgk-role-sh-ctl);
-    backdrop-filter: var(--vgk-ground-control-blur);
-  }
 }
 
 // The corner badge takes the right half.

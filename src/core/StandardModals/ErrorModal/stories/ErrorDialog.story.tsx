@@ -40,7 +40,7 @@ const errorStory = (errorCodes?: string[]): Story => ({
     await expect(text.parentElement!.querySelector('img')).toHaveStyle({ display: 'none' });
 
     const content = text.parentElement!.getBoundingClientRect();
-    await expect(text).toHaveStyle({ fontSize: '14px', lineHeight: '21px', fontWeight: '400', textAlign: 'left' });
+    await expect(text).toHaveStyle({ fontSize: '14px', lineHeight: '24px', fontWeight: '400', textAlign: 'left' });
     await expect(Math.round(text.getBoundingClientRect().left)).toBe(Math.round(content.left));
 
     if (errorCodes) {

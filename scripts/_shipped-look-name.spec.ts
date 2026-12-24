@@ -5,9 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { packedDistProblem } from '../.github/scripts/verify-packed-declarations.mjs';
 
 // Review 71: the 5.0 look is `default` (24fb787f renamed it). Comments that ship (declarations, copied SCSS) use that
-// name, not the retired `shadcn` one. Sources: the two files whose comments reach the package.
+// name, not the retired `shadcn` one. Sources: the files whose comments reach the package.
 const root = resolve(__dirname, '..');
-const SHIPPED_COMMENT_SOURCES = ['src/vanguard-config/vanguard-config.ts', 'src/styles/_design-language.scss'];
+const SHIPPED_COMMENT_SOURCES = [
+  'src/vanguard-config/vanguard-config.ts',
+  'src/styles/_shared-mixins.scss',
+];
 
 describe('shipped comments name the look `default`', () => {
   it.each(SHIPPED_COMMENT_SOURCES)('%s has no shadcn', (rel) => {

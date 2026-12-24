@@ -1,6 +1,6 @@
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
-#{$design-language-selector} {
+body {
   --vanguard-chart-01: var(--sc-charts-01, var(--vgk-charts-series-one-color, #006a85));
   --vanguard-chart-01-rgb: var(--sc-charts-01-rgb, var(--vgk-charts-series-one-rgb, 0, 106, 133));
   --vanguard-chart-01-op10: var(--sc-charts-01-op10, var(--vgk-charts-series-one-soft, rgba(0, 106, 133, 0.1)));

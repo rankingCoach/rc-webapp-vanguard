@@ -1,6 +1,6 @@
 import styles from './SplitDialogHead.module.scss';
 import { translationService } from '@services/translation.service';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { X } from 'lucide-react';
 import { type SplitDialogStep, SplitDialogSteps } from '../SplitDialogSteps/SplitDialogSteps';
 
@@ -46,7 +46,16 @@ export const SplitDialogHead = (props: SplitDialogHeadProps) => {
         ) : (
           title && (
             <h2 id={titleId} className={styles.title} data-testid={titleTestId ?? `${testIdPrefix}-title`}>
-              <Text translate={translateTitle}>{title}</Text>
+              <Text
+                type={TextTypes.text}
+                fontWeight={FontWeights.bold}
+                color="var(--heading-color, var(--fn-fg, #263349))"
+                textWrap="no-wrap"
+                ellipsis
+                translate={translateTitle}
+              >
+                {title}
+              </Text>
             </h2>
           )
         )}

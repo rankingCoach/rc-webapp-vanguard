@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expectClassicPaint, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { ReputationWidget } from './ReputationWidget';
 
@@ -38,25 +38,27 @@ const meta: Meta<typeof ReputationWidget> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Classic keeps its own Save button (48px); the opacity shows its value.
+const expectSaveAndOpacity = async (container: HTMLElement) => {
+  const canvas = within(container);
+  await expect(canvas.getByTestId('reputation-widget-save_button').getBoundingClientRect().height).toBe(48);
+  await expect(within(canvas.getByTestId('reputation-widget-transparency')).getByText('30%')).toBeVisible();
+  await waitFor(() => expect(container.getAnimations({ subtree: true })).toHaveLength(0));
+  await expectClassicPaint(container, 'editor');
+};
+
 export const Panel: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Latest customer reviews')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Copy the widget code' }));
     await expect(args.ready?.onCopy).toHaveBeenCalledOnce();
+    await expectSaveAndOpacity(canvasElement);
   },
 };
 
-export const DesignLanguageCards: Story = {
+export const Cards: Story = {
   args: { layout: 'cards' },
-  beforeEach: () => {
-    const old = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'designLanguage');
-    return () => {
-      if (old === null) document.body.removeAttribute('data-design-language');
-      else document.body.setAttribute('data-design-language', old);
-    };
-  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('ReputationWidget_PreviewCard')).toHaveTextContent('Latest customer reviews');
@@ -65,8 +67,11 @@ export const DesignLanguageCards: Story = {
     await expect(settings.getByText('30%')).toBeVisible();
     await userEvent.click(settings.getByRole('checkbox', { name: 'Show only 5 star reviews' }));
     await expect(args.ready?.ratings?.onChange).toHaveBeenCalledWith(true);
+    await expectSaveAndOpacity(canvasElement);
   },
 };
+
+export const CardsDark: Story = { ...Cards, globals: { theme: 'dark' } };
 
 export const HostlessPanelPaint: Story = {
   beforeEach: withoutStorybookTheme,

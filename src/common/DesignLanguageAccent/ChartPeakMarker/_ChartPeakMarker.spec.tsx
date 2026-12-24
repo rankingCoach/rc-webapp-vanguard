@@ -1,7 +1,6 @@
-import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '@helpers/is-design-language';
 import '@testing-library/jest-dom/vitest';
 import { render, renderHook, screen } from '@test-utils/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ChartPeakMarker } from './ChartPeakMarker';
 import { ChartSeriesPoint, findChartPeakPoint } from './find-chart-peak-point';
 import {
@@ -52,17 +51,7 @@ describe('findChartPeakPoint', () => {
 });
 
 describe('ChartPeakMarker', () => {
-  afterEach(() => {
-    document.body.removeAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
-  });
-
-  it('renders nothing without the design language', () => {
-    render(<ChartPeakMarker left={10} top={20} testId="peak" />);
-    expect(screen.queryByTestId('peak')).toBeNull();
-  });
-
   it('is read by its word, the dot hidden, placed on the point', () => {
-    document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, '');
     render(<ChartPeakMarker left={10} top={20} testId="peak" />);
     const peak = screen.getByTestId('peak');
     expect(peak).toHaveTextContent('Best result');
@@ -72,17 +61,7 @@ describe('ChartPeakMarker', () => {
 });
 
 describe('useChartPeakApexAnnotations', () => {
-  afterEach(() => {
-    document.body.removeAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
-  });
-
-  it('gives no annotation without the design language', () => {
-    const { result } = renderHook(() => useChartPeakApexAnnotations(SERIES));
-    expect(result.current).toBeUndefined();
-  });
-
-  it('annotates the peak with the marker under the design language', () => {
-    document.body.setAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, '');
+  it('annotates the peak with the marker', () => {
     const { result } = renderHook(() => useChartPeakApexAnnotations(SERIES, 'rankOne'));
     const point = result.current?.points?.[0];
     expect(point).toMatchObject({ x: 2, y: 9, marker: { size: 0 } });

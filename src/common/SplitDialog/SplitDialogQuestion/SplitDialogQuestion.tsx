@@ -1,5 +1,6 @@
 import styles from './SplitDialogQuestion.module.scss';
-import { Text, type TextReplacements } from '@vanguard/Text/Text';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
+import { FontWeights, Text, type TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import { type ReactNode } from 'react';
 
 export interface SplitDialogQuestionProps {
@@ -26,11 +27,24 @@ export const SplitDialogQuestion = (props: SplitDialogQuestionProps) => {
       <div className={styles.head}>
         <div className={styles.text}>
           <h4 className={styles.heading}>
-            <Text replacements={replacements}>{heading}</Text>
+            <Text
+              type={TextTypes.text}
+              fontWeight={FontWeights.bold}
+              color="var(--heading-color, var(--fn-fg, #263349))"
+              replacements={replacements}
+            >
+              {heading}
+            </Text>
           </h4>
           {description && (
-            <div className={styles.description}>
-              {typeof description === 'string' ? <Text replacements={replacements}>{description}</Text> : description}
+            <div>
+              {typeof description === 'string' ? (
+                <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT} replacements={replacements}>
+                  {description}
+                </Text>
+              ) : (
+                description
+              )}
             </div>
           )}
         </div>

@@ -1,64 +1,19 @@
 @use "@styles/spacings" as *;
 @use "@styles/media-mixins" as *;
-@use "@styles/design-language" as dl;
 @use "@styles/surfaces";
 
-.message-container {
-  background-color: var(--fn-bg-var);
-  padding: $x2 $x4;
-  align-items: center;
-  gap: $x0_5 + $x0_25;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-  @include media("<mobile") {
-    display: flex;
-    flex-direction: column;
-    gap: $x1;
+// On phones the dialog is fullscreen: its header and body are as wide as the screen with their padding, also for hosts
+// without a global border-box rule. The default look keeps its rendering.
+body:not([data-design-language='default']) .content {
+  > :global(.modal-header),
+  > :global(.modal-body) {
+    box-sizing: border-box;
   }
 }
 
-.message {
-  box-sizing: border-box;
-  // Mirror the email's MJML logo rule without accepting stored style sheets.
-  :global(.logo-img) img {
-    margin-bottom: -$x5;
-  }
-
-  background-color: var(--fn-bg-surface);
-  border-radius: $x1;
-  display: flex;
-  flex-direction: column;
-  padding: $x2;
-  gap: $x0_25;
-  height: 100%;
-}
-
-// Classic and design language read the host theme bare, as the donor did (transparent without it). The default look
-// has no host theme, so it supplies the surfaces.
-body[data-design-language]:where([data-design-language='default']) {
-  .message-container {
-    background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
-  }
-
-  .message {
-    background-color: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
-  }
-}
-
-.tone-selector-container {
-  display: flex;
-  flex-direction: column;
-  gap: $x2;
-
-  .tone-selector {
-    width: 261px;
-  }
-}
-
-// Design language (SWP-53 note 2): the tone row, then the form and the e-mail side by side (one column below 768 px,
+// The tone row, then the form and the e-mail side by side (one column below 768 px,
 // where the segment shows one of them)
-.design-language-body {
+.body {
   display: flex;
   flex-direction: column;
   gap: $x2;
@@ -75,13 +30,6 @@ body[data-design-language]:where([data-design-language='default']) {
     align-items: stretch;
     gap: 6px;
   }
-}
-
-.tone-label {
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 600 !important;
-  color: var(--fn-fg, var(--vgk-role-fg, CanvasText)) !important;
 }
 
 .tone-select {
@@ -117,11 +65,8 @@ body[data-design-language]:where([data-design-language='default']) {
     align-self: flex-start;
     gap: $x0_25;
     padding: $x0_5;
-    border-radius: 999px;
-    @include dl.design-language {
-      border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px));
-    }
-    background: var(--vgk-role-tint, rgba(80, 101, 134, 0.08));
+    border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px));
+    background: surfaces.$bg-tint;
   }
 }
 
@@ -129,23 +74,13 @@ body[data-design-language]:where([data-design-language='default']) {
   min-height: $x4;
   padding: 0 $x2;
   border: 0;
-  border-radius: 999px;
-  @include dl.design-language {
-    border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px));
-  }
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, 999px));
   background: transparent;
-  color: var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText));
+  color: surfaces.$text-light;
   cursor: pointer;
 
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    font-weight: 600 !important;
-    color: inherit !important;
-  }
-
   &:focus-visible {
-    outline: 2px solid var(--vgk-role-ring-color, Highlight);
+    outline: 2px solid var(--vgk-role-ring-color, var(--p500, light-dark(#006a85, #358cff)));
     outline-offset: 2px;
 
     @media (forced-colors: active) {
@@ -155,8 +90,8 @@ body[data-design-language]:where([data-design-language='default']) {
 }
 
 .selected {
-  background: var(--p100, var(--vgk-role-selection-surface, #ddf0f5));
-  color: var(--p700, var(--vgk-role-selection-ink, #00495d));
+  background: var(--p100, var(--vgk-role-selection-surface, light-dark(#ddf0f5, #263349)));
+  color: var(--p700, var(--vgk-role-selection-ink, light-dark(#00495d, #6db3ff)));
 }
 
 .tile {
@@ -165,27 +100,22 @@ body[data-design-language]:where([data-design-language='default']) {
   gap: $x1_5;
   padding: 20px;
   border-radius: $x2;
-  background: var(--fn-bg-var, var(--vgk-role-surface-variant));
+  background: surfaces.$bg-card-tile;
 }
 
 .overline {
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 600 !important;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText)) !important;
 }
 
-// The e-mail in its own look; the template's logo rule as in the classic preview
+// The e-mail in its own look; the e-mail's own logo rule, without accepting stored style sheets
 .email {
   display: flex;
   flex-direction: column;
   gap: $x0_25;
   padding: $x2;
   border-radius: $x1_5;
-  background: var(--fn-bg-surface, var(--vgk-role-surface, Canvas));
-  box-shadow: surfaces.$card-shadow;
+  background: surfaces.$bg-card;
+  box-shadow: surfaces.$card-shadow-soft;
   overflow: hidden;
 
   :global(.logo-img) img {

@@ -1,8 +1,6 @@
-@import "@styles/design-language";
 @import "@styles/spacings";
 @import "@styles/surfaces";
 
-// Rendered only under the design language on the phone (see BusinessDirectoriesPhoneRow): no attribute scope needed.
 // Full width of the row (no indent): the lines' 28 px icon column sits under the logo, the text under the name.
 .details {
   display: flex;
@@ -23,52 +21,22 @@
   gap: 10px;
   align-items: start;
   padding: $x1_5 $x1_5 $x1_5 $x2;
-  @include design-language {
-    border-radius: $border-radius-x1_5;
-  }
+  border-radius: $border-radius-x1_5;
   background: var(--fn-bg-var, Canvas);
 }
 
 .owner-task-icon {
   margin-top: 2px;
-  @include design-language {
-    color: var(--w500, var(--vgk-role-warn-soft-base));
-  }
+  color: var(--w500, var(--vgk-role-warn-soft-base, light-dark(#db7d0a, #ef8700)));
 }
 
-// Vanguard's Text sets its size, weight and colour inline
 .owner-task-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
-
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    color: var(--fn-fg-light, GrayText) !important;
-  }
-
-  .owner-task-title:global(.rc-text) {
-    font-size: 14px !important;
-    line-height: 20px !important;
-    font-weight: 600 !important;
-    color: var(--fn-fg, CanvasText) !important;
-  }
-}
-
-// "What you can do: …" in the text colour, above the solution (the line's text is light)
-.details .action-lead :global(.rc-text) {
-  color: var(--fn-fg, CanvasText) !important;
 }
 
 // "View listing": a text button in the accent, its text aligned with the lines' text
 .view-listing {
   margin-left: -$x2;
-
-  :global(.rc-text) {
-    @include design-language {
-      color: var(--p500, var(--vgk-role-accent-fallback)) !important;
-    }
-    font-weight: 600 !important;
-  }
 }

@@ -37,7 +37,7 @@ export const DefaultLook: Story = {
     await expect(icon.parentElement).toHaveStyle({ height: '21px', margin: '0px' });
     await waitFor(() => expect(icon.querySelector('svg')).toHaveStyle({ width: '16px', height: '16px' }));
     await expect(title).toHaveStyle({ fontSize: '14px', lineHeight: '20px', fontWeight: '500' });
-    await expect(canvas.getByTestId('info-box-description')).toHaveStyle({ fontSize: '14px', lineHeight: '21px' });
+    await expect(canvas.getByTestId('info-box-description')).toHaveStyle({ fontSize: '14px', lineHeight: '20px' });
     await expect(canvas.getByTestId('info-box-body')).toHaveStyle({ display: 'flex', flexWrap: 'wrap' });
     await expect(canvas.getByRole('button', { name: 'Reconnect' })).toBeVisible();
 

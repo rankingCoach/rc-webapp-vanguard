@@ -21,7 +21,7 @@ const serverBadge = (preset?: 'classic' | 'designLanguage' | 'default') => {
 describe('StatusBadge server render', () => {
   test.each([
     ['default', 'default'],
-    ['designLanguage', 'designLanguage'],
+    ['designLanguage', 'classic'],
     ['classic', 'classic'],
     [undefined, 'classic'],
   ] as const)('preset %s: the badge carries its look and tone, no inline paint', (preset, look) => {

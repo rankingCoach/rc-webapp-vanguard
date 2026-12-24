@@ -1,6 +1,6 @@
 import styles from './AiVisibilityOverallSurface.module.scss';
 import { AdoGlyph } from '@common/AdoGlyph/AdoGlyph';
-import { classNames } from '@helpers/classNames';
+import { translationService } from '@services/translation.service';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -33,7 +33,7 @@ export interface AiVisibilityOverallSurfaceProps {
 }
 
 /**
- * The AI visibility header under the design language (GST-24A, GST-24D): ADO's surface, built like the recommended
+ * The AI visibility header (GST-24A, GST-24D): ADO's surface, built like the recommended
  * card of /ado (GST-15). The surface never changes colour with the score; the level shows only in the white pill.
  */
 export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProps) => {
@@ -47,7 +47,7 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
     areasCount,
     singleModelName,
     lastAnalysis,
-    infoLabel = INFO_MESSAGE,
+    infoLabel = translationService.get(INFO_MESSAGE).value,
     auditState,
     isAuditingWithExistingAudit,
     isRunAuditDisabled,
@@ -66,7 +66,7 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
               type={TextTypes.textCaption}
               fontWeight={FontWeights.bold}
               color="inherit"
-              className={styles.eyebrowText}
+              uppercase
               replacements={{ time: lastAnalysis.text }}
               testId="ai-visibility-overall-last-analysis"
             >
@@ -75,7 +75,7 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
           </div>
         )}
         <div className={styles.titleRow}>
-          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} color="inherit" className={styles.title}>
+          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} color="inherit">
             {'Overall AI Visibility'}
           </Text>
           <Popover message={INFO_MESSAGE} position={'top'} maxWidth={'240px'}>
@@ -106,7 +106,7 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
         {enginesCount === 1 && (
           <Text
             type={TextTypes.textHelp}
-            color="inherit"
+            color="--overall-quiet-ink"
             className={styles.basis}
             replacements={{ areas: String(areasCount), model: singleModelName }}
           >
@@ -116,7 +116,7 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
         {enginesCount > 1 && (
           <Text
             type={TextTypes.textHelp}
-            color="inherit"
+            color="--overall-quiet-ink"
             className={styles.basis}
             replacements={{ enginesCount: String(enginesCount) }}
           >
@@ -132,17 +132,30 @@ export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProp
       </div>
       <div className={styles.side}>
         <div className={styles.scoreRow}>
-          <span className={styles.score} data-testid="ai-visibility-overall-score">
+          {/* an image with a name, so the display type's h1 is no heading of the page */}
+          <span
+            className={styles.score}
+            role="img"
+            aria-label={score === null ? '–' : `${score}/100`}
+            data-testid="ai-visibility-overall-score"
+          >
             <Text
-              color="inherit"
+              type={TextTypes.display1}
+              fontWeight={FontWeights.bold}
+              color={score === null ? '--overall-quiet-ink' : 'inherit'}
               translate={false}
               display="inline"
-              className={classNames(styles.scoreNumber, score === null && styles.scoreMissing)}
             >
               {score === null ? '–' : animatedScore}
             </Text>
             {score !== null && (
-              <Text color="inherit" translate={false} display="inline" className={styles.scoreMax}>
+              <Text
+                type={TextTypes.heading4}
+                fontWeight={FontWeights.bold}
+                color="--overall-quiet-ink"
+                translate={false}
+                display="inline"
+              >
                 {'/100'}
               </Text>
             )}

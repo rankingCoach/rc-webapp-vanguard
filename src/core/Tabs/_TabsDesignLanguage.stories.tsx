@@ -123,7 +123,7 @@ const indicatorStopsAt = async (bar: HTMLElement, tab: HTMLElement) => {
 
 /** Knobs that differed in the design language. Unset there, every reader falls back to the classic value. */
 const selectionKnobs = ([
-  'tabs.selectedFill', 'tabs.selectedInk', 'tabs.selectedBlend', 'tabs.selectedWeight', 'tabs.selectedFocusRingColor',
+  'tabs.selectedFill', 'tabs.selectedInk', 'tabs.selectedBlend', 'tabs.selectedFocusRingColor',
   'tabs.trackFill', 'tabs.trackShadow', 'tabs.trackBlur',
 ] as const).map((id) => VANGUARD_TOKEN_KNOBS[id]);
 

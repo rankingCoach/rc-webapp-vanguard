@@ -1,3 +1,4 @@
+import { expectClassicPaint } from "@test-utils/storybook-preset-styles";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, waitFor, within } from "storybook/test";
 
@@ -193,6 +194,34 @@ export const LongCityAndCompetitorName: Story = {
   },
 };
 
+/** The stars fill up in 0.8 s. */
+const starsAreFull = () => Promise.all(document.getAnimations().map((animation) => animation.finished));
+
+/** The grey and gold badges with their ribbon, the same in Classic and with the empty attribute. */
+export const ClassicLook: Story = {
+  args: { ...Default.args },
+  play: async ({ canvasElement }) => {
+    const badge = await waitFor(() => {
+      const element = canvasElement.querySelector<HTMLElement>("#rank_badge");
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    await expect(getComputedStyle(badge, "::before").display).not.toBe("none");
+    await starsAreFull();
+    await expectClassicPaint(canvasElement, "the card");
+  },
+};
+
+export const ClassicLookDark: Story = {
+  args: { ...Default.args },
+  globals: { theme: "dark" },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector("#rank_badge")).not.toBeNull());
+    await starsAreFull();
+    await expectClassicPaint(canvasElement, "the card in dark mode");
+  },
+};
+
 export const RankBadgeInk: Story = {
   args: { ...Default.args },
   globals: { theme: "light" },
@@ -213,7 +242,7 @@ export const RankBadgeInk: Story = {
     expect(getComputedStyle(badge).color).toBe("rgb(38, 51, 73)");
 
     document.body.setAttribute("data-design-language", "");
-    expect(getComputedStyle(badge).color).toBe("rgb(255, 255, 255)");
+    expect(getComputedStyle(badge).color).toBe("rgb(38, 51, 73)");
 
     document.body.setAttribute("data-design-language", "default");
     expect(getComputedStyle(badge).color).toBe("oklch(0.985 0 0)");

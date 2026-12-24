@@ -1,5 +1,5 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
 
 .report {
   display: flex;
@@ -7,35 +7,16 @@
   gap: $x2;
 }
 
-// Design language (P4, SWP-56 note 7): a report's title is a section title, 20 / 28 / 700 (Vanguard's Text sets its
-// type inline).
-.title {
-  @include design-language {
-    font-size: 20px !important;
-    line-height: 28px !important;
-    font-weight: 700 !important;
-    color: var(--fn-fg) !important;
-  }
-}
-
-// Design language (SWP-56, the keywords card): the report is one white card with its title inside, 18 / 24 / 700,
-// 8 px above the content.
-.design-language-card {
+// One white card with the report's title inside, 8px above the content.
+.report-card {
   gap: $x1;
 }
 
-.card-title {
-  font-size: 18px !important;
-  line-height: 24px !important;
-  font-weight: 700 !important;
-  color: var(--fn-fg) !important;
-}
-
-// The data table of P28 on Vanguard's Table, which renders a native table with hashed
+// The data table on Vanguard's Table, which renders a native table with hashed
 // classes: the rule reaches it through the elements and the two stable classes Vanguard keeps (`vanguard-table-head`,
 // `vanguard-table-cell`). Head cells 12 / 600 light without a line under them, body cells 14 / 20 with a 1 px hairline
 // above each row, the first column 600, the figures right-aligned in tabular digits. The table keeps its scroller.
-.design-language-card :global {
+.report-card :global {
   table {
     border-collapse: collapse;
   }
@@ -47,13 +28,6 @@
     vertical-align: bottom;
     white-space: nowrap;
 
-    .rc-text {
-      font-size: 12px !important;
-      line-height: 16px !important;
-      font-weight: 600 !important;
-      color: var(--fn-fg-light) !important;
-    }
-
     // the keyword table's head reuses the figure item, whose value line is empty here
     h3.rc-text:empty {
       display: none;
@@ -63,25 +37,14 @@
   tbody td {
     padding: 11px $x1_5;
     border: 0;
-    border-top: 1px solid var(--vgk-role-line);
+    border-top: 1px solid var(--vgk-role-line, var(--fn-divider-gl, light-dark(#e6eaf0, #263349)));
     vertical-align: middle;
-
-    .rc-text {
-      font-size: 14px !important;
-      line-height: 20px !important;
-      color: var(--fn-fg) !important;
-    }
   }
 
   // the first column: the name, 600, at the left (Vanguard centres a cell's text)
   thead th:first-child,
   tbody td:first-child {
     text-align: left;
-  }
-
-  tbody td:first-child .rc-text {
-    font-weight: 600 !important;
-    text-align: left !important;
   }
 
   // the figures: right-aligned in tabular digits, never wrapped (Vanguard centres them); the head's label (with its
@@ -107,23 +70,6 @@
 
     .rc-text {
       text-align: right !important;
-    }
-  }
-}
-
-body[data-design-language]:where([data-design-language='default']) {
-  .title,
-  .card-title {
-    color: var(--fn-fg, var(--vgk-role-fg)) !important;
-  }
-
-  .design-language-card :global {
-    thead th.vanguard-table-cell .rc-text {
-      color: var(--fn-fg-light, var(--vgk-role-fg-muted)) !important;
-    }
-
-    tbody td .rc-text {
-      color: var(--fn-fg, var(--vgk-role-fg)) !important;
     }
   }
 }

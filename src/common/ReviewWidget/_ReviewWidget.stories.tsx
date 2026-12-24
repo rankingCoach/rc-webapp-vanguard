@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { ReviewWidget } from './ReviewWidget';
 
@@ -35,25 +36,27 @@ const meta: Meta<typeof ReviewWidget> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Classic keeps its own Save button (48px); the opacity shows its value.
+const expectSaveAndOpacity = async (container: HTMLElement) => {
+  const canvas = within(container);
+  await expect(canvas.getByTestId('review-widget-save_button').getBoundingClientRect().height).toBe(48);
+  await expect(within(canvas.getByTestId('review-widget-transparency')).getByText('30%')).toBeVisible();
+  await waitFor(() => expect(container.getAnimations({ subtree: true })).toHaveLength(0));
+  await expectClassicPaint(container, 'editor');
+};
+
 export const Panel: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Write a review')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Copy the widget code' }));
     await expect(args.ready?.onCopy).toHaveBeenCalledOnce();
+    await expectSaveAndOpacity(canvasElement);
   },
 };
 
-export const DesignLanguageCards: Story = {
+export const Cards: Story = {
   args: { layout: 'cards' },
-  beforeEach: () => {
-    const old = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'designLanguage');
-    return () => {
-      if (old === null) document.body.removeAttribute('data-design-language');
-      else document.body.setAttribute('data-design-language', old);
-    };
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('ReviewWidget_PreviewCard')).toHaveTextContent('Write a review');
@@ -61,5 +64,8 @@ export const DesignLanguageCards: Story = {
     await expect(canvas.getByTestId('ReviewWidget_AutoResponsesCard')).toHaveTextContent('Negative response');
     await expect(canvas.getByText('30%')).toBeVisible();
     await expect(canvas.queryByRole('button', { name: 'Copy the widget code' })).not.toBeInTheDocument();
+    await expectSaveAndOpacity(canvasElement);
   },
 };
+
+export const CardsDark: Story = { ...Cards, globals: { theme: 'dark' } };

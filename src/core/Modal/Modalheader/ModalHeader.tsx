@@ -5,13 +5,14 @@ import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
-import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import { useVanguardBehaviour } from '../../../vanguard-config/vanguard-config-context';
 import React, { useCallback, useContext } from 'react';
 
 import { IconNames } from '../../Icon/IconNames';
 import { ModalCloseContext } from '../ModalCloseContext';
 import { ModalResponse } from '../ModalResponse';
+import { getModalTitleProps, withModalTitleProps } from './modal-title-props';
 
 export type ModalType = 'danger' | 'info' | 'warn' | 'success' | 'default';
 
@@ -125,14 +126,13 @@ export const ModalHeader = (props: ModalHeaderProps) => {
         <AnimatedConditional condition={type !== 'default' && !hideTypeIcon}>
           <div data-slot={'modal-header-icon'} className={'modal-header-icon-container'}>{icon}</div>
         </AnimatedConditional>
-        <Text
-          type={titleTextType}
-          replacements={replacements}
-          style={{ fontWeight: 'var(--modal-header-title-weight, bold)', display: 'var(--modal-header-title-display, block)' }}
-        >
-          {title}
-        </Text>
-        {children}
+        {/* Without a title there is no element: an empty one would add the container's gap above the children. */}
+        {title ? (
+          <Text fontWeight={FontWeights.bold} replacements={replacements} {...getModalTitleProps(titleTextType)}>
+            {title}
+          </Text>
+        ) : null}
+        {withModalTitleProps(children, !title)}
       </div>
 
       {!hideHeaderCloseBtn && managedClose !== 'visible' && closeFn && typeof closeFn === 'function' ? (

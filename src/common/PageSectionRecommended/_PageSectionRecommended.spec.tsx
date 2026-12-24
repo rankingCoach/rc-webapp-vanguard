@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { appScreen, render, within } from '@test-utils/test-utils';
 import React from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 // jsdom has no canvas; same lottie mock as src/core/RcErrorBoundry/_error-logging.spec.tsx.
 vi.mock('lottie-web', () => ({ default: { loadAnimation: () => ({ destroy: () => {} }) } }));
@@ -47,10 +47,9 @@ describe('PageSectionRecommended component tests', () => {
 });
 
 describe('PageSectionRecommended rc-webapp parity', () => {
-  test('an empty imageUrl gets no picture column and the text clears the badge', () => {
+  test('an empty imageUrl gets no picture column', () => {
     const { container } = render(<PageSectionRecommended hasBadge={true} imageUrl={''} title={'T'} />);
     expect(container.querySelector('[data-slot="page-section-recommended-image"]')).toBeNull();
-    expect(container.querySelector('[data-slot="page-section-recommended"]')?.className).toMatch(/textClearOfBadge/);
   });
 
   test('buttonRounded and badgeTone are not forwarded to the DOM', () => {
@@ -60,51 +59,32 @@ describe('PageSectionRecommended rc-webapp parity', () => {
   });
 });
 
-describe('PageSectionRecommended design language', () => {
-  afterEach(() => document.body.removeAttribute('data-design-language'));
-
-  const button = () => {
-    const element = appScreen.getByTestId('PageSectionRecommended_Button');
-    return element.tagName === 'BUTTON' ? element : (element.querySelector('button') as HTMLElement);
-  };
-
+describe('PageSectionRecommended card', () => {
   const props = {
     title: 'Adjust your business profile',
     description: ['In Profile fine tuning you will be able to add your business attributes and services.'],
     buttonText: 'Connect Google Business Profile',
   };
 
-  test('attribute absent: the ribbon, no card surface', async () => {
-    render(<PageSectionRecommended {...props} />);
-    const section = await appScreen.findByTestId('PageSectionRecommended');
-    expect(section.className).not.toMatch(/cardSurface/);
-    expect(appScreen.getByText('Recommendation')).toBeInTheDocument();
-    expect(button().className).not.toMatch(/shapeRound/);
-  });
-
-  test('attribute present: card surface, the accent pill in the tag row', async () => {
-    document.body.setAttribute('data-design-language', '');
+  test('a card of its own, the pill above the title and a round button', async () => {
     render(<PageSectionRecommended {...props} />);
     const section = await appScreen.findByTestId('PageSectionRecommended');
     expect(section.className).toMatch(/cardSurface/);
     expect(appScreen.getByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Recommended');
-    expect(appScreen.queryByText('Recommendation')).toBeNull();
-    expect(button().className).toMatch(/shapeRound/);
+    const element = appScreen.getByTestId('PageSectionRecommended_Button');
+    const button = element.tagName === 'BUTTON' ? element : (element.querySelector('button') as HTMLElement);
+    expect(button.className).toMatch(/shapeRound/);
   });
 
-  test('attribute present, attention tone: the warning tag with the caller text', async () => {
-    document.body.setAttribute('data-design-language', '');
+  test('attention tone: the warning tag with the caller text', async () => {
     render(<PageSectionRecommended {...props} badgeText="Needs your attention" badgeTone="attention" />);
     const badge = await appScreen.findByTestId('PageSectionRecommended_Badge');
     expect(badge).toHaveTextContent('Needs your attention');
-    // the flat tag (span with the alert icon), neither the ribbon nor the accent pill
-    expect(badge.tagName).toBe('SPAN');
     expect(badge.className).toMatch(/_tag_/);
     expect(badge.querySelector('svg')).not.toBeNull();
   });
 
-  test('attribute present, transparent background: no surface of its own', async () => {
-    document.body.setAttribute('data-design-language', '');
+  test('transparent background: no surface of its own', async () => {
     render(<PageSectionRecommended {...props} background={PageSectionBackground.transparent} />);
     const section = await appScreen.findByTestId('PageSectionRecommended');
     expect(section.className).toMatch(/inCallerSurface/);

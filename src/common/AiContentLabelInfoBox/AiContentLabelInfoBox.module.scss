@@ -1,4 +1,4 @@
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
 // Vanguard's InfoBox draws only a border, so on a tinted page (the planner's review step) the page showed through.
 // The box takes the surface background instead, as on the white pages it sits on elsewhere.

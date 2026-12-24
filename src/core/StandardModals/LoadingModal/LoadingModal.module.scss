@@ -1,5 +1,5 @@
 @import '@styles/media-mixins';
-@import '@styles/design-language';
+@import '@styles/shared-mixins';
 
 .loading-img {
   margin-bottom: 40px;
@@ -43,6 +43,8 @@
   @include default-look {
     gap: var(--vgk-loading-modal-body-gap, 0);
     text-align: var(--vgk-loading-modal-body-align, start);
+    --vanguard-loading-modal-title-ink: var(--fn-fg, var(--vgk-loading-modal-title-ink, #263349));
+    --vanguard-loading-modal-message-ink: var(--fn-fg-light, var(--vgk-loading-modal-message-ink, #506586));
   }
 }
 
@@ -74,15 +76,11 @@
 
 .modal > .title {
   @include default-look {
-    --loading-modal-title-color: var(--fn-fg, var(--vgk-loading-modal-title-ink, #263349));
-    --loading-modal-title-weight: var(--vgk-loading-modal-title-weight, normal);
     margin: 0;
     margin-top: var(--vgk-loading-modal-title-margin-top, 0);
-    font-size: var(--vgk-loading-modal-title-size, 1.25rem);
-    line-height: var(--vgk-loading-modal-title-line-height, 1.75rem);
 
     &:empty {
-      --loading-modal-title-display: var(--vgk-loading-modal-empty-title-display, block);
+      display: var(--vgk-loading-modal-empty-title-display, block);
     }
   }
 }
@@ -90,9 +88,6 @@
 .modal > .message {
   @include default-look {
     margin: 0;
-    font-size: var(--vgk-loading-modal-message-size, 1rem);
-    line-height: var(--vgk-loading-modal-message-line-height, 1.75rem);
-    color: var(--fn-fg-light, var(--vgk-loading-modal-message-ink, #506586));
   }
 }
 

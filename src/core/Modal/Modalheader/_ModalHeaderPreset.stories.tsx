@@ -1,6 +1,6 @@
 import React from "react";
 import { StoryObj } from "@storybook/react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { Text } from "@vanguard/Text/Text";
 import { Modal } from "../Modal";
@@ -37,7 +37,8 @@ export const HeaderPresetSpacing: StoryObj<typeof ModalHeader> = {
     const managed = canvas.getByTestId("managed-close-modal");
     const legacyHeader = legacy.querySelector<HTMLElement>(".modal-header")!;
     const managedHeader = managed.querySelector<HTMLElement>(".modal-header")!;
-    const emptyTitle = managedHeader.querySelector<HTMLElement>(".modal-header-title-container > .rc-text:empty")!;
+    const titleContainer = managedHeader.querySelector<HTMLElement>(".modal-header-title-container")!;
+    const customTitle = within(managedHeader).getByText("Custom title");
     const wrappedPanel = managed.querySelector<HTMLElement>(".modal-content-wrapper")!;
     const attribute = "data-design-language";
     const previous = document.body.getAttribute(attribute);
@@ -56,7 +57,10 @@ export const HeaderPresetSpacing: StoryObj<typeof ModalHeader> = {
         await expect(getComputedStyle(legacyHeader).textAlign).toBe("left");
         await expect(getComputedStyle(legacyHeader).paddingRight).toBe("64px");
         await expect(getComputedStyle(managedHeader).paddingRight).toBe("64px");
-        await expect(getComputedStyle(emptyTitle).display).toBe("none");
+        // a dialog's own title starts at the top, once the unused icon has faded out: no empty title line and gap above it
+        await waitFor(() =>
+          expect(customTitle.getBoundingClientRect().top).toBe(titleContainer.getBoundingClientRect().top),
+        );
         await expect(getComputedStyle(managed).padding).toBe("16px");
         await expect(wrappedPanel.getBoundingClientRect().width).toBe(managed.clientWidth - 32);
       }

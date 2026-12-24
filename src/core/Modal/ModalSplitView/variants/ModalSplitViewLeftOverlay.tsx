@@ -4,6 +4,7 @@ import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React from 'react';
 import { a, useSpring } from 'react-spring';
 
+import { SplitViewLeftPaneContext } from '../SplitViewPaneContext';
 import type { ModalSplitViewCollapseToggle, SplitViewElement } from '../ModalSplitView';
 import { SplitViewCollapseFab } from '../SplitViewCollapseFab';
 
@@ -48,7 +49,7 @@ export const ModalSplitViewLeftOverlay = (props: ModalSplitViewLeftOverlayProps)
           backgroundColor: firstElement?.backgroundColor ? slidingColor : defaultPanelColor,
         }}
       >
-        {firstElement?.component}
+        <SplitViewLeftPaneContext.Provider value>{firstElement?.component}</SplitViewLeftPaneContext.Provider>
       </a.div>
 
       <a.div

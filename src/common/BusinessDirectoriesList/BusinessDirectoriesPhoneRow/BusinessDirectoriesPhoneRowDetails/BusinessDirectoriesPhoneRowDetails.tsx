@@ -1,9 +1,10 @@
 import styles from './BusinessDirectoriesPhoneRowDetails.module.scss';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import type { LucideIcon } from 'lucide-react';
 import { Check, CircleAlert, Clock, Link2, RefreshCw, ShieldCheck, TriangleAlert, X } from 'lucide-react';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { directoryErrorActionLead } from '@common/BusinessDirectoriesCard/DirectoriesCardCollapsible';
 import { DirectoryPhoneFields } from './DirectoryPhoneFields';
 import { Link } from '@vanguard/Link/Link';
@@ -63,8 +64,12 @@ export const BusinessDirectoriesPhoneRowDetails = (props: BusinessDirectoriesPho
         <div className={styles.ownerTask} data-testid={'directory-row-owner-task'}>
           <CircleAlert className={styles.ownerTaskIcon} size={16} strokeWidth={2.25} aria-hidden={true} />
           <div className={styles.ownerTaskText}>
-            <Text className={styles.ownerTaskTitle}>{'Confirm your listing'}</Text>
-            <Text>{"The directory asks you to confirm this listing — check the directory's message"}</Text>
+            <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} color={TEXT_INK}>
+              {'Confirm your listing'}
+            </Text>
+            <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+              {"The directory asks you to confirm this listing — check the directory's message"}
+            </Text>
           </div>
         </div>
       )}
@@ -73,23 +78,37 @@ export const BusinessDirectoriesPhoneRowDetails = (props: BusinessDirectoriesPho
         <DirectoryPhoneLine
           icon={statusLine.icon}
           tone={statusLine.tone}
-          lead={isOwnerTask ? undefined : <Text>{statusTexts[0]}</Text>}
+          lead={
+            isOwnerTask ? undefined : (
+              <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK}>
+                {statusTexts[0]}
+              </Text>
+            )
+          }
           testId={'directory-row-status-text'}
         >
           {pendingSince && (
-            <Text replacements={{ date: pendingSince }}>
+            <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT} replacements={{ date: pendingSince }}>
               {pendingSinceIsSubmission ? 'Submitted on %date%.' : 'Waiting since at least %date%.'}
             </Text>
           )}
           {expectedConfirmationDays !== undefined && (
-            <Text replacements={{ count: expectedConfirmationDays }}>{'Publishing takes about %count% day(s).'}</Text>
+            <Text
+              type={TextTypes.textCaption}
+              color={TEXT_INK_LIGHT}
+              replacements={{ count: expectedConfirmationDays }}
+            >
+              {'Publishing takes about %count% day(s).'}
+            </Text>
           )}
         </DirectoryPhoneLine>
       )}
 
       {status === 'noAccess' && props.isDuplicateProvider && (
         <DirectoryPhoneLine icon={statusLine.icon} tone={statusLine.tone} testId={'directory-row-status-text'}>
-          <Text>{"Listings can't be created because another service provider handles it."}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {"Listings can't be created because another service provider handles it."}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
@@ -104,16 +123,28 @@ export const BusinessDirectoriesPhoneRowDetails = (props: BusinessDirectoriesPho
               key={message}
               icon={statusLine.icon}
               tone={statusLine.tone}
-              lead={hasCuratedReasons ? <Text>{message}</Text> : undefined}
+              lead={
+                hasCuratedReasons ? (
+                  <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color={TEXT_INK}>
+                    {message}
+                  </Text>
+                ) : undefined
+              }
               testId={`directory-row-reason-${index}`}
             >
-              {!hasCuratedReasons && <Text>{message}</Text>}
+              {!hasCuratedReasons && (
+                <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+                  {message}
+                </Text>
+              )}
               {solution && (
                 <>
-                  <div className={styles.actionLead}>
-                    <Text>{directoryErrorActionLead(solution.action)}</Text>
-                  </div>
-                  <Text translate={false}>{solution.solution}</Text>
+                  <Text type={TextTypes.textCaption} color={TEXT_INK}>
+                    {directoryErrorActionLead(solution.action)}
+                  </Text>
+                  <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT} translate={false}>
+                    {solution.solution}
+                  </Text>
                 </>
               )}
             </DirectoryPhoneLine>
@@ -123,7 +154,9 @@ export const BusinessDirectoriesPhoneRowDetails = (props: BusinessDirectoriesPho
       {status !== 'publishing' && status !== 'noAccess' && (
         <DirectoryPhoneLine icon={statusLine.icon} tone={statusLine.tone} testId={'directory-row-status-text'}>
           {statusTexts.map((text) => (
-            <Text key={text}>{text}</Text>
+            <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT} key={text}>
+              {text}
+            </Text>
           ))}
         </DirectoryPhoneLine>
       )}
@@ -134,43 +167,57 @@ export const BusinessDirectoriesPhoneRowDetails = (props: BusinessDirectoriesPho
 
       {isProtected && (
         <DirectoryPhoneLine icon={ShieldCheck} tone={'ok'}>
-          <Text>{'Your listing is being protected against being claimed by anyone else.'}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {'Your listing is being protected against being claimed by anyone else.'}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
       {!!problemsMessage && (
         <DirectoryPhoneLine icon={TriangleAlert} tone={'warn'}>
-          <Text>{problemsMessage}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {problemsMessage}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
       {!!noLinkMessage && (
         <DirectoryPhoneLine icon={Link2} tone={'neutral'}>
-          <Text>{noLinkMessage}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {noLinkMessage}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
       {status === 'publishing' && pendingVerdict === 'onTrack' && (
         <DirectoryPhoneLine icon={Check} tone={'ok'}>
-          <Text>{"The listing is on its way – you don't need to do anything."}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {"The listing is on its way – you don't need to do anything."}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
       {status === 'publishing' && pendingVerdict === 'slow' && (
         <DirectoryPhoneLine icon={Clock} tone={'neutral'}>
-          <Text>{'Taking longer than usual for this directory, still nothing to do'}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {'Taking longer than usual for this directory, still nothing to do'}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
       {status === 'publishing' && pendingVerdict === 'overdue' && (
-        <DirectoryPhoneLine icon={Clock} tone={'warn'} textTone={'warn'}>
-          <Text>{'Longer than usual — we will check with our sync partner'}</Text>
+        <DirectoryPhoneLine icon={Clock} tone={'warn'}>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT}>
+            {'Longer than usual — we will check with our sync partner'}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
       {!!lastCheck && (
         <DirectoryPhoneLine icon={Clock} tone={'neutral'} testId={'directory-row-last-check'}>
-          <Text replacements={{ last_check_time: lastCheck }}>{'Last check: %last_check_time%'}</Text>
+          <Text type={TextTypes.textCaption} color={TEXT_INK_LIGHT} replacements={{ last_check_time: lastCheck }}>
+            {'Last check: %last_check_time%'}
+          </Text>
         </DirectoryPhoneLine>
       )}
 
@@ -184,6 +231,8 @@ export const BusinessDirectoriesPhoneRowDetails = (props: BusinessDirectoriesPho
               icon={IconNames.newTab}
               iconPosition="right"
               className={styles.viewListing}
+              fontWeight={FontWeights.bold}
+              color="var(--p500, var(--vgk-role-accent-fallback, light-dark(#006a85, #358cff)))"
               onClick={props.onOpenListing}
             >
               View listing

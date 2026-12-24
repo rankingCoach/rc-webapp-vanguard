@@ -1,19 +1,18 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/shared-mixins";
 
-// A white card. Under the design language: the one card shadow, the page-card radius 24, and the card ground for the
-// controls inside it (src/styles/_design-language.scss `card-surface`).
+// A white card with 24px corners and the soft card shadow.
 @mixin surface-card {
   overflow: hidden;
-  border-radius: $x2;
-  background: var(--fn-bg-surface);
-  // A page can set --surface-card-shadow to give all its cards another shadow
-  box-shadow: var(
-    --surface-card-shadow,
-    0 2px 2px 0 rgba(var(--fn-shadow-rgb), 0.05),
-    0 4px 8px 0 rgba(var(--fn-shadow-rgb), 0.03),
-    0 8px 24px 0 rgba(var(--fn-shadow-rgb), 0.02)
-  );
-  // a page that rounds its cards on purpose (--surface-card-radius, SurfaceCard) keeps its radius
-  @include card-surface(var(--surface-card-radius, #{$card-radius-page}));
+  // A page can round its cards differently, or give them another shadow, with these two variables on an ancestor.
+  border-radius: var(--surface-card-radius, #{$card-radius-page});
+  background: $bg-card;
+  box-shadow: var(--surface-card-shadow, #{$card-shadow-soft});
+
+  @include default-look {
+    // the default look keeps its own shadow
+    --surface-card-shadow: initial;
+
+    @include card-ground;
+  }
 }

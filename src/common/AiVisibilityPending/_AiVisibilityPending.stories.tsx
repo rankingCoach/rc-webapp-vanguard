@@ -1,9 +1,7 @@
+import styles from './AiVisibilityPending.module.scss';
 import type { Meta, StoryObj } from '@storybook/react';
-import { userEvent as browserEvents } from '@test-utils/storybook-browser-events';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
-import { IconNames } from '@vanguard/Icon';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import { userEvent as browserEvents, page } from '@test-utils/storybook-browser-events';
+import { expectClassicPaint, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { AiVisibilityPending, type AiVisibilityPendingProps } from './AiVisibilityPending';
@@ -76,90 +74,48 @@ export const CompactDark: Story = {
   },
 };
 
-
-const readAccordionPaint = (header: HTMLElement, iconWrap: HTMLElement, fillLayer: '::before' | '::after') => {
-  const size = (element: Element) => {
-    const { width, height } = element.getBoundingClientRect();
-    return { width, height };
-  };
-  const title = header.firstElementChild!;
-  const glyph = iconWrap.querySelector('svg')!;
-  const headerStyle = getComputedStyle(header);
-  const titleStyle = getComputedStyle(title);
-  const iconStyle = getComputedStyle(iconWrap, fillLayer);
-
-  return {
-    height: size(header).height,
-    font: headerStyle.fontFamily,
-    fontSize: headerStyle.fontSize,
-    lineHeight: headerStyle.lineHeight,
-    cursor: headerStyle.cursor,
-    titleFont: titleStyle.font,
-    titleInk: titleStyle.color,
-    iconBox: size(iconWrap),
-    glyphBox: size(glyph),
-    fill: getComputedStyle(glyph.querySelector('path') ?? glyph).fill,
-    iconBackground: iconStyle.backgroundColor,
-    iconBlend: iconStyle.mixBlendMode,
-  };
+/** The placeholder and the round toggles are grey tints, with a host theme and without one. */
+export const PlaceholderPaint: Story = {
+  args: { ...commonArgs, mode: 'compact', seeFullLabel: 'See full' },
+  play: async ({ canvasElement }) => {
+    const { innerWidth, innerHeight } = window;
+    // Below 800 px the preview is hidden.
+    await page.viewport(1280, 844);
+    const scope = canvasElement.querySelector(`.${styles.container}`) as HTMLElement;
+    const placeholder = canvasElement.querySelector(`.${styles.imagePlaceholder}`) as HTMLElement;
+    try {
+      await expect(placeholder).toBeVisible();
+      await expectClassicPaint(scope, 'theme');
+      const restoreTheme = withoutStorybookTheme();
+      try {
+        await expectClassicPaint(scope, 'no host theme');
+        await expect(getComputedStyle(placeholder).backgroundColor).toBe('rgb(242, 245, 249)');
+      } finally {
+        restoreTheme();
+      }
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
 };
 
-export const ClassicAccordionDirectChannel: Story = {
+export const Dark: Story = {
+  args: PlaceholderPaint.args,
+  globals: { theme: 'dark' },
+  play: ({ canvasElement }) => expectClassicPaint(canvasElement, 'dark'),
+};
+
+export const AccordionKeyboard: Story = {
   args: { ...commonArgs, mode: 'compact', seeFullLabel: 'See full', onSectionChange: fn() },
-  globals: { theme: 'light' },
-  beforeEach: () => {
-    const previous = document.body.getAttribute('data-design-language');
-    document.body.removeAttribute('data-design-language');
-    const restoreTheme = withoutStorybookTheme();
-    return () => {
-      restoreTheme();
-      if (previous !== null) document.body.setAttribute('data-design-language', previous);
-    };
-  },
   render: (args) => (
     <>
-      {/* Relevant compiled declarations from rc-webapp's Direct Channel theme. */}
-      <style>{`:root {
-        --theme-typeface: 'Inter', sans-serif;
-        --fn-bg: white;
-        --fn-fg: #263349;
-        --fn-fg-cta: #006a85;
-        --button-muted-text-color: #263349;
-        --button-muted-background-color: rgba(185, 197, 216, 0.25);
-        --button-muted-hover-background-color: rgba(185, 197, 216, 0.16);
-        --button-muted-blend-mode: multiply;
-      }
-      body { font-family: var(--theme-typeface); }`}</style>
       <button type="button">Before accordion</button>
       <AiVisibilityPending {...args} />
-      {/* rc-webapp's clickable accordion div and original muted icon button. */}
-      <div style={{ cursor: 'pointer' }}>
-        <div data-testid="classic-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text type={TextTypes.text} fontWeight={FontWeights.bold}>{args.sections[0].title}</Text>
-          <Button type={ButtonTypes.muted} rounded size={ButtonSizes.large} icon={IconNames.remove} />
-        </div>
-      </div>
     </>
   ),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const header = canvas.getByRole('button', { name: args.sections[0].title });
-    const reference = canvas.getByTestId('classic-header');
-    const referenceIcon = within(reference).getByRole('button');
-    const icon = header.querySelector<HTMLElement>('[aria-hidden="true"]')!;
-    await waitFor(() => {
-      expect(referenceIcon.querySelector('svg')).toBeInTheDocument();
-      expect(icon.querySelector('svg')).toBeInTheDocument();
-    });
-
-    expect(readAccordionPaint(header, icon, '::before')).toEqual(readAccordionPaint(reference, referenceIcon, '::after'));
-    const hoverReference = Array.from(referenceIcon.children).find((element) => element.className.includes('button-hover-layer'))!;
-    await browserEvents.hover(referenceIcon);
-    const hover = (layer: CSSStyleDeclaration) => [layer.backgroundColor, layer.mixBlendMode, layer.opacity, layer.transform];
-    await waitFor(() => expect(getComputedStyle(hoverReference).opacity).toBe('1'));
-    const baselineHover = hover(getComputedStyle(hoverReference));
-    await browserEvents.hover(icon);
-    await waitFor(() => expect(hover(getComputedStyle(icon, '::after'))).toEqual(baselineHover));
     await browserEvents.click(header);
     expect(header.matches(':focus-visible')).toBe(false);
     expect(getComputedStyle(header).outlineStyle).toBe('none');

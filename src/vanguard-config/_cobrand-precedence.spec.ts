@@ -118,8 +118,9 @@ describe('default-look reads of reseller-aliased role tokens (R1-12 F4)', () => 
       for (const k of dlShadowing) {
         const wrapped = `var(${k.cobrandVar}, var(${k.var}`;
         for (const { selector, body } of blocks) {
-          if (!new RegExp(`var\\(\\s*${k.var}\\b`, 'i').test(body.replaceAll(wrapped, ''))) continue;
-          reads += 1;
+          const read = new RegExp(`var\\(\\s*${k.var}\\b`, 'i');
+          if (read.test(body)) reads += 1;
+          if (!read.test(body.replaceAll(wrapped, ''))) continue;
           const scoped = selector.split(',').every((s) => s.trim().startsWith(SWITCH));
           if (scoped) {
             problems.push(`${file}: ${selector} reads ${k.var} without ${k.cobrandVar} outermost`);

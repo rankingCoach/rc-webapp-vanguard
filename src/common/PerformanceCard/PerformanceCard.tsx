@@ -36,11 +36,11 @@ export interface PerformanceCardProps {
    */
   insideSurfaceCard?: boolean;
   /**
-   * The link performance page under the design language (SWP-16): RC markup (links column, accent chart, the clicks
-   * figure, the footer under a hairline). Other callers (review booster, the ADO widget) keep today's card.
+   * The link performance page (in every look): links column, accent chart, the clicks figure, the footer under a
+   * hairline. Other callers (review booster, the ADO widget) keep the card with the grey strip.
    */
   designLanguageLook?: boolean;
-  /** Design language look only: the link with the most clicks of the list carries the pill "Best result" (SWP-16). */
+  /** With `designLanguageLook` only: the link with the most clicks of the list carries the pill "Best result" (SWP-16). */
   isBestResult?: boolean;
   /** Rendered into an email (rc-webapp: ddd-agents `useIsEmailWidgetRender()`): no source link, nothing to click. */
   isEmailRender?: boolean;

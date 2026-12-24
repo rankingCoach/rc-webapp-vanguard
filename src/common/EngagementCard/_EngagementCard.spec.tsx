@@ -83,3 +83,23 @@ test('an error card shows its notice next to the actions; in email the notice st
   expect(email).not.toContain('<button');
   expect(email).not.toContain('href');
 });
+
+test('a scheduled post shows its date in the status label instead of the notice', () => {
+  const scheduled = { ...published, status: 'scheduled', statusLabel: 'Scheduled' };
+  const { rerender } = render(<EngagementCard item={scheduled} scheduleNotice="Goes live on May 3" />);
+  expect(screen.getByText('Goes live on May 3')).toBeInTheDocument();
+
+  rerender(
+    <EngagementCard item={{ ...scheduled, scheduledStatusLabel: 'Scheduled · May 3' }} scheduleNotice="Goes live on May 3" />,
+  );
+  expect(screen.getByTestId('engagement-card-status')).toHaveTextContent('Scheduled · May 3');
+  expect(screen.queryByText('Goes live on May 3')).not.toBeInTheDocument();
+});
+
+test('an event shows its title and the one date line', () => {
+  const event = { title: 'Opening day', dateLine: 'From May 3', designLanguageDateLine: 'May 3, 10:00' };
+  render(<EngagementCard item={{ ...published, kind: 'event', event }} />);
+  expect(screen.getByTestId('engagement-card-event-title')).toHaveTextContent('Opening day');
+  expect(screen.getByTestId('engagement-card-event-date')).toHaveTextContent('May 3, 10:00');
+  expect(screen.queryByText('From May 3')).not.toBeInTheDocument();
+});

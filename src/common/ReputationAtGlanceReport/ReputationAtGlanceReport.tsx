@@ -2,7 +2,6 @@ import { cardSectionFullWidth } from '@common/CardSection/CardSection';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { HeaderTypes } from '@vanguard/Header';
 import { IconNames } from '@vanguard/Icon';
@@ -43,8 +42,6 @@ export const ReputationAtGlanceReport = ({
   title, analysisTitle, layout = 'panel', sectionHeaderVisible = true, analysisHeadingVisible = true, background,
   isLoading, description, ranking, gauge, table, placeholder, loadingCards, rankOnePill, insights,
 }: ReputationAtGlanceReportProps) => {
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-
   if (layout === 'cards') {
     return (
       <section className={styles.glanceSection} data-testid={containerId}>
@@ -62,10 +59,9 @@ export const ReputationAtGlanceReport = ({
         )}
         <div className={styles.gbpSection}>
           <Text
-            type={hasDesignLanguage ? TextTypes.heading4 : TextTypes.heading3}
-            textAlign={hasDesignLanguage ? undefined : 'center'}
+            type={TextTypes.heading4}
             fontWeight={FontWeights.bold}
-            className={hasDesignLanguage ? styles.analysisTitlePlain : styles.analysisTitle}
+            className={styles.analysisTitlePlain}
             testId="ReputationAtGlanceReport_AnalysisTitle"
             translate={false}
           >

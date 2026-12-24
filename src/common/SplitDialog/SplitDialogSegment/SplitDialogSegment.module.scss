@@ -1,5 +1,6 @@
 @import "@styles/spacings";
-@import "@styles/design-language";
+@import "@styles/surfaces";
+@import "@styles/shared-mixins";
 
 .segment {
   box-sizing: border-box;
@@ -9,56 +10,48 @@
   max-width: 100%;
   gap: $x0_25;
   padding: $x0_5;
-  border-radius: var(--vgk-role-ctl-radius, 999px);
-  @include control-radius;
-  corner-shape: var(--vgk-role-ctl-corner, round);
-  @include control-corner;
+  // the corners of the host theme's buttons
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$border-radius-full}));
+  corner-shape: var(--button-corner-shape, var(--vgk-role-ctl-corner, round));
 }
 
 .glass {
-  background: var(--vgk-role-glass, rgba(255, 255, 255, 0.72));
-  box-shadow: var(--vgk-role-sh-ctl);
+  background: $bg-control;
+  box-shadow: $control-shadow-soft;
 }
 
 .tinted {
-  background: var(--vgk-role-tint, rgba(80, 101, 134, 0.08));
+  background: $bg-tint;
 }
 
 .option {
   min-height: $x4;
   padding: 0 $x2;
   border: 0;
-  border-radius: var(--vgk-role-ctl-radius, 999px);
-  @include control-radius;
-  corner-shape: var(--vgk-role-ctl-corner, round);
-  @include control-corner;
+  // the corners of the host theme's buttons
+  border-radius: var(--buttons-border-radius, var(--vgk-role-ctl-radius, #{$border-radius-full}));
+  corner-shape: var(--button-corner-shape, var(--vgk-role-ctl-corner, round));
   background: transparent;
   color: var(--fn-fg-light, #506586);
   cursor: pointer;
 
-  :global(.rc-text) {
-    font-size: 13px !important;
-    line-height: 18px !important;
-    font-weight: 500 !important;
-    color: inherit !important;
-    white-space: nowrap;
-  }
-
   &:hover:not(.selected) {
-    background: var(--vgk-role-tint-hov, rgba(80, 101, 134, 0.14));
+    background: $bg-tint-hover;
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--vgk-role-ring);
+    // Forced colors removes the shadow and paints this outline.
+    outline: 2px solid transparent;
+    box-shadow: $control-focus-ring;
   }
 }
 
 .selected {
-  background: var(--p100, var(--vgk-role-selection-surface, #ddf0f5));
-  color: var(--p700, var(--vgk-role-selection-ink, #00495d));
+  background: $bg-selected;
+  color: $text-accent;
 
-  :global(.rc-text) {
-    font-weight: 600 !important;
+  @include default-look {
+    background: var(--p100, var(--vgk-role-selection-surface));
+    color: var(--p700, var(--vgk-role-selection-ink));
   }
 }

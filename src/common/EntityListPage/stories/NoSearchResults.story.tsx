@@ -1,3 +1,4 @@
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { type Story, StoryHost, waitForRows } from './_EntityListPage.default';
@@ -30,6 +31,7 @@ export const NoSearchResults: Story = {
       { timeout: 2500 },
     );
 
+    await expectClassicPaint(canvas.getByTestId('entity-list-no-results'), 'no results');
     const clearButton = canvas.getByRole('button', { name: /clear search/i });
     await userEvent.click(clearButton);
 

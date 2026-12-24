@@ -31,7 +31,7 @@ test('shows primary and secondary tags, AI attribution, and the edit action', ()
 test('allows an editor to add a first category and hides that action for a read-only viewer', () => {
   const onEdit = vi.fn();
   const { rerender } = render(<Categories labels={labels} categories={[]} onEdit={onEdit} />);
-  expect(screen.getByText('Categories are mandatory')).toBeInTheDocument();
+  expect(screen.getByText(/Categories are mandatory/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Add your business categories' }));
   expect(onEdit).toHaveBeenCalledOnce();
 

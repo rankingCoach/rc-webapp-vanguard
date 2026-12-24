@@ -27,13 +27,6 @@ describe('CampaignUpsellingTrigger component tests', () => {
     const trigger = await screen.findByTestId('CampaignUpsellingTrigger_TestId');
     expect(trigger.textContent).toContain('Get more engagement and increase your budget');
     expect(trigger.textContent).toContain('rankingCoach 360');
-    expect(trigger.className).not.toMatch(/cards/i);
-  });
-
-  test('cards layout adds the cards class', async () => {
-    render(<CampaignUpsellingTrigger upgrade={UPGRADE} layout={'cards'} />);
-
-    expect((await screen.findByTestId('CampaignUpsellingTrigger_TestId')).className).toMatch(/cards/i);
   });
 
   test('"Learn more" opens the upgrade link', async () => {

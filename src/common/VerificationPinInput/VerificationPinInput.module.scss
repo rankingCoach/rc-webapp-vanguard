@@ -1,38 +1,15 @@
-@import 'src/styles/spacings';
-@import "@styles/design-language";
+@import '@styles/spacings';
+@import '@styles/surfaces';
 
+// The field is the pill and rings itself on an error; a box of its own around it would double the outline.
 .input {
   font-size: $x1_75 + $x2;
-  background-color: var(--fn-bg-var);
-  border: $x0_125 solid var(--fn-brd-gl);
-  border-radius: $x1;
-
-  color: var(--fn-fg);
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  color: $text-default;
 
   &:focus-visible {
     outline: none;
-  }
-  &.error {
-    border-color: var(--e500);
-  }
-}
-
-body[data-design-language='default'] .input {
-  background-color: var(--fn-bg-var, var(--vgk-role-surface-variant));
-  border: $x0_125 solid var(--fn-brd-gl, var(--vgk-role-line));
-  color: var(--fn-fg, var(--vgk-role-fg));
-
-  &.error {
-    border-color: var(--e500, var(--vgk-role-err-fg));
-  }
-}
-
-// Design language: the field is the pill; this box around it doubled the outline (the error rings the pill). After the
-// default look's block above, which it overrides at the same specificity.
-.input {
-  @include design-language {
-    background-color: transparent;
-    border: none;
-    border-radius: 0;
   }
 }

@@ -1,7 +1,7 @@
 import styles from './StatusInfo.module.scss';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { TriangleAlert } from 'lucide-react';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -47,8 +47,8 @@ export interface StatusInfoProps {
    */
   inCard?: boolean;
   /**
-   * Google Ads overview and ad page: under the design language the status is one row (tag, texts, actions) inside the
-   * caller's white card (SWP-56). Other callers keep the big badge.
+   * Google Ads overview and ad page: the status is one row (tag, texts, actions) inside the caller's white card
+   * (SWP-56). `inCard` and `forceMobile` have no effect on it. Other callers keep the big badge.
    */
   statusRow?: boolean;
 }
@@ -84,8 +84,6 @@ export const StatusInfo = (props: StatusInfoProps) => {
     statusRow = false,
   } = props;
 
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
-
   const showRequestedStatusWarning =
     !!requestedStatus && requestedStatus.toUpperCase() !== String(status).toUpperCase();
 
@@ -93,25 +91,26 @@ export const StatusInfo = (props: StatusInfoProps) => {
     <StatusBadge status={badgeStatus} text={overrideStatusText ?? statusLabel} icon={statusIcon} variant={'big'} />
   );
 
-  // Design language (SWP-56 note 3): one row in the caller's white card: the flat state tag, the title 16 / 700 with
+  // SWP-56 note 3: one row in the caller's white card: the flat state tag, the title 16 / 700 with
   // its sentence and the requested-status line, the server's actions at the right (tinted while the campaign runs,
   // the main action otherwise; two stack). Texts and actions stay the server's.
-  if (statusRow && hasDesignLanguage) {
+  if (statusRow) {
     const showActions = !loading && manageRights && status != 'DISAPPROVED' && !showRequestedStatusWarning;
     return (
-      <div className={styles.dlRow} data-testid={'ga-status-card'}>
-        <div className={styles.dlTag}>
+      <div className={styles.row} data-testid={'ga-status-card'}>
+        <div className={styles.rowTag}>
           <GaStatusTag badgeStatus={badgeStatus} text={overrideStatusText ?? statusLabel} testId={'ga-status-tag'} />
         </div>
-        <div className={styles.dlTexts}>
-          <Text className={styles.dlTitle} replacements={replacements}>
+        <div className={styles.rowTexts}>
+          <Text type={TextTypes.text} fontWeight={FontWeights.bold} color={TEXT_INK} replacements={replacements}>
             {title}
           </Text>
           {disapprovalReasons && disapprovalReasons.length > 0 && (
             <DisapprovalReasons disapprovalReasons={disapprovalReasons} onReadReason={onReadDisapprovalReason} />
           )}
           <Text
-            className={styles.dlSentence}
+            type={TextTypes.textHelp}
+            color={TEXT_INK_LIGHT}
             replacements={{
               amount: formattedBudgetAmount,
             }}
@@ -119,9 +118,9 @@ export const StatusInfo = (props: StatusInfoProps) => {
             {description}
           </Text>
           {showRequestedStatusWarning && (
-            <div className={styles.dlRequested}>
+            <div className={styles.rowRequested}>
               <TriangleAlert size={14} strokeWidth={2} aria-hidden={true} />
-              <Text>
+              <Text type={TextTypes.textCaption} fontWeight={FontWeights.bold} color="inherit">
                 {requestedStatus?.toUpperCase() === 'PAUSED'
                   ? 'You have requested to pause the campaign!'
                   : 'You have requested to activate the campaign!'}
@@ -129,14 +128,14 @@ export const StatusInfo = (props: StatusInfoProps) => {
             </div>
           )}
           {showSupportDetails && !!description2 && (
-            <Text className={styles.dlSentence} replacements={replacements} links={links}>
+            <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT} replacements={replacements} links={links}>
               {description2}
             </Text>
           )}
           {!manageRights && !hidePermissionsNotice && <PermissionNotice />}
         </div>
         {showActions && (!!button || showSecondButton) && (
-          <div className={styles.dlActions}>
+          <div className={styles.rowActions}>
             {!!button && button.length > 0 && (
               <Button
                 disabled={disabled}

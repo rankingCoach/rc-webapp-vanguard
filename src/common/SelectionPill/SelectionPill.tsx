@@ -1,6 +1,6 @@
 import styles from './SelectionPill.module.scss';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
-import { FontWeights, Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import type { ReactNode } from 'react';
 
 export interface SelectionPillProps {
@@ -18,10 +18,9 @@ export interface SelectionPillProps {
 }
 
 /**
- * The actions for the selected rows of a list (P20, SWP-24): a floating white pill, centred, 24 px above the bottom
+ * The actions for the selected rows of a list: a floating white pill with a soft shadow, centred, 24 px above the bottom
  * edge of the view while the list is on screen (`position: sticky`), full width on the phone. It shows the count, a
- * text button that clears the selection, and the caller's further actions. Render it only while the design language is
- * on; with the switch off the list keeps Vanguard's action-bar footer.
+ * text button that clears the selection, and the caller's further actions.
  */
 export const SelectionPill = (props: SelectionPillProps) => {
   const { count, clearLabel, onClear, children, testId, countTestId, clearTestId } = props;
@@ -35,7 +34,9 @@ export const SelectionPill = (props: SelectionPillProps) => {
       <div className={styles.pill} role={'toolbar'} data-slot="selection-pill" data-testid={testId}>
         <Text
           className={styles.count}
+          type={TextTypes.textHelp}
           fontWeight={FontWeights.bold}
+          textWrap="no-wrap"
           replacements={{ count }}
           testId={countTestId ?? (testId ? `${testId}-count` : undefined)}
         >
@@ -46,6 +47,8 @@ export const SelectionPill = (props: SelectionPillProps) => {
           type={ButtonTypes.default}
           size={ButtonSizes.large}
           className={styles.clear}
+          fontWeight={FontWeights.bold}
+          color="inherit"
           onClick={onClear}
         >
           {clearLabel}

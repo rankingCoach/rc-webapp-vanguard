@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expectClassicPaint } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 
 import { AccountOverviewInsights } from './AccountOverviewInsights';
@@ -36,5 +37,11 @@ export const ReportCards: Story = {
     await expect(canvas.getByTestId('ga-report-budget')).toHaveTextContent('Budget totals');
     await expect(canvas.queryByTestId('ga-report-taxes')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: 'Upgrade' })).not.toBeInTheDocument();
+    // the budget title sits inside its card, the performance title above the chart's own card
+    await expect(canvas.getByText('Ads budget').closest('[data-slot="surface-card"]')).not.toBeNull();
+    await expect(canvas.getByText('Ads Display Performance').closest('[data-slot="surface-card"]')).toBeNull();
+    await expectClassicPaint(canvasElement, 'report cards');
   },
 };
+
+export const ReportCardsDark: Story = { ...ReportCards, globals: { theme: 'dark' } };

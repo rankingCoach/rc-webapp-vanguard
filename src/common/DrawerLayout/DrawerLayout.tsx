@@ -1,9 +1,10 @@
 import styles from './DrawerLayout.module.scss';
 import { classNames } from '@helpers/classNames';
+import { TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Text } from '@vanguard/Text/Text';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 
 export type DrawerLayoutWidth = 'small' | 'medium' | 'large';
@@ -28,10 +29,9 @@ export interface DrawerLayoutProps {
 }
 
 /**
- * The drawer of the design language (sweep P25, SWP-52): head (title 20 / 28 / 700, a light sentence, the round tinted
- * X), a body that scrolls, and a footer pinned to the bottom with a hairline above, the actions at the right. Render it
- * as the root of a `DrawerService.open` component while the design language is on; the global drawer rules
- * (design-language-global.scss, "Drawer (P25)") give the paper its radius and shadow and drop Vanguard's own close row
+ * The drawer shell (sweep P25, SWP-52): head (title 20 / 28 / 700, a light sentence, the round muted X), a body that
+ * scrolls, and a footer pinned to the bottom with a hairline above, the actions at the right. Render it as the root of a
+ * `DrawerService.open` component; Vanguard's `Drawer` gives the paper its radius and shadow and drops its own close row
  * and inset around it. Focus enters the drawer and returns to the opener through MUI's modal; Esc and the scrim close it.
  */
 export const DrawerLayout = (props: DrawerLayoutProps) => {
@@ -74,12 +74,25 @@ export const DrawerLayout = (props: DrawerLayoutProps) => {
       <div className={classNames(styles.head, onClose && styles.headWithClose)}>
         {title && (
           <h2 id={titleId} className={styles.title}>
-            <Text translate={translateTitle}>{title}</Text>
+            <Text
+              type={TextTypes.textIntro}
+              fontWeight={FontWeights.bold}
+              color="var(--heading-color, var(--fn-fg, #263349))"
+              translate={translateTitle}
+            >
+              {title}
+            </Text>
           </h2>
         )}
         {description && (
-          <div className={styles.description}>
-            {typeof description === 'string' ? <Text>{description}</Text> : description}
+          <div>
+            {typeof description === 'string' ? (
+              <Text type={TextTypes.textHelp} color={TEXT_INK_LIGHT}>
+                {description}
+              </Text>
+            ) : (
+              description
+            )}
           </div>
         )}
         {onClose && (
@@ -87,7 +100,8 @@ export const DrawerLayout = (props: DrawerLayoutProps) => {
             <Button
               testId={'drawer-close'}
               type={ButtonTypes.muted}
-              size={ButtonSizes.small}
+              size={ButtonSizes.medium}
+              rounded
               icon={IconNames.close}
               htmlType={'button'}
               ariaLabel={translationService.get('Close').value}

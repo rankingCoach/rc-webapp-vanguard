@@ -27,6 +27,36 @@ export const readPresetStyles = <T>(read: () => T) => {
     root.style.colorScheme = previousColorScheme;
   }
 };
+
+/** The same measurement for components whose props depend on the look: it waits for React after each switch. */
+export const readRenderedPresetStyles = async <T>(read: () => T) => {
+  const { body, documentElement: root } = document;
+  const previousLook = body.getAttribute('data-design-language');
+  const previousScheme = root.getAttribute('data-color-scheme');
+  const previousColorScheme = root.style.colorScheme;
+  const measure = async (look: string, scheme: 'light' | 'dark') => {
+    body.setAttribute('data-design-language', look);
+    root.setAttribute('data-color-scheme', scheme);
+    root.style.colorScheme = scheme;
+    await new Promise((resolve) => setTimeout(resolve));
+    return read();
+  };
+  try {
+    return {
+      designLanguageLight: await measure('', 'light'),
+      designLanguageDark: await measure('', 'dark'),
+      defaultLookLight: await measure('default', 'light'),
+      defaultLookDark: await measure('default', 'dark'),
+    };
+  } finally {
+    if (previousLook === null) body.removeAttribute('data-design-language');
+    else body.setAttribute('data-design-language', previousLook);
+    if (previousScheme === null) root.removeAttribute('data-color-scheme');
+    else root.setAttribute('data-color-scheme', previousScheme);
+    root.style.colorScheme = previousColorScheme;
+  }
+};
+
 /** Disable Storybook's host theme while probing the library's own fallback styles. */
 export const withoutStorybookTheme = () => {
   const themes = Array.from(document.styleSheets).filter(({ ownerNode }) =>
@@ -115,8 +145,26 @@ const settle = async () => {
   await document.fonts.ready;
 };
 
+/** Icons and pictures load after the text and render nothing until then: wait until no element is added for 150 ms. */
+const loaded = (scope: HTMLElement) =>
+  new Promise<void>((resolve) => {
+    const finish = () => {
+      observer.disconnect();
+      clearTimeout(limit);
+      resolve();
+    };
+    let quiet = setTimeout(finish, 150);
+    const limit = setTimeout(finish, 3000);
+    const observer = new MutationObserver(() => {
+      clearTimeout(quiet);
+      quiet = setTimeout(finish, 150);
+    });
+    observer.observe(scope, { childList: true, subtree: true });
+  });
+
 /** The scope, as it is now (hovered, focused, ...), paints the same under the empty attribute as in Classic. */
 export const expectClassicPaint = async (scope: HTMLElement, state: string) => {
+  await loaded(scope);
   const previous = document.body.getAttribute(lookAttribute);
   try {
     if (previous !== '') setLook('');

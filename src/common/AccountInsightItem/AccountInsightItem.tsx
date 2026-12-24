@@ -1,4 +1,5 @@
 import styles from "./AccountInsightItem.module.scss";
+import { TEXT_INK, TEXT_INK_LIGHT } from '@helpers/text-ink';
 import { InfoIcon } from "@common/InfoIcon/InfoIcon";
 import { classNames } from "@helpers/classNames";
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
@@ -17,7 +18,7 @@ export interface AccountInsightItemProps {
   titleFontWeight?: FontWeights;
   titleType?: TextTypes;
   isReport?: boolean;
-  /** One of the six figures of the Google Ads statistics: under the design language label 13 px, value 24 / 30 / 700. */
+  /** One of the six figures of the Google Ads statistics: a light caption label, the value as a bold heading 4. */
   isSummaryFigure?: boolean;
   testId?: string;
 }
@@ -42,7 +43,11 @@ export const AccountInsightItem = (props: AccountInsightItemProps) => {
       className={classNames(styles.figure, isSummaryFigure && styles.summaryFigure)}
     >
       <div className={styles.label}>
-        <Text fontWeight={titleFontWeight} type={titleType}>
+        <Text
+          fontWeight={isSummaryFigure ? FontWeights.regular : titleFontWeight}
+          type={isSummaryFigure ? TextTypes.textCaption : titleType}
+          color={isSummaryFigure ? TEXT_INK_LIGHT : undefined}
+        >
           {text}
         </Text>
         <AnimatedConditional condition={!isReport}>
@@ -52,7 +57,13 @@ export const AccountInsightItem = (props: AccountInsightItemProps) => {
       {isLoading ? (
         <SmallLoader />
       ) : (
-        <Text translate={false} type={TextTypes.heading3} fontWeight={FontWeights.bold} className={styles.value}>
+        <Text
+          translate={false}
+          type={isSummaryFigure ? TextTypes.heading4 : TextTypes.heading3}
+          fontWeight={FontWeights.bold}
+          color={isSummaryFigure ? TEXT_INK : undefined}
+          className={styles.value}
+        >
           {value}
         </Text>
       )}

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { InsightsSummary } from './InsightsSummary';
 
@@ -13,8 +13,6 @@ const error = {
   text: 'Please try again later.',
   retryLabel: 'Try again',
 };
-
-afterEach(() => document.body.removeAttribute('data-design-language'));
 
 describe('InsightsSummary', () => {
   test('renders metrics, preserves supplied display values and hides help in reports', async () => {
@@ -31,16 +29,13 @@ describe('InsightsSummary', () => {
     expect(container.querySelectorAll('[data-slot="small-loader"]')).toHaveLength(2);
   });
 
-  test('keeps the classic error figures and shows retry in the design language', async () => {
+  test('shows the error block with retry below the figures', async () => {
     const onRetry = vi.fn();
-    const props = { metrics: metrics.map((metric) => ({ ...metric, value: '–' })), error: { ...error, onRetry } };
-    const { rerender } = render(<InsightsSummary {...props} />);
+    render(
+      <InsightsSummary metrics={metrics.map((metric) => ({ ...metric, value: '–' }))} error={{ ...error, onRetry }} />,
+    );
     expect(screen.getAllByText('–')).toHaveLength(2);
-    expect(screen.queryByTestId('ga-insights-error')).not.toBeInTheDocument();
-
-    document.body.setAttribute('data-design-language', '');
-    rerender(<InsightsSummary {...props} />);
-    expect(await screen.findByTestId('ga-insights-error')).toHaveTextContent('Something went wrong');
+    expect(screen.getByTestId('ga-insights-error')).toHaveTextContent('Something went wrong');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });

@@ -1,6 +1,8 @@
 import { PageSection, PageSectionRoundedEdges } from '@common/PageSection/PageSection';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { expectClassicPaint, useLook } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Text } from '@vanguard/Text/Text';
 import React from 'react';
@@ -23,6 +25,12 @@ const expectText = async (canvasElement: HTMLElement, text: string) => {
   await waitFor(() => expect(canvas.getByText(text)).toBeVisible(), { timeout: 5000 });
 };
 
+/** The whole page paints the same in Classic and with the empty attribute; the buttons' colour fades are off. */
+const expectPageInClassic = async (canvasElement: HTMLElement, state: string) => {
+  for (const button of canvasElement.querySelectorAll('button')) button.style.transition = 'none';
+  await expectClassicPaint(canvasElement, state);
+};
+
 export const TitleAndCardBody: Story = {
   render: () => (
     <FlatPage
@@ -39,7 +47,10 @@ export const TitleAndCardBody: Story = {
       </PageSection>
     </FlatPage>
   ),
-  play: ({ canvasElement }) => expectText(canvasElement, 'Review sources'),
+  play: async ({ canvasElement }) => {
+    await expectText(canvasElement, 'Review sources');
+    await expectPageInClassic(canvasElement, 'title and card');
+  },
 };
 
 export const WithSections: Story = {
@@ -86,12 +97,6 @@ export const WithoutHeaderAction: Story = {
   play: ({ canvasElement }) => expectText(canvasElement, 'Notifications'),
 };
 
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
-
 /** A sub-page with its back button above the title (P21, SWP-24, 25), as the booster sub-pages render it. */
 const renderWithBackLink = () => (
   <FlatPage
@@ -105,26 +110,37 @@ const renderWithBackLink = () => (
   </FlatPage>
 );
 
-/** Design language on: a quiet text button with a chevron above the title, on its left edge. */
-export const WithBackLinkDesignLanguageOn: Story = {
-  globals: { rcDesignLanguage: 'on' },
-  beforeEach: withDesignLanguageAttribute,
+/** A quiet text button with a chevron above the title, on its left edge. */
+export const WithBackLink: Story = {
   render: renderWithBackLink,
   play: async ({ canvasElement }) => {
     const backButton = await within(canvasElement).findByTestId('flat-page-back');
     await expect(backButton).toHaveTextContent('Ask for reviews');
     await expect(getComputedStyle(backButton).height).toBe('32px');
+    await expectPageInClassic(canvasElement, 'at rest');
+    await userEvent.hover(backButton);
+    await expect(getComputedStyle(backButton).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expectPageInClassic(canvasElement, 'hovered');
+    await userEvent.unhover(backButton);
+    await userEvent.tab();
+    await expect(backButton).toHaveFocus();
+    await expectPageInClassic(canvasElement, 'focused');
   },
 };
 
-/** Design language off: no back button, the page as today. */
-export const WithBackLinkDesignLanguageOff: Story = {
-  globals: { rcDesignLanguage: 'off' },
+export const WithBackLinkDark: Story = {
+  globals: { theme: 'dark' },
   render: renderWithBackLink,
   play: async ({ canvasElement }) => {
     await expectText(canvasElement, 'Print materials');
-    await expect(within(canvasElement).queryByTestId('flat-page-back')).toBeNull();
+    await expectPageInClassic(canvasElement, 'dark');
   },
+};
+
+export const WithBackLinkDefaultLook: Story = {
+  beforeEach: useLook('default'),
+  render: renderWithBackLink,
+  play: ({ canvasElement }) => expectText(canvasElement, 'Ask for reviews'),
 };
 
 export const PhoneViewport: Story = {

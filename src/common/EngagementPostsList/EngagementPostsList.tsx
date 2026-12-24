@@ -1,5 +1,5 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames, IconSize } from '@vanguard/Icon';
 import { Text } from '@vanguard/Text/Text';
@@ -26,7 +26,7 @@ export interface EngagementPostsListProps {
   refresh?: {
     /**
      * Already translated, trusted markup (as the 4.x view rendered its translated label): both refresh buttons render it
-     * once and its tags; the design-language button's accessible name is its text content.
+     * once and its tags; the header button's accessible name is its text content.
      */
     label: string;
     successMessage: ReactNode;
@@ -37,7 +37,8 @@ export interface EngagementPostsListProps {
 }
 
 export const EngagementPostsList = ({ renderList, filter, refresh }: EngagementPostsListProps) => {
-  const hasDesignLanguage = useHasDesignLanguageAttribute();
+  // Only the default look moves the refresh into the list's header; the other looks keep the link above the list.
+  const isDefaultLook = useIsDefaultVanguardLook();
   const filterSlot = filter && (
     <div className={styles.filter}>
       {filter.control}
@@ -46,7 +47,7 @@ export const EngagementPostsList = ({ renderList, filter, refresh }: EngagementP
       </div>
     </div>
   );
-  const aboveListSection = refresh && (refresh.succeeded || !hasDesignLanguage) ? (
+  const aboveListSection = refresh && (refresh.succeeded || !isDefaultLook) ? (
     <div className={styles.refreshPostsButtonContainer}>
       {refresh.succeeded ? (
         <Text textAlign="center" color="var(--fn-fg-light, var(--vgk-role-fg-muted, GrayText))" translate={false}>
@@ -66,7 +67,7 @@ export const EngagementPostsList = ({ renderList, filter, refresh }: EngagementP
       )}
     </div>
   ) : undefined;
-  const headerRefreshAction = refresh && hasDesignLanguage ? {
+  const headerRefreshAction = refresh && isDefaultLook ? {
     label: refresh.label,
     onClick: refresh.onRefresh,
     loading: refresh.loading,

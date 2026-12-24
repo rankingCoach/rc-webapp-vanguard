@@ -92,15 +92,10 @@
   @include default-look.heading(
     var(--vgk-table-header-height, auto),
     var(--vgk-table-header-padding, 4px),
-    var(--vgk-table-header-weight, 700),
+    500,
     var(--vgk-table-header-divider-width, 2px)
   );
   color: var(--fn-fg, var(--vgk-role-fg));
-
-  .header-title {
-    // Text sets its legacy weight inline. Generated titles follow the modern header metric.
-    font-weight: inherit !important;
-  }
 
   &.grey-theme {
     background: var(--fn-bg-var, var(--vgk-role-surface-variant));
@@ -140,7 +135,7 @@ body:not([data-design-language='default']) .table-head[data-vg-table-rendering="
   @include default-look.heading(
     var(--vgk-table-header-height, 2.5rem),
     var(--vgk-table-header-padding, 0 8px),
-    var(--vgk-table-header-weight, 500),
+    500,
     var(--vgk-table-header-divider-width, 1px)
   );
   border-bottom-color: var(--fn-divider-gl, var(--vgk-role-line, light-dark(#e6eaf0, #263349)));

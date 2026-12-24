@@ -1,6 +1,6 @@
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { expectClassicPaint, useLook } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Input } from '@vanguard/Input/Input';
@@ -15,12 +15,6 @@ import { SplitDialogFrame } from './SplitDialogFrame/SplitDialogFrame';
 import { SplitDialogPreview } from './SplitDialogPreview/SplitDialogPreview';
 import { SplitDialogQuestion } from './SplitDialogQuestion/SplitDialogQuestion';
 import { SplitDialogStepHeading } from './SplitDialogStepHeading/SplitDialogStepHeading';
-
-// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
-const withDesignLanguageAttribute = () => {
-  document.body.setAttribute('data-design-language', '');
-  return () => document.body.removeAttribute('data-design-language');
-};
 
 export default {
   ...SbDecorator({
@@ -119,11 +113,10 @@ interface StepFlowProps {
 
 /**
  * A flow as the boost flow and the Google Ads setup write it: Vanguard's Modal, ModalSplitView and ModalStepper, with
- * the frame around them while the design language is on and the switch-off markup otherwise.
+ * the frame around them.
  */
 const StepFlow = (props: StepFlowProps) => {
   const { close, phonePreview = false } = props;
-  const designLanguage = useHasDesignLanguageAttribute();
   const [activeStep, setActiveStep] = useState('action');
   const index = STEPS.findIndex((step) => step.key === activeStep);
   const goTo = (offset: number) => setActiveStep(STEPS[Math.min(Math.max(index + offset, 0), STEPS.length - 1)].key);
@@ -154,7 +147,7 @@ const StepFlow = (props: StepFlowProps) => {
               activeStep={activeStep}
               steps={steps}
               stepperStepsPosition={'left'}
-              hidePagination={designLanguage}
+              hidePagination
             />
           ),
         },
@@ -163,9 +156,6 @@ const StepFlow = (props: StepFlowProps) => {
     />
   );
 
-  if (!designLanguage) {
-    return <Modal fullscreen={true}>{splitView}</Modal>;
-  }
   return (
     <Modal fullscreen={true} onClose={close} showCloseButton={false} closeOnOutsideClick={false}>
       <SplitDialogFrame
@@ -271,9 +261,14 @@ const frameIsReady = async () =>
     { timeout: 8000 },
   );
 
-/** Design language: the steps in the head row, the form with its footer, the preview tile with the segment (P31). */
-export const DesignLanguageSteps: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** The whole dialog paints the same in Classic and with the empty attribute; the slide-in and hover fades are off. */
+const expectFrameInClassic = async (frame: HTMLElement, state: string) => {
+  for (const element of frame.querySelectorAll<HTMLElement>('button')) element.style.transition = 'none';
+  await expectClassicPaint(frame, state);
+};
+
+/** The steps in the head row, the form with its footer, the preview tile with the segment (P31). */
+export const Steps: Story = {
   render: () => <OpenOnMount variant={'steps'} />,
   play: async () => {
     const frame = await frameIsReady();
@@ -290,24 +285,26 @@ export const DesignLanguageSteps: Story = {
     } finally {
       if (hadLegacyClass) label.classList.add('MuiInputLabel-root');
     }
+    const back = within(frame).getByTestId('modal-negative-cta_button');
+    await expect(getComputedStyle(back).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expectFrameInClassic(frame, 'steps');
   },
 };
 
-/** Design language, a flow without steps: the title in the head row, the flow's own footer (P24). */
-export const DesignLanguageTitle: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** A flow without steps: the title in the head row, the flow's own footer (P24). */
+export const Title: Story = {
   render: () => <OpenOnMount variant={'title'} />,
   play: async () => {
     const frame = await frameIsReady();
     const heading = within(frame).getByRole('heading', { level: 2 });
     await expect(frame.closest('.rc-modal')?.getAttribute('aria-labelledby')).toBe(heading.id);
     await waitFor(() => expect(within(frame).getByTestId('story-split-dialog-footer')).toBeVisible());
+    await expectFrameInClassic(frame, 'title');
   },
 };
 
-/** Design language with the opt-in phone switch between the form and the preview (shown below 768 px only). */
-export const DesignLanguagePhonePreview: Story = {
-  beforeEach: withDesignLanguageAttribute,
+/** The opt-in phone switch between the form and the preview (shown below 768 px only). */
+export const PhonePreview: Story = {
   render: () => <OpenOnMount variant={'steps'} phonePreview={true} />,
   play: async () => {
     const frame = await frameIsReady();
@@ -315,13 +312,17 @@ export const DesignLanguagePhonePreview: Story = {
   },
 };
 
-/** Switch off: the same flow without the frame, as callers render it today (Vanguard's dots and footer). */
-export const SwitchOff: Story = {
+export const StepsDark: Story = {
+  globals: { theme: 'dark' },
+  render: () => <OpenOnMount variant={'steps'} />,
+  play: async () => expectFrameInClassic(await frameIsReady(), 'steps in dark mode'),
+};
+
+export const DefaultLook: Story = {
+  beforeEach: useLook('default'),
   render: () => <OpenOnMount variant={'steps'} />,
   play: async () => {
-    await waitFor(() => expect(document.querySelector('.SplitView-left-component')).not.toBeNull(), {
-      timeout: 8000,
-    });
-    await expect(document.querySelector('[data-testid="story-split-dialog"]')).toBeNull();
+    const frame = await frameIsReady();
+    await waitFor(() => expect(frame).toBeVisible());
   },
 };

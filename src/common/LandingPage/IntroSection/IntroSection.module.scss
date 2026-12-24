@@ -73,7 +73,6 @@
   // with the cards pages' 16px mobile padding.
   &.surfaceCards .item {
     @include surface-card;
-    border-radius: var(--surface-card-radius, #{$x2});
 
     @include media('<mobile') {
       padding: $x3 $x2;

@@ -1,56 +1,22 @@
-import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import layoutStyles from "./PublishingBoardPublishingModal.module.scss";
-import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
-import { Modal } from '@vanguard/Modal/Modal';
-import { ModalBody } from '@vanguard/Modal/ModalBody/ModalBody';
-import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { LoadingModal } from '@vanguard/StandardModals/LoadingModal/LoadingModal';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { useState } from 'react';
 
 export interface PublishingBoardPublishingModalProps {
   title: string;
   message: string;
-  loadingLabel: string;
+  /** @deprecated No longer has an effect: LoadingModal names its picture itself. */
+  loadingLabel?: string;
 }
 
-const testId = 'publishing-progress-dialog';
-
-const ClassicPublishingPanel = ({ title, message, loadingLabel }: PublishingBoardPublishingModalProps) => {
-  const { SvgIcon } = useDynamicImport('gifs/loading.gif');
-
-  return (
-    <Modal width="672px" testId={testId}>
-      <ModalHeader>
-        <Text type={TextTypes.heading4} fontWeight={FontWeights.bold} translate={false}>{escapeHtmlText(title)}</Text>
-      </ModalHeader>
-      <ModalBody>
-        <div className={layoutStyles.publishingMessage}>
-          <img src={SvgIcon || undefined} alt={loadingLabel} />
-          <Text type={TextTypes.text} translate={false}>{escapeHtmlText(message)}</Text>
-        </div>
-      </ModalBody>
-    </Modal>
-  );
-};
-
-export const PublishingBoardPublishingModal = (props: PublishingBoardPublishingModalProps) => {
-  // The look is chosen once, when the modal opens (4.0 picked the dialog type at open): the host resolved its copy for
-  // that look, so a look switch while publishing must not swap the panel.
-  const [designLanguage] = useState(useHasDesignLanguageAttribute());
-  if (!designLanguage) return <ClassicPublishingPanel {...props} />;
-
-  return (
-    <LoadingModal
-      title={props.title}
-      message={props.message}
-      close={() => {}}
-      fullscreen={false}
-      modalPosition="center"
-      backgroundColor="var(--n000, var(--vgk-role-surface, Canvas))"
-      maxWidth="650px"
-      testId={testId}
-    />
-  );
-};
+/** Shown while the host publishes: the standard loading dialog, which the user cannot close. */
+export const PublishingBoardPublishingModal = ({ title, message }: PublishingBoardPublishingModalProps) => (
+  <LoadingModal
+    title={title}
+    message={message}
+    close={() => {}}
+    fullscreen={false}
+    modalPosition="center"
+    backgroundColor="var(--n000, var(--vgk-role-surface, Canvas))"
+    maxWidth="650px"
+    testId="publishing-progress-dialog"
+  />
+);
