@@ -1,4 +1,4 @@
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { snackbarService } from '@vanguard/SnackbarRoot';
 
 /** The files one drop target takes: a pick, a drop on it or on the window it owns. */
@@ -66,14 +66,30 @@ export const formatMaxFileSizeMegabytes = (maxFileSizeBytes: number): number =>
 
 /** What the target takes, as one translated sentence: "Only JPG, PNG up to 2 MB are supported." */
 export const buildAcceptedFilesSentence = (conditions: FileDropConditions): string => {
-  const acceptedFileTypes = translationService.get(conditions.acceptedFileTypesLabel).value;
+  const writingStyle = hostWritingStyle();
+  const acceptedFileTypes = translationService.get(
+    conditions.acceptedFileTypesLabel,
+    undefined,
+    undefined,
+    writingStyle,
+  ).value;
   if (conditions.maxFileSizeBytes !== undefined) {
-    return translationService.get('Only %acceptedFileTypes% up to %maxFileSizeMegabytes% MB are supported.', {
-      acceptedFileTypes,
-      maxFileSizeMegabytes: formatMaxFileSizeMegabytes(conditions.maxFileSizeBytes),
-    }).value;
+    return translationService.get(
+      'Only %acceptedFileTypes% up to %maxFileSizeMegabytes% MB are supported.',
+      {
+        acceptedFileTypes,
+        maxFileSizeMegabytes: formatMaxFileSizeMegabytes(conditions.maxFileSizeBytes),
+      },
+      undefined,
+      writingStyle,
+    ).value;
   }
-  return translationService.get('Only %acceptedFileTypes% are supported.', { acceptedFileTypes }).value;
+  return translationService.get(
+    'Only %acceptedFileTypes% are supported.',
+    { acceptedFileTypes },
+    undefined,
+    writingStyle,
+  ).value;
 };
 
 /**
@@ -91,6 +107,7 @@ export const openRejectedFilesSnackbar = (rejectedFiles: RejectedFile[], conditi
     "%count% file wasn't added.",
     { count: rejectedFileCount },
     rejectedFileCount === 1 ? 'one' : 'other',
+    hostWritingStyle(),
   ).value;
   snackbarService.openErrorSnackbar(`${summarySentence} ${buildAcceptedFilesSentence(conditions)}`);
 };

@@ -1,6 +1,6 @@
 import styles from './FormAiAssistantAnswer.module.scss';
 import { TEXT_INK_LIGHT } from '@helpers/text-ink';
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Text, TextTypes } from '@vanguard/Text/Text';
@@ -34,7 +34,9 @@ export const FormAiAssistantAnswer = (props: FormAiAssistantAnswerProps) => {
           value={assistant.answer}
           rows={4}
           data-testid={`${testIdPrefix}-answer`}
-          aria-label={translationService.get('Text from the AI assistant').value}
+          aria-label={
+            translationService.get('Text from the AI assistant', undefined, undefined, hostWritingStyle()).value
+          }
           onChange={(event) => assistant.setAnswer(event.target.value)}
         />
         {maxLength !== undefined && (
@@ -82,7 +84,7 @@ export const FormAiAssistantAnswer = (props: FormAiAssistantAnswerProps) => {
             size={ButtonSizes.medium}
             icon={IconNames.trash}
             htmlType={'button'}
-            ariaLabel={translationService.get('Delete').value}
+            ariaLabel={translationService.get('Delete', undefined, undefined, hostWritingStyle()).value}
             onClick={assistant.close}
           />
         </span>
